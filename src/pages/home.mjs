@@ -3,10 +3,9 @@ import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petal
 import { phoneMock, browserCard } from '../components.mjs';
 
 const GROUP_COPY = {
-  film: ['Brand films, commercials and motion, directed by people and produced with AI.', 'AI film still or looping reel', 'video'],
-  design: ['Identities and campaign design that make an idea recognisable at a glance.', 'Identity or key-visual image', 'image'],
-  growth: ['Campaign ideas and content systems that keep a brand present on every channel.', 'Campaign or social content image', 'image'],
-  build: ['Websites and platforms that carry the brand online and keep work moving.', 'Website or platform screenshot', 'image']
+  design: ['Brand identity, web and app interfaces, graphic design and ready-made rebrandable websites.', 'Identity or key-visual image', 'image'],
+  video: ['Motion graphics, 2D and 3D animation and AI-powered video, made to move people.', 'Animation or AI film still', 'video'],
+  media: ['Social media, videography, photography, editing and live weekend workshops.', 'Photo shoot or social content image', 'image']
 };
 
 const STEPS = [
@@ -65,10 +64,10 @@ export default {
       </div>
     </div>
     <ul class="hero__tags" aria-label="What we do">
-      <li class="hero__tag hero__tag--a" data-depth="18"><a href="${r}services/ai-films-commercials.html">${icon('clapper')}AI Film</a></li>
+      <li class="hero__tag hero__tag--a" data-depth="18"><a href="${r}services/ai-video.html">${icon('sparkles')}AI Video</a></li>
       <li class="hero__tag hero__tag--b" data-depth="34"><a href="${r}services/graphic-design.html">${icon('pen')}Graphic Design</a></li>
-      <li class="hero__tag hero__tag--c" data-depth="24"><a href="${r}services/web-platforms.html">${icon('monitor')}Websites &amp; Platforms</a></li>
-      <li class="hero__tag hero__tag--d" data-depth="44"><a href="${r}services/motion-3d.html">${icon('cube')}Motion &amp; 3D</a></li>
+      <li class="hero__tag hero__tag--c" data-depth="24"><a href="${r}services/web-ui-ux-design.html">${icon('monitor')}Web UI/UX</a></li>
+      <li class="hero__tag hero__tag--d" data-depth="44"><a href="${r}services/3d-animation.html">${icon('cube')}3D Animation</a></li>
     </ul>
   </div>
   <a class="hero__scroll" href="#foundation" aria-label="Scroll to the next section"><span class="hero__scroll-line" aria-hidden="true"><i></i></span><span>Scroll</span></a>
@@ -99,7 +98,7 @@ export default {
   </div>
 </section>
 
-${marquee(['AI Video Production', 'AI Films & Commercials', 'Graphic Design', 'Brand Identity', 'Motion & 3D', 'AI Advertising', 'Social Content', 'Websites & Platforms'], 'marquee--big')}
+${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label', 'Motion Design', '2D Animation', '3D Animation', 'AI Video', 'Social Media', 'Videography', 'Photography', 'Video Editing', 'Weekend Tutorials'], 'marquee--big')}
 
 <section class="story is-dark" data-story aria-labelledby="story-title">
   <div class="story__sticky">
@@ -128,7 +127,7 @@ ${marquee(['AI Video Production', 'AI Films & Commercials', 'Graphic Design', 'B
 
 <section class="section capabilities" id="services">
   <div class="container">
-    ${sectionHead({ index: '03', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Eight specialist services, one creative direction. Mastered in AI film and graphic design, delivered across websites and platforms.' })}
+    ${sectionHead({ index: '03', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Thirteen services across design, video and media, all under one creative direction.' })}
     <div class="acc" data-acc data-reveal>
       ${SERVICE_GROUPS.map((g, i) => {
         const [copy, phLabel, kind] = GROUP_COPY[g.id];

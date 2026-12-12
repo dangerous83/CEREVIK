@@ -34,7 +34,7 @@ function head(page, r) {
     '@type': 'Organization',
     name: SITE.name,
     slogan: SITE.tagline,
-    description: 'AI advertising specialist media studio for AI video, AI film, graphic design, websites and digital platforms.',
+    description: 'AI advertising specialist media studio for design, AI video, animation, photography, websites and digital platforms.',
     url: SITE.url,
     logo: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`,
     email: SITE.email,
@@ -74,21 +74,21 @@ function head(page, r) {
 }
 
 // ── Mega navigation ──────────────────────────────────────────────────────────
-function megaLink(href, ico, title, desc, extra = '') {
+function megaLink(href, ico, title, desc, extra = '', badge = '') {
   return `<a class="mega__link" href="${href}"${extra}>
       <span class="mega__ico">${icon(ico)}</span>
-      <span class="mega__txt"><span class="mega__title">${esc(title)}</span><span class="mega__desc">${esc(desc)}</span></span>
+      <span class="mega__txt"><span class="mega__title">${esc(title)}${badge ? ` <em class="badge badge--new">${esc(badge)}</em>` : ''}</span><span class="mega__desc">${esc(desc)}</span></span>
       <span class="mega__arrow">${icon('arrowRight')}</span>
     </a>`;
 }
 
 function servicesMega(r) {
-  const cols = [['film'], ['design', 'build'], ['growth']];
+  const cols = [['design'], ['video'], ['media']];
   const group = id => {
     const g = SERVICE_GROUPS.find(x => x.id === id);
     return `<div class="mega__group">
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
-    ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu)).join('\n    ')}
+    ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge)).join('\n    ')}
   </div>`;
   };
   return `<div class="mega" id="mega-services" data-mega role="region" aria-label="Services">
@@ -148,7 +148,7 @@ function clientsMega(r) {
       <div class="mega__cta">
         <span class="label">Your brand, online</span>
         <p class="mega__card-title">Your website could be the next launch.</p>
-        <a class="btn btn--primary btn--sm" href="${r}contact.html?interest=web-platforms"><span class="btn__text">Plan a website</span><span class="btn__ico">${icon('arrowRight')}</span></a>
+        <a class="btn btn--primary btn--sm" href="${r}contact.html?interest=web-ui-ux-design"><span class="btn__text">Plan a website</span><span class="btn__ico">${icon('arrowRight')}</span></a>
       </div>
     </aside>
   </div>
@@ -263,7 +263,7 @@ function footer(r) {
   <div class="container footer__grid">
     <div class="footer__brand">
       <a class="footer__logo" href="${r}index.html" aria-label="CEREVIK — home"><img src="${r}assets/brand/cerevik-logo-horizontal-dark.png" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy"></a>
-      <p>An AI advertising specialist media studio — AI film, graphic design, websites and digital platforms for brands that want to be remembered.</p>
+      <p>An AI advertising specialist media studio — design, AI video, animation, photography, websites and digital platforms for brands that want to be remembered.</p>
       <p class="footer__status"><span class="pulse-dot"></span> Booking new projects</p>
       ${socialLinks('social')}
     </div>

@@ -6,15 +6,15 @@ const STACK = ['Generative video models', 'Diffusion image models', 'Voice & mus
 
 export const servicesOverview = {
   path: 'services.html',
-  title: 'Services — AI Film, Design, Advertising & Web',
-  description: 'AI video production, AI films and commercials, motion & 3D, graphic design, brand identity, AI advertising, social content, websites and digital platforms.',
+  title: 'Services — Design, Video & Animation, Media & Production',
+  description: 'Brand identity, web UI/UX, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and weekend tutorials.',
   nav: 'services',
   bodyClass: 'page-services',
   body: r => `
 ${pageHero({
   r, crumbs: [['', 'Services']], label: 'Services',
-  title: 'Services built for the age of AI.',
-  lead: 'Mastered in AI film and graphic design, delivered across campaigns, identities, websites and platforms under one creative direction.',
+  title: 'Everything we do, in one place.',
+  lead: 'Design, video and animation, and media production, all under one creative direction.',
   actions: `${btn({ href: `${r}contact.html`, text: 'Start a project' })}<div class="chip-row">${SERVICE_GROUPS.map(g => `<a class="chip" href="#${g.id}">${esc(g.title)}</a>`).join('')}</div>`
 })}
 
@@ -25,7 +25,7 @@ ${pageHero({
       <ul class="svc-rows" data-stagger>
         ${SERVICES.filter(s => s.group === g.id).map(s => `<li data-reveal><a class="svc-row" href="${r}services/${s.slug}.html" data-preview="${esc(s.title)}" data-cursor="Open">
           <span class="svc-row__ico">${icon(s.icon)}</span>
-          <span class="svc-row__title">${esc(s.title)}</span>
+          <span class="svc-row__title">${esc(s.title)}${s.badge ? ` <em class="badge badge--new">${esc(s.badge)}</em>` : ''}</span>
           <span class="svc-row__desc">${esc(s.menu)}</span>
           <span class="svc-row__tags">${s.formats.slice(0, 3).map(f => `<span>${esc(f)}</span>`).join('')}</span>
           <span class="svc-row__arrow">${icon('arrowUpRight')}</span>
@@ -110,7 +110,7 @@ ${pageHero({
 <section class="section section--flush-top">
   <div class="container">
     <div class="showcase" data-stagger>
-      ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'film' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
+      ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
     </div>
   </div>
 </section>

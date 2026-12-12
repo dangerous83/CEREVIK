@@ -2,14 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.cerevik.com/</loc><lastmod>2026-12-12</lastmod><priority>1.0</priority></url>
   <url><loc>https://www.cerevik.com/services.html</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.cerevik.com/services/ai-video-production.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.cerevik.com/services/ai-films-commercials.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.cerevik.com/services/motion-3d.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.cerevik.com/services/graphic-design.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.cerevik.com/services/brand-identity.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.cerevik.com/services/ai-advertising.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.cerevik.com/services/social-content.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
-  <url><loc>https://www.cerevik.com/services/web-platforms.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/web-ui-ux-design.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/graphic-design.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/white-label.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/motion-design.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/2d-animation.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/3d-animation.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/ai-video.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/social-media.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/videography.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/photography.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/video-editing.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.cerevik.com/services/weekend-tutorials.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.cerevik.com/platforms.html</loc><lastmod>2026-12-12</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.cerevik.com/platforms/studio.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.cerevik.com/platforms/creative-lab.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>

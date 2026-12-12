@@ -31,252 +31,405 @@ export const SITE = {
 
 // ── Services (each one becomes its own page under /services/) ────────────────
 export const SERVICE_GROUPS = [
-  { id: 'film', title: 'AI Film & Video' },
-  { id: 'design', title: 'Design & Identity' },
-  { id: 'growth', title: 'Advertising & Content' },
-  { id: 'build', title: 'Web & Platforms' }
+  { id: 'design', title: 'Design' },
+  { id: 'video', title: 'Video & Animation' },
+  { id: 'media', title: 'Media & Production' }
 ];
 
 export const SERVICES = [
+  // ───────────── Design ─────────────
   {
-    slug: 'ai-video-production',
-    title: 'AI Video Production',
-    group: 'film',
-    icon: 'video',
-    menu: 'Concept-to-screen AI video for brands and campaigns.',
-    h1: 'AI video,<br><em>directed with intent.</em>',
-    intro: 'From a single brief to a finished cut, we combine generative video, editorial craft and human direction to produce brand video faster — without losing the idea.',
+    slug: 'brand-identity',
+    title: 'Brand Identity',
+    group: 'design',
+    icon: 'fingerprint',
+    menu: 'Logo, identity & brand systems',
+    h1: 'A brand people<br><em>remember.</em>',
+    intro: 'We shape the idea behind your brand, then turn it into a logo, a visual language and a set of guidelines that make everything you publish feel like one voice.',
     deliverables: [
-      ['Brand & product videos', 'Launch films, explainers and hero product spots built around one clear idea.'],
-      ['Social video systems', 'Vertical, square and widescreen cuts produced from a single master concept.'],
-      ['AI-generated scenes', 'Locations, worlds and shots that would be impossible or costly to film.'],
-      ['Voice & sound', 'AI voice-over, multilingual versions and original sound design.'],
-      ['Versioning at scale', 'Localised, personalised and test variants for every channel.'],
-      ['Finishing & grading', 'Human editing, colour and compositing on every frame we deliver.']
+      ['Logo & symbol', 'A distinctive mark, drawn for every size from favicon to billboard.'],
+      ['Colour & typography', 'A palette and type system that stays recognisable and easy to use.'],
+      ['Brand guidelines', 'A clear, practical guide so your team and partners stay on brand.'],
+      ['Naming & tagline', 'Short, memorable language that says what you stand for.'],
+      ['Stationery & collateral', 'Cards, documents, decks and templates ready to use on day one.'],
+      ['Launch assets', 'Social profiles, announcement graphics and a simple rollout plan.']
     ],
     process: [
-      ['Brief & idea', 'We define the audience, message and emotion before choosing a single tool.'],
-      ['Script & prompt design', 'Scripts, shot lists and prompt systems tuned to your brand world.'],
-      ['Generate & direct', 'We generate, select and direct the output shot by shot.'],
-      ['Refine & deliver', 'Edit, grade, sound and master in every format you need.']
+      ['Listen & discover', 'We learn about your audience, your market and what makes you different.'],
+      ['Explore directions', 'We sketch a few distinct routes and talk through which one feels right.'],
+      ['Refine the system', 'The chosen route becomes a full, flexible identity with clear rules.'],
+      ['Hand over & launch', 'Final files, guidelines and support to roll the brand out with confidence.']
     ],
-    formats: ['16:9 widescreen', '9:16 vertical', '1:1 square', '4K masters', '6–60 second cuts', 'Multilingual versions'],
+    formats: ['Logo suite', 'Brand guidelines PDF', 'Colour & type system', 'Social media kit', 'Stationery', 'Presentation template'],
     faqs: [
-      ['How fast can you deliver an AI video?', 'First concepts typically arrive within days rather than weeks. Final timelines depend on length, revisions and finishing, and we confirm a schedule in every proposal.'],
-      ['Will it look obviously AI-generated?', 'Every frame is reviewed and refined by our team. We direct the models toward your brand’s look and fix the details that give generic AI work away.'],
-      ['Who owns the final video?', 'You do. Usage rights for delivered work are set out clearly in every agreement.']
+      ['How long does an identity project take?', 'It depends on scope. A focused logo and style guide is much quicker than a full brand system, and we confirm a timeline in every proposal.'],
+      ['Do I own the logo and files?', 'Yes. Once the project is complete and paid for, the final artwork and source files are yours.'],
+      ['Can you refresh an existing brand instead of starting over?', 'Of course. We can modernise what already works and keep the recognition you have built.']
     ],
-    related: ['ai-films-commercials', 'motion-3d', 'ai-advertising']
+    related: ['graphic-design', 'web-ui-ux-design', 'social-media']
   },
   {
-    slug: 'ai-films-commercials',
-    title: 'AI Films & Commercials',
-    group: 'film',
-    icon: 'clapper',
-    menu: 'Cinematic brand films and TVCs with generative production.',
-    h1: 'Cinematic stories.<br><em>Intelligent production.</em>',
-    intro: 'We write, direct and produce brand films and commercials with AI at the core of the pipeline — cinematic quality, broadcast-ready finishing and far fewer production limits.',
+    slug: 'web-ui-ux-design',
+    title: 'Web UI/UX Design',
+    group: 'design',
+    icon: 'monitor',
+    menu: 'Web & mobile interfaces',
+    h1: 'Interfaces that feel<br><em>easy to use.</em>',
+    intro: 'We design websites, web apps and mobile interfaces that look great and are simple to use, so visitors find what they need and take the next step.',
     deliverables: [
-      ['TV & cinema commercials', '15, 30 and 60 second spots mastered to broadcaster specifications.'],
-      ['Brand films & manifestos', 'Long-form storytelling that gives your brand a voice and a world.'],
-      ['Trailers & teasers', 'Launch sequences built to create anticipation across channels.'],
-      ['Virtual sets & worlds', 'Generated environments that replace costly locations and builds.'],
-      ['Character performance', 'Hybrid live-action and AI characters, with consent and rights respected.'],
-      ['Broadcast mastering', 'Colour, sound mix and technical delivery to the exact spec.']
+      ['Website design', 'Clear, modern pages built around your brand and your goals.'],
+      ['App & dashboard interfaces', 'Screens for web apps, platforms and mobile that people understand quickly.'],
+      ['User flows & wireframes', 'The structure behind the design, planned before we make it pretty.'],
+      ['Design systems', 'Reusable components and styles that keep every page consistent.'],
+      ['Interactive prototypes', 'Click-through previews so you can try the experience before it is built.'],
+      ['Developer handoff', 'Organised files and specs, or we can build it for you.']
     ],
     process: [
-      ['Story & treatment', 'A creative treatment, script and visual references to align on the idea.'],
-      ['Look development', 'Style frames and test shots that lock the film’s visual language.'],
-      ['AI production', 'Shot-by-shot generation directed by our creative team.'],
-      ['Edit, grade & master', 'Editorial, VFX, colour, sound and final delivery.']
+      ['Understand the goal', 'Who is it for, and what should they be able to do? We start there.'],
+      ['Map & wireframe', 'We outline the pages and flows so the structure works before the visuals.'],
+      ['Design & prototype', 'Full-colour screens and an interactive prototype for you to review.'],
+      ['Refine & hand off', 'We polish the details and prepare everything for development or launch.']
     ],
-    formats: ['TVC 15 / 30 / 60', 'Connected TV', 'Cinema pre-show', 'YouTube pre-roll', 'Digital OOH', 'Brand film 1–3 min'],
+    formats: ['Responsive websites', 'Mobile apps', 'Dashboards', 'Landing pages', 'E-commerce', 'Design system'],
     faqs: [
-      ['Can AI films air on television?', 'Yes. We master to the technical specifications required by your broadcaster or media partner.'],
-      ['Do you work with real actors?', 'We can combine filmed talent with AI environments or build fully generated performances where appropriate, always with consent and rights respected.'],
-      ['What do you need from us to start?', 'A brief, your brand assets and a clear decision-maker. We guide everything else.']
+      ['Do you also build the website?', 'Yes. We can design and build, or hand clean files to your own developers.'],
+      ['Will it work on phones and tablets?', 'Every design is planned for mobile first and tested across screen sizes.'],
+      ['Can you redesign my current site?', 'Yes. We start by understanding what works today, then improve the experience and the look.']
     ],
-    related: ['ai-video-production', 'motion-3d', 'brand-identity']
-  },
-  {
-    slug: 'motion-3d',
-    title: 'AI Motion & 3D',
-    group: 'film',
-    icon: 'cube',
-    menu: 'Motion graphics, 3D and animated brand identities.',
-    h1: 'Motion that makes<br><em>brands move.</em>',
-    intro: 'Animated logos, 3D product renders, kinetic typography and complete motion systems — designed by people and accelerated by intelligent tools.',
-    deliverables: [
-      ['Logo animation & idents', 'Signature motion for openers, end-frames and social stings.'],
-      ['3D product visualisation', 'Photoreal renders and animations without a physical shoot.'],
-      ['Motion design systems', 'Rules, templates and toolkits that keep motion consistent.'],
-      ['Kinetic typography', 'Type-driven films that make a message impossible to miss.'],
-      ['Explainer animation', 'Complex products and ideas made simple and memorable.'],
-      ['Screens & digital OOH', 'Content engineered for billboards, retail screens and events.']
-    ],
-    process: [
-      ['Motion concept', 'Mood, references and timing studies for the motion language.'],
-      ['Design frames', 'Key frames and 3D look development approved before animation.'],
-      ['Animate & render', 'Animation, simulation and AI-assisted rendering.'],
-      ['Package & deploy', 'Exports, templates and guidelines for every screen.']
-    ],
-    formats: ['Logo stings', '3D renders', 'Lottie / web motion', 'Digital billboards', 'Event screens', 'Social loops'],
-    faqs: [
-      ['Can you animate our existing logo?', 'Yes. We build motion that respects your master artwork and brand guidelines.'],
-      ['Do you need CAD files for 3D?', 'CAD or 3D files help, but we can also model from photos, drawings and references.'],
-      ['Can motion be used on our website?', 'Yes. We export lightweight web formats optimised for performance.']
-    ],
-    related: ['ai-video-production', 'brand-identity', 'graphic-design']
+    related: ['brand-identity', 'white-label', 'graphic-design']
   },
   {
     slug: 'graphic-design',
     title: 'Graphic Design',
     group: 'design',
     icon: 'pen',
-    menu: 'Campaign, social, print and packaging design with craft.',
-    h1: 'Design with<br><em>a sharper edge.</em>',
-    intro: 'Campaign key visuals, social creative, print and packaging — clear, distinctive design that makes ideas recognisable at a glance.',
+    menu: 'Print & digital marketing',
+    h1: 'Design that makes<br><em>an idea clear.</em>',
+    intro: 'Campaign visuals, print pieces and digital graphics with one clear idea and careful craft, so your message is understood at a glance.',
     deliverables: [
-      ['Campaign key visuals', 'Hero artwork that anchors a campaign across every touchpoint.'],
-      ['Social media design', 'Scroll-stopping posts, carousels and story templates.'],
-      ['Print & editorial', 'Brochures, reports, magazines and large-format print.'],
-      ['Packaging & retail', 'Packaging, POS and in-store communication that sells.'],
-      ['Presentation design', 'Pitch decks and sales materials that persuade.'],
-      ['AI-assisted imagery', 'Illustration and image-making directed by our designers.']
+      ['Campaign key visuals', 'The main image that carries your campaign across every channel.'],
+      ['Print & packaging', 'Brochures, flyers, posters, packaging and labels, ready for the printer.'],
+      ['Digital marketing graphics', 'Ads, banners, email headers and web graphics sized for every platform.'],
+      ['Presentations & decks', 'Pitch decks and reports that look professional and read easily.'],
+      ['Illustration & icons', 'Custom artwork that gives your brand its own character.'],
+      ['Artwork adaptation', 'One design adapted neatly to every size and format you need.']
     ],
     process: [
-      ['Understand', 'Audience, brand and the problem worth solving.'],
-      ['Explore', 'Multiple creative routes developed with intelligent tools.'],
-      ['Craft', 'Typography, layout and detail refined by hand.'],
-      ['Deliver', 'Print-ready and digital files, organised and on-brand.']
+      ['Brief & references', 'We agree the message, the audience and the look you have in mind.'],
+      ['Concept', 'A few strong ideas to choose from, shown in context.'],
+      ['Design & refine', 'We build out the chosen idea and refine it with your feedback.'],
+      ['Deliver files', 'Print-ready and web-ready files, organised and named clearly.']
     ],
-    formats: ['Key visuals', 'Social templates', 'Print-ready PDF', 'Packaging dielines', 'Pitch decks', 'Large format'],
+    formats: ['Print-ready PDF', 'Social sizes', 'Posters & flyers', 'Packaging', 'Presentations', 'Web graphics'],
     faqs: [
-      ['Do you design within existing brand guidelines?', 'Yes. We work inside your system, or help evolve it if it no longer serves you.'],
-      ['Do you handle printing?', 'We prepare production-ready artwork and can coordinate with your printers and approve proofs.'],
-      ['Can we get editable templates?', 'Yes. We can deliver editable templates so your team can create on-brand content.']
+      ['Can you design for print as well as digital?', 'Yes. We prepare files with the right colour profile, bleed and resolution for your printer.'],
+      ['How many revisions are included?', 'Each proposal states the number of revision rounds, and we are flexible when a small extra tweak helps.'],
+      ['Can you work from my existing brand guidelines?', 'Absolutely. We follow your guidelines, or help you create them first.']
     ],
-    related: ['brand-identity', 'social-content', 'ai-advertising']
+    related: ['brand-identity', 'social-media', 'photography']
   },
   {
-    slug: 'brand-identity',
-    title: 'Brand Identity Systems',
+    slug: 'white-label',
+    title: 'White Label',
     group: 'design',
     icon: 'layers',
-    menu: 'Strategy, naming, logos and complete identity systems.',
-    h1: 'Identities built<br><em>to be recognised.</em>',
-    intro: 'Strategy, naming, logo design and complete identity systems — with guidelines your teams can actually use, from the first impression to the final application.',
+    menu: 'Ready-made rebrandable websites',
+    h1: 'Ready-made websites,<br><em>made yours.</em>',
+    intro: 'Professionally built website templates that we rebrand with your name, colours and content, so you launch quickly under your own brand.',
     deliverables: [
-      ['Brand strategy & positioning', 'Purpose, positioning and the promise that guides every decision.'],
-      ['Naming & verbal identity', 'Names, taglines and a voice that sounds unmistakably like you.'],
-      ['Logo & symbol design', 'A signature mark with meaning, flexibility and longevity.'],
-      ['Colour, type & graphic language', 'A complete visual system beyond the logo.'],
-      ['Brand guidelines', 'Clear rules, examples and assets for every team and partner.'],
-      ['Applications & rollout', 'Signage, stationery, digital, merchandise and environments.']
+      ['Rebrandable website', 'A complete, tested site you can launch under your own name.'],
+      ['Your logo, colours & fonts', 'We apply your brand so it looks like it was built just for you.'],
+      ['Your content in place', 'We add your copy and images, or leave tidy placeholders to fill.'],
+      ['Mobile-ready layout', 'Designed to work well on phones, tablets and desktops.'],
+      ['Contact forms & basics', 'Forms, metadata and simple SEO settings ready to go.'],
+      ['Launch support', 'Help with domain, hosting and going live.']
     ],
     process: [
-      ['Discover', 'Workshops, research and audit to find what makes you distinct.'],
-      ['Define', 'Strategy, positioning and creative direction.'],
-      ['Design', 'Identity routes, refinement and the complete system.'],
-      ['Deploy', 'Guidelines, asset libraries and rollout support.']
+      ['Choose a template', 'We show the options and pick the one that fits your business.'],
+      ['Share your brand', 'Send your logo, colours and content, or we can create them with you.'],
+      ['We rebrand & build', 'Your site comes together in your brand, ready to review.'],
+      ['Review & launch', 'A final check, then we publish it on your domain.']
     ],
-    formats: ['Logo suite', 'Brand guidelines', 'Asset library', 'Stationery', 'Signage', 'Digital kits'],
+    formats: ['Business websites', 'Agency & studio sites', 'Portfolios', 'Landing pages', 'Reseller packages', 'Agency white label'],
     faqs: [
-      ['How long does a brand identity take?', 'Most identity projects run in clear phases over several weeks, depending on scope. We share a detailed timeline up front.'],
-      ['Can you refresh our existing brand?', 'Yes. Evolution is often smarter than revolution — we protect the equity you have built.'],
-      ['Do we receive all source files?', 'Yes. You receive master artwork, guidelines and an organised asset library.']
+      ['What does white label mean?', 'The website is built and branded for you, so it appears as your own work and carries your name, not ours.'],
+      ['Can agencies resell these websites?', 'Yes. We offer white-label packages for agencies and freelancers who want to offer websites to their own clients.'],
+      ['Can the template be customised further?', 'Yes. We can change layouts, add pages and extend features as your needs grow.']
     ],
-    related: ['graphic-design', 'motion-3d', 'web-platforms']
+    related: ['web-ui-ux-design', 'brand-identity', 'graphic-design']
+  },
+  // ───────────── Video & Animation ─────────────
+  {
+    slug: 'motion-design',
+    title: 'Motion Design',
+    group: 'video',
+    icon: 'wave',
+    menu: 'Motion graphics & effects',
+    h1: 'Graphics that<br><em>come to life.</em>',
+    intro: 'Animated graphics, titles and effects that add energy and clarity to your message, from logo animations to full motion-graphics videos.',
+    deliverables: [
+      ['Logo animation', 'A short, memorable animated version of your logo for videos and social.'],
+      ['Motion graphics videos', 'Animated videos that explain, introduce or announce with style.'],
+      ['Titles & lower thirds', 'Clean on-screen text and graphics for video and broadcast.'],
+      ['Social motion', 'Animated posts, stories and ads made for scrolling feeds.'],
+      ['Visual effects', 'Subtle effects and compositing that polish your footage.'],
+      ['Animated UI & product demos', 'Screens and products shown moving, so people understand them fast.']
+    ],
+    process: [
+      ['Concept & script', 'We agree the story and what each moment needs to say.'],
+      ['Storyboard & style', 'Key frames show the look and flow before we animate.'],
+      ['Animate', 'We bring the design to life with careful timing and sound.'],
+      ['Finish & export', 'Final polish and exports for every platform you use.']
+    ],
+    formats: ['Logo stings', 'Explainer clips', 'Social loops', 'Title sequences', 'Lottie / web animation', 'HD & 4K'],
+    faqs: [
+      ['What do I need to send you?', 'Your logo, brand colours and a short brief. If you have a script or reference videos, even better.'],
+      ['Can you add music and sound effects?', 'Yes. We can source or create music and sound design to match the animation.'],
+      ['Can you animate my existing artwork?', 'Yes. We can animate your logos and illustrations while keeping your brand look.']
+    ],
+    related: ['2d-animation', '3d-animation', 'video-editing']
   },
   {
-    slug: 'ai-advertising',
-    title: 'AI Advertising & Campaigns',
-    group: 'growth',
+    slug: '2d-animation',
+    title: '2D Animation',
+    group: 'video',
+    icon: 'play',
+    menu: 'Explainer & educational',
+    h1: 'Stories that explain<br><em>themselves.</em>',
+    intro: 'Friendly, clear 2D animation for explainer videos, education and storytelling, turning complex ideas into something anyone can follow.',
+    deliverables: [
+      ['Explainer videos', 'A short animated video that explains your product, service or idea.'],
+      ['Educational content', 'Lessons, training and how-to videos that keep people watching.'],
+      ['Character design & animation', 'Characters made for your brand, with personality and movement.'],
+      ['Script & voice-over', 'Writing and voice support so the whole video comes together.'],
+      ['Illustrated storyboards', 'Frames that let you see the story before animation starts.'],
+      ['Social & web cut-downs', 'Shorter versions made for social media and websites.']
+    ],
+    process: [
+      ['Script', 'We shape a clear, friendly script that gets to the point.'],
+      ['Storyboard & style', 'Illustrated frames and a look that fits your brand.'],
+      ['Animate', 'Characters and scenes come to life with voice and sound.'],
+      ['Review & deliver', 'We refine together, then export in the formats you need.']
+    ],
+    formats: ['Explainer videos', 'Educational series', 'Character animation', 'Whiteboard style', 'Social cut-downs', 'Multilingual versions'],
+    faqs: [
+      ['How long should an explainer video be?', 'Most work best between one and two minutes. We help you decide based on your message and audience.'],
+      ['Can you write the script for me?', 'Yes. We can write it from your brief, or polish a script you already have.'],
+      ['Can you make versions in other languages?', 'Yes. We can add translated voice-overs and subtitles.']
+    ],
+    related: ['motion-design', '3d-animation', 'video-editing']
+  },
+  {
+    slug: '3d-animation',
+    title: '3D Animation',
+    group: 'video',
+    icon: 'cube',
+    menu: 'Architectural & product',
+    h1: 'See it in 3D<br><em>before it exists.</em>',
+    intro: 'Realistic 3D animation and visualisation for architecture and products, helping people understand, feel and fall in love with your idea.',
+    deliverables: [
+      ['Architectural visualisation', 'Walkthroughs and renders of buildings and interiors before they are built.'],
+      ['Product animation', 'Smooth, detailed 3D shots that show how a product looks and works.'],
+      ['Still renders', 'High-quality images for brochures, websites and marketing.'],
+      ['Environments & scenes', 'Carefully designed settings with lighting and atmosphere.'],
+      ['Animated 3D logos', 'Dimensional logo animations for intros and brand videos.'],
+      ['Model preparation', 'Clean 3D models ready for animation, web or further use.']
+    ],
+    process: [
+      ['Gather references', 'Plans, product files and mood references tell us what to build.'],
+      ['Model & light', 'We build the 3D scene and set the light and materials.'],
+      ['Animate & render', 'Camera moves and motion, rendered in high quality.'],
+      ['Finish & deliver', 'Colour, sound and final exports ready to share.']
+    ],
+    formats: ['Architectural walkthroughs', 'Product videos', 'Still renders', '360° views', '4K video', 'Web-ready 3D'],
+    faqs: [
+      ['What files do you need for architectural work?', 'Plans, elevations and any reference images or materials. We can work from sketches too.'],
+      ['Can you show a product that is not yet made?', 'Yes. That is one of the best uses of 3D. We can show it from design files or concept drawings.'],
+      ['How long does a 3D animation take?', 'It depends on detail and length. We agree a clear schedule in the proposal.']
+    ],
+    related: ['motion-design', 'ai-video', 'photography']
+  },
+  {
+    slug: 'ai-video',
+    title: 'AI Video',
+    group: 'video',
+    icon: 'sparkles',
+    menu: 'AI-powered video creation',
+    h1: 'AI video,<br><em>directed with intent.</em>',
+    intro: 'We combine generative AI with human direction and editing to create brand videos faster, from a single idea to a finished film that still feels like you.',
+    deliverables: [
+      ['Brand & product videos', 'Launch films, explainers and hero spots built around one clear idea.'],
+      ['AI-generated scenes', 'Locations, worlds and shots that would be costly or impossible to film.'],
+      ['Image-to-video', 'Turn still images and artwork into moving, cinematic clips.'],
+      ['Voice & sound', 'AI voice-over, multilingual versions and sound design.'],
+      ['Social video systems', 'Vertical, square and widescreen cuts from one master idea.'],
+      ['Finishing & grading', 'Human editing, colour and polish on every frame we deliver.']
+    ],
+    process: [
+      ['Brief & idea', 'We define the audience, message and feeling before choosing any tool.'],
+      ['Script & prompt design', 'Scripts, shot lists and prompts tuned to your brand world.'],
+      ['Generate & direct', 'We generate, select and direct the output shot by shot.'],
+      ['Refine & deliver', 'Edit, grade, add sound and export in every format you need.']
+    ],
+    formats: ['16:9 widescreen', '9:16 vertical', '1:1 square', '4K masters', '6–60 second cuts', 'Multilingual versions'],
+    faqs: [
+      ['How fast can you deliver an AI video?', 'First concepts often arrive within days. Final timelines depend on length, revisions and finishing, and we confirm a schedule in every proposal.'],
+      ['Will it look obviously AI-generated?', 'Every frame is reviewed and refined by our team. We direct the tools toward your brand’s look and fix the details that give generic AI work away.'],
+      ['Who owns the final video?', 'You do. Usage rights for delivered work are set out clearly in every agreement.']
+    ],
+    related: ['video-editing', 'motion-design', 'social-media']
+  },
+  // ───────────── Media & Production ─────────────
+  {
+    slug: 'social-media',
+    title: 'Social Media',
+    group: 'media',
     icon: 'megaphone',
-    menu: 'Integrated campaigns with AI-powered creative at scale.',
-    h1: 'Campaigns that<br><em>think ahead.</em>',
-    intro: 'Creative strategy, campaign ideas and AI-powered production — built to perform across every channel your audience uses, and to get smarter with every round.',
+    menu: 'Content & strategy',
+    h1: 'Content that keeps<br><em>you present.</em>',
+    intro: 'A clear social media strategy and a steady flow of on-brand content, so your audience sees you regularly and remembers why they follow you.',
     deliverables: [
-      ['Creative strategy', 'Insight-led platforms that give campaigns a reason to exist.'],
-      ['Campaign concepts', 'Big ideas that travel from film to feed to billboard.'],
-      ['Performance creative', 'Ad variants designed for the way each platform works.'],
-      ['Dynamic & personalised ads', 'Creative that adapts to audience, market and moment.'],
-      ['Media-ready asset systems', 'Every size, spec and language, delivered organised.'],
-      ['Creative testing & insight', 'Learn which ideas work, then make more of them.']
+      ['Content strategy', 'A simple plan for what to post, where and how often.'],
+      ['Post & story design', 'Consistent, eye-catching graphics for every platform.'],
+      ['Short-form video', 'Reels, TikToks and shorts that fit the way people watch.'],
+      ['Content calendar', 'A planned schedule so posting is never last-minute.'],
+      ['Profile & highlights design', 'A polished look for bios, covers and highlight icons.'],
+      ['Monthly review', 'A simple look at what worked, so the plan keeps improving.']
     ],
     process: [
-      ['Insight', 'Audience, market and brand truth distilled into a sharp brief.'],
-      ['Idea', 'Campaign platform and creative routes, tested early.'],
-      ['Produce', 'AI-powered production across film, design and copy.'],
-      ['Optimise', 'Variant testing and insight loops after launch.']
+      ['Audit & goals', 'We look at where you are and what you want social media to do.'],
+      ['Plan the content', 'Themes, formats and a calendar that fit your brand.'],
+      ['Create & schedule', 'We design and produce the content, ready for approval.'],
+      ['Review & improve', 'We check results and adjust the plan month by month.']
     ],
-    formats: ['Meta & Instagram', 'TikTok', 'YouTube', 'Google Display', 'LinkedIn', 'Out-of-home'],
+    formats: ['Instagram', 'TikTok', 'LinkedIn', 'Facebook', 'YouTube Shorts', 'Content calendars'],
     faqs: [
-      ['Do you buy media as well?', 'We focus on strategy and creative, and collaborate closely with your media team or trusted partners.'],
-      ['How many ad variants can you produce?', 'Our AI pipeline makes large variant sets practical. We agree volumes based on your testing plan.'],
-      ['How do you measure success?', 'We agree goals before launch and use performance data to steer the next round of creative.']
+      ['Do you post on our accounts for us?', 'We can prepare everything for your approval, or schedule posts on your behalf if you prefer.'],
+      ['Which platforms do you cover?', 'All the main ones. We recommend the platforms where your audience really is.'],
+      ['Can you create the photos and videos too?', 'Yes. Our photography and videography services can supply fresh content for your channels.']
     ],
-    related: ['social-content', 'ai-video-production', 'graphic-design']
+    related: ['graphic-design', 'videography', 'ai-video']
   },
   {
-    slug: 'social-content',
-    title: 'Social & Content Studio',
-    group: 'growth',
-    icon: 'grid',
-    menu: 'Always-on content engines for every social platform.',
-    h1: 'Content that keeps<br><em>up with culture.</em>',
-    intro: 'An always-on studio for reels, shorts, carousels and campaigns — planned strategically and produced intelligently, month after month.',
+    slug: 'videography',
+    title: 'Videography',
+    group: 'media',
+    icon: 'video',
+    menu: 'Cinematic video production',
+    h1: 'Film that shows<br><em>who you are.</em>',
+    intro: 'Cinematic video production for brands, events and products, planned with care, filmed beautifully and finished so it is ready to share.',
     deliverables: [
-      ['Content strategy & calendars', 'Pillars, formats and a calendar aligned with your goals.'],
-      ['Reels, Shorts & TikTok', 'Short-form video made for the way people actually watch.'],
-      ['Carousels & static posts', 'Design-led posts that inform, entertain and convert.'],
-      ['AI avatars & presenters', 'Consistent on-brand presenters for always-on content.'],
-      ['Template systems', 'Editable templates so your team can publish on-brand.'],
-      ['Monthly retainers', 'A dedicated creative team with predictable output.']
+      ['Brand & corporate films', 'Stories about your company, your people and what you do.'],
+      ['Commercials & promos', 'Short, polished videos made to promote a product or service.'],
+      ['Event coverage', 'Highlights and full coverage of launches, conferences and celebrations.'],
+      ['Interviews & testimonials', 'Natural, well-lit conversations that build trust.'],
+      ['Product videos', 'Close, clean footage that shows a product at its best.'],
+      ['Aerial & specialty shots', 'Extra perspectives where the project calls for them.']
     ],
     process: [
-      ['Plan', 'Strategy, pillars and the monthly content calendar.'],
-      ['Create', 'Batch production with AI-powered speed.'],
-      ['Review', 'Approvals in one place, with clear version control.'],
-      ['Publish & learn', 'Delivery, scheduling support and monthly insight.']
+      ['Plan', 'Concept, script, locations and schedule agreed before filming.'],
+      ['Shoot', 'Professional camera, sound and lighting on the day.'],
+      ['Edit', 'Story, colour and sound shaped into a finished film.'],
+      ['Deliver', 'Final files for web, social and broadcast.']
     ],
-    formats: ['Instagram', 'TikTok', 'YouTube Shorts', 'LinkedIn', 'Snapchat', 'X'],
+    formats: ['Brand films', 'Commercials', 'Event highlights', 'Interviews', 'Social cut-downs', '4K delivery'],
     faqs: [
-      ['Do you manage our accounts?', 'We focus on strategy and content production, and can support scheduling and community templates.'],
-      ['How much content do we get each month?', 'Retainers are built around your goals and channels. We define clear monthly volumes in the proposal.'],
-      ['Can you match our current style?', 'Yes, or we can help evolve it. Every piece follows your brand guidelines.']
+      ['Where do you film?', 'Wherever the project needs. Travel and location details are covered in the proposal.'],
+      ['Do you handle the editing too?', 'Yes. We take the project from planning through filming to the final edit.'],
+      ['Can you make shorter versions for social media?', 'Yes. We cut vertical and square versions from the main film.']
     ],
-    related: ['ai-advertising', 'graphic-design', 'ai-video-production']
+    related: ['video-editing', 'photography', 'ai-video']
   },
   {
-    slug: 'web-platforms',
-    title: 'Websites & Digital Platforms',
-    group: 'build',
-    icon: 'monitor',
-    menu: 'Fast, secure websites, web apps and custom platforms.',
-    h1: 'Websites and platforms<br><em>engineered to convert.</em>',
-    intro: 'Design-led websites, e-commerce and custom platforms — fast, secure, accessible and built around your brand experience.',
+    slug: 'photography',
+    title: 'Photography',
+    group: 'media',
+    icon: 'image',
+    menu: 'Professional photo shoots',
+    h1: 'Photographs that<br><em>earn a second look.</em>',
+    intro: 'Professional photo shoots for products, people, places and brands, styled and lit with care and retouched so every image feels finished.',
     deliverables: [
-      ['Corporate websites', 'Flagship sites that express your brand and generate leads.'],
-      ['E-commerce', 'Online stores designed for discovery, trust and conversion.'],
-      ['Web apps & portals', 'Client portals, dashboards and custom tools.'],
-      ['Landing pages & microsites', 'Campaign destinations built fast and built to perform.'],
-      ['CMS & integrations', 'Content management, CRM, analytics and automation.'],
-      ['Security, hosting & care', 'Hardened builds, monitoring, backups and ongoing support.']
+      ['Product photography', 'Clean, detailed images for websites, catalogues and marketplaces.'],
+      ['Brand & lifestyle shoots', 'Natural images that show your brand in everyday life.'],
+      ['Portraits & team photos', 'Friendly, confident portraits for websites and profiles.'],
+      ['Food & hospitality', 'Appealing images for menus, venues and social media.'],
+      ['Architecture & interiors', 'Spaces photographed to show their best side.'],
+      ['Retouching', 'Careful editing and colour so every image is ready to publish.']
     ],
     process: [
-      ['Architecture', 'Goals, sitemap, user journeys and technical plan.'],
-      ['Experience design', 'Wireframes, UI design and interactive prototypes.'],
-      ['Engineering', 'Accessible, performant and secure development.'],
-      ['Launch & care', 'QA, launch, monitoring and continuous improvement.']
+      ['Plan the shoot', 'Shot list, styling and location agreed together.'],
+      ['Photograph', 'Professional lighting and direction on the day.'],
+      ['Select & retouch', 'We choose the best frames and refine them.'],
+      ['Deliver', 'Web-ready and print-ready files, organised for you.']
     ],
-    formats: ['Responsive web', 'E-commerce', 'Web apps', 'Headless CMS', 'Multilingual & RTL', 'Security hardening'],
+    formats: ['Product shots', 'Lifestyle', 'Portraits', 'Interiors', 'Retouched originals', 'Web & print files'],
     faqs: [
-      ['Which platforms do you build on?', 'We choose the stack that fits your goals — from hand-built static sites to headless CMS and custom applications.'],
-      ['Will we be able to edit the website ourselves?', 'Yes. We set up content management where it makes sense and train your team.'],
-      ['How do you approach security?', 'Security headers, hardened forms, dependency hygiene, HTTPS everywhere and monitoring are part of every build.']
+      ['How many final images will I get?', 'This is agreed before the shoot and depends on the type of project.'],
+      ['Can you shoot at our location?', 'Yes. We can photograph at your site, or arrange a suitable studio or location.'],
+      ['Are the images ready for social media?', 'Yes. We export in the sizes and formats you need.']
     ],
-    related: ['brand-identity', 'ai-advertising', 'graphic-design']
+    related: ['videography', 'graphic-design', 'social-media']
+  },
+  {
+    slug: 'video-editing',
+    title: 'Video Editing',
+    group: 'media',
+    icon: 'film',
+    menu: 'Post-production & editing',
+    h1: 'The cut that<br><em>makes it work.</em>',
+    intro: 'Careful post-production that turns raw footage into a clear, engaging video, with story, pacing, colour and sound all working together.',
+    deliverables: [
+      ['Story editing', 'We shape your footage into a clear story with good rhythm.'],
+      ['Colour correction & grading', 'Consistent, natural colour with a look that suits the project.'],
+      ['Sound & music', 'Clean dialogue, balanced audio and music that fits the mood.'],
+      ['Titles, captions & graphics', 'Subtitles, lower thirds and on-screen graphics added neatly.'],
+      ['Social cut-downs', 'Short versions for every platform from one longer edit.'],
+      ['Footage clean-up', 'Stabilising, trimming and tidying so the final video looks sharp.']
+    ],
+    process: [
+      ['Receive footage', 'You share the files and a short note about what you want.'],
+      ['Rough cut', 'A first edit to check the story and structure.'],
+      ['Refine', 'Your feedback shapes the colour, sound and graphics.'],
+      ['Deliver', 'Final exports in every format and size you need.']
+    ],
+    formats: ['YouTube videos', 'Reels & shorts', 'Corporate videos', 'Subtitled versions', 'Highlight reels', '4K export'],
+    faqs: [
+      ['Can you edit footage that someone else filmed?', 'Yes. Send us your files and we will work from them.'],
+      ['How long does an edit take?', 'It depends on length and complexity. We confirm turnaround before we start.'],
+      ['Can you add subtitles?', 'Yes. We add accurate captions and can create versions in other languages.']
+    ],
+    related: ['videography', 'ai-video', 'motion-design']
+  },
+  {
+    slug: 'weekend-tutorials',
+    title: 'Weekend Tutorials',
+    group: 'media',
+    icon: 'users',
+    badge: 'New',
+    menu: 'Live creative workshops',
+    h1: 'Learn by doing,<br><em>every weekend.</em>',
+    intro: 'Friendly live workshops where you learn practical creative skills with us, from design and video to working with AI tools, at a relaxed weekend pace.',
+    deliverables: [
+      ['Live workshops', 'Real-time sessions where you can ask questions and learn by doing.'],
+      ['Design basics', 'Layout, colour, type and simple brand design for beginners.'],
+      ['Video & editing skills', 'Shooting, editing and finishing videos with confidence.'],
+      ['AI creative tools', 'Practical ways to use AI for images, video and content.'],
+      ['Hands-on exercises', 'Small projects to practise during and after the session.'],
+      ['Resources to keep', 'Notes, files and links to help you continue on your own.']
+    ],
+    process: [
+      ['Pick a topic', 'Choose a workshop that matches what you want to learn.'],
+      ['Join live', 'Take part in the session and follow along step by step.'],
+      ['Practise', 'Work on a small project with guidance and feedback.'],
+      ['Keep learning', 'Use the resources and join the next session when you are ready.']
+    ],
+    formats: ['Live online', 'Small groups', 'Beginner friendly', 'Weekend sessions', 'Team workshops', 'Private sessions'],
+    faqs: [
+      ['Who are the workshops for?', 'Anyone curious about creative skills, from complete beginners to people who want to try new tools.'],
+      ['How do I find out about the next session?', 'Send us a message and we will share upcoming topics and dates.'],
+      ['Can you run a workshop for my team?', 'Yes. We can plan a private session around your team’s goals.']
+    ],
+    related: ['ai-video', 'graphic-design', 'video-editing']
   }
 ];
 

@@ -22,7 +22,7 @@ ${pageHero({
   r, crumbs: [['', 'Client Websites']], label: 'Client Websites',
   title: 'Websites we’ve launched.',
   lead: 'Design-led, fast and friendly websites for brands across industries. Filter by sector, then visit each live site.',
-  actions: btn({ href: `${r}contact.html?interest=web-platforms`, text: 'Plan your website' })
+  actions: btn({ href: `${r}contact.html?interest=web-ui-ux-design`, text: 'Plan your website' })
 })}
 
 <section class="section section--flush-top">
@@ -47,7 +47,7 @@ ${pageHero({
   </div>
 </section>
 
-${ctaBand(r, { interest: 'web-platforms', title: 'Your website could be the next launch.' })}
+${ctaBand(r, { interest: 'web-ui-ux-design', title: 'Your website could be the next launch.' })}
 `
 };
 
