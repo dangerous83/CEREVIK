@@ -1,0 +1,212 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  CEREVIK — SEO: titles, descriptions, keywords and schema.org structured data
+//  Everything here is rendered into each page's <head> by layout.mjs.
+// ─────────────────────────────────────────────────────────────────────────────
+import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
+
+const BRAND_KEYWORDS = ['CEREVIK', 'AI advertising specialist media', 'AI advertising agency', 'creative studio', 'intelligent brand experiences'];
+
+// Page-specific SEO. `title` is the search-result title (the site name is added for you).
+const SERVICE_SEO = {
+  'brand-identity': { title: 'Brand Identity & Logo Design Services', description: 'Brand identity design: logo, colour, typography and brand guidelines that make your business recognisable. Branding and rebranding by CEREVIK.', keywords: ['brand identity design', 'logo design', 'branding agency', 'brand guidelines', 'rebranding', 'visual identity', 'brand strategy', 'brand naming'] },
+  'web-ui-ux-design': { title: 'Web UI/UX Design & Website Design', description: 'Web UI/UX design for websites, web apps and mobile apps. Clear wireframes, modern interfaces and prototypes built around your customers.', keywords: ['web UI UX design', 'website design', 'UX design agency', 'mobile app design', 'web design services', 'responsive website design', 'wireframes and prototypes', 'design system'] },
+  'graphic-design': { title: 'Graphic Design for Print & Digital Marketing', description: 'Graphic design for campaigns, print, packaging, presentations and digital marketing. Clear, distinctive artwork delivered ready to publish.', keywords: ['graphic design services', 'print design', 'packaging design', 'marketing design', 'campaign key visuals', 'brochure design', 'social media graphics', 'presentation design'] },
+  'white-label': { title: 'White Label Websites You Can Rebrand', description: 'Ready-made white label websites rebranded with your logo, colours and content. Launch quickly or resell to your own clients.', keywords: ['white label websites', 'white label web design', 'rebrandable website templates', 'website reseller', 'agency white label', 'ready-made website', 'website templates for agencies'] },
+  'motion-design': { title: 'Motion Design & Motion Graphics Studio', description: 'Motion design and motion graphics: logo animation, animated explainers, titles, social motion and effects that bring your brand to life.', keywords: ['motion design', 'motion graphics', 'logo animation', 'animated logo', 'kinetic typography', 'social media animation', 'video effects', 'animated titles'] },
+  '2d-animation': { title: '2D Animation & Explainer Video Production', description: '2D animation for explainer videos, education and storytelling. Script, character design, voice-over and animation from one creative team.', keywords: ['2D animation', 'explainer video', 'animated explainer video', 'educational animation', 'character animation', 'whiteboard animation', 'animation studio', 'animated video production'] },
+  '3d-animation': { title: '3D Animation, Architectural & Product Visualisation', description: '3D animation, architectural visualisation and product animation. Realistic renders and walkthroughs that show your idea before it exists.', keywords: ['3D animation', 'architectural visualization', 'product animation', '3D rendering', '3D walkthrough', '3D product visualization', 'CGI', '3D logo animation'] },
+  'ai-video': { title: 'AI Video Production & AI Video Generation', description: 'AI video production: brand and product videos, image-to-video, AI scenes and voice-over, directed and finished by humans. Faster video for your brand.', keywords: ['AI video production', 'AI video generation', 'AI video agency', 'generative AI video', 'image to video', 'AI commercials', 'AI brand video', 'AI advertising videos'] },
+  'social-media': { title: 'Social Media Content & Strategy Services', description: 'Social media content and strategy: a clear plan, on-brand posts, stories and short videos for Instagram, TikTok, LinkedIn and more.', keywords: ['social media management', 'social media content', 'social media strategy', 'content creation', 'Instagram content', 'TikTok content', 'short-form video', 'content calendar'] },
+  'videography': { title: 'Cinematic Videography & Corporate Video Production', description: 'Videography and video production for brands, events and products: corporate films, commercials, interviews and event coverage, filmed and edited.', keywords: ['videography', 'corporate video production', 'brand film', 'commercial video production', 'event videography', 'product video', 'video production company', 'testimonial video'] },
+  'photography': { title: 'Professional Photography: Product, Brand & Portrait', description: 'Professional photography for products, brands, portraits, food and interiors. Styled, lit and retouched so every image is ready to publish.', keywords: ['professional photography', 'product photography', 'brand photography', 'corporate portraits', 'food photography', 'interior photography', 'photo shoot', 'photo retouching'] },
+  'video-editing': { title: 'Video Editing & Post-Production Services', description: 'Video editing and post-production: story edit, colour grading, sound, captions and social cut-downs for YouTube, Reels and corporate video.', keywords: ['video editing services', 'post production', 'colour grading', 'YouTube video editing', 'reels editing', 'corporate video editing', 'subtitles and captions', 'video editor'] },
+  'weekend-tutorials': { title: 'Weekend Creative Workshops & Online Tutorials', description: 'Live weekend creative workshops: learn design, video editing and AI creative tools in friendly, hands-on online sessions for beginners and teams.', keywords: ['creative workshops', 'online design course', 'video editing course', 'AI tools workshop', 'weekend tutorials', 'learn graphic design', 'live online classes', 'creative training for teams'] }
+};
+
+const PAGE_SEO = {
+  'index.html': {
+    title: 'CEREVIK | AI Advertising Studio for Video, Branding & Web Design',
+    description: 'CEREVIK is an AI advertising specialist media studio: AI video, brand identity, web UI/UX design, graphic design, animation, photography and digital platforms.',
+    keywords: ['AI advertising agency', 'AI video production', 'brand identity design', 'web design', 'graphic design', 'animation studio', 'digital platforms', 'video production', 'creative agency']
+  },
+  'services.html': {
+    title: 'Services: Design, Video & Animation, Media Production',
+    description: 'Thirteen creative services in one studio: brand identity, web design, graphics, animation, AI video, social media, videography, photography and more.',
+    keywords: ['creative services', 'design services', 'video and animation services', 'media production', 'AI video', 'branding', 'web UI UX design', 'photography', 'videography']
+  },
+  'platforms.html': {
+    title: 'Digital Platforms: SaaS, AI Tools & Web Apps We Built',
+    description: 'Nine live digital platforms built end to end: design systems, AI tools, project management, agriculture, crypto, business suites and marketing platforms.',
+    keywords: ['digital platform development', 'SaaS platform development', 'web app development', 'AI platform', 'custom web platforms', 'full-stack development', 'software development', 'UIForge', 'Alvin~AI', 'BuildFlow', 'Pixela', 'ForgeSuite']
+  },
+  'client-websites.html': {
+    title: 'Client Websites: Live Projects Designed & Built',
+    description: 'Fourteen live client websites designed and built by CEREVIK for consulting, logistics, technology, real estate, wellness and creative businesses.',
+    keywords: ['client websites', 'website portfolio', 'web design portfolio', 'business websites', 'corporate website design', 'real estate website', 'logistics website', 'cybersecurity website']
+  },
+  'work.html': {
+    title: 'Work: Selected Brand, Video & Design Projects',
+    description: 'Selected CEREVIK work: AI films, brand identities, graphic design, campaigns and websites. See how ideas become recognisable brand experiences.',
+    keywords: ['creative portfolio', 'AI film portfolio', 'branding portfolio', 'campaign case studies', 'design portfolio', 'video portfolio']
+  },
+  'about.html': {
+    title: 'About CEREVIK: Intelligence Expressed Through Creativity',
+    description: 'About CEREVIK, an AI advertising specialist media studio. Our name, our symbol, our approach and the people who direct the intelligence.',
+    keywords: ['about CEREVIK', 'AI creative studio', 'AI advertising specialist media', 'brand story', 'creative team', 'creative careers']
+  },
+  'contact.html': {
+    title: 'Contact CEREVIK: Start Your Project',
+    description: 'Start a project with CEREVIK. Share your brief for AI video, branding, web design, animation or photography and a strategist replies within one business day.',
+    keywords: ['contact CEREVIK', 'start a project', 'request a quote', 'creative project brief', 'hire a creative studio', 'AI video quote']
+  },
+  'privacy.html': { title: 'Privacy Notice', description: 'How CEREVIK handles the information you share through this website. Plain language, no surprises.', keywords: ['privacy notice'] },
+  '404.html': { title: 'Page not found', description: 'This page could not be found. Return to the CEREVIK home page.', keywords: [] }
+};
+
+const PLATFORM_SEO = {
+  studio: ['client workspace app', 'creative project review', 'mobile client portal', 'creative approvals'],
+  'creative-lab': ['AI creative lab', 'generative AI production', 'prompt systems', 'AI image and video generation'],
+  'brand-hub': ['brand asset management', 'brand portal', 'brand guidelines hub', 'digital asset management'],
+  insights: ['campaign analytics', 'creative performance dashboard', 'marketing intelligence', 'creative analytics']
+};
+
+export function seoFor(page) {
+  const slug = page.path.replace(/^(services|platforms)\//, '').replace(/\.html$/, '');
+  let m = PAGE_SEO[page.path];
+  if (!m && page.path.startsWith('services/')) {
+    const s = SERVICES.find(x => x.slug === slug);
+    const g = SERVICE_GROUPS.find(x => x.id === s.group);
+    m = { ...SERVICE_SEO[slug], keywords: [...(SERVICE_SEO[slug].keywords), g.title.toLowerCase() + ' services'] };
+  }
+  if (!m && page.path.startsWith('platforms/')) {
+    const p = PLATFORMS.find(x => x.slug === slug);
+    m = {
+      title: `${p.title} | Digital Platform`,
+      description: `${p.title} (${p.kicker.toLowerCase()}): ${p.intro}`.slice(0, 158),
+      keywords: [p.title, ...(PLATFORM_SEO[slug] || []), 'digital platform', 'creative platform']
+    };
+  }
+  m = m || { title: page.title, description: page.description, keywords: [] };
+  const kw = [...new Set([...m.keywords, ...BRAND_KEYWORDS])].join(', ');
+  const title = page.path === 'index.html' ? m.title : `${m.title} | ${SITE.name}`;
+  return { title, description: m.description, keywords: kw, noindex: page.path === '404.html' };
+}
+
+// ── Structured data ─────────────────────────────────────────────────────────
+const U = p => `${SITE.url}/${p === 'index.html' ? '' : p}`;
+const ORG = `${SITE.url}/#organization`;
+const WEB = `${SITE.url}/#website`;
+const strip = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+function organization() {
+  return {
+    '@type': ['Organization', 'ProfessionalService'],
+    '@id': ORG,
+    name: SITE.name,
+    alternateName: `${SITE.name} ${SITE.descriptor}`,
+    slogan: SITE.tagline,
+    description: 'CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.',
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`, width: 1033, height: 274 },
+    image: `${SITE.url}/assets/img/og-cover.jpg`,
+    email: SITE.email,
+    areaServed: 'Worldwide',
+    knowsAbout: ['AI advertising', 'AI video production', 'Brand identity design', 'Web UI/UX design', 'Graphic design', 'Motion design', '2D animation', '3D animation', 'Videography', 'Photography', 'Video editing', 'Social media marketing', 'Digital platform development'],
+    contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: SITE.email, availableLanguage: ['English'], areaServed: 'Worldwide' }],
+    sameAs: Object.values(SITE.social).filter(u => u && u !== '#'),
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'CEREVIK services',
+      itemListElement: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@id': `${U(`services/${s.slug}.html`)}#service` } }))
+    }
+  };
+}
+
+function website() {
+  return { '@type': 'WebSite', '@id': WEB, url: SITE.url, name: SITE.name, description: SITE.descriptor, inLanguage: 'en', publisher: { '@id': ORG } };
+}
+
+function service(s) {
+  const g = SERVICE_GROUPS.find(x => x.id === s.group);
+  const seo = SERVICE_SEO[s.slug];
+  return {
+    '@type': 'Service',
+    '@id': `${U(`services/${s.slug}.html`)}#service`,
+    name: s.title,
+    serviceType: s.title,
+    category: g.title,
+    description: seo.description,
+    url: U(`services/${s.slug}.html`),
+    provider: { '@id': ORG },
+    areaServed: 'Worldwide',
+    audience: { '@type': 'BusinessAudience', audienceType: 'Businesses and brands' },
+    keywords: seo.keywords.join(', '),
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `${s.title} deliverables`,
+      itemListElement: s.deliverables.map(([t, d]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: t, description: d } }))
+    }
+  };
+}
+
+function faq(items) {
+  return { '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: strip(q), acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) };
+}
+
+function itemList(name, items) {
+  return { '@type': 'ItemList', name, numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, item: it })) };
+}
+
+function crumbs(page) {
+  const short = strip((page.crumb || page.title).split(/\s[|—:]\s/)[0]);
+  const trail = [['Home', U('index.html')]];
+  if (page.path.startsWith('services/')) trail.push(['Services', U('services.html')]);
+  if (page.path.startsWith('platforms/')) trail.push(['Digital Platform', U('platforms.html')]);
+  if (page.path !== 'index.html') trail.push([short, U(page.path)]);
+  return { '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
+}
+
+const PAGE_TYPE = { 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
+
+export function schemaFor(page, seo) {
+  const url = U(page.path);
+  const slug = page.path.replace(/^(services|platforms)\//, '').replace(/\.html$/, '');
+  const webpage = {
+    '@type': PAGE_TYPE[page.path] || 'WebPage',
+    '@id': `${url}#webpage`,
+    url, name: seo.title, description: seo.description, inLanguage: 'en',
+    isPartOf: { '@id': WEB }, about: { '@id': ORG },
+    primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE.url}/assets/img/og-cover.jpg` },
+    breadcrumb: { '@id': `${url}#breadcrumb` }
+  };
+  const bc = { ...crumbs(page), '@id': `${url}#breadcrumb` };
+  const graph = [organization(), website(), webpage, bc];
+
+  if (page.path === 'index.html' && page.faqs) graph.push(faq(page.faqs));
+  if (page.path === 'services.html') graph.push(itemList('CEREVIK services', SERVICES.map(s => ({ '@type': 'Service', name: s.title, url: U(`services/${s.slug}.html`), description: s.menu }))));
+  if (page.path.startsWith('services/')) {
+    const s = SERVICES.find(x => x.slug === slug);
+    graph.push(service(s), faq(s.faqs));
+    webpage.mainEntity = { '@id': `${url}#service` };
+  }
+  if (page.path === 'platforms.html') {
+    graph.push(itemList('Digital platforms built by CEREVIK', LIVE_PLATFORMS.map(p => ({
+      '@type': 'SoftwareApplication', name: p.name, url: p.url, description: `${p.tagline}. ${p.description}`,
+      applicationCategory: 'BusinessApplication', operatingSystem: 'Web', featureList: p.features.join(', '),
+      author: { '@id': ORG }
+    }))));
+  }
+  if (page.path.startsWith('platforms/')) {
+    const p = PLATFORMS.find(x => x.slug === slug);
+    graph.push({
+      '@type': 'SoftwareApplication', '@id': `${url}#app`, name: p.title, url, description: p.intro,
+      applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, Android',
+      featureList: p.features.map(f => f[0]).join(', '), author: { '@id': ORG }, publisher: { '@id': ORG }
+    });
+    webpage.mainEntity = { '@id': `${url}#app` };
+  }
+  if (page.path === 'client-websites.html') {
+    graph.push(itemList('Client websites designed and built by CEREVIK', CLIENT_SITES.map(c => ({ '@type': 'WebSite', name: c.name, url: c.url, description: c.tags[0] }))));
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}

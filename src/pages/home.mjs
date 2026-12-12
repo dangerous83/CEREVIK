@@ -38,6 +38,7 @@ const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}wo
 
 export default {
   path: 'index.html',
+  faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
   nav: 'home',

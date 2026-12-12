@@ -1,3 +1,4 @@
+import { seoFor, schemaFor } from './seo.mjs';
 import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
@@ -28,37 +29,36 @@ const logo = (r, cls = '') => `<a class="logo${cls ? ' ' + cls : ''}" href="${r}
 // ── <head> ───────────────────────────────────────────────────────────────────
 function head(page, r) {
   const url = `${SITE.url}/${page.path === 'index.html' ? '' : page.path}`;
-  const title = page.path === 'index.html' ? `${SITE.name} — ${page.title}` : `${page.title} — ${SITE.name}`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE.name,
-    slogan: SITE.tagline,
-    description: 'AI advertising specialist media studio for design, AI video, animation, photography, websites and digital platforms.',
-    url: SITE.url,
-    logo: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`,
-    email: SITE.email,
-    sameAs: Object.values(SITE.social).filter(u => u && u !== '#')
-  };
+  const seo = seoFor(page);
+  const title = seo.title;
+  const jsonLd = schemaFor(page, seo);
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(page.description)}">
+<meta name="description" content="${esc(seo.description)}">
+<meta name="keywords" content="${esc(seo.keywords)}">
+<meta name="author" content="${SITE.name}">
+<meta name="robots" content="${seo.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}">
 <meta name="theme-color" content="#F5F7F4">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:description" content="${esc(seo.description)}">
+<meta property="og:locale" content="en_US">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE.url}/assets/img/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CEREVIK: intelligent brand experiences">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(seo.description)}">
+<meta name="twitter:image" content="${SITE.url}/assets/img/og-cover.jpg">
 <link rel="icon" href="${r}favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="${r}favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="${r}favicon-16x16.png">

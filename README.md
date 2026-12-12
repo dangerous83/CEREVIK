@@ -21,6 +21,8 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 | **Brand** | The palette from the brand guide (Pale Mint `#99EFD6`, Signature Mint `#51D9B8`, Deep Emerald `#05916F`, Evergreen Black `#010F0B`), Open Sans, the petal-outline graphic language, and favicons and app icons made from the symbol |
 | **Security** | A Content-Security-Policy, security headers (`_headers` / `.htaccess`), `security.txt`, no inline scripts, `rel="noopener noreferrer"` on external links, and no personal data in URLs |
 | **Accessibility & SEO** | Semantic HTML, a skip link, keyboard-friendly menus and form, `prefers-reduced-motion` support, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt` |
+| **SEO & structured data** | Keyword-focused titles, descriptions and meta keywords for every page (`src/seo.mjs`), plus schema.org JSON-LD: Organization, WebSite, WebPage, BreadcrumbList, Service, FAQPage, SoftwareApplication and ItemList. Edit the wording in `src/seo.mjs`, then rebuild |
+| **Responsive** | Tested from 320 px phones to 2560 px wide screens, with no sideways scrolling on any page |
 
 ---
 
@@ -37,6 +39,7 @@ This needs Node.js 18 or newer, and no `npm install`.
 | File | What it controls |
 |---|---|
 | `src/site.mjs` | **Start here.** Contact details, domain, social links, form endpoint, every service, platform, client website and work item |
+| `src/seo.mjs` | Page titles, descriptions, keywords and structured data (schema.org) |
 | `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
 | `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |
 | `assets/css/main.css` | All styles (theme tokens at the top) |
