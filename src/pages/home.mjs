@@ -270,7 +270,7 @@ ${marquee(['AI Video Production', 'AI Films & Commercials', 'Graphic Design', 'B
   </div>
   <div class="rail" data-rail="sites" data-cursor="Drag">
     <div class="rail__track">
-      ${CLIENT_SITES.slice(0, 6).map(s => browserCard(s, r)).join('\n      ')}
+      ${CLIENT_SITES.map(s => browserCard(s, r)).join('\n      ')}
     </div>
   </div>
   <div class="container center-actions">${btn({ href: `${r}client-websites.html`, text: 'View all client websites', variant: 'ghost', cls: 'btn--magnetic' })}</div>

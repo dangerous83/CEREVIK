@@ -1,4 +1,4 @@
-import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, CLIENT_CATEGORIES, CLIENT_SITES } from './site.mjs';
+import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, CLIENT_SITES } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
 const CSP = [
@@ -138,19 +138,10 @@ function clientsMega(r) {
   return `<div class="mega" id="mega-clients" data-mega role="region" aria-label="Client Websites">
   <div class="container mega__inner mega__inner--clients">
     <div class="mega__col">
-      <p class="mega__heading"><span>By industry</span></p>
-      <ul class="mega__list">
-        ${CLIENT_CATEGORIES.map(c => `<li><a href="${r}client-websites.html#${c.id}">${icon(c.icon)}<span>${esc(c.title)}</span><b>${CLIENT_SITES.filter(s => s.category === c.id).length}</b></a></li>`).join('\n        ')}
+      <p class="mega__heading"><span>All client websites</span><b class="mega__count">${CLIENT_SITES.length}</b></p>
+      <ul class="mega__clients" style="--rows:${Math.ceil(CLIENT_SITES.length / 3)}">
+        ${CLIENT_SITES.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="mega__title">${esc(s.name)}</span><span class="mega__desc">${esc(s.tags[0] || s.domain)}</span>${icon('arrowUpRight')}</a></li>`).join('\n        ')}
       </ul>
-    </div>
-    <div class="mega__col mega__col--wide">
-      <p class="mega__heading"><span>Recent launches</span></p>
-      <div class="mega__sites">
-        ${CLIENT_SITES.slice(0, 4).map(s => `<a class="mega__site" href="${s.url}" target="_blank" rel="noopener noreferrer">
-          <span class="browser-mini" aria-hidden="true"><span class="browser-mini__bar"><i></i><i></i><i></i></span><span class="browser-mini__body"></span></span>
-          <span class="mega__site-meta"><span class="mega__title">${esc(s.name)}</span><span class="mega__desc">${esc(s.domain)} ${icon('arrowUpRight')}</span></span>
-        </a>`).join('\n        ')}
-      </div>
     </div>
     <aside class="mega__feature">
       <div class="mega__cta">
@@ -235,7 +226,7 @@ function drawer(page, r) {
     <nav class="drawer__nav" aria-label="Mobile">
       ${acc('s', 'Services', SERVICES.map(s => ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}services.html`, 'All services →'))}
       ${acc('p', 'Digital Platform', PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
-      ${acc('c', 'Client Websites', CLIENT_CATEGORIES.map(c => ln(`${r}client-websites.html#${c.id}`, c.title)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
+      ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
       ${acc('a', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}about.html#careers`, 'Careers'))}
       <a class="drawer__link" href="${r}contact.html">Contact</a>

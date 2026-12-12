@@ -343,7 +343,7 @@ main:focus { outline: none; }
 @keyframes megaIn { from { opacity: 0; transform: translateY(10px); } }
 .mega__inner--services { grid-template-columns: repeat(3, minmax(0, 1fr)) 300px; }
 .mega__inner--platforms { grid-template-columns: minmax(0, 1fr) 300px; }
-.mega__inner--clients { grid-template-columns: 260px minmax(0, 1fr) 280px; }
+.mega__inner--clients { grid-template-columns: minmax(0, 1fr) 280px; }
 .mega__group + .mega__group { margin-top: 22px; }
 .mega__heading { margin-bottom: 10px; padding-left: 12px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-ink); }
 .mega__link { display: grid; grid-template-columns: 42px 1fr 18px; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 18px; transition: background-color .3s; }
@@ -447,6 +447,15 @@ main:focus { outline: none; }
 .social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--ink-2); transition: color .3s, border-color .3s, background-color .3s, transform .45s var(--spring); }
 .social a:hover { color: var(--evergreen); border-color: var(--mint); background: var(--mint); transform: translateY(-3px); }
 .social .ico { width: 17px; height: 17px; }
+
+/* client websites dropdown: every client as a plain title link */
+.mega__count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); font-size: 11px; letter-spacing: 0; }
+.mega__clients { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), auto); grid-auto-flow: column; gap: 2px 14px; }
+.mega__clients a { position: relative; display: grid; gap: 1px; padding: 10px 36px 10px 12px; border-radius: 14px; transition: background-color .3s, transform .4s var(--spring); }
+.mega__clients a:hover { background: var(--surface); transform: translateX(3px); }
+.mega__clients a:hover .mega__title { color: var(--accent-ink); }
+.mega__clients .ico { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; translate: 0 -50%; color: var(--accent); opacity: 0; transition: opacity .3s, transform .4s var(--spring); transform: translate(-4px, 4px); }
+.mega__clients a:hover .ico { opacity: 1; transform: none; }
 
 /* ---------- 7. Home hero ------------------------------------------------ */
 .hero { position: relative; display: flex; align-items: center; min-height: 100svh; padding: calc(var(--nav-h) + 40px) 0 120px; overflow: hidden; isolation: isolate; }
