@@ -4,24 +4,24 @@ import { pageHero, ctaBand, browserCard } from '../components.mjs';
 
 const INCLUDED = [
   ['Performance', 'Lightweight, optimised builds that load fast on every network.', 'bolt'],
-  ['Security', 'Security headers, hardened forms, HTTPS and dependency hygiene.', 'shield'],
+  ['Peace of mind', 'HTTPS, spam-protected forms and careful updates, built in from day one.', 'check'],
   ['Accessibility', 'Semantic, keyboard-friendly interfaces built to WCAG guidance.', 'eye'],
   ['SEO foundations', 'Clean structure, metadata, sitemaps and structured data.', 'target'],
   ['Content management', 'Edit your own content with the right CMS for your team.', 'layers'],
-  ['Care & monitoring', 'Uptime monitoring, backups and continuous improvement.', 'clock']
+  ['Ongoing care', 'Backups, gentle improvements and a team that answers when you call.', 'message']
 ];
 
 export const clientWebsites = {
   path: 'client-websites.html',
-  title: 'Client Websites — Launched Projects',
-  description: 'Client websites designed and built by CEREVIK — corporate, e-commerce, hospitality, real estate, healthcare and technology.',
+  title: 'Client Websites | Launched Projects',
+  description: 'Client websites designed and built by CEREVIK for corporate, e-commerce, hospitality, real estate, healthcare and technology.',
   nav: 'clients',
   bodyClass: 'page-clients',
   body: r => `
 ${pageHero({
   r, crumbs: [['', 'Client Websites']], label: 'Client Websites',
-  title: 'Websites we’ve<br><span class="text-grad">launched.</span>',
-  lead: 'Design-led, fast and secure websites for brands across industries. Filter by sector, then visit each live site.',
+  title: 'Websites we’ve launched.',
+  lead: 'Design-led, fast and friendly websites for brands across industries. Filter by sector, then visit each live site.',
   actions: btn({ href: `${r}contact.html?interest=web-platforms`, text: 'Plan your website' })
 })}
 
@@ -40,27 +40,27 @@ ${pageHero({
 
 <section class="section is-dark">
   <div class="container">
-    ${sectionHead({ label: 'Standard on every build', title: 'Beautiful outside.<br><span class="text-grad">Hardened inside.</span>', lead: 'Every website we launch ships with the same engineering standards.' })}
+    ${sectionHead({ label: 'Standard on every build', title: 'Beautiful outside. Solid inside.', lead: 'Every website we launch comes with the same thoughtful foundations.' })}
     <div class="feat-grid" data-stagger>
-      ${INCLUDED.map(([t, d, i]) => `<article class="feat spotlight" data-reveal><span class="feat__ico">${icon(i)}</span><h3 class="h3">${t}</h3><p>${d}</p></article>`).join('\n      ')}
+      ${INCLUDED.map(([t, d, i]) => `<article class="feat" data-reveal data-tilt><span class="feat__ico">${icon(i)}</span><h3 class="h3">${t}</h3><p>${d}</p></article>`).join('\n      ')}
     </div>
   </div>
 </section>
 
-${ctaBand(r, { interest: 'web-platforms', title: 'Your website could be the <span class="text-grad">next launch.</span>' })}
+${ctaBand(r, { interest: 'web-platforms', title: 'Your website could be the next launch.' })}
 `
 };
 
 export const work = {
   path: 'work.html',
-  title: 'Work — AI Films, Identities, Campaigns & Web',
+  title: 'Work | AI Films, Identities, Campaigns & Web',
   description: 'Selected work by CEREVIK: AI films and commercials, brand identities, graphic design, campaigns and websites.',
   nav: 'work',
   bodyClass: 'page-work',
   body: r => `
 ${pageHero({
   r, crumbs: [['', 'Work']], label: 'Selected work',
-  title: 'Work that earns<br><span class="text-grad">attention.</span>',
+  title: 'Work that earns attention.',
   lead: 'AI films, identities, campaigns and digital builds. Every project starts with an idea and ends with a finish we are proud of.'
 })}
 
@@ -72,9 +72,9 @@ ${pageHero({
     </div>
     <p class="filters__status" role="status" aria-live="polite" data-filter-status></p>
     <div class="work-grid" data-filter-items="work">
-      ${WORK.map((w, i) => `<article class="work-card${w.size ? ' work-card--' + w.size : ''}" data-cat="${w.cat}" data-reveal>
-        ${ph({ label: `Project ${String(i + 1).padStart(2, '0')} — ${w.type}`, ratio: w.size === 'tall' ? '3x4' : w.size === 'wide' ? '16x9' : '4x3', kind: w.cat === 'film' ? 'video' : 'image', size: w.size === 'tall' ? '1200 × 1600' : w.size === 'wide' ? '1920 × 1080' : '1600 × 1200' })}
-        <div class="work-card__overlay"><span class="work-card__cat">${esc(w.type)}</span><h2 class="work-card__title">${esc(w.title)}</h2><span class="work-card__client">${esc(w.client)}</span></div>
+      ${WORK.map((w, i) => `<article class="work-card${w.size ? ' work-card--' + w.size : ''}" data-cat="${w.cat}" data-reveal data-cursor="View">
+        ${ph({ label: `Project ${String(i + 1).padStart(2, '0')}: ${w.type}`, ratio: w.size === 'tall' ? '3x4' : w.size === 'wide' ? '16x9' : '4x3', kind: w.cat === 'film' ? 'video' : 'image', size: w.size === 'tall' ? '1200 × 1600' : w.size === 'wide' ? '1920 × 1080' : '1600 × 1200' })}
+        <div class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><h2 class="work-card__title">${esc(w.title)}</h2><span class="work-card__client">${esc(w.client)}</span></div>
       </article>`).join('\n      ')}
     </div>
   </div>

@@ -184,21 +184,23 @@
         if (s === 0 && Math.random() < .5) bell(c[c.length - 1] + 24, t + spb * 2, .02);
       }
     },
-    pulse: {
-      name: 'Neon Pulse', bpm: 112,
-      chords: [[52, 55, 59, 62], [48, 52, 55, 59], [43, 50, 55, 59], [50, 54, 57, 62]],
+    uplift: {
+      name: 'Uplift', bpm: 104,
+      chords: [[48, 52, 55, 59], [53, 57, 60, 64], [45, 48, 52, 55], [50, 55, 59, 62]],
       step(s, t, bar, spb) {
         const c = this.chords[bar % 4];
-        if (s === 0) pad(c, t, spb * 16, { cutoff: 700, gain: .022, attack: .8, release: 1.5 });
+        if (s === 0) pad(c, t, spb * 16, { cutoff: 1400, gain: .02, attack: 1.2, release: 2, type: 'triangle' });
         const notes = [c[0], c[1], c[2], c[3], c[0] + 12, c[1] + 12, c[2] + 12, c[3] + 12];
-        const cut = 900 + (Math.sin((bar * 16 + s) / 128 * Math.PI * 2) * .5 + .5) * 2600;
-        pluck(notes[(s * 3) % 8] + 12, t, { type: 'sawtooth', gain: .028, decay: .2, cutoff: cut, delay: .45, wet: .25 });
-        if (s % 4 === 0) kick(t, { gain: .26, from: 130, to: 45, decay: .32 });
-        if (s % 4 === 2) hat(t, .02, .04);
-        if (s % 2 === 0) bass(c[0] - 12, t, spb * 1.6, { type: 'sawtooth', gain: .05, cutoff: 360 });
+        const cut = 1600 + (Math.sin((bar * 16 + s) / 128 * Math.PI * 2) * .5 + .5) * 2400;
+        if (s % 2 === 0) pluck(notes[(s * 3) % 8] + 12, t, { type: 'triangle', gain: .045, decay: .32, cutoff: cut, delay: .4, wet: .35 });
+        if (s % 8 === 0) kick(t, { gain: .16, from: 110, to: 48, decay: .35 });
+        if (s % 4 === 2) hat(t, .012, .03);
+        if (s % 4 === 0) bass(c[0] - 12, t, spb * 3, { type: 'triangle', gain: .05, cutoff: 500 });
       }
     }
   };
+
+  if (!MOODS[state.mood]) state.mood = 'calm';
 
   /* ---------- Sequencer ------------------------------------------------ */
   function schedule() {
@@ -266,7 +268,7 @@
     moodBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.moodSet === state.mood)));
     quick.forEach(q => {
       q.setAttribute('aria-pressed', String(playing));
-      const l = q.querySelector('[data-mood-quick-label]'); if (l) l.textContent = playing ? `AI ambience · ${m.name}` : 'Enable AI ambience';
+      const l = q.querySelector('[data-mood-quick-label]'); if (l) l.textContent = playing ? `Now playing · ${m.name}` : 'Play the mood';
       const eq = q.querySelector('.mood__eq'); if (eq) eq.classList.toggle('is-playing', playing);
     });
     volEl.value = state.vol;
