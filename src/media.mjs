@@ -29,3 +29,6 @@ export const serviceArt = slug => ({
 export const sectorArt = category => ({ corporate: 'studio', logistics: 'logistics', tech: 'technology', realestate: 'architecture', healthcare: 'wellness', creative: 'agriculture' }[category] || 'web');
 export const workArt = type => ({ 'Identity system': 'brand', 'Integrated campaign': 'social', 'Key visual': 'sculpture', Website: 'web', Packaging: 'packaging', 'Social campaign': 'social', 'Naming & identity': 'brand', Platform: 'technology', Editorial: 'illustration' }[type] || 'sculpture');
 export const processArt = title => ({ Brief: 'strategy', 'Script & prompts': 'strategy', Storyboard: 'storyboard', Create: 'sculpture', 'Human refinement': 'editing', Delivery: 'web' }[title] || 'studio');
+
+// More specific subjects where a broad sector does not describe the business.
+export const clientArt = site => ({ SecureVisa: 'web', 'Malath Investment': 'architecture', 'Tina Port': 'brand', Koll: 'brand', FPH: 'wellness', 'Alvin Workspace': 'web' }[site.name] || sectorArt(site.category));
