@@ -1,4 +1,4 @@
-import { PLATFORMS, SITE } from '../site.mjs';
+import { PLATFORMS, LIVE_PLATFORMS, SITE } from '../site.mjs';
 import { icon, esc, sectionHead, btn, label, plain } from '../helpers.mjs';
 import { pageHero, ctaBand, platformMock } from '../components.mjs';
 
@@ -12,19 +12,39 @@ const CARE = [
 export const platformsOverview = {
   path: 'platforms.html',
   title: 'Digital Platform — Studio, Creative Lab, Brand Hub & Intelligence',
-  description: 'CEREVIK Digital Platform: a client workspace app, an AI Creative Lab, a Brand Hub asset portal and Campaign Intelligence analytics.',
+  description: 'CEREVIK Digital Platform: nine live platforms built end to end, plus a client workspace app, an AI Creative Lab, a Brand Hub asset portal and Campaign Intelligence analytics.',
   nav: 'platforms',
   bodyClass: 'page-platforms',
   body: r => `
 ${pageHero({
   r, crumbs: [['', 'Digital Platform']], label: 'Digital Platform',
-  title: 'Platforms that keep work moving.',
-  lead: 'Four connected tools that make creative collaboration faster and clearer, from the first review to the final asset.',
+  title: 'Platforms built end to end.',
+  lead: 'Nine live platforms, from concept to launch, plus the CEREVIK tools that keep creative work moving.',
   actions: `${btn({ href: `${r}contact.html?interest=platform`, text: 'Request a demo' })}${btn({ href: SITE.clientLogin, text: 'Client login', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 
 <section class="section section--flush-top">
   <div class="container">
+    ${sectionHead({ index: '01', label: 'Live platforms', title: 'Built, launched and running.', lead: 'Each platform below is live. Open any of them to see it working.' })}
+    <div class="live-grid" data-stagger>
+      ${LIVE_PLATFORMS.map(p => `<article class="live-card" data-reveal data-tilt>
+        <a class="live-card__link" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(p.name)} (opens in a new tab)" data-cursor="Visit">
+          <div class="live-card__top"><span class="live-card__ico">${icon(p.icon)}</span><span class="badge">Live</span></div>
+          <h3 class="live-card__title">${esc(p.name)}</h3>
+          <p class="live-card__tag">${esc(p.tagline)}</p>
+          <p class="live-card__desc">${esc(p.description)}</p>
+          <p class="site-card__tags">${p.features.map(f => `<span>${esc(f)}</span>`).join('')}</p>
+          <p class="live-card__impact">${esc(p.impact)}</p>
+          <span class="live-card__visit">${esc(p.domain)}${icon('arrowUpRight')}</span>
+        </a>
+      </article>`).join('\n      ')}
+    </div>
+  </div>
+</section>
+
+<section class="section section--flush-top">
+  <div class="container">
+    ${sectionHead({ index: '02', label: 'CEREVIK platform suite', title: 'Tools that keep work moving.' })}
     ${PLATFORMS.map((p, i) => `<article class="plat-row${i % 2 ? ' plat-row--rev' : ''}" id="${p.slug}">
       <div class="plat-row__media" data-reveal="zoom">${platformMock(p.mock, r)}</div>
       <div class="plat-row__text">

@@ -1,4 +1,4 @@
-import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, CLIENT_SITES } from './site.mjs';
+import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
 const CSP = [
@@ -111,14 +111,15 @@ function servicesMega(r) {
 function platformsMega(r) {
   return `<div class="mega" id="mega-platforms" data-mega role="region" aria-label="Digital Platform">
   <div class="container mega__inner mega__inner--platforms">
-    <div class="mega__platforms">
-      ${PLATFORMS.map(p => `<a class="mega__platform" href="${r}platforms/${p.slug}.html">
-        <span class="mega__ico mega__ico--lg">${icon(p.icon)}</span>
-        <span class="mega__platform-kicker">${esc(p.kicker)}</span>
-        <span class="mega__title">${esc(p.title)}</span>
-        <span class="mega__desc">${esc(p.menu)}</span>
-        <span class="badge">${esc(p.status)}</span>
-      </a>`).join('\n      ')}
+    <div class="mega__col">
+      <p class="mega__heading"><span>Platforms we've built</span><b class="mega__count">${LIVE_PLATFORMS.length}</b></p>
+      <ul class="mega__clients" style="--rows:${Math.ceil(LIVE_PLATFORMS.length / 3)}">
+        ${LIVE_PLATFORMS.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer"><span class="mega__title">${esc(p.name)}</span><span class="mega__desc">${esc(p.tagline)}</span>${icon('arrowUpRight')}</a></li>`).join('\n        ')}
+      </ul>
+      <p class="mega__heading mega__heading--sub"><span>CEREVIK platform suite</span></p>
+      <ul class="mega__inline">
+        ${PLATFORMS.map(p => `<li><a href="${r}platforms/${p.slug}.html">${esc(p.title)}</a></li>`).join('\n        ')}
+      </ul>
     </div>
     <aside class="mega__feature">
       <a class="mega__card mega__card--device" href="${r}platforms/studio.html">
@@ -225,7 +226,7 @@ function drawer(page, r) {
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
       ${acc('s', 'Services', SERVICES.map(s => ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}services.html`, 'All services →'))}
-      ${acc('p', 'Digital Platform', PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
+      ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
       ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
       ${acc('a', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}about.html#careers`, 'Careers'))}
@@ -267,7 +268,7 @@ function footer(r) {
       ${socialLinks('social')}
     </div>
     ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]))}
-    ${col('Digital Platform', [...PLATFORMS.map(p => [`${r}platforms/${p.slug}.html`, p.title]), [SITE.clientLogin, 'Client login']])}
+    ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']])}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>
