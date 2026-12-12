@@ -1,4 +1,4 @@
-import { imagePath, sectorArt } from './media.mjs';
+import { imagePath, clientArt } from './media.mjs';
 import { icon, esc, ph, btn, label } from './helpers.mjs';
 import { SITE } from './site.mjs';
 
@@ -118,7 +118,7 @@ export function browserCard(site, r, { headingTag = 'h3' } = {}) {
   <a class="site-card__link" href="${site.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(site.name)} (opens in a new tab)" data-cursor="Visit">
     <div class="browser">
       <div class="browser__bar"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">${esc(site.domain)}</span></div>
-      ${ph({ r, artwork: sectorArt(site.category), caption: 'Industry visual · View live website ↗', label: `${site.name} — industry visual`, ratio: '16x10', size: '1600 × 1000' })}
+      ${ph({ r, artwork: clientArt(site), caption: 'Industry visual · View live website ↗', label: `${site.name} — industry visual`, ratio: '16x10', size: '1600 × 1000' })}
     </div>
     <div class="site-card__meta">
       <div><${headingTag} class="site-card__title">${esc(site.name)}</${headingTag}><p class="site-card__tags">${site.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p></div>
