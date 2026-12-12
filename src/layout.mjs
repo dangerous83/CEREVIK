@@ -17,7 +17,8 @@ const CSP = [
 ].join('; ');
 
 const socialLinks = (cls = 'social') => `<ul class="${cls}">
-  ${[['instagram', 'Instagram'], ['linkedin', 'LinkedIn'], ['youtube', 'YouTube'], ['behance', 'Behance'], ['tiktok', 'TikTok'], ['x', 'X']]
+  ${[['instagram', 'Instagram'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'], ['youtube', 'YouTube'], ['behance', 'Behance'], ['tiktok', 'TikTok'], ['x', 'X']]
+    .filter(([k]) => SITE.social[k] && SITE.social[k] !== '#')
     .map(([k, l]) => `<li><a href="${SITE.social[k]}" aria-label="CEREVIK on ${l}" rel="noopener noreferrer" target="_blank">${icon(k)}</a></li>`).join('\n  ')}
 </ul>`;
 
@@ -176,7 +177,7 @@ function header(page, r) {
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
-<header class="site-header" data-header>
+<header class="site-header${page.path === 'index.html' ? '' : ' is-dark'}" data-header>
   <nav class="nav" aria-label="Primary">
     <div class="container nav__inner">
       ${logo(r, 'nav__logo')}

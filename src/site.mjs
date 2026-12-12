@@ -19,7 +19,8 @@ export const SITE = {
   formEndpoint: '',                      // ← REPLACE
   clientLogin: '#',                      // ← REPLACE with your client portal URL
   social: {                              // ← REPLACE each '#'
-    instagram: '#',
+    instagram: 'https://www.instagram.com/cerevik.art/',
+    facebook: 'https://www.facebook.com/profile.php?id=61597720340205',
     linkedin: '#',
     youtube: '#',
     behance: '#',
@@ -585,15 +586,15 @@ export const WORK_CATEGORIES = [
 
 export const WORK = [
   { title: 'Project title', client: 'Client name', cat: 'film', type: 'AI commercial', size: 'wide' },
-  { title: 'Project title', client: 'Client name', cat: 'brand', type: 'Identity system', size: 'tall' },
-  { title: 'Project title', client: 'Client name', cat: 'campaign', type: 'Integrated campaign', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'design', type: 'Key visual', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'web', type: 'Website', size: '' },
+  { title: 'Emerald identity', client: 'CEREVIK concept study', cat: 'brand', type: 'Identity system', size: 'tall' },
+  { title: 'A coordinated campaign', client: 'CEREVIK concept study', cat: 'campaign', type: 'Integrated campaign', size: '' },
+  { title: 'One point of focus', client: 'CEREVIK concept study', cat: 'design', type: 'Key visual', size: '' },
+  { title: 'A responsive brand world', client: 'CEREVIK concept study', cat: 'web', type: 'Website', size: '' },
   { title: 'Project title', client: 'Client name', cat: 'film', type: 'Brand film', size: 'wide' },
-  { title: 'Project title', client: 'Client name', cat: 'design', type: 'Packaging', size: 'tall' },
-  { title: 'Project title', client: 'Client name', cat: 'campaign', type: 'Social campaign', size: '' },
+  { title: 'Form & fragrance', client: 'CEREVIK concept study', cat: 'design', type: 'Packaging', size: 'tall' },
+  { title: 'A social content system', client: 'CEREVIK concept study', cat: 'campaign', type: 'Social campaign', size: '' },
   { title: 'Project title', client: 'Client name', cat: 'film', type: 'Motion & 3D', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'brand', type: 'Naming & identity', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'web', type: 'Platform', size: 'wide' },
-  { title: 'Project title', client: 'Client name', cat: 'design', type: 'Editorial', size: 'tall' }
+  { title: 'A name with intention', client: 'CEREVIK concept study', cat: 'brand', type: 'Naming & identity', size: '' },
+  { title: 'Connected experiences', client: 'CEREVIK concept study', cat: 'web', type: 'Platform', size: 'wide' },
+  { title: 'A layered landscape', client: 'CEREVIK concept study', cat: 'design', type: 'Editorial', size: 'tall' }
 ];

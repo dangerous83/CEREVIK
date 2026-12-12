@@ -10,7 +10,7 @@ export default {
   bodyClass: 'page-about',
   body: r => `
 ${pageHero({
-  r, crumbs: [['', 'About']], label: 'About CEREVIK',
+  r, artwork: 'studio', crumbs: [['', 'About']], label: 'About CEREVIK',
   title: 'Intelligence expressed through creativity.',
   lead: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
   actions: `${btn({ href: `${r}contact.html`, text: 'Work with us' })}${btn({ href: '#careers', text: 'Join the team', variant: 'ghost', ico: 'arrowRight' })}`
@@ -75,10 +75,10 @@ ${pageHero({
 
 <section class="section team">
   <div class="container">
-    ${sectionHead({ index: '05', label: 'The team', title: 'People who direct the intelligence.', lead: 'A compact senior team of strategists, directors, designers and engineers. Add your team portraits here.' })}
+    ${sectionHead({ index: '05', label: 'Creative disciplines', title: 'People direct the intelligence.', lead: 'Strategy, production, design and technology come together under one creative direction. Explore the disciplines behind the work.' })}
     <div class="team-grid" data-stagger>
-      ${[['Founder & Creative Director', 'Name Surname'], ['Head of AI Production', 'Name Surname'], ['Design Director', 'Name Surname'], ['Technology Lead', 'Name Surname']]
-        .map(([role, n]) => `<article class="member" data-reveal data-tilt>${ph({ label: 'Team portrait', ratio: '4x5', size: '1000 × 1250' })}<h3 class="member__name">${n}</h3><p class="member__role">${role}</p></article>`).join('\n      ')}
+      ${[['Creative Direction', 'Strategy & ideas', 'strategy'], ['AI Production', 'Directed intelligence', 'editing'], ['Brand & Design', 'Distinctive by design', 'brand'], ['Technology', 'Digital experiences', 'web']]
+        .map(([role, n, artwork]) => `<article class="member" data-reveal data-tilt>${ph({ r, artwork, label: role, ratio: '4x5', size: '1000 × 1250' })}<h3 class="member__name">${n}</h3><p class="member__role">${role}</p></article>`).join('\n      ')}
     </div>
   </div>
 </section>

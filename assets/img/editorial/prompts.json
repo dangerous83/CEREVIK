@@ -1,0 +1,54 @@
+{
+  "method": "Built-in image generation",
+  "prompts": [
+    {
+      "key": "brand",
+      "prompt": "Use case: product-mockup. Create one premium 16:9 landscape photographic website image for CEREVIK, an intelligent creative advertising studio. A sophisticated brand identity flatlay: blank unbranded thick emerald stationery, mint paper swatches, a black embossed presentation folder and a single flowing satin mint ribbon on matte evergreen-black stone. Photorealistic tactile paper and subtle embossed abstract petal motif, restrained art direction, dramatic soft mint side lighting. Palette exclusively evergreen black #010F0B, deep emerald #05916F, signature mint #51D9B8 and pale mint #99EFD6. Composition: objects concentrated toward center-right, generous dark negative space at left and dark soft edges to blend into a website hero. No words, no letters, no logos, no watermark. Crisp professional editorial advertising photograph, not a collage."
+    },
+    {
+      "key": "web",
+      "prompt": "Create one premium 16:9 landscape website image for CEREVIK creative advertising studio. Dark cinematic evergreen-black #010F0B setting with deep emerald #05916F and restrained mint #51D9B8 / #99EFD6 highlights. Elegant premium art direction, tactile believable materials, dimensional lighting, dark soft edges for seamless website blending. Main subject toward center-right, dark negative space left. No words, no letters, no brand logos, no watermark. Use case: product-mockup. A beautiful angled thin black desktop monitor, tablet and smartphone arranged on a dark sculptural plinth. Screens show a coherent elegant emerald website concept with abstract photography, pale mint rectangles and thin lines instead of text. Credible polished device hardware, no floating interfaces."
+    },
+    {
+      "key": "studio",
+      "prompt": "Create one premium 16:9 landscape website image for CEREVIK creative advertising studio. Dark cinematic evergreen-black #010F0B setting with deep emerald #05916F and restrained mint #51D9B8 / #99EFD6 highlights. Elegant premium art direction, tactile believable materials, dimensional lighting, dark soft edges for seamless website blending. Main subject toward center-right, dark negative space left. No words, no letters, no brand logos, no watermark. Use case: photorealistic-natural. A sophisticated empty creative production studio at night, long dark worktable with a few editing monitors, a cinema camera and neat art direction boards, glass partitions, subtle mint practical light strips and soft cinematic mist. Architectural photography, inviting premium atmosphere. No people."
+    },
+    {
+      "key": "production",
+      "prompt": "Create one premium 16:9 landscape website image for CEREVIK creative advertising studio. Dark cinematic evergreen-black #010F0B setting with deep emerald #05916F and restrained mint #51D9B8 / #99EFD6 highlights. Elegant premium art direction, tactile believable materials, dimensional lighting, dark soft edges for seamless website blending. Main subject toward center-right, dark negative space left. No words, no letters, no brand logos, no watermark. Use case: photorealistic-natural. Close-up of a professional black cinema camera and prime lens in a dark photo studio, softbox edge and sculptural emerald satin in background, carefully lit black product on a pedestal. Mint rim light on camera, realistic professional equipment, shallow depth of field."
+    },
+    {
+      "key": "sculpture",
+      "prompt": "Create one premium 16:9 landscape website image for CEREVIK creative advertising studio. Dark cinematic evergreen-black #010F0B setting with deep emerald #05916F and restrained mint #51D9B8 / #99EFD6 highlights. Elegant premium art direction, tactile believable materials, dimensional lighting, dark soft edges for seamless website blending. Main subject toward center-right, dark negative space left. No words, no letters, no brand logos, no watermark. Use case: stylized-concept. One stunning refined sculpture of three tapered translucent mint glass surfaces converging into a shared focus and flowing upward like silk, resting on a dark reflective pedestal. Subtle internal refraction, plausible glass thickness, pale mint illuminated edges. Museum-quality CGI, simple powerful composition, no logo imitation."
+    },
+    {
+      "key": "logistics",
+      "prompt": "Create one polished 16:9 landscape editorial website photograph for CEREVIK. Palette: evergreen black #010F0B shadows, deep emerald #05916F midtones, pale mint #99EFD6 highlights. Premium cinematic art direction, natural material textures, dark blended edges. Main subject clearly readable near center, no text, no letters, no logos, no watermark. Use case: photorealistic-natural. A cinematic aerial-oblique close view of neatly stacked unbranded freight containers at a modern seaport at night, cargo crane silhouettes in mist, subtle mint lighting reflected from wet ground. Real industrial scale and logistics detail, elegant architectural composition."
+    },
+    {
+      "key": "architecture",
+      "prompt": "Create one polished 16:9 landscape editorial website photograph for CEREVIK. Palette: evergreen black #010F0B shadows, deep emerald #05916F midtones, pale mint #99EFD6 highlights. Premium cinematic art direction, natural material textures, dark blended edges. Main subject clearly readable near center, no text, no letters, no logos, no watermark. Use case: photorealistic-natural. A luxurious architectural interior with sculptural flowing ceiling panels, tall curved walls, dark stone floor and soft emerald cove lighting. Beautiful broad perspective with a central sculptural stair, no people, high end fit-out editorial photography."
+    },
+    {
+      "key": "wellness",
+      "prompt": "Create one polished 16:9 landscape editorial website photograph for CEREVIK. Palette: evergreen black #010F0B shadows, deep emerald #05916F midtones, pale mint #99EFD6 highlights. Premium cinematic art direction, natural material textures, dark blended edges. Main subject clearly readable near center, no text, no letters, no logos, no watermark. Use case: product-mockup. Clear water pouring into an elegant transparent glass on dark polished stone, a floating crisp water droplet, one subtle fresh leaf at the edge. Clean wellness and vision-care mood through purity and precision, believable refraction, high speed macro photography."
+    },
+    {
+      "key": "technology",
+      "prompt": "Create one polished 16:9 landscape editorial website photograph for CEREVIK. Palette: evergreen black #010F0B shadows, deep emerald #05916F midtones, pale mint #99EFD6 highlights. Premium cinematic art direction, natural material textures, dark blended edges. Main subject clearly readable near center, no text, no letters, no logos, no watermark. Use case: stylized-concept. A precise modern installation of black metal and translucent emerald glass panels around a glowing mint central core, secure structured architecture resembling a premium server system. Sophisticated technological product photography, no sci-fi robots or brains or circuit artwork."
+    },
+    {
+      "key": "agriculture",
+      "prompt": "Create one polished 16:9 landscape editorial website photograph for CEREVIK. Palette: evergreen black #010F0B shadows, deep emerald #05916F midtones, pale mint #99EFD6 highlights. Premium cinematic art direction, natural material textures, dark blended edges. Main subject clearly readable near center, no text, no letters, no logos, no watermark. Use case: photorealistic-natural. Lush fresh seedling leaves with crystal dew emerging from dark rich soil in foreground, softly defocused modern greenhouse rows in background, mint dawn light. Tactile sustainable agriculture, real botanical detail, cinematic premium crop photography."
+    },
+    {
+      "key": "illustration",
+      "prompt": "Create one polished 16:9 landscape editorial website photograph for CEREVIK. Palette: evergreen black #010F0B shadows, deep emerald #05916F midtones, pale mint #99EFD6 highlights. Premium cinematic art direction, natural material textures, dark blended edges. Main subject clearly readable near center, no text, no letters, no logos, no watermark. Use case: illustration-story. A striking premium 2D paper-cut style illustration of layered emerald mountains, a winding mint river and tiny stylized trees under a crescent moon. Precise dimensional paper layers, soft shadows, sophisticated editorial animation art, simple readable composition. Dark evergreen and mint only."
+    },
+    {
+      "key": "sketch",
+      "prompt": "Use case: style-transfer. Edit this supplied final mint glass sculpture into its matching original concept sketch, for a before/after website slider. Preserve the EXACT composition, object positions, three flowing petal shapes, pedestal, camera framing and proportions from the reference. Replace photoreal glass and reflections with delicate pale mint pencil outlines and restrained hand drawn construction strokes on flat dark evergreen-black charcoal paper. This should look like a sophisticated designer's sketch of this exact sculpture, not a new design. Keep the same 16:9 canvas and dark green palette. No words, no annotations, no letters, no watermark.",
+      "reference": "sculpture.webp"
+    }
+  ]
+}

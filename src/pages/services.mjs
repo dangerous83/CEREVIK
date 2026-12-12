@@ -1,3 +1,4 @@
+import { serviceArt } from '../media.mjs';
 import { SERVICES, SERVICE_GROUPS } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, label, plain } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
@@ -12,7 +13,7 @@ export const servicesOverview = {
   bodyClass: 'page-services',
   body: r => `
 ${pageHero({
-  r, crumbs: [['', 'Services']], label: 'Services',
+  r, artwork: 'studio', crumbs: [['', 'Services']], label: 'Services',
   title: 'Everything we do, in one place.',
   lead: 'Design, video and animation, and media production, all under one creative direction.',
   actions: `${btn({ href: `${r}contact.html`, text: 'Start a project' })}<div class="chip-row">${SERVICE_GROUPS.map(g => `<a class="chip" href="#${g.id}">${esc(g.title)}</a>`).join('')}</div>`
@@ -33,7 +34,7 @@ ${pageHero({
       </ul>
     </div>`).join('\n    ')}
   </div>
-  <div class="hover-preview" data-hover-preview aria-hidden="true">${ph({ label: 'Service preview', ratio: '4x3' })}<span class="hover-preview__label" data-hover-preview-label></span></div>
+  <div class="hover-preview" data-hover-preview aria-hidden="true">${ph({ r, artwork: 'brand', label: 'Service preview', ratio: '4x3' })}<span class="hover-preview__label" data-hover-preview-label></span></div>
 </section>
 
 <section class="section is-dark approach-band">
@@ -67,7 +68,7 @@ export function servicePage(s) {
     bodyClass: 'page-service',
     body: r => `
 ${pageHero({
-  r, crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
+  r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
   actions: `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: `${r}work.html`, text: 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`,
@@ -110,7 +111,7 @@ ${pageHero({
 <section class="section section--flush-top">
   <div class="container">
     <div class="showcase" data-stagger>
-      ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
+      ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ r, artwork: i === 2 ? serviceArt(s.slug) : i === 3 ? (s.group === 'design' ? 'packaging' : 'studio') : serviceArt(s.slug), label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
     </div>
   </div>
 </section>

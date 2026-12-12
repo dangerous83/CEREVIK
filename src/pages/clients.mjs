@@ -1,3 +1,4 @@
+import { workArt } from '../media.mjs';
 import { CLIENT_SITES, CLIENT_CATEGORIES, WORK, WORK_CATEGORIES } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn } from '../helpers.mjs';
 import { pageHero, ctaBand, browserCard } from '../components.mjs';
@@ -19,7 +20,7 @@ export const clientWebsites = {
   bodyClass: 'page-clients',
   body: r => `
 ${pageHero({
-  r, crumbs: [['', 'Client Websites']], label: 'Client Websites',
+  r, artwork: 'web', crumbs: [['', 'Client Websites']], label: 'Client Websites',
   title: 'Websites we’ve launched.',
   lead: 'Design-led, fast and friendly websites for brands across industries. Filter by sector, then visit each live site.',
   actions: btn({ href: `${r}contact.html?interest=web-ui-ux-design`, text: 'Plan your website' })
@@ -59,7 +60,7 @@ export const work = {
   bodyClass: 'page-work',
   body: r => `
 ${pageHero({
-  r, crumbs: [['', 'Work']], label: 'Selected work',
+  r, artwork: 'packaging', crumbs: [['', 'Work']], label: 'Selected work',
   title: 'Work that earns attention.',
   lead: 'AI films, identities, campaigns and digital builds. Every project starts with an idea and ends with a finish we are proud of.'
 })}
@@ -73,7 +74,7 @@ ${pageHero({
     <p class="filters__status" role="status" aria-live="polite" data-filter-status></p>
     <div class="work-grid" data-filter-items="work">
       ${WORK.map((w, i) => `<article class="work-card${w.size ? ' work-card--' + w.size : ''}" data-cat="${w.cat}" data-reveal data-cursor="View">
-        ${ph({ label: `Project ${String(i + 1).padStart(2, '0')}: ${w.type}`, ratio: w.size === 'tall' ? '3x4' : w.size === 'wide' ? '16x9' : '4x3', kind: w.cat === 'film' ? 'video' : 'image', size: w.size === 'tall' ? '1200 × 1600' : w.size === 'wide' ? '1920 × 1080' : '1600 × 1200' })}
+        ${ph({ r, artwork: workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')}: ${w.type}`, ratio: w.size === 'tall' ? '3x4' : w.size === 'wide' ? '16x9' : '4x3', kind: w.cat === 'film' ? 'video' : 'image', size: w.size === 'tall' ? '1200 × 1600' : w.size === 'wide' ? '1920 × 1080' : '1600 × 1200' })}
         <div class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><h2 class="work-card__title">${esc(w.title)}</h2><span class="work-card__client">${esc(w.client)}</span></div>
       </article>`).join('\n      ')}
     </div>

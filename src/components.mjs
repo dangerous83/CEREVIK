@@ -1,9 +1,11 @@
+import { imagePath, sectorArt } from './media.mjs';
 import { icon, esc, ph, btn, label } from './helpers.mjs';
 import { SITE } from './site.mjs';
 
-/** Inner-page hero: soft silk light on the right, editorial headline on the left. */
-export function pageHero({ r, crumbs = [], label: text = '', title = '', lead = '', actions = '', media = '', cls = '', aside = '' }) {
-  return `<section class="page-hero${cls ? ' ' + cls : ''}">
+/** Dark editorial hero; existing video frames and interactive platform previews stay intact. */
+export function pageHero({ r, crumbs = [], label: text = '', title = '', lead = '', actions = '', media = '', cls = '', aside = '', artwork = 'studio' }) {
+  return `<section class="page-hero page-hero--art is-dark${cls ? ' ' + cls : ''}">
+  <img class="page-hero__backdrop" src="${imagePath(artwork, r)}" alt="" width="1680" height="945" fetchpriority="high" decoding="async">
   <canvas class="silk silk--page" data-silk="page" aria-hidden="true"></canvas>
   <div class="container page-hero__inner${media || aside ? ' page-hero__inner--split' : ''}">
     <div class="page-hero__content">
@@ -116,7 +118,7 @@ export function browserCard(site, r, { headingTag = 'h3' } = {}) {
   <a class="site-card__link" href="${site.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(site.name)} (opens in a new tab)" data-cursor="Visit">
     <div class="browser">
       <div class="browser__bar"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">${esc(site.domain)}</span></div>
-      ${ph({ label: `${site.name} — homepage screenshot`, ratio: '16x10', size: '1600 × 1000' })}
+      ${ph({ r, artwork: sectorArt(site.category), caption: 'Industry visual · View live website ↗', label: `${site.name} — industry visual`, ratio: '16x10', size: '1600 × 1000' })}
     </div>
     <div class="site-card__meta">
       <div><${headingTag} class="site-card__title">${esc(site.name)}</${headingTag}><p class="site-card__tags">${site.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p></div>
