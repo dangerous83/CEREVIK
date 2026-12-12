@@ -14,6 +14,7 @@ import { servicesOverview, servicePage } from '../src/pages/services.mjs';
 import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
 import { clientWebsites, work } from '../src/pages/clients.mjs';
 import { privacy, notFound } from '../src/pages/legal.mjs';
+import { vaultPage } from '../src/pages/vault.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -21,7 +22,7 @@ const pages = [
   home,
   servicesOverview, ...SERVICES.map(servicePage),
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, about, contact, privacy, notFound
+  clientWebsites, work, about, contact, privacy, vaultPage, notFound
 ];
 
 let bytes = 0;
@@ -36,7 +37,7 @@ for (const page of pages) {
 
 // sitemap.xml
 const today = new Date().toISOString().slice(0, 10);
-const urls = pages.filter(p => p.path !== '404.html').map(p => {
+const urls = pages.filter(p => p.path !== '404.html' && !p.noindex).map(p => {
   const loc = `${SITE.url}/${p.path === 'index.html' ? '' : p.path}`;
   const pr = p.path === 'index.html' ? '1.0' : p.path.includes('/') ? '0.7' : '0.8';
   return `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`;

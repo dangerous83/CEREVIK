@@ -60,6 +60,7 @@ const PAGE_SEO = {
     keywords: ['contact CEREVIK', 'start a project', 'request a quote', 'creative project brief', 'hire a creative studio', 'AI video quote']
   },
   'privacy.html': { title: 'Privacy Notice', description: 'How CEREVIK handles the information you share through this website. Plain language, no surprises.', keywords: ['privacy notice'] },
+  'realistic-ai.html': { title: 'Realistic AI | Private Trailers', description: 'Private screening of CEREVIK Realistic AI trailers. Access is by password.', keywords: [] },
   '404.html': { title: 'Page not found', description: 'This page could not be found. Return to the CEREVIK home page.', keywords: [] }
 };
 
@@ -89,7 +90,7 @@ export function seoFor(page) {
   m = m || { title: page.title, description: page.description, keywords: [] };
   const kw = [...new Set([...m.keywords, ...BRAND_KEYWORDS])].join(', ');
   const title = page.path === 'index.html' ? m.title : `${m.title} | ${SITE.name}`;
-  return { title, description: m.description, keywords: kw, noindex: page.path === '404.html' };
+  return { title, description: m.description, keywords: kw, noindex: page.path === '404.html' || !!page.noindex };
 }
 
 // ── Structured data ─────────────────────────────────────────────────────────

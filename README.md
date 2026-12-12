@@ -17,6 +17,7 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 | **AI assistant widget** | A floating chat assistant that answers questions about services, pricing, the process and platforms, and links to the right pages. It runs locally, and nothing typed is stored or sent |
 | **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Uplift), volume control and a visualiser. It never autoplays, and the visitor's choice is remembered |
 | **Interactive details** | A custom cursor ring with hover labels, magnetic buttons, cards that tilt toward the pointer, depth parallax, a marquee that speeds up with your scroll, and calm reveal animations. All of it respects `prefers-reduced-motion`, and the pointer effects switch off on touch screens |
+| **Realistic AI (private)** | The hero button "Realistic AI" opens a password dialog. After the right password, visitors reach `realistic-ai.html`, a private page with ten trailer placeholders that play from Google Drive. The trailer list is encrypted in `assets/js/vault-data.js`, so the Drive links are not in the page source. The page is `noindex` and left out of the sitemap |
 | **Light / dark** | Light by default, with a toggle in the header and the drawer. The logos switch automatically: dark lettering on light backgrounds, white lettering on dark ones |
 | **Brand** | The palette from the brand guide (Pale Mint `#99EFD6`, Signature Mint `#51D9B8`, Deep Emerald `#05916F`, Evergreen Black `#010F0B`), Open Sans, the petal-outline graphic language, and favicons and app icons made from the symbol |
 | **Security** | A Content-Security-Policy, security headers (`_headers` / `.htaccess`), `security.txt`, no inline scripts, `rel="noopener noreferrer"` on external links, and no personal data in URLs |
@@ -119,3 +120,16 @@ python3 -m http.server 8080
 The `src/` and `tools/` folders are only needed for editing, and do not have to be uploaded.
 
 After going live, check the headers at [securityheaders.com](https://securityheaders.com) and submit `sitemap.xml` in Google Search Console.
+
+
+---
+
+## Private Realistic AI page
+
+The ten Google Drive links live in `private/videos.json` (not committed). To change the list or the password, edit that file and run:
+
+```bash
+CEREVIK_VAULT_PASSWORD='your password' node tools/vault.mjs
+```
+
+This rewrites `assets/js/vault-data.js` with the encrypted list. A password on a static site is a soft lock: it keeps the links out of sight, but anyone who already has a Drive link can open it. Set each Drive file's sharing to the audience you want, and choose a long, unusual password.

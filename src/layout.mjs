@@ -10,7 +10,7 @@ const CSP = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "connect-src 'self' https://formspree.io https://api.web3forms.com",
-  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
   "form-action 'self' mailto: https://formspree.io https://api.web3forms.com",
   "base-uri 'self'",
   "object-src 'none'"

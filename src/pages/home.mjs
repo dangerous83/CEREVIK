@@ -1,6 +1,7 @@
 import { SERVICES, PLATFORMS, CLIENT_SITES, SERVICE_GROUPS, WORK } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
+import { vaultDialog } from './vault.mjs';
 
 const GROUP_COPY = {
   design: ['Brand identity, web and app interfaces, graphic design and ready-made rebrandable websites.', 'Identity or key-visual image', 'image'],
@@ -38,6 +39,7 @@ const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}wo
 
 export default {
   path: 'index.html',
+  scripts: ['vault-data.js', 'vault.js'],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -51,13 +53,13 @@ export default {
     <div class="hero__content">
       <div class="hero__label">${label('AI Advertising Specialist Media')}</div>
       <h1 class="display hero__title" aria-label="Intelligent brand experiences.">
-        <span class="line" aria-hidden="true"><span>Intelligent</span></span>
-        <span class="line" aria-hidden="true"><span>brand experiences.</span></span>
+        <span class="line" aria-hidden="true"><span>Intelligent brand</span></span>
+        <span class="line" aria-hidden="true"><span>experiences.</span></span>
       </h1>
       <p class="hero__lead">CEREVIK is an AI-native creative studio. We direct AI films, design distinctive brands and build the websites and platforms that carry them.</p>
       <div class="hero__actions">
         ${btn({ href: `${r}contact.html`, text: 'Start a project', cls: 'btn--lg btn--magnetic' })}
-        <button class="btn btn--ghost btn--lg btn--magnetic" type="button" data-reel-open><span class="btn__ico btn__ico--lead">${icon('play')}</span><span class="btn__text">Watch the showreel</span></button>
+        <button class="btn btn--ghost btn--lg btn--magnetic" type="button" data-vault-open aria-haspopup="dialog"><span class="btn__ico btn__ico--lead">${icon('play')}</span><span class="btn__text">Realistic AI</span></button>
       </div>
       <div class="hero__meta">
         <button class="chip chip--audio" type="button" data-mood-quick aria-pressed="false"><span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span></button>
@@ -331,5 +333,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
     ${faqList(HOME_FAQ)}
   </div>
 </section>
+
+${vaultDialog()}
 `
 };

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://formspree.io https://api.web3forms.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; form-action 'self' mailto: https://formspree.io https://api.web3forms.com; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://formspree.io https://api.web3forms.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; form-action 'self' mailto: https://formspree.io https://api.web3forms.com; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>CEREVIK | AI Advertising Studio for Video, Branding &amp; Web Design</title>
 <meta name="description" content="CEREVIK is an AI advertising specialist media studio: AI video, brand identity, web UI/UX design, graphic design, animation, photography and digital platforms.">
@@ -310,13 +310,13 @@
     <div class="hero__content">
       <div class="hero__label"><p class="label"><span>AI Advertising Specialist Media</span></p></div>
       <h1 class="display hero__title" aria-label="Intelligent brand experiences.">
-        <span class="line" aria-hidden="true"><span>Intelligent</span></span>
-        <span class="line" aria-hidden="true"><span>brand experiences.</span></span>
+        <span class="line" aria-hidden="true"><span>Intelligent brand</span></span>
+        <span class="line" aria-hidden="true"><span>experiences.</span></span>
       </h1>
       <p class="hero__lead">CEREVIK is an AI-native creative studio. We direct AI films, design distinctive brands and build the websites and platforms that carry them.</p>
       <div class="hero__actions">
         <a class="btn btn--primary btn--lg btn--magnetic" href="contact.html"><span class="btn__text">Start a project</span><span class="btn__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>
-        <button class="btn btn--ghost btn--lg btn--magnetic" type="button" data-reel-open><span class="btn__ico btn__ico--lead"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="btn__text">Watch the showreel</span></button>
+        <button class="btn btn--ghost btn--lg btn--magnetic" type="button" data-vault-open aria-haspopup="dialog"><span class="btn__ico btn__ico--lead"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="btn__text">Realistic AI</span></button>
       </div>
       <div class="hero__meta">
         <button class="chip chip--audio" type="button" data-mood-quick aria-pressed="false"><span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span></button>
@@ -1063,6 +1063,26 @@
   </div>
 </section>
 
+<dialog class="vault" data-vault-dialog aria-labelledby="vault-title">
+  <div class="vault__box">
+    <button class="icon-btn vault__close" type="button" data-vault-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="vault__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg></span>
+    <p class="label"><span>Realistic AI</span></p>
+    <h2 class="vault__title" id="vault-title">Private screening</h2>
+    <p class="vault__lead">These trailers are shared with invited viewers only. Enter the password to continue.</p>
+    <form class="vault-form" data-vault-form novalidate autocomplete="off">
+  <label class="vault-form__label" for="vault-pw">Password</label>
+  <div class="vault-form__row">
+    <input class="input" id="vault-pw" type="password" data-vault-input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter password" aria-describedby="vault-err">
+    <button class="icon-btn vault-form__show" type="button" data-vault-show aria-pressed="false" aria-label="Show password"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <p class="vault-form__error" id="vault-err" data-vault-error role="alert"></p>
+  <button class="btn btn--primary btn--lg" type="submit"><span class="btn__text">Unlock</span><span class="btn__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg></span></button>
+  <p class="vault-form__help">Private access. If you would like to watch, please <a href="mailto:hello@cerevik.com?subject=Realistic%20AI%20access">ask the admin</a> for the password.</p>
+</form>
+  </div>
+</dialog>
+
 </main>
 <footer class="site-footer is-dark">
   <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
@@ -1196,5 +1216,7 @@
 <script src="assets/js/silk.js" defer></script>
 <script src="assets/js/audio.js" defer></script>
 <script src="assets/js/assistant.js" defer></script>
+<script src="assets/js/vault-data.js" defer></script>
+<script src="assets/js/vault.js" defer></script>
 </body>
 </html>
