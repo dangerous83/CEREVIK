@@ -75,7 +75,7 @@ ${pageHero({
     <p class="filters__status" role="status" aria-live="polite" data-filter-status></p>
     <div class="work-grid" data-filter-items="work">
       ${WORK.map((w, i) => `<article class="work-card${w.size ? ' work-card--' + w.size : ''}" data-cat="${w.cat}" data-reveal data-cursor="View">
-        ${ph({ r, artwork: workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')}: ${w.type}`, ratio: w.size === 'tall' ? '3x4' : w.size === 'wide' ? '16x9' : '4x3', kind: w.cat === 'film' ? 'video' : 'image', size: w.size === 'tall' ? '1200 × 1600' : w.size === 'wide' ? '1920 × 1080' : '1600 × 1200' })}
+        ${ph({ r, artwork: w.cover || workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')}: ${w.type}`, ratio: w.size === 'tall' ? '3x4' : w.size === 'wide' ? '16x9' : '4x3', kind: w.cat === 'film' && !w.cover ? 'video' : 'image', size: w.size === 'tall' ? '1200 × 1600' : w.size === 'wide' ? '1920 × 1080' : '1600 × 1200' })}
         <div class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><h2 class="work-card__title">${esc(w.title)}</h2><span class="work-card__client">${esc(w.client)}</span></div>
       </article>`).join('\n      ')}
     </div>

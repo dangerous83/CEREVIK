@@ -1,5 +1,9 @@
 // Generated CEREVIK editorial artwork. Paths are local for GitHub Pages and custom hosts.
 export const NEW_ART = {
+  "animation-capability": "Emerald glass motion installation with orbiting loops and a luminous sphere",
+  "ai-commercial-cover": "AI commercial concept of a running shoe surrounded by a mint liquid splash",
+  "brand-film-cover": "Cinematic brand film concept with a figure approaching an emerald-lit doorway",
+  "phone-campaign": "Luxury audio campaign concept with emerald and black headphones",
   "client-consultancy": "Refined consultancy meeting space overlooking a city skyline",
   "client-investment": "Emerald architectural model of a property development",
   "client-portfolio": "Photography portfolio book and art direction studies",

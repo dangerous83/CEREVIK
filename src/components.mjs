@@ -54,7 +54,7 @@ export function phoneMock(r) {
       <p class="phone__sub">Your creative workspace</p>
       <p class="phone__h">Your projects</p>
       <div class="phone__card">
-        <div class="phone__art" aria-hidden="true"></div>
+        <div class="phone__art"><img src="${imagePath('phone-campaign', r)}" alt="Emerald and black headphones in a brand campaign concept" width="1680" height="945" loading="lazy" decoding="async"></div>
         <p class="phone__card-title">Brand campaign</p>
         <p class="phone__card-meta">Creative direction / <span class="phone__live">In review</span></p>
       </div>

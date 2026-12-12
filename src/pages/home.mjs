@@ -6,7 +6,7 @@ import { vaultDialog } from './vault.mjs';
 
 const GROUP_COPY = {
   design: ['Brand identity, web and app interfaces, graphic design and ready-made rebrandable websites.', 'Identity or key-visual image', 'image'],
-  video: ['Motion graphics, 2D and 3D animation and AI-powered video, made to move people.', 'Animation or AI film still', 'video'],
+  video: ['Motion graphics, 2D and 3D animation and AI-powered video, made to move people.', 'Animation or AI film still', 'image'],
   media: ['Social media, videography, photography, editing and live weekend workshops.', 'Photo shoot or social content image', 'image']
 };
 
@@ -34,7 +34,7 @@ const HOME_FAQ = [
 ];
 
 const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}work.html#${w.cat}" data-cursor="View">
-  ${ph({ r, artwork: workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')} cover`, ratio: '4x5', kind: w.cat === 'film' ? 'video' : 'image', size: '1200 × 1500' })}
+  ${ph({ r, artwork: w.cover || workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')} cover`, ratio: '4x5', kind: w.cat === 'film' && !w.cover ? 'video' : 'image', size: '1200 × 1500' })}
   <span class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><span class="work-card__title">${esc(w.title)}</span><span class="work-card__client">${esc(w.client)}</span></span>
 </a>`;
 
@@ -137,7 +137,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
         const [copy, phLabel, kind] = GROUP_COPY[g.id];
         const list = SERVICES.filter(s => s.group === g.id);
         return `<article class="acc__panel${i === 0 ? ' is-open' : ''}" data-acc-panel>
-        <div class="acc__media">${ph({ r, artwork: g.id === 'design' ? 'brand' : 'production', label: phLabel, ratio: '4x5', kind, size: '1200 × 1500' })}</div>
+        <div class="acc__media">${ph({ r, artwork: g.id === 'design' ? 'brand' : g.id === 'video' ? 'animation-capability' : 'production', label: phLabel, ratio: '4x5', kind, size: '1200 × 1500' })}</div>
         <button class="acc__toggle" type="button" aria-expanded="${i === 0}" aria-controls="acc-body-${g.id}">
           <span class="acc__num">0${i + 1}</span>
           <span class="acc__title">${esc(g.title)}</span>

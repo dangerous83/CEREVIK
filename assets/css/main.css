@@ -716,7 +716,8 @@ main:focus { outline: none; }
 .phone__sub { font-size: 12.5px; color: rgba(239, 249, 245, .65); }
 .phone__h { font-size: 24px; font-weight: 300; letter-spacing: -.02em; }
 .phone__card { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid rgba(153, 239, 214, .14); }
-.phone__art { aspect-ratio: 16 / 10; margin-bottom: 8px; border-radius: 14px; background: radial-gradient(60% 80% at 75% 70%, rgba(153, 239, 214, .7), transparent 60%), radial-gradient(50% 60% at 20% 20%, rgba(81, 217, 184, .5), transparent 60%), linear-gradient(140deg, #052a1f, #05916F); background-size: 160% 160%; animation: phBreathe 9s ease-in-out infinite alternate; }
+.phone__art { aspect-ratio: 16 / 10; margin-bottom: 8px; border-radius: 14px; overflow: hidden; background: #052a1f; }
+.phone__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .phone__card-title { font-size: 16px; font-weight: 400; }
 .phone__card-meta { font-size: 12px; color: rgba(239, 249, 245, .6); }
 .phone__live { color: #51D9B8; }

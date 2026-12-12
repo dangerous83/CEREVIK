@@ -601,12 +601,12 @@ export const WORK_CATEGORIES = [
 ];
 
 export const WORK = [
-  { title: 'Project title', client: 'Client name', cat: 'film', type: 'AI commercial', size: 'wide' },
+  { title: 'Project title', client: 'Client name', cat: 'film', type: 'AI commercial', size: 'wide', cover: 'ai-commercial-cover' },
   { title: 'Emerald identity', client: 'CEREVIK concept study', cat: 'brand', type: 'Identity system', size: 'tall' },
   { title: 'A coordinated campaign', client: 'CEREVIK concept study', cat: 'campaign', type: 'Integrated campaign', size: '' },
   { title: 'One point of focus', client: 'CEREVIK concept study', cat: 'design', type: 'Key visual', size: '' },
   { title: 'A responsive brand world', client: 'CEREVIK concept study', cat: 'web', type: 'Website', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'film', type: 'Brand film', size: 'wide' },
+  { title: 'Project title', client: 'Client name', cat: 'film', type: 'Brand film', size: 'wide', cover: 'brand-film-cover' },
   { title: 'Form & fragrance', client: 'CEREVIK concept study', cat: 'design', type: 'Packaging', size: 'tall' },
   { title: 'A social content system', client: 'CEREVIK concept study', cat: 'campaign', type: 'Social campaign', size: '' },
   { title: 'Project title', client: 'Client name', cat: 'film', type: 'Motion & 3D', size: '' },
