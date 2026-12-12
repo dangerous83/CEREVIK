@@ -199,6 +199,11 @@ main:focus { outline: none; }
 .btn--lg .btn__ico--lead { margin-left: -20px; }
 .btn--sm { height: 44px; padding-left: 18px; font-size: 14px; gap: 10px; }
 .btn--sm .btn__ico { width: 32px; height: 32px; }
+/* Give hero labels equal breathing room with leading or trailing icons. */
+:is(.hero__actions, .page-hero__actions) .btn { padding-inline: 24px; gap: 14px; }
+:is(.hero__actions, .page-hero__actions) .btn--lg { padding-inline: 28px; }
+:is(.hero__actions, .page-hero__actions) .btn__ico { flex-shrink: 0; }
+:is(.hero__actions, .page-hero__actions) .btn__ico--lead { margin-left: 0; }
 .btn--block { width: 100%; justify-content: space-between; }
 .btn:active { scale: .98; }
 .btn[disabled] { opacity: .7; cursor: progress; }
