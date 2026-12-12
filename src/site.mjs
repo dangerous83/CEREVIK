@@ -403,7 +403,9 @@ export const CLIENT_SITES = [
   { name: 'ILS', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['International logistics'] },
   { name: 'Koll', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['UAE business platform'] },
   { name: 'MTS GmbH', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
-  { name: 'Arcane', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] }
+  { name: 'Arcane', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] },
+  { name: 'FPH', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Fourth Pacific Holdings'] },
+  { name: 'Alvin Workspace', url: 'https://alvin-workflow.online/', domain: 'alvin-workflow.online', category: 'tech', tags: ['Project report history'] }
 ];
 
 // ── Portfolio items (shown on /work.html) ────────────────────────────────────
