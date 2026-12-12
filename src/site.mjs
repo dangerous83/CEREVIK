@@ -383,27 +383,27 @@ export const PLATFORMS = [
 // ── Client websites (shown on /client-websites.html and in the mega-menu) ────
 // Replace each name / url / category with your real client projects.
 export const CLIENT_CATEGORIES = [
-  { id: 'corporate', title: 'Corporate & Enterprise', icon: 'globe' },
-  { id: 'ecommerce', title: 'E-commerce & Retail', icon: 'grid' },
-  { id: 'hospitality', title: 'Hospitality & Lifestyle', icon: 'sparkles' },
-  { id: 'realestate', title: 'Real Estate & Property', icon: 'layers' },
-  { id: 'healthcare', title: 'Healthcare & Wellness', icon: 'users' },
-  { id: 'tech', title: 'Startups & Technology', icon: 'cpu' }
+  { id: 'corporate', title: 'Corporate & Consulting', icon: 'globe' },
+  { id: 'logistics', title: 'Logistics & Trade', icon: 'grid' },
+  { id: 'tech', title: 'Technology & Security', icon: 'cpu' },
+  { id: 'realestate', title: 'Real Estate & Interiors', icon: 'layers' },
+  { id: 'healthcare', title: 'Health & Wellness', icon: 'users' },
+  { id: 'creative', title: 'Creative & Sustainability', icon: 'sparkles' }
 ];
 
 export const CLIENT_SITES = [
-  { name: 'Client Website 01', url: '#', domain: 'client-domain.com', category: 'corporate', tags: ['Corporate site', 'CMS'], year: 2026 },
-  { name: 'Client Website 02', url: '#', domain: 'client-domain.com', category: 'ecommerce', tags: ['E-commerce', 'Payments'], year: 2026 },
-  { name: 'Client Website 03', url: '#', domain: 'client-domain.com', category: 'hospitality', tags: ['Booking', 'Multilingual'], year: 2026 },
-  { name: 'Client Website 04', url: '#', domain: 'client-domain.com', category: 'realestate', tags: ['Listings', 'Lead capture'], year: 2026 },
-  { name: 'Client Website 05', url: '#', domain: 'client-domain.com', category: 'healthcare', tags: ['Appointments', 'Accessibility'], year: 2026 },
-  { name: 'Client Website 06', url: '#', domain: 'client-domain.com', category: 'tech', tags: ['SaaS', 'Product launch'], year: 2026 },
-  { name: 'Client Website 07', url: '#', domain: 'client-domain.com', category: 'corporate', tags: ['Investor relations', 'RTL'], year: 2025 },
-  { name: 'Client Website 08', url: '#', domain: 'client-domain.com', category: 'ecommerce', tags: ['Fashion', 'Lookbook'], year: 2025 },
-  { name: 'Client Website 09', url: '#', domain: 'client-domain.com', category: 'hospitality', tags: ['Restaurant', 'Reservations'], year: 2025 },
-  { name: 'Client Website 10', url: '#', domain: 'client-domain.com', category: 'realestate', tags: ['Developer', '3D tours'], year: 2025 },
-  { name: 'Client Website 11', url: '#', domain: 'client-domain.com', category: 'tech', tags: ['Platform', 'Dashboard'], year: 2025 },
-  { name: 'Client Website 12', url: '#', domain: 'client-domain.com', category: 'healthcare', tags: ['Clinic', 'Patient portal'], year: 2025 }
+  { name: 'ITSEC', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity brand'] },
+  { name: 'SecureVisa', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['Business consultancy'] },
+  { name: 'Malath Investment', url: 'https://www.malathinvestment.com', domain: 'malathinvestment.com', category: 'corporate', tags: ['Investment platform'] },
+  { name: 'Global Harvest', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', category: 'creative', tags: ['Agriculture platform'] },
+  { name: 'Tina Port', url: 'https://www.tinaramos.online/', domain: 'tinaramos.online', category: 'creative', tags: ['Creative portfolio'] },
+  { name: 'UHUD', url: 'https://www.uhud.online', domain: 'uhud.online', category: 'realestate', tags: ['Premium real estate'] },
+  { name: 'Alcon', url: 'https://www.alcon-online.site/', domain: 'alcon-online.site', category: 'healthcare', tags: ['Vision care technology'] },
+  { name: 'Kangen Water 4 Life', url: 'https://kangenwateralife4u.com/', domain: 'kangenwateralife4u.com', category: 'healthcare', tags: ['Alkaline water wellness'] },
+  { name: 'ILS', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['International logistics'] },
+  { name: 'Koll', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['UAE business platform'] },
+  { name: 'MTS GmbH', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
+  { name: 'Arcane', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] }
 ];
 
 // ── Portfolio items (shown on /work.html) ────────────────────────────────────
