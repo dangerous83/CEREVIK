@@ -37,7 +37,7 @@ export const vaultPage = {
   scripts: ['vault-data.js', 'vault.js'],
   body: r => `
 ${pageHero({
-  r, crumbs: [['', 'Realistic AI']], label: 'Private screening',
+  r, artwork: 'cinema-screen', crumbs: [['', 'Realistic AI']], label: 'Private screening',
   title: 'Realistic AI.',
   lead: `Ten trailers made with realistic AI video. This page is private and opens with a password.`,
   actions: `<button class="btn btn--ghost btn--sm" type="button" data-vault-lock><span class="btn__text">Lock this page</span><span class="btn__ico">${icon('lock')}</span></button>`

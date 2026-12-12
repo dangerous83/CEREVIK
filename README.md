@@ -133,3 +133,17 @@ CEREVIK_VAULT_PASSWORD='your password' node tools/vault.mjs
 ```
 
 This rewrites `assets/js/vault-data.js` with the encrypted list. A password on a static site is a soft lock: it keeps the links out of sight, but anyone who already has a Drive link can open it. Set each Drive file's sharing to the audience you want, and choose a long, unusual password.
+
+### Page-specific Open Graph images
+
+Every page has a dedicated 1200 × 630 JPEG sharing card in `assets/img/og/`, with Open Graph and Twitter metadata rendered in the HTML. The normal build writes `assets/img/og/manifest.json` and keeps the existing image exports.
+
+After changing page titles or hero artwork, regenerate the cards:
+
+```bash
+node tools/build.mjs
+python3 -m pip install -r tools/requirements-og.txt
+python3 tools/og-cards.py
+```
+
+The renderer uses Open Sans when installed; portable font files can also be placed in `tools/fonts/`. `SITE.url` controls canonical links, sharing URLs, structured data, `robots.txt` and sitemap URLs. It currently points to the public GitHub Pages deployment. The private screening page and 404 remain `noindex` and stay out of the sitemap.

@@ -8,7 +8,7 @@ export const SITE = {
   name: 'CEREVIK',
   tagline: 'Intelligent Brand Experiences',
   descriptor: 'AI Advertising Specialist Media',
-  url: 'https://www.cerevik.com',        // ← REPLACE with your live domain (no trailing slash)
+  url: 'https://dangerous83.github.io/CEREVIK', // Public site URL; update here when moving to a custom domain.
   email: 'hello@cerevik.com',            // ← REPLACE
   phone: '+000 000 0000',                // ← REPLACE (display format)
   phoneHref: '+0000000000',              // ← REPLACE (digits only, for tel: links)

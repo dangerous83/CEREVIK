@@ -30,7 +30,7 @@ export function ph({ label = 'Image', ratio = '16x9', kind = 'image', size = '',
   if (kind === 'image' && artwork) {
     if (!ART[artwork]) throw new Error(`Unknown artwork: ${artwork}`);
     return `<figure class="ph ph--${ratio} ph--filled${cls ? ' ' + cls : ''}" data-ph="image">
-      <img src="${imagePath(artwork, r, 'card')}" srcset="${imagePath(artwork, r, 'card')} 840w, ${imagePath(artwork, r)} 1680w" sizes="(max-width: 760px) 92vw, 50vw" alt="${esc(ART[artwork])}" width="1680" height="945" loading="lazy" decoding="async">
+      <img src="${imagePath(artwork, r, 'card')}" ${imagePath(artwork, r, 'card') !== imagePath(artwork, r) ? `srcset="${imagePath(artwork, r, 'card')} 840w, ${imagePath(artwork, r)} 1680w"` : ''} sizes="(max-width: 760px) 92vw, 50vw" alt="${esc(ART[artwork])}" width="1680" height="945" loading="lazy" decoding="async">
 ${caption ? `<figcaption class="art-caption">${esc(caption)}</figcaption>` : ''}
     </figure>`;
   }

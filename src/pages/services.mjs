@@ -1,5 +1,5 @@
 import { collectionCards } from './collections.mjs';
-import { serviceArt } from '../media.mjs';
+import { serviceArt, serviceGalleryArt } from '../media.mjs';
 import { SERVICES, SERVICE_GROUPS, BRANDING_PROJECTS } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, label, plain } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
@@ -119,7 +119,7 @@ ${s.slug === 'brand-identity' ? `<section class="section section--flush-top">
 <section class="section section--flush-top">
   <div class="container">
     <div class="showcase" data-stagger>
-      ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ r, artwork: i === 2 ? serviceArt(s.slug) : i === 3 ? (s.group === 'design' ? 'packaging' : 'studio') : serviceArt(s.slug), label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
+      ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ r, artwork: serviceGalleryArt(s.slug, i), label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
     </div>
   </div>
 </section>

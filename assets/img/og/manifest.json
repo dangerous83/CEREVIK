@@ -1,0 +1,263 @@
+[
+  {
+    "path": "assets/img/og/index.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Intelligent Brand Experiences | AI Film, Design & Digital Platforms — CEREVIK",
+    "title": "Intelligent Brand Experiences",
+    "description": "CEREVIK is an AI advertising specialist media studio: AI video, brand identity, web UI/UX design, graphic design, animation, photography and digital platforms.",
+    "background": "assets/img/editorial/brand.webp"
+  },
+  {
+    "path": "assets/img/og/services.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Services — Design, Video & Animation, Media & Production — CEREVIK",
+    "title": "Services: Design, Video & Animation, Media Production | CEREVIK",
+    "description": "Thirteen creative services in one studio: brand identity, web design, graphics, animation, AI video, social media, videography, photography and more.",
+    "background": "assets/img/editorial/studio.webp"
+  },
+  {
+    "path": "assets/img/og/services-brand-identity.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Brand Identity — CEREVIK",
+    "title": "Brand Identity & Logo Design Services | CEREVIK",
+    "description": "Brand identity design: logo, colour, typography and brand guidelines that make your business recognisable. Branding and rebranding by CEREVIK.",
+    "background": "assets/img/editorial/brand.webp"
+  },
+  {
+    "path": "assets/img/og/services-web-ui-ux-design.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Web UI/UX Design — CEREVIK",
+    "title": "Web UI/UX Design & Website Design | CEREVIK",
+    "description": "Web UI/UX design for websites, web apps and mobile apps. Clear wireframes, modern interfaces and prototypes built around your customers.",
+    "background": "assets/img/editorial/web.webp"
+  },
+  {
+    "path": "assets/img/og/services-graphic-design.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Graphic Design — CEREVIK",
+    "title": "Graphic Design for Print & Digital Marketing | CEREVIK",
+    "description": "Graphic design for campaigns, print, packaging, presentations and digital marketing. Clear, distinctive artwork delivered ready to publish.",
+    "background": "assets/img/editorial/graphic-print.webp"
+  },
+  {
+    "path": "assets/img/og/services-white-label.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "White Label — CEREVIK",
+    "title": "White Label Websites You Can Rebrand | CEREVIK",
+    "description": "Ready-made white label websites rebranded with your logo, colours and content. Launch quickly or resell to your own clients.",
+    "background": "assets/img/editorial/white-label-sites.webp"
+  },
+  {
+    "path": "assets/img/og/services-motion-design.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Motion Design — CEREVIK",
+    "title": "Motion Design & Motion Graphics Studio | CEREVIK",
+    "description": "Motion design and motion graphics: logo animation, animated explainers, titles, social motion and effects that bring your brand to life.",
+    "background": "assets/img/editorial/sculpture.webp"
+  },
+  {
+    "path": "assets/img/og/services-2d-animation.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "2D Animation — CEREVIK",
+    "title": "2D Animation & Explainer Video Production | CEREVIK",
+    "description": "2D animation for explainer videos, education and storytelling. Script, character design, voice-over and animation from one creative team.",
+    "background": "assets/img/editorial/illustration.webp"
+  },
+  {
+    "path": "assets/img/og/services-3d-animation.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "3D Animation — CEREVIK",
+    "title": "3D Animation, Architectural & Product Visualisation | CEREVIK",
+    "description": "3D animation, architectural visualisation and product animation. Realistic renders and walkthroughs that show your idea before it exists.",
+    "background": "assets/img/editorial/product-3d.webp"
+  },
+  {
+    "path": "assets/img/og/services-ai-video.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Video — CEREVIK",
+    "title": "AI Video Production & AI Video Generation | CEREVIK",
+    "description": "AI video production: brand and product videos, image-to-video, AI scenes and voice-over, directed and finished by humans. Faster video for your brand.",
+    "background": "assets/img/editorial/storyboard.webp"
+  },
+  {
+    "path": "assets/img/og/services-social-media.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Social Media — CEREVIK",
+    "title": "Social Media Content & Strategy Services | CEREVIK",
+    "description": "Social media content and strategy: a clear plan, on-brand posts, stories and short videos for Instagram, TikTok, LinkedIn and more.",
+    "background": "assets/img/editorial/social.webp"
+  },
+  {
+    "path": "assets/img/og/services-videography.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Videography — CEREVIK",
+    "title": "Cinematic Videography & Corporate Video Production | CEREVIK",
+    "description": "Videography and video production for brands, events and products: corporate films, commercials, interviews and event coverage, filmed and edited.",
+    "background": "assets/img/editorial/production.webp"
+  },
+  {
+    "path": "assets/img/og/services-photography.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Photography — CEREVIK",
+    "title": "Professional Photography: Product, Brand & Portrait | CEREVIK",
+    "description": "Professional photography for products, brands, portraits, food and interiors. Styled, lit and retouched so every image is ready to publish.",
+    "background": "assets/img/editorial/photo-studio.webp"
+  },
+  {
+    "path": "assets/img/og/services-video-editing.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Video Editing — CEREVIK",
+    "title": "Video Editing & Post-Production Services | CEREVIK",
+    "description": "Video editing and post-production: story edit, colour grading, sound, captions and social cut-downs for YouTube, Reels and corporate video.",
+    "background": "assets/img/editorial/editing.webp"
+  },
+  {
+    "path": "assets/img/og/services-weekend-tutorials.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Weekend Tutorials — CEREVIK",
+    "title": "Weekend Creative Workshops & Online Tutorials | CEREVIK",
+    "description": "Live weekend creative workshops: learn design, video editing and AI creative tools in friendly, hands-on online sessions for beginners and teams.",
+    "background": "assets/img/editorial/creative-workshop.webp"
+  },
+  {
+    "path": "assets/img/og/platforms.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Digital Platform — Studio, Creative Lab, Brand Hub & Intelligence — CEREVIK",
+    "title": "Digital Platforms: SaaS, AI Tools & Web Apps We Built | CEREVIK",
+    "description": "Explore 11 digital platforms, including CodeFarm, NexoMedia, design systems, AI tools and business platforms.",
+    "background": "assets/img/editorial/platform-network.webp"
+  },
+  {
+    "path": "assets/img/og/platforms-studio.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "CEREVIK Studio — Client workspace — CEREVIK",
+    "title": "CEREVIK Studio | Digital Platform | CEREVIK",
+    "description": "CEREVIK Studio (client workspace): A mobile and web workspace for viewing projects, reviewing creative work and keeping every piece of feedback together — so ",
+    "background": "assets/img/editorial/workspace-review.webp"
+  },
+  {
+    "path": "assets/img/og/platforms-creative-lab.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Creative Lab — Generative production engine — CEREVIK",
+    "title": "AI Creative Lab | Digital Platform | CEREVIK",
+    "description": "AI Creative Lab (generative production engine): Our production pipeline for generating, directing and refining AI imagery, video and voice — available for liv",
+    "background": "assets/img/editorial/image-generation.webp"
+  },
+  {
+    "path": "assets/img/og/platforms-brand-hub.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Brand Hub — Brand asset portal — CEREVIK",
+    "title": "Brand Hub | Digital Platform | CEREVIK",
+    "description": "Brand Hub (brand asset portal): A private portal for logos, guidelines, templates and campaign assets — always the latest version, always on-brand, always eas",
+    "background": "assets/img/editorial/asset-library.webp"
+  },
+  {
+    "path": "assets/img/og/platforms-insights.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Campaign Intelligence — Performance & creative analytics — CEREVIK",
+    "title": "Campaign Intelligence | Digital Platform | CEREVIK",
+    "description": "Campaign Intelligence (performance & creative analytics): Dashboards that connect every creative variant to its performance, so the next idea starts smarter t",
+    "background": "assets/img/editorial/campaign-analytics.webp"
+  },
+  {
+    "path": "assets/img/og/client-websites.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Client Websites | Launched Projects — CEREVIK",
+    "title": "Client Websites: Live Projects Designed & Built | CEREVIK",
+    "description": "Explore 16 client websites, including INOW and CREAIVA, across corporate, creative, technology and other industries.",
+    "background": "assets/img/editorial/web-showcase.webp"
+  },
+  {
+    "path": "assets/img/og/work.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Work | AI Films, Identities, Campaigns & Web — CEREVIK",
+    "title": "Work: Selected Brand, Video & Design Projects | CEREVIK",
+    "description": "Selected CEREVIK work: AI films, brand identities, graphic design, campaigns and websites. See how ideas become recognisable brand experiences.",
+    "background": "assets/img/editorial/work-archive.webp"
+  },
+  {
+    "path": "assets/img/og/logo-branding.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Logo Branding — CEREVIK",
+    "title": "Logo Branding: Brand Presentations | CEREVIK",
+    "description": "Explore the Dar Albahja A and Dar Albahja B logo and brand presentations.",
+    "background": "assets/img/editorial/naming-system.webp"
+  },
+  {
+    "path": "assets/img/og/interactive-screens.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Interactive Screens — CEREVIK",
+    "title": "Interactive Screens: Selected Projects | CEREVIK",
+    "description": "Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.",
+    "background": "assets/img/editorial/touchscreen-kiosk.webp"
+  },
+  {
+    "path": "assets/img/og/about.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "About | Intelligence Expressed Through Creativity — CEREVIK",
+    "title": "About CEREVIK: Intelligence Expressed Through Creativity | CEREVIK",
+    "description": "About CEREVIK, an AI advertising specialist media studio. Our name, our symbol, our approach and the people who direct the intelligence.",
+    "background": "assets/img/editorial/agency-team.webp"
+  },
+  {
+    "path": "assets/img/og/contact.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Contact | Start a Project — CEREVIK",
+    "title": "Contact CEREVIK: Start Your Project | CEREVIK",
+    "description": "Start a project with CEREVIK. Share your brief for AI video, branding, web design, animation or photography and a strategist replies within one business day.",
+    "background": "assets/img/editorial/strategy.webp"
+  },
+  {
+    "path": "assets/img/og/privacy.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Privacy Notice — CEREVIK",
+    "title": "Privacy Notice | CEREVIK",
+    "description": "How CEREVIK handles the information you share through this website. Plain language, no surprises.",
+    "background": "assets/img/editorial/technology.webp"
+  },
+  {
+    "path": "assets/img/og/realistic-ai.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Realistic AI | Private Trailers — CEREVIK",
+    "title": "Realistic AI | Private Trailers | CEREVIK",
+    "description": "Private screening of CEREVIK Realistic AI trailers. Access is by password.",
+    "background": "assets/img/editorial/cinema-screen.webp"
+  },
+  {
+    "path": "assets/img/og/404.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Page not found (404) — CEREVIK",
+    "title": "Page not found | CEREVIK",
+    "description": "This page could not be found. Return to the CEREVIK home page.",
+    "background": "assets/img/editorial/sketch.webp"
+  }
+]

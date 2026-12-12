@@ -111,7 +111,7 @@ function organization() {
     description: 'CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.',
     url: SITE.url,
     logo: { '@type': 'ImageObject', url: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`, width: 1033, height: 274 },
-    image: `${SITE.url}/assets/img/og-cover.jpg`,
+    image: `${SITE.url}/assets/img/og/index.jpg`,
     email: SITE.email,
     areaServed: 'Worldwide',
     knowsAbout: ['AI advertising', 'AI video production', 'Brand identity design', 'Web UI/UX design', 'Graphic design', 'Motion design', '2D animation', '3D animation', 'Videography', 'Photography', 'Video editing', 'Social media marketing', 'Digital platform development'],
@@ -179,7 +179,7 @@ export function schemaFor(page, seo) {
     '@id': `${url}#webpage`,
     url, name: seo.title, description: seo.description, inLanguage: 'en',
     isPartOf: { '@id': WEB }, about: { '@id': ORG },
-    primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE.url}/assets/img/og-cover.jpg` },
+    primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE.url}/${socialImageFor(page).path}`, width: 1200, height: 630 },
     breadcrumb: { '@id': `${url}#breadcrumb` }
   };
   const bc = { ...crumbs(page), '@id': `${url}#breadcrumb` };
@@ -212,4 +212,10 @@ export function schemaFor(page, seo) {
     graph.push(itemList('Client websites designed and built by CEREVIK', CLIENT_SITES.map(c => ({ '@type': 'WebSite', name: c.name, url: c.url, description: c.tags[0] }))));
   }
   return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+
+export function socialImageFor(page) {
+  const filename = page.path.replace(/\.html$/, '').replace(/\//g, '-');
+  return { path: `assets/img/og/${filename}.jpg`, width: 1200, height: 630, alt: `${strip(page.title)} — CEREVIK` };
 }

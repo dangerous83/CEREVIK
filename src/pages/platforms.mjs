@@ -17,7 +17,7 @@ export const platformsOverview = {
   bodyClass: 'page-platforms',
   body: r => `
 ${pageHero({
-  r, artwork: 'technology', crumbs: [['', 'Digital Platform']], label: 'Digital Platform',
+  r, artwork: 'platform-network', crumbs: [['', 'Digital Platform']], label: 'Digital Platform',
   title: 'Platforms built end to end.',
   lead: `${LIVE_PLATFORMS.length} platforms, from concept to launch, plus the CEREVIK tools that keep creative work moving.`,
   actions: `${btn({ href: `${r}contact.html?interest=platform`, text: 'Request a demo' })}${btn({ href: SITE.clientLogin, text: 'Client login', variant: 'ghost', ico: 'arrowUpRight' })}`
@@ -81,7 +81,7 @@ export function platformPage(p) {
     bodyClass: 'page-platform',
     body: r => `
 ${pageHero({
-  r, artwork: ({ studio: 'studio', 'creative-lab': 'sculpture', 'brand-hub': 'brand', insights: 'technology' })[p.slug], crumbs: [[`${r}platforms.html`, 'Digital Platform'], ['', p.title]], label: `${p.title} · ${p.kicker}`,
+  r, artwork: ({ studio: 'workspace-review', 'creative-lab': 'image-generation', 'brand-hub': 'asset-library', insights: 'campaign-analytics' })[p.slug], crumbs: [[`${r}platforms.html`, 'Digital Platform'], ['', p.title]], label: `${p.title} · ${p.kicker}`,
   title: plain(p.h1),
   lead: esc(p.intro),
   actions: `${btn({ href: `${r}contact.html?interest=platform-${p.slug}`, text: 'Request access' })}<span class="badge badge--lg">${esc(p.status)}</span>`,

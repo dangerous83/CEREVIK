@@ -20,7 +20,7 @@ export const clientWebsites = {
   bodyClass: 'page-clients',
   body: r => `
 ${pageHero({
-  r, artwork: 'web', crumbs: [['', 'Client Websites']], label: 'Client Websites',
+  r, artwork: 'web-showcase', crumbs: [['', 'Client Websites']], label: 'Client Websites',
   title: 'Websites we’ve launched.',
   lead: 'Design-led, fast and friendly websites for brands across industries. Filter by sector, then visit each live site.',
   actions: btn({ href: `${r}contact.html?interest=web-ui-ux-design`, text: 'Plan your website' })
@@ -60,7 +60,7 @@ export const work = {
   bodyClass: 'page-work',
   body: r => `
 ${pageHero({
-  r, artwork: 'packaging', crumbs: [['', 'Work']], label: 'Selected work',
+  r, artwork: 'work-archive', crumbs: [['', 'Work']], label: 'Selected work',
   title: 'Work that earns attention.',
   lead: 'AI films, identities, campaigns and digital builds. Every project starts with an idea and ends with a finish we are proud of.',
   actions: `${btn({ href: `${r}logo-branding.html`, text: 'Logo Branding', variant: 'ghost' })}${btn({ href: `${r}interactive-screens.html`, text: 'Interactive Screens', variant: 'ghost' })}`

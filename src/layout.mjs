@@ -1,4 +1,4 @@
-import { seoFor, schemaFor } from './seo.mjs';
+import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
 import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
@@ -33,6 +33,8 @@ function head(page, r) {
   const seo = seoFor(page);
   const title = seo.title;
   const jsonLd = schemaFor(page, seo);
+  const social = socialImageFor(page);
+  const socialUrl = `${SITE.url}/${social.path}`;
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -52,14 +54,17 @@ function head(page, r) {
 <meta property="og:description" content="${esc(seo.description)}">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE.url}/assets/img/og-cover.jpg">
+<meta property="og:image" content="${socialUrl}">
+<meta property="og:image:secure_url" content="${socialUrl}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="CEREVIK: intelligent brand experiences">
+<meta property="og:image:alt" content="${esc(social.alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(seo.description)}">
-<meta name="twitter:image" content="${SITE.url}/assets/img/og-cover.jpg">
+<meta name="twitter:image" content="${socialUrl}">
+<meta name="twitter:image:alt" content="${esc(social.alt)}">
 <link rel="icon" href="${r}favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="${r}favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="${r}favicon-16x16.png">

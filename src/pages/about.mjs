@@ -10,7 +10,7 @@ export default {
   bodyClass: 'page-about',
   body: r => `
 ${pageHero({
-  r, artwork: 'studio', crumbs: [['', 'About']], label: 'About CEREVIK',
+  r, artwork: 'agency-team', crumbs: [['', 'About']], label: 'About CEREVIK',
   title: 'Intelligence expressed through creativity.',
   lead: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
   actions: `${btn({ href: `${r}contact.html`, text: 'Work with us' })}${btn({ href: '#careers', text: 'Join the team', variant: 'ghost', ico: 'arrowRight' })}`

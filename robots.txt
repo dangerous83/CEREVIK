@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /CEREVIK/src/
+Disallow: /CEREVIK/tools/
+Disallow: /CEREVIK/private/
 
-Sitemap: https://www.cerevik.com/sitemap.xml
+Sitemap: https://dangerous83.github.io/CEREVIK/sitemap.xml

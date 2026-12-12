@@ -34,13 +34,13 @@ ${ctaBand(r, { interest })}
 export const logoBranding = collectionPage({
   path: 'logo-branding.html', title: 'Logo Branding',
   description: 'Explore the Dar Albahja A and Dar Albahja B logo and brand presentations.',
-  artwork: 'brand', projects: BRANDING_PROJECTS, ico: 'fingerprint', action: 'Open brand presentation',
+  artwork: 'naming-system', projects: BRANDING_PROJECTS, ico: 'fingerprint', action: 'Open brand presentation',
   lead: 'Logo and identity presentations, from a visual direction to a complete brand story.', interest: 'brand-identity'
 });
 
 export const interactiveScreens = collectionPage({
   path: 'interactive-screens.html', title: 'Interactive Screens',
   description: 'Explore the ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.',
-  artwork: 'technology', projects: INTERACTIVE_PROJECTS, ico: 'monitor', action: 'Open interactive experience',
+  artwork: 'touchscreen-kiosk', projects: INTERACTIVE_PROJECTS, ico: 'monitor', action: 'Open interactive experience',
   lead: 'Interactive experiences for events, brands and specialist content. Open each project to explore.'
 });

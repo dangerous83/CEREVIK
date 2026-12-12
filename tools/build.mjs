@@ -5,6 +5,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { seoFor, socialImageFor } from '../src/seo.mjs';
 import { SITE, SERVICES, PLATFORMS } from '../src/site.mjs';
 import { renderPage } from '../src/layout.mjs';
 import home from '../src/pages/home.mjs';
@@ -27,14 +28,23 @@ const pages = [
 ];
 
 let bytes = 0;
+const socialCards = [];
 for (const page of pages) {
   const html = renderPage(page);
   const out = join(ROOT, page.path);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
   bytes += html.length;
+  const social = socialImageFor(page);
+  const hero = html.match(/class="(?:page-hero__backdrop|lost__backdrop)" src="[^"]*?(assets\/img\/editorial\/[^"]+)"/);
+  socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : seoFor(page).title,
+    description: seoFor(page).description, background: hero ? hero[1] : 'assets/img/editorial/brand.webp' });
   console.log(`  ✓ ${page.path}`);
 }
+
+// Page-specific sharing-card artwork is generated separately; the normal build has no dependencies.
+mkdirSync(join(ROOT, 'assets/img/og'), { recursive: true });
+writeFileSync(join(ROOT, 'assets/img/og/manifest.json'), JSON.stringify(socialCards, null, 2) + '\n');
 
 // sitemap.xml
 const today = new Date().toISOString().slice(0, 10);
@@ -44,6 +54,7 @@ const urls = pages.filter(p => p.path !== '404.html' && !p.noindex).map(p => {
   return `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`;
 });
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+const sitePrefix = new URL(SITE.url).pathname.replace(/\/$/, '');
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${sitePrefix}/src/\nDisallow: ${sitePrefix}/tools/\nDisallow: ${sitePrefix}/private/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 console.log(`\nBuilt ${pages.length} pages (${(bytes / 1024).toFixed(0)} KB) + sitemap.xml + robots.txt`);

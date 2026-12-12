@@ -35,14 +35,14 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
 
 export const notFound = {
   path: '404.html',
-  root: '/',
+  root: `${new URL(SITE.url).pathname.replace(/\/$/, '')}/`,
   title: 'Page not found (404)',
   description: 'This page could not be found.',
   nav: '',
   bodyClass: 'page-404',
   body: r => `
 <section class="lost is-dark">
-  <img class="lost__backdrop" src="${imagePath('sculpture', r)}" alt="" width="1680" height="945">
+  <img class="lost__backdrop" src="${imagePath('sketch', r)}" alt="" width="1680" height="945">
   <canvas class="silk silk--page" data-silk="hero" aria-hidden="true"></canvas>
   <div class="container lost__inner">
     ${label('Page not found')}
