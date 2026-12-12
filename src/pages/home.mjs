@@ -1,3 +1,4 @@
+import { workArt, processArt } from '../media.mjs';
 import { SERVICES, PLATFORMS, CLIENT_SITES, SERVICE_GROUPS, WORK } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
@@ -32,7 +33,7 @@ const HOME_FAQ = [
 ];
 
 const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}work.html#${w.cat}" data-cursor="View">
-  ${ph({ label: `Project ${String(i + 1).padStart(2, '0')} cover`, ratio: '4x5', kind: w.cat === 'film' ? 'video' : 'image', size: '1200 × 1500' })}
+  ${ph({ r, artwork: workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')} cover`, ratio: '4x5', kind: w.cat === 'film' ? 'video' : 'image', size: '1200 × 1500' })}
   <span class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><span class="work-card__title">${esc(w.title)}</span><span class="work-card__client">${esc(w.client)}</span></span>
 </a>`;
 
@@ -134,7 +135,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
         const [copy, phLabel, kind] = GROUP_COPY[g.id];
         const list = SERVICES.filter(s => s.group === g.id);
         return `<article class="acc__panel${i === 0 ? ' is-open' : ''}" data-acc-panel>
-        <div class="acc__media">${ph({ label: phLabel, ratio: '4x5', kind, size: '1200 × 1500' })}</div>
+        <div class="acc__media">${ph({ r, artwork: g.id === 'design' ? 'brand' : 'production', label: phLabel, ratio: '4x5', kind, size: '1200 × 1500' })}</div>
         <button class="acc__toggle" type="button" aria-expanded="${i === 0}" aria-controls="acc-body-${g.id}">
           <span class="acc__num">0${i + 1}</span>
           <span class="acc__title">${esc(g.title)}</span>
@@ -188,7 +189,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
       <ol class="hpin__track" data-hpin-track>
         ${STEPS.map(([t, d, ic], i) => `<li class="step-card" data-tilt>
           <span class="step-card__top"><span class="step-card__num">0${i + 1}</span><span class="step-card__ico">${icon(ic)}</span></span>
-          ${ph({ label: `${t} frame`, ratio: '16x10', kind: 'image', size: '1600 × 1000' })}
+          ${ph({ r, artwork: processArt(t), label: `${t} frame`, ratio: '16x10', kind: 'image', size: '1600 × 1000' })}
           <h3 class="step-card__title">${t}</h3>
           <p>${d}</p>
         </li>`).join('\n        ')}
@@ -211,7 +212,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
         <h2 class="h2" id="work-title" data-reveal="words">Work that earns attention.</h2>
       </div>
       <div class="section-head__side" data-reveal>
-        <p class="lead">AI films, identities, campaigns and digital builds. Drag to explore, and replace these frames with your latest projects.</p>
+        <p class="lead">AI films, identities, campaigns and digital builds. Explore concept studies across our creative disciplines.</p>
         <div class="rail-nav"><button class="icon-btn" type="button" data-rail-prev="work" aria-label="Previous projects">${icon('arrowRight')}</button><button class="icon-btn" type="button" data-rail-next="work" aria-label="Next projects">${icon('arrowRight')}</button></div>
       </div>
     </header>
@@ -246,8 +247,8 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   <div class="container">
     ${sectionHead({ index: '08', label: 'Craft', title: 'From a gesture to a recognisable form.', lead: 'Drag the handle to compare the first sketch with the finished, AI-assisted and hand-refined result.' })}
     <div class="compare" data-compare data-reveal="zoom">
-      <div class="compare__layer compare__layer--after">${ph({ label: 'After: final render', ratio: '21x9', size: '2520 × 1080' })}<span class="compare__tag compare__tag--r">Final</span></div>
-      <div class="compare__layer compare__layer--before" data-compare-before>${ph({ label: 'Before: concept sketch', ratio: '21x9', size: '2520 × 1080', cls: 'ph--sketch' })}<span class="compare__tag">Sketch</span></div>
+      <div class="compare__layer compare__layer--after">${ph({ r, artwork: 'sculpture', label: 'After: final render', ratio: '21x9', size: '2520 × 1080' })}<span class="compare__tag compare__tag--r">Final</span></div>
+      <div class="compare__layer compare__layer--before" data-compare-before>${ph({ r, artwork: 'sketch', label: 'Before: concept sketch', ratio: '21x9', size: '2520 × 1080', cls: 'ph--sketch' })}<span class="compare__tag">Sketch</span></div>
       <div class="compare__handle" data-compare-handle aria-hidden="true"><span>${icon('arrowRight')}${icon('arrowRight')}</span></div>
       <label class="sr-only" for="compare-range">Comparison position</label>
       <input class="compare__range" id="compare-range" type="range" min="0" max="100" value="50" data-compare-range>

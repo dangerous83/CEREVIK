@@ -1487,3 +1487,29 @@ main:focus { outline: none; }
   .mood__fab { height: 46px; padding-right: 14px; }
   .to-top { right: 16px; bottom: 76px; width: 40px; height: 40px; }
 }
+/* Editorial artwork — isolated to filled frames and inner-page heroes. */
+.ph--filled { background: var(--evergreen); animation: none; }
+.ph--filled > img { object-position: 64% center; transition: transform 1s var(--ease-out); }
+a:hover .ph--filled > img { transform: scale(1.035); }
+.art-caption { position: absolute; z-index: 3; left: 14px; bottom: 14px; max-width: calc(100% - 28px); padding: 7px 11px; border: 1px solid rgba(153,239,214,.2); border-radius: 999px; background: rgba(1,15,11,.86); color: #D9F8ED; font-size: 10px; line-height: 1.4; letter-spacing: .04em; pointer-events: none; }
+.page-hero--art { background: #010F0B; min-height: min(780px, 90svh); display: grid; align-items: center; }
+.page-hero__backdrop, .lost__backdrop { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 68% center; }
+.page-hero--art .silk { opacity: .2; }
+.page-hero--art::after { background: linear-gradient(90deg, rgba(1,15,11,.97) 0%, rgba(1,15,11,.89) 30%, rgba(1,15,11,.52) 62%, rgba(1,15,11,.16) 100%), linear-gradient(0deg, #010F0B 0%, transparent 30%, rgba(1,15,11,.2) 100%); }
+.page-hero--art .page-hero__content { position: relative; z-index: 1; }
+.page-hero--art .page-hero__inner:not(.page-hero__inner--split) .page-hero__content { max-width: 850px; }
+.page-hero--art .page-hero__lead { color: #C2D8CF; }
+.page-hero--art .page-hero__frame { border: 1px solid rgba(153,239,214,.18); }
+.page-hero--art .ph--video { --ph-a: #0A241B; --ph-b: #06170F; --ph-glow: rgba(81,217,184,.18); --ph-ink: rgba(153,239,214,.5); }
+.lost { isolation: isolate; background: #010F0B; }
+.lost__backdrop { opacity: .28; }
+@media (max-width: 760px) {
+  .page-hero--art { min-height: auto; }
+  .page-hero__backdrop { object-position: 64% center; opacity: .65; }
+  .page-hero--art::after { background: linear-gradient(90deg, rgba(1,15,11,.88), rgba(1,15,11,.55)), linear-gradient(0deg, #010F0B, transparent 65%); }
+  .art-caption { font-size: 9px; padding: 6px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph--filled > img { transition: none; }
+}
+.site-header.is-dark { color: var(--ink); }

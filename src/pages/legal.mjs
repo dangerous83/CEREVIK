@@ -1,3 +1,4 @@
+import { imagePath } from '../media.mjs';
 import { SITE } from '../site.mjs';
 import { icon, esc, btn, label } from '../helpers.mjs';
 import { pageHero } from '../components.mjs';
@@ -9,7 +10,7 @@ export const privacy = {
   nav: '',
   bodyClass: 'page-legal',
   body: r => `
-${pageHero({ r, crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: `Last updated ${SITE.year}. Plain language, no surprises.` })}
+${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: `Last updated ${SITE.year}. Plain language, no surprises.` })}
 <section class="section section--flush-top">
   <div class="container prose" data-reveal>
     <p class="note">${icon('sparkles')} This is a starting template. Please have it reviewed for the laws that apply to your business before launch.</p>
@@ -40,7 +41,8 @@ export const notFound = {
   nav: '',
   bodyClass: 'page-404',
   body: r => `
-<section class="lost">
+<section class="lost is-dark">
+  <img class="lost__backdrop" src="${imagePath('sculpture', r)}" alt="" width="1680" height="945">
   <canvas class="silk silk--page" data-silk="hero" aria-hidden="true"></canvas>
   <div class="container lost__inner">
     ${label('Page not found')}

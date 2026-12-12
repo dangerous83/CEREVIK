@@ -24,7 +24,7 @@ export default {
   scripts: ['lead-form.js'],
   body: r => `
 ${pageHero({
-  r, crumbs: [['', 'Contact']], label: 'Contact',
+  r, artwork: 'strategy', crumbs: [['', 'Contact']], label: 'Contact',
   title: 'Let’s create something together.',
   lead: 'Four short steps, about two minutes. A strategist, not a bot, replies within one business day.'
 })}

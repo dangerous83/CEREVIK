@@ -1,3 +1,4 @@
+import { ART, imagePath } from './media.mjs';
 import { icon } from './icons.mjs';
 
 export const esc = (s = '') => String(s)
@@ -25,7 +26,14 @@ export const petalMark = (cls = '') =>
  *   <figure class="ph ph--16x9"><img src="assets/img/your-image.webp" alt="…"></figure>
  * The placeholder label hides automatically once media is inside.
  */
-export function ph({ label = 'Image', ratio = '16x9', kind = 'image', size = '', cls = '', play = false } = {}) {
+export function ph({ label = 'Image', ratio = '16x9', kind = 'image', size = '', cls = '', play = false, artwork = '', r = '', caption = '' } = {}) {
+  if (kind === 'image' && artwork) {
+    if (!ART[artwork]) throw new Error(`Unknown artwork: ${artwork}`);
+    return `<figure class="ph ph--${ratio} ph--filled${cls ? ' ' + cls : ''}" data-ph="image">
+      <img src="${imagePath(artwork, r, 'card')}" srcset="${imagePath(artwork, r, 'card')} 840w, ${imagePath(artwork, r)} 1680w" sizes="(max-width: 760px) 92vw, 50vw" alt="${esc(ART[artwork])}" width="1680" height="945" loading="lazy" decoding="async">
+${caption ? `<figcaption class="art-caption">${esc(caption)}</figcaption>` : ''}
+    </figure>`;
+  }
   const ico = kind === 'video' ? 'video' : kind === 'logo' ? 'sparkles' : 'image';
   const what = kind === 'video' ? 'Video' : kind === 'logo' ? 'Logo' : 'Image';
   return `<figure class="ph ph--${ratio}${kind === 'video' ? ' ph--video' : ''}${cls ? ' ' + cls : ''}" data-ph="${esc(kind)}">
