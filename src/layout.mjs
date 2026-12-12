@@ -1,6 +1,11 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
 import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
+
+// Changed CSS gets a new URL so returning visitors receive the current layout.
+const cssVersion = createHash('sha256').update(readFileSync(new URL('../assets/css/main.css', import.meta.url))).digest('hex').slice(0, 12);
 
 const CSP = [
   "default-src 'self'",
@@ -73,7 +78,7 @@ function head(page, r) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">
-<link rel="stylesheet" href="${r}assets/css/main.css">
+<link rel="stylesheet" href="${r}assets/css/main.css?v=${cssVersion}">
 <script src="${r}assets/js/theme-init.js"></script>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>`;
