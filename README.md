@@ -51,7 +51,7 @@ Search `src/site.mjs` for **`← REPLACE`**:
 - `formEndpoint`: see *Connecting the lead form* below
 - `clientLogin`: your client portal URL
 - `social`: Instagram, LinkedIn, YouTube, Behance, TikTok and X
-- `CLIENT_SITES`: the 12 client websites (name, URL, domain, industry, tags)
+- `CLIENT_SITES`: the client websites (already filled with your 12 projects; add screenshots later)
 - `WORK`: the 12 work items
 
 Also update:
@@ -64,7 +64,7 @@ Also update:
 
 The **Services**, **Digital Platform** and **Client Websites** mega menus are built from the `SERVICES`, `PLATFORMS`, `CLIENT_CATEGORIES` and `CLIENT_SITES` lists in `src/site.mjs`. Add, rename or reorder items there and every menu, footer column, page and the sitemap update together. The layout of each menu is in `src/layout.mjs` (search for `mega-services`, `mega-platforms` and `mega-clients`).
 
-> The menus on www.alvinjampazar.com could not be read from this build environment (the site was not reachable), so the links in those menus are CEREVIK's own pages and `#` placeholders. Paste your real URLs into `CLIENT_SITES[].url` and the other entries in `src/site.mjs`, then rebuild.
+> The 12 client websites come from the client-projects list on www.alvinjampazar.com (name, live URL and description). Edit them in `CLIENT_SITES` in `src/site.mjs`, then rebuild.
 
 ---
 
