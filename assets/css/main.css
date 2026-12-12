@@ -1437,3 +1437,6 @@ main:focus { outline: none; }
   .story__sticky { position: relative; height: auto; padding-block: 120px; }
   .marquee__track { animation: none !important; }
 }
+
+/* floating pills stay crisp over dark sections */
+.mood__fab, .to-top { background: color-mix(in srgb, var(--surface) 94%, transparent); }
