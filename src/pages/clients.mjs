@@ -62,7 +62,8 @@ export const work = {
 ${pageHero({
   r, artwork: 'packaging', crumbs: [['', 'Work']], label: 'Selected work',
   title: 'Work that earns attention.',
-  lead: 'AI films, identities, campaigns and digital builds. Every project starts with an idea and ends with a finish we are proud of.'
+  lead: 'AI films, identities, campaigns and digital builds. Every project starts with an idea and ends with a finish we are proud of.',
+  actions: `${btn({ href: `${r}logo-branding.html`, text: 'Logo Branding', variant: 'ghost' })}${btn({ href: `${r}interactive-screens.html`, text: 'Interactive Screens', variant: 'ghost' })}`
 })}
 
 <section class="section section--flush-top">

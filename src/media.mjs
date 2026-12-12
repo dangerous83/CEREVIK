@@ -31,4 +31,4 @@ export const workArt = type => ({ 'Identity system': 'brand', 'Integrated campai
 export const processArt = title => ({ Brief: 'strategy', 'Script & prompts': 'strategy', Storyboard: 'storyboard', Create: 'sculpture', 'Human refinement': 'editing', Delivery: 'web' }[title] || 'studio');
 
 // More specific subjects where a broad sector does not describe the business.
-export const clientArt = site => ({ SecureVisa: 'web', 'Malath Investment': 'architecture', 'Tina Port': 'brand', Koll: 'brand', FPH: 'wellness', 'Alvin Workspace': 'web' }[site.name] || sectorArt(site.category));
+export const clientArt = site => ({ INOW: 'architecture', CREAIVA: 'studio', SecureVisa: 'web', 'Malath Investment': 'architecture', 'Tina Port': 'brand', Koll: 'brand', FPH: 'wellness', 'Alvin Workspace': 'web' }[site.name] || sectorArt(site.category));

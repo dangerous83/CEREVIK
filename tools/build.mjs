@@ -14,6 +14,7 @@ import { servicesOverview, servicePage } from '../src/pages/services.mjs';
 import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
 import { clientWebsites, work } from '../src/pages/clients.mjs';
 import { privacy, notFound } from '../src/pages/legal.mjs';
+import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
 import { vaultPage } from '../src/pages/vault.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +23,7 @@ const pages = [
   home,
   servicesOverview, ...SERVICES.map(servicePage),
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, about, contact, privacy, vaultPage, notFound
+  clientWebsites, work, logoBranding, interactiveScreens, about, contact, privacy, vaultPage, notFound
 ];
 
 let bytes = 0;

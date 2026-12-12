@@ -90,6 +90,8 @@ function servicesMega(r) {
     return `<div class="mega__group">
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
     ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge)).join('\n    ')}
+${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Dar Albahja brand presentations') : ''}
+${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
   </div>`;
   };
   return `<div class="mega" id="mega-services" data-mega role="region" aria-label="Services">
@@ -226,7 +228,7 @@ function drawer(page, r) {
   return `<div class="drawer" id="drawer" data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
-      ${acc('s', 'Services', SERVICES.map(s => ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}services.html`, 'All services →'))}
+      ${acc('s', 'Services', SERVICES.map(s => ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
       ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
       ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
@@ -270,7 +272,7 @@ function footer(r) {
     </div>
     ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]))}
     ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']])}
-    ${col('Company', [[`${r}work.html`, 'Work'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy']])}
+    ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>
       <p class="footer__news-copy">A short monthly note on AI, film and brand craft. No noise.</p>

@@ -18,8 +18,8 @@ export function pageHero({ r, crumbs = [], label: text = '', title = '', lead = 
       ${lead ? `<p class="page-hero__lead" data-reveal>${lead}</p>` : ''}
       ${actions ? `<div class="page-hero__actions" data-reveal>${actions}</div>` : ''}
     </div>
-    ${media ? `<div class="page-hero__media" data-reveal="zoom"><div class="page-hero__frame" data-tilt>${media}</div></div>` : ''}
-    ${aside}
+${media ? `    <div class="page-hero__media" data-reveal="zoom"><div class="page-hero__frame" data-tilt>${media}</div></div>` : ''}
+${aside}
   </div>
 </section>`;
 }

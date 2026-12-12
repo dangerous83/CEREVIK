@@ -36,14 +36,16 @@ const PAGE_SEO = {
   },
   'platforms.html': {
     title: 'Digital Platforms: SaaS, AI Tools & Web Apps We Built',
-    description: 'Nine live digital platforms built end to end: design systems, AI tools, project management, agriculture, crypto, business suites and marketing platforms.',
+    description: `Explore ${LIVE_PLATFORMS.length} digital platforms, including CodeFarm, NexoMedia, design systems, AI tools and business platforms.`,
     keywords: ['digital platform development', 'SaaS platform development', 'web app development', 'AI platform', 'custom web platforms', 'full-stack development', 'software development', 'UIForge', 'Alvin~AI', 'BuildFlow', 'Pixela', 'ForgeSuite']
   },
   'client-websites.html': {
     title: 'Client Websites: Live Projects Designed & Built',
-    description: 'Fourteen live client websites designed and built by CEREVIK for consulting, logistics, technology, real estate, wellness and creative businesses.',
+    description: `Explore ${CLIENT_SITES.length} client websites, including INOW and CREAIVA, across corporate, creative, technology and other industries.`,
     keywords: ['client websites', 'website portfolio', 'web design portfolio', 'business websites', 'corporate website design', 'real estate website', 'logistics website', 'cybersecurity website']
   },
+  'logo-branding.html': { title: 'Logo Branding: Brand Presentations', description: 'Explore the Dar Albahja A and Dar Albahja B logo and brand presentations.', keywords: ['logo branding', 'brand presentations', 'Dar Albahja'] },
+  'interactive-screens.html': { title: 'Interactive Screens: Selected Projects', description: 'Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.', keywords: ['interactive screens', 'interactive experience', 'event screens'] },
   'work.html': {
     title: 'Work: Selected Brand, Video & Design Projects',
     description: 'Selected CEREVIK work: AI films, brand identities, graphic design, campaigns and websites. See how ideas become recognisable brand experiences.',
@@ -167,7 +169,7 @@ function crumbs(page) {
   return { '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
 }
 
-const PAGE_TYPE = { 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
+const PAGE_TYPE = { 'logo-branding.html': 'CollectionPage', 'interactive-screens.html': 'CollectionPage', 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
 
 export function schemaFor(page, seo) {
   const url = U(page.path);

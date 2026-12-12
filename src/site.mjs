@@ -538,6 +538,8 @@ export const PLATFORMS = [
 // Replace each name / url / category with your real client projects.
 // ── Live platforms (built end to end; each links to the live product) ──────
 export const LIVE_PLATFORMS = [
+  { name: 'CodeFarm', url: 'https://dangerous83.github.io/GAS-Agent/', domain: 'dangerous83.github.io/GAS-Agent', icon: 'terminal', tagline: 'Digital Platform', description: 'Explore CodeFarm, part of our digital platform portfolio.', features: ['CodeFarm', 'Platform project'], impact: 'Open the CodeFarm platform' },
+  { name: 'NexoMedia', url: 'https://nexosmedia.vercel.app/', domain: 'nexosmedia.vercel.app', icon: 'film', tagline: 'Digital Media Platform', description: 'Explore NexoMedia, part of our digital platform portfolio.', features: ['NexoMedia', 'Media platform'], impact: 'Open the NexoMedia platform' },
   { name: 'UIForge', url: 'https://www.uiforge.site/', domain: 'uiforge.site', icon: 'grid', tagline: 'Design System & UI Component Platform', description: 'A comprehensive design system platform built to streamline UI/UX workflows. UIForge provides ready-to-use components, design tokens, and interactive prototyping tools for modern web applications.', features: ['Component Library', 'Design Tokens', 'Live Preview', 'Export Ready'], impact: 'Accelerating design-to-development handoff' },
   { name: 'Alvin~AI', url: 'https://www.alvinai-dev.com/', domain: 'alvinai-dev.com', icon: 'sparkles', tagline: 'AI-Powered Creative Assistant', description: 'An intelligent creative assistant that leverages cutting-edge AI to generate marketing content, design concepts, and creative solutions. Built for marketers and designers who want to supercharge their workflow.', features: ['AI Image Generation', 'Content Writing', 'Video Creation', 'Chat Assistant'], impact: 'Redefining creative production with AI' },
   { name: 'WorshipPlatform', url: 'https://www.vineyardchrist.com/', domain: 'vineyardchrist.com', icon: 'users', tagline: 'Digital Church & Community Hub', description: 'A full-featured digital platform for churches and worship communities. Stream services, manage events, share resources, and connect congregations, all in one beautiful, purpose-built application.', features: ['Live Streaming', 'Event Management', 'Community Hub', 'Resource Library'], impact: 'Connecting communities through technology' },
@@ -559,6 +561,8 @@ export const CLIENT_CATEGORIES = [
 ];
 
 export const CLIENT_SITES = [
+  { name: 'INOW', url: 'https://inowuae.com/', domain: 'inowuae.com', category: 'corporate', tags: ['Corporate website'] },
+  { name: 'CREAIVA', url: 'https://creaiva.online/', domain: 'creaiva.online', category: 'creative', tags: ['Creative agency website'] },
   { name: 'ITSEC', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity brand'] },
   { name: 'SecureVisa', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['Business consultancy'] },
   { name: 'Malath Investment', url: 'https://www.malathinvestment.com', domain: 'malathinvestment.com', category: 'corporate', tags: ['Investment platform'] },
@@ -573,6 +577,18 @@ export const CLIENT_SITES = [
   { name: 'Arcane', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] },
   { name: 'FPH', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Fourth Pacific Holdings'] },
   { name: 'Alvin Workspace', url: 'https://alvin-workflow.online/', domain: 'alvin-workflow.online', category: 'tech', tags: ['Project report history'] }
+];
+
+// ── Brand presentations and interactive screen projects ────────────────────
+export const BRANDING_PROJECTS = [
+  { name: 'Dar Albahja B', url: 'https://dangerous83.github.io/Dar-Albahja_B/#p6', label: 'Brand direction B', summary: 'Explore the Dar Albahja B logo and brand presentation.' },
+  { name: 'Dar Albahja A', url: 'https://dangerous83.github.io/Dar-Albahja---A/', label: 'Brand direction A', summary: 'Explore the Dar Albahja A logo and brand presentation.' }
+];
+
+export const INTERACTIVE_PROJECTS = [
+  { name: 'ILS Summit', url: 'https://dangerous83.github.io/FREIGHT-FORWARDERS-SUMMIT-2026/', label: 'Event experience', summary: 'Explore the ILS Summit interactive screen project.' },
+  { name: 'ITSEC & SVG', url: 'https://dangerous83.github.io/SVG-Interactive-Screen/', label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' },
+  { name: 'Orthopedic', url: 'https://dangerous83.github.io/orthopedic/', label: 'Specialist experience', summary: 'Explore the Orthopedic interactive screen project.' }
 ];
 
 // ── Portfolio items (shown on /work.html) ────────────────────────────────────

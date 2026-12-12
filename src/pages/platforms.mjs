@@ -12,14 +12,14 @@ const CARE = [
 export const platformsOverview = {
   path: 'platforms.html',
   title: 'Digital Platform — Studio, Creative Lab, Brand Hub & Intelligence',
-  description: 'CEREVIK Digital Platform: nine live platforms built end to end, plus a client workspace app, an AI Creative Lab, a Brand Hub asset portal and Campaign Intelligence analytics.',
+  description: `Explore ${LIVE_PLATFORMS.length} digital platforms, plus CEREVIK Studio, Creative Lab, Brand Hub and Campaign Intelligence.`,
   nav: 'platforms',
   bodyClass: 'page-platforms',
   body: r => `
 ${pageHero({
   r, artwork: 'technology', crumbs: [['', 'Digital Platform']], label: 'Digital Platform',
   title: 'Platforms built end to end.',
-  lead: 'Nine live platforms, from concept to launch, plus the CEREVIK tools that keep creative work moving.',
+  lead: `${LIVE_PLATFORMS.length} platforms, from concept to launch, plus the CEREVIK tools that keep creative work moving.`,
   actions: `${btn({ href: `${r}contact.html?interest=platform`, text: 'Request a demo' })}${btn({ href: SITE.clientLogin, text: 'Client login', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 

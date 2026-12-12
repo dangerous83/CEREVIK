@@ -1,5 +1,6 @@
+import { collectionCards } from './collections.mjs';
 import { serviceArt } from '../media.mjs';
-import { SERVICES, SERVICE_GROUPS } from '../site.mjs';
+import { SERVICES, SERVICE_GROUPS, BRANDING_PROJECTS } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, label, plain } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 
@@ -71,9 +72,16 @@ ${pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
-  actions: `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: `${r}work.html`, text: 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`,
-  media: ph({ label: `${s.title} hero visual or looping video`, ratio: '4x3', kind: 'video', size: '1600 × 1200' })
+  actions: `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: `${r}work.html`, text: 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
+
+${s.slug === 'brand-identity' ? `<section class="section section--flush-top">
+  <div class="container">
+    ${sectionHead({ label: 'Logo Branding', title: 'Dar Albahja brand presentations.' })}
+    ${collectionCards(BRANDING_PROJECTS, { headingTag: 'h3', action: 'Open brand presentation' })}
+    <div class="center-actions">${btn({ href: `${r}logo-branding.html`, text: 'Explore Logo Branding', variant: 'ghost' })}</div>
+  </div>
+</section>` : ''}
 
 <section class="section">
   <div class="container">
