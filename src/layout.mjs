@@ -1,5 +1,5 @@
 import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, CLIENT_CATEGORIES, CLIENT_SITES } from './site.mjs';
-import { icon, esc, ph, petalPattern } from './helpers.mjs';
+import { icon, esc, ph, label } from './helpers.mjs';
 
 const CSP = [
   "default-src 'self'",
@@ -66,7 +66,7 @@ function head(page, r) {
 <link rel="manifest" href="${r}site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">
 <link rel="stylesheet" href="${r}assets/css/main.css">
 <script src="${r}assets/js/theme-init.js"></script>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
@@ -97,12 +97,12 @@ function servicesMega(r) {
     <aside class="mega__feature">
       <a class="mega__card" href="${r}work.html">
         ${ph({ label: 'Showreel still', ratio: '4x3', kind: 'video', play: true })}
-        <span class="mega__card-body"><span class="eyebrow">Showreel 2026</span><span class="mega__card-title">Human judgement. Intelligent execution.</span><span class="link-arrow">See the work ${icon('arrowRight')}</span></span>
+        <span class="mega__card-body"><span class="label">Showreel 2026</span><span class="mega__card-title">Human judgement. Intelligent execution.</span><span class="link-arrow">See the work ${icon('arrowRight')}</span></span>
       </a>
     </aside>
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
-    <p><span class="pulse-dot"></span> Not sure where to start? <button type="button" class="link-btn" data-assistant-open>Ask the CEREVIK assistant</button></p>
+    <p>${icon('sparkles')} Not sure where to start? <button type="button" class="link-btn" data-assistant-open>Ask the CEREVIK assistant</button></p>
     <a class="link-arrow" href="${r}services.html">All services ${icon('arrowRight')}</a>
   </div></div>
 </div>`;
@@ -123,12 +123,12 @@ function platformsMega(r) {
     <aside class="mega__feature">
       <a class="mega__card mega__card--device" href="${r}platforms/studio.html">
         <span class="device-mini" aria-hidden="true"><span class="device-mini__screen"><span class="device-mini__logo"></span><span class="device-mini__line"></span><span class="device-mini__img"></span><span class="device-mini__line short"></span><span class="device-mini__btn"></span></span></span>
-        <span class="mega__card-body"><span class="eyebrow">CEREVIK Studio</span><span class="mega__card-title">A studio in your pocket.</span><span class="link-arrow">Explore the app ${icon('arrowRight')}</span></span>
+        <span class="mega__card-body"><span class="label">CEREVIK Studio</span><span class="mega__card-title">A studio in your pocket.</span><span class="link-arrow">Explore the app ${icon('arrowRight')}</span></span>
       </a>
     </aside>
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
-    <p>${icon('lock')} <a href="${SITE.clientLogin}" rel="noopener">Client login</a> <span class="sep">/</span> <a href="${r}contact.html?interest=platform">Request a demo</a></p>
+    <p>${icon('users')} <a href="${SITE.clientLogin}" rel="noopener">Client login</a> <span class="sep">/</span> <a href="${r}contact.html?interest=platform">Request a demo</a></p>
     <a class="link-arrow" href="${r}platforms.html">Digital Platform overview ${icon('arrowRight')}</a>
   </div></div>
 </div>`;
@@ -154,14 +154,14 @@ function clientsMega(r) {
     </div>
     <aside class="mega__feature">
       <div class="mega__cta">
-        <span class="eyebrow">Your brand, online</span>
+        <span class="label">Your brand, online</span>
         <p class="mega__card-title">Your website could be the next launch.</p>
         <a class="btn btn--primary btn--sm" href="${r}contact.html?interest=web-platforms"><span class="btn__text">Plan a website</span><span class="btn__ico">${icon('arrowRight')}</span></a>
       </div>
     </aside>
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
-    <p>${icon('shield')} Every build ships with security headers, hardened forms and HTTPS.</p>
+    <p>${icon('check')} Design-led websites that are fast, accessible and easy to manage.</p>
     <a class="link-arrow" href="${r}client-websites.html">View all client websites ${icon('arrowRight')}</a>
   </div></div>
 </div>`;
@@ -185,17 +185,6 @@ function header(page, r) {
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
 <header class="site-header" data-header>
-  <div class="statusbar">
-    <div class="container statusbar__inner">
-      <p class="statusbar__item"><span class="pulse-dot"></span><span>All systems operational</span></p>
-      <p class="statusbar__item statusbar__mid">${icon('cpu')}<span>AI production pipeline</span><span class="statusbar__state" data-cycle="Online|Rendering|Learning|Directing">Online</span></p>
-      <div class="statusbar__right">
-        <p class="statusbar__item">${icon('clock')}<span data-clock>--:--:--</span></p>
-        <a class="statusbar__item statusbar__link" href="${SITE.clientLogin}" rel="noopener">${icon('lock')}<span>Client login</span></a>
-        ${socialLinks('social social--mini')}
-      </div>
-    </div>
-  </div>
   <nav class="nav" aria-label="Primary">
     <div class="container nav__inner">
       ${logo(r, 'nav__logo')}
@@ -270,12 +259,12 @@ function footer(r) {
       <ul>${links.map(([h, t, ext]) => `<li><a href="${h}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a></li>`).join('')}</ul>
     </nav>`;
   return `<footer class="site-footer is-dark">
-  ${petalPattern('site-footer__petals')}
+  <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
   <div class="container footer-cta">
-    <p class="footer-cta__label eyebrow"><span data-scramble>Ready when you are</span></p>
-    <h2 class="footer-cta__title" data-reveal="words"><span class="text-grad">Ideas with intention.</span><br>Experiences with impact.</h2>
+    <div data-reveal>${label('Ready when you are')}</div>
+    <h2 class="footer-cta__title" data-reveal="words">Ideas with intention. Experiences with impact.</h2>
     <div class="footer-cta__actions" data-reveal>
-      <a class="btn btn--primary btn--lg btn--magnetic" href="${r}contact.html"><span class="btn__text">Start a secure brief</span><span class="btn__ico">${icon('arrowRight')}</span></a>
+      <a class="btn btn--primary btn--lg btn--magnetic" href="${r}contact.html"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
       <a class="btn btn--ghost btn--lg" href="mailto:${SITE.email}"><span class="btn__text">${esc(SITE.email)}</span><span class="btn__ico">${icon('mail')}</span></a>
     </div>
   </div>
@@ -290,7 +279,7 @@ function footer(r) {
     ${col('Digital Platform', [...PLATFORMS.map(p => [`${r}platforms/${p.slug}.html`, p.title]), [SITE.clientLogin, 'Client login']])}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy']])}
     <div class="footer__news">
-      <p class="footer__heading">Signals</p>
+      <p class="footer__heading">Newsletter</p>
       <p class="footer__news-copy">A short monthly note on AI, film and brand craft. No noise.</p>
       <form class="mini-form" data-newsletter data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" novalidate>
         <label class="sr-only" for="nl-email">Email address</label>
@@ -309,22 +298,14 @@ function footer(r) {
   <div class="container footer__bottom">
     <p>© <span data-year>${SITE.year}</span> CEREVIK. All rights reserved.</p>
     <p class="footer__sig">Intelligent Brand Experiences</p>
-    <p class="footer__legal"><a href="${r}privacy.html">Privacy</a><a href="${r}.well-known/security.txt">Security</a><a href="${r}sitemap.xml">Sitemap</a></p>
+    <p class="footer__legal"><a href="${r}privacy.html">Privacy</a><a href="${r}sitemap.xml">Sitemap</a></p>
   </div>
 </footer>`;
 }
 
 // ── Global widgets: AI mood audio, assistant, back-to-top, showreel dialog ───
 function widgets(r) {
-  return `<div class="boot" data-boot aria-hidden="true">
-  <div class="boot__inner">
-    <img class="boot__symbol" src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273">
-    <div class="boot__log" data-boot-log></div>
-    <div class="boot__bar"><span data-boot-bar></span></div>
-    <p class="boot__pct"><span data-boot-pct>0</span>%</p>
-  </div>
-</div>
-<div class="cursor" data-cursor aria-hidden="true"><span></span></div>
+  return `<div class="cursor" data-cursor-ui aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label" data-cursor-label></span></span></div>
 
 <section class="mood" data-mood aria-label="AI mood audio">
   <button class="mood__fab" type="button" data-mood-toggle aria-expanded="false" aria-controls="mood-panel" aria-label="Open AI mood audio">
@@ -333,16 +314,16 @@ function widgets(r) {
   </button>
   <div class="mood__panel" id="mood-panel" data-mood-panel hidden>
     <div class="mood__head">
-      <div><p class="eyebrow">Generative audio</p><p class="mood__title">AI Mood Engine</p></div>
+      <div><p class="label">Generative audio</p><p class="mood__title">AI Mood</p></div>
       <button class="icon-btn icon-btn--sm" type="button" data-mood-close aria-label="Close mood panel">${icon('close')}</button>
     </div>
     <canvas class="mood__viz" data-mood-viz width="560" height="120" aria-hidden="true"></canvas>
-    <p class="mood__desc">An ambient loop composed live in your browser. It never repeats exactly the same way twice.</p>
+    <p class="mood__desc">A gentle loop composed live in your browser, so it never plays exactly the same way twice. Pick a mood and enjoy the site.</p>
     <div class="mood__moods" role="radiogroup" aria-label="Choose a mood">
       <button type="button" role="radio" aria-checked="true" data-mood-set="calm"><b>Calm</b><span>Floating pads</span></button>
       <button type="button" role="radio" aria-checked="false" data-mood-set="focus"><b>Focus</b><span>Deep work pulse</span></button>
       <button type="button" role="radio" aria-checked="false" data-mood-set="cinematic"><b>Cinematic</b><span>Film-score swell</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="pulse"><b>Neon Pulse</b><span>Cyber arpeggio</span></button>
+      <button type="button" role="radio" aria-checked="false" data-mood-set="uplift"><b>Uplift</b><span>Bright arpeggio</span></button>
     </div>
     <div class="mood__controls">
       <button class="mood__play" type="button" data-mood-play aria-pressed="false"><span class="mood__play-ico">${icon('play')}</span><span class="mood__play-ico mood__play-ico--pause">${icon('pause')}</span><span data-mood-play-label>Play</span></button>
@@ -359,7 +340,7 @@ function widgets(r) {
   <div class="assistant__panel" id="assistant-panel" data-assistant-panel role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
     <div class="assistant__head">
       <span class="assistant__avatar"><img src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273"></span>
-      <div><p class="assistant__title" id="assistant-title">CEREVIK Assistant</p><p class="assistant__status"><span class="pulse-dot"></span> Online · instant answers</p></div>
+      <div><p class="assistant__title" id="assistant-title">CEREVIK Assistant</p><p class="assistant__status"><span class="pulse-dot"></span> Here to help</p></div>
       <button class="icon-btn icon-btn--sm" type="button" data-assistant-close aria-label="Close assistant">${icon('close')}</button>
     </div>
     <div class="assistant__log" data-assistant-log role="log" aria-live="polite"></div>
@@ -369,7 +350,7 @@ function widgets(r) {
       <input id="assistant-input" type="text" maxlength="240" placeholder="Ask about AI films, design, websites…" data-assistant-input>
       <button type="submit" aria-label="Send">${icon('send')}</button>
     </form>
-    <p class="assistant__note">${icon('shield')} Automated assistant · nothing you type here is stored or sent.</p>
+    <p class="assistant__note">${icon('sparkles')} Automated helper · what you type here stays in your browser.</p>
   </div>
   <button class="assistant__fab" type="button" data-assistant-toggle aria-expanded="false" aria-controls="assistant-panel" aria-label="Open CEREVIK assistant">
     <span class="assistant__fab-ring" aria-hidden="true"></span>
@@ -396,7 +377,7 @@ export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');
-  const scripts = ['main.js', 'audio.js', 'assistant.js', ...(page.scripts || [])];
+  const scripts = ['main.js', 'silk.js', 'audio.js', 'assistant.js', ...(page.scripts || [])];
   return `<!DOCTYPE html>
 <!-- Generated by tools/build.mjs from /src — edit the source files, then rebuild. -->
 <html lang="en" data-theme="light" data-root="${r}">

@@ -10,12 +10,13 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 
 | Area | Highlights |
 |---|---|
-| **Landing page** | A particle field that assembles the CEREVIK symbol (it reacts to the mouse and sends out shockwaves), a live HUD, a rotating "now rendering" line, scroll-lit manifesto text, a showreel dialog, a services grid, an interactive AI production pipeline (terminal, steps and preview), a before/after slider and a quick secure-brief form |
-| **Mega navigation** | **Services**, **Digital Platform** and **Client Websites** mega menus, plus an About dropdown. A full mobile drawer with accordions, a status bar and a scroll progress bar |
+| **Landing page** | Flowing mint silk ribbons that follow the cursor and ripple on click, a scroll story where the three petals join into the CEREVIK symbol, scroll-lit statement text, an expanding services accordion, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
+| **Mega navigation** | **Services**, **Digital Platform** and **Client Websites** mega menus, plus an About dropdown. A full mobile drawer with accordions and a scroll progress bar |
 | **Separate pages** | Services overview plus 8 service pages, Digital Platform overview plus 4 platform pages, Client Websites (filterable), Work (filterable), About, Contact, Privacy and 404 |
-| **Secure lead form** | A 4-step "secure brief terminal" with live validation, a honeypot, a time-trap, a rate limit, a SHA-256 integrity fingerprint and a reference receipt. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
+| **Lead form** | A friendly 4-step project brief with live validation, spam protection (a hidden honeypot field, a time-trap and a rate limit) and a reference number on the thank-you screen. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
 | **AI assistant widget** | A floating chat assistant that answers questions about services, pricing, the process and platforms, and links to the right pages. It runs locally, and nothing typed is stored or sent |
-| **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Neon Pulse), volume control and a visualiser. It never autoplays, and the visitor's choice is remembered |
+| **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Uplift), volume control and a visualiser. It never autoplays, and the visitor's choice is remembered |
+| **Interactive details** | A custom cursor ring with hover labels, magnetic buttons, cards that tilt toward the pointer, depth parallax, a marquee that speeds up with your scroll, and calm reveal animations. All of it respects `prefers-reduced-motion`, and the pointer effects switch off on touch screens |
 | **Light / dark** | Light by default, with a toggle in the header and the drawer. The logos switch automatically: dark lettering on light backgrounds, white lettering on dark ones |
 | **Brand** | The palette from the brand guide (Pale Mint `#99EFD6`, Signature Mint `#51D9B8`, Deep Emerald `#05916F`, Evergreen Black `#010F0B`), Open Sans, the petal-outline graphic language, and favicons and app icons made from the symbol |
 | **Security** | A Content-Security-Policy, security headers (`_headers` / `.htaccess`), `security.txt`, no inline scripts, `rel="noopener noreferrer"` on external links, and no personal data in URLs |
@@ -39,7 +40,7 @@ This needs Node.js 18 or newer, and no `npm install`.
 | `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
 | `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |
 | `assets/css/main.css` | All styles (theme tokens at the top) |
-| `assets/js/*.js` | Behaviour: `main.js` (UI), `hero.js` (particles), `audio.js` (mood engine), `assistant.js` (chat), `lead-form.js` (secure brief) |
+| `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `audio.js` (mood engine), `assistant.js` (chat), `lead-form.js` (project brief) |
 
 ### Placeholders to replace
 
@@ -57,7 +58,7 @@ Also update:
 
 - `.well-known/security.txt` (contact address and expiry date)
 - `src/pages/legal.mjs` (have the privacy notice reviewed for your jurisdiction)
-- The stats on the home page (`4K`, `6+`, `100%`, `24/7`) in `src/pages/home.mjs`
+- The stats on the home page (`4K`, `6+`, `100%`, `1 day`) in `src/pages/home.mjs`
 
 ### Navigation links
 

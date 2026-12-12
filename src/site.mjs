@@ -297,11 +297,11 @@ export const PLATFORMS = [
       ['Frame-accurate review', 'Comment directly on frames, layouts and timestamps.', 'eye'],
       ['Version history', 'Compare rounds side by side and never lose a decision.', 'layers'],
       ['Approvals & sign-off', 'Clear approvals with a full audit trail.', 'check'],
-      ['Secure delivery', 'Download final masters through protected links.', 'lock'],
+      ['Easy delivery', 'Download final masters from one private link.', 'send'],
       ['Smart notifications', 'Know the moment new work is ready to review.', 'bolt']
     ],
     steps: [
-      ['Invite', 'Your team receives secure access to the workspace.'],
+      ['Invite', 'Your team receives a personal invite to the workspace.'],
       ['Review', 'Watch, compare and comment on every round of work.'],
       ['Approve', 'Sign off with one click and receive final files.']
     ]
@@ -344,7 +344,7 @@ export const PLATFORMS = [
       ['Master artwork', 'Logos and symbols in every approved format and colourway.', 'image'],
       ['Living guidelines', 'Interactive guidelines that update in one place.', 'layers'],
       ['Templates', 'Editable templates for social, print and presentations.', 'grid'],
-      ['Access control', 'Share with partners using roles and expiring links.', 'lock'],
+      ['Easy sharing', 'Share with partners using roles and expiring links.', 'users'],
       ['Smart search', 'Find any asset by name, tag or campaign.', 'scan'],
       ['Usage insight', 'See which assets are used, by whom and where.', 'chart']
     ],
@@ -373,7 +373,7 @@ export const PLATFORMS = [
       ['Insight loops', 'Findings feed directly into the next creative round.', 'sparkles']
     ],
     steps: [
-      ['Connect', 'Link your ad accounts and campaign data securely.'],
+      ['Connect', 'Link your ad accounts and campaign data in a few clicks.'],
       ['Analyse', 'Creative performance is scored and visualised.'],
       ['Improve', 'Insights shape the next round of creative.']
     ]
@@ -387,7 +387,7 @@ export const CLIENT_CATEGORIES = [
   { id: 'ecommerce', title: 'E-commerce & Retail', icon: 'grid' },
   { id: 'hospitality', title: 'Hospitality & Lifestyle', icon: 'sparkles' },
   { id: 'realestate', title: 'Real Estate & Property', icon: 'layers' },
-  { id: 'healthcare', title: 'Healthcare & Wellness', icon: 'shield' },
+  { id: 'healthcare', title: 'Healthcare & Wellness', icon: 'users' },
   { id: 'tech', title: 'Startups & Technology', icon: 'cpu' }
 ];
 
@@ -420,12 +420,12 @@ export const WORK = [
   { title: 'Project title', client: 'Client name', cat: 'brand', type: 'Identity system', size: 'tall' },
   { title: 'Project title', client: 'Client name', cat: 'campaign', type: 'Integrated campaign', size: '' },
   { title: 'Project title', client: 'Client name', cat: 'design', type: 'Key visual', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'web', type: 'Website', size: 'wide' },
-  { title: 'Project title', client: 'Client name', cat: 'film', type: 'Brand film', size: '' },
+  { title: 'Project title', client: 'Client name', cat: 'web', type: 'Website', size: '' },
+  { title: 'Project title', client: 'Client name', cat: 'film', type: 'Brand film', size: 'wide' },
   { title: 'Project title', client: 'Client name', cat: 'design', type: 'Packaging', size: 'tall' },
   { title: 'Project title', client: 'Client name', cat: 'campaign', type: 'Social campaign', size: '' },
   { title: 'Project title', client: 'Client name', cat: 'film', type: 'Motion & 3D', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'brand', type: 'Naming & identity', size: 'wide' },
-  { title: 'Project title', client: 'Client name', cat: 'web', type: 'Platform', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'design', type: 'Editorial', size: '' }
+  { title: 'Project title', client: 'Client name', cat: 'brand', type: 'Naming & identity', size: '' },
+  { title: 'Project title', client: 'Client name', cat: 'web', type: 'Platform', size: 'wide' },
+  { title: 'Project title', client: 'Client name', cat: 'design', type: 'Editorial', size: 'tall' }
 ];

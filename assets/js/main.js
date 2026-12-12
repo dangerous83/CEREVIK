@@ -1,7 +1,8 @@
 /* ==========================================================================
    CEREVIK — core interactions
-   Theme · boot sequence · mega navigation · drawer · reveals · text effects ·
-   counters · spotlight/tilt/magnetic · pipeline · compare · filters · forms
+   Theme · navigation · drawer · reveals · cursor · magnetic / tilt / depth ·
+   symbol story · service accordion · showreel · process pin · rails ·
+   marquee · compare · filters · forms
    ========================================================================== */
 (() => {
   'use strict';
@@ -16,6 +17,8 @@
     set: (k, v, s = localStorage) => { try { s.setItem(k, v); } catch (e) { /* storage blocked */ } }
   };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
   window.CEREVIK = window.CEREVIK || {};
 
   /* ---------- Theme ---------------------------------------------------- */
@@ -35,54 +38,36 @@
     else applyTheme(next, true);
   }));
 
-  /* ---------- Boot sequence (first visit per session) ------------------ */
-  function boot(done) {
-    const el = $('[data-boot]');
-    if (!el || html.classList.contains('seen-boot')) { if (el) el.remove(); done(); return; }
-    const log = $('[data-boot-log]', el), bar = $('[data-boot-bar]', el), pct = $('[data-boot-pct]', el);
-    const steps = ['Initialising neural render engine', 'Loading brand intelligence', 'Calibrating mint spectrum', 'Securing channel', 'Converging three expressions'];
-    const dur = 1700, t0 = performance.now();
-    let shown = 0;
-    const tick = now => {
-      const p = clamp((now - t0) / dur);
-      const e = 1 - Math.pow(1 - p, 2.2);
-      bar.style.transform = `scaleX(${e})`;
-      pct.textContent = String(Math.round(e * 100)).padStart(2, '0');
-      const target = Math.min(steps.length, Math.floor(e * steps.length + .4));
-      while (shown < target) {
-        if (log.lastElementChild) log.lastElementChild.classList.add('ok');
-        const line = d.createElement('p'); line.textContent = steps[shown++]; log.appendChild(line);
-      }
-      if (p < 1) requestAnimationFrame(tick);
-      else {
-        if (log.lastElementChild) log.lastElementChild.classList.add('ok');
-        store.set('cerevik-boot', '1', sessionStorage);
-        setTimeout(() => { el.classList.add('is-done'); done(); setTimeout(() => el.remove(), 1000); }, 240);
-      }
-    };
-    requestAnimationFrame(tick);
-  }
-  boot(() => html.classList.add('is-ready'));
+  requestAnimationFrame(() => html.classList.add('is-ready'));
+  $$('[data-year]').forEach(y => { y.textContent = new Date().getFullYear(); });
 
-  /* ---------- Header, progress, back-to-top ---------------------------- */
+  /* ---------- Scroll hub ------------------------------------------------ */
   const header = $('[data-header]');
   const progress = $('[data-progress]');
   const toTop = $('[data-to-top]'), toTopRing = $('[data-to-top-ring]');
-  let ticking = false;
+  const scrollFns = [];
+  let ticking = false, lastY = scrollY, velocity = 0, dir = 1;
   function onScroll() {
-    const y = scrollY, max = d.documentElement.scrollHeight - innerHeight;
+    const y = scrollY, max = html.scrollHeight - innerHeight;
     const p = max > 0 ? clamp(y / max) : 0;
-    if (header) header.classList.toggle('is-scrolled', y > 30);
-    d.documentElement.classList.toggle('at-top', y < 160);
+    const dy = y - lastY; lastY = y;
+    if (dy) { velocity = dy; dir = dy > 0 ? 1 : -1; }
+    if (header) {
+      header.classList.toggle('is-scrolled', y > 30);
+      header.classList.toggle('is-hidden', y > 400 && dy > 4 && !header.classList.contains('is-open'));
+      if (dy < -4 || y < 400) header.classList.remove('is-hidden');
+    }
+    html.classList.toggle('at-top', y < 160);
     if (progress) progress.style.transform = `scaleX(${p})`;
     if (toTop) {
       toTop.classList.toggle('is-on', y > 700);
       if (toTopRing) toTopRing.style.strokeDashoffset = String(100 - p * 100);
     }
-    scrollWords();
+    scrollFns.forEach(f => f());
     ticking = false;
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', () => requestAnimationFrame(onScroll));
   if (toTop) toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
   /* ---------- Mega navigation ------------------------------------------ */
@@ -140,28 +125,7 @@
   if (drawer) drawer.addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
   addEventListener('resize', () => { if (drawerOpen && innerWidth > 1100) setDrawer(false); });
 
-  /* ---------- Text effects --------------------------------------------- */
-  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>';
-  function scramble(el, to, dur = 900) {
-    if (reduce) { el.textContent = to; return; }
-    const from = el.textContent, len = Math.max(from.length, to.length), t0 = performance.now();
-    cancelAnimationFrame(el._scr);
-    const frame = now => {
-      const p = clamp((now - t0) / dur);
-      let out = '';
-      for (let i = 0; i < len; i++) {
-        const revealAt = i / len * .75;
-        if (p >= revealAt + .25) out += to[i] || '';
-        else if (p >= revealAt) out += to[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-        else out += from[i] || '';
-      }
-      el.textContent = out;
-      if (p < 1) el._scr = requestAnimationFrame(frame); else el.textContent = to;
-    };
-    el._scr = requestAnimationFrame(frame);
-  }
-  window.CEREVIK.scramble = scramble;
-
+  /* ---------- Word splitting + reveals ---------------------------------- */
   function splitWords(el) {
     let i = 0;
     const walk = node => {
@@ -173,20 +137,14 @@
             if (/^\s+$/.test(part)) { frag.appendChild(d.createTextNode(part)); return; }
             const w = d.createElement('span'); w.className = 'w';
             const inner = d.createElement('span'); inner.textContent = part; inner.style.setProperty('--i', i++);
-            if (node.classList && node.classList.contains('text-grad')) inner.className = 'text-grad';
             w.appendChild(inner); frag.appendChild(w);
           });
           child.replaceWith(frag);
-        } else if (child.nodeType === 1 && child.tagName !== 'BR') {
-          walk(child);
-          if (child.classList.contains('text-grad')) child.classList.remove('text-grad');
-        }
+        } else if (child.nodeType === 1 && child.tagName !== 'BR') walk(child);
       });
     };
     walk(el);
   }
-
-  /* ---------- Reveal on scroll ----------------------------------------- */
   $$('[data-stagger]').forEach(group => {
     $$(':scope > [data-reveal], :scope > * > [data-reveal]', group).forEach((el, i) => el.style.setProperty('--d', `${Math.min(i, 10) * 0.08}s`));
   });
@@ -195,9 +153,6 @@
 
   const onReveal = el => {
     el.classList.add('is-in');
-    $$('[data-scramble]', el).concat(el.matches('[data-scramble]') ? [el] : []).forEach(s => {
-      if (s._done) return; s._done = true; scramble(s, s.dataset.final || (s.dataset.final = s.textContent), 1000);
-    });
     $$('[data-count]', el).forEach(countUp);
     if (el.matches('[data-count]')) countUp(el);
     $$('[data-typer]', el).forEach(typeText);
@@ -205,11 +160,10 @@
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     entries.forEach(en => { if (en.isIntersecting) { onReveal(en.target); io.unobserve(en.target); } });
   }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' }) : null;
-  const revealTargets = $$('[data-reveal], [data-timeline], .ui-mock, .eyebrow, [data-count]');
+  const revealTargets = $$('[data-reveal], [data-timeline], .ui-mock, [data-count]');
   if (io && !reduce) revealTargets.forEach(el => io.observe(el));
   else revealTargets.forEach(onReveal);
 
-  /* Counters */
   function countUp(el) {
     if (el._counted) return; el._counted = true;
     const to = parseFloat(el.dataset.count) || 0, dur = 1600, t0 = performance.now();
@@ -217,45 +171,15 @@
     const f = now => { const p = clamp((now - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(2, -10 * p))); if (p < 1) requestAnimationFrame(f); else el.textContent = to; };
     requestAnimationFrame(f);
   }
-
-  /* Typer */
   function typeText(el) {
     if (el._typed) return; el._typed = true;
     const text = el.dataset.typer; el.textContent = '';
     if (reduce) { el.textContent = text; return; }
-    let i = 0; const step = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 22 + Math.random() * 30); };
+    let i = 0; const step = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 24 + Math.random() * 30); };
     setTimeout(step, 400);
   }
 
-  /* Rotating words + status cycle */
-  $$('[data-rotate]').forEach(el => {
-    const words = el.dataset.rotate.split('|'); let i = 0;
-    if (reduce) return;
-    setInterval(() => { if (d.hidden) return; i = (i + 1) % words.length; scramble(el, words[i], 800); }, 2800);
-  });
-  $$('[data-cycle]').forEach(el => {
-    const words = el.dataset.cycle.split('|'); let i = 0;
-    if (reduce) return;
-    setInterval(() => { if (d.hidden) return; i = (i + 1) % words.length; scramble(el, words[i], 700); }, 3600);
-  });
-
-  /* Live clock */
-  const clocks = $$('[data-clock]');
-  if (clocks.length) {
-    const off = -new Date().getTimezoneOffset() / 60;
-    const tz = `UTC${off >= 0 ? '+' : ''}${off}`;
-    const upd = () => { const t = new Date().toTimeString().slice(0, 8); clocks.forEach(c => { c.textContent = `${t} ${tz}`; }); };
-    upd(); setInterval(upd, 1000);
-  }
-  $$('[data-year]').forEach(y => { y.textContent = new Date().getFullYear(); });
-
-  /* Session IDs */
-  const rnd = n => { const a = new Uint8Array(n); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.random() * 256; }); return Array.from(a, b => b.toString(16).padStart(2, '0')).join('').toUpperCase(); };
-  const sid = `${rnd(2)}-${rnd(2)}`;
-  window.CEREVIK.sessionId = sid;
-  $$('[data-session-id]').forEach(el => setTimeout(() => scramble(el, sid, 1200), 500));
-
-  /* ---------- Scroll-lit manifesto words ------------------------------- */
+  /* ---------- Scroll-lit statement -------------------------------------- */
   const swEls = $$('[data-scroll-words]');
   swEls.forEach(el => {
     const words = el.textContent.trim().split(/\s+/);
@@ -263,102 +187,263 @@
     words.forEach((w, i) => { const s = d.createElement('span'); s.className = 'sw'; s.textContent = w; el.appendChild(s); if (i < words.length - 1) el.appendChild(d.createTextNode(' ')); });
     el._sw = $$('.sw', el);
   });
-  function scrollWords() {
-    swEls.forEach(el => {
-      const r = el.getBoundingClientRect(), vh = innerHeight;
-      const p = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.3));
-      const lit = Math.round(p * el._sw.length);
-      el._sw.forEach((s, i) => s.classList.toggle('is-lit', i < lit));
-    });
-  }
-  scrollWords(); onScroll();
+  if (swEls.length) scrollFns.push(() => swEls.forEach(el => {
+    const r = el.getBoundingClientRect(), vh = innerHeight;
+    if (r.bottom < -50 || r.top > vh + 50) return;
+    const p = reduce ? 1 : clamp((vh * 0.85 - r.top) / (r.height + vh * 0.25));
+    const lit = Math.round(p * el._sw.length);
+    el._sw.forEach((s, i) => s.classList.toggle('is-lit', i < lit));
+  }));
 
-  /* ---------- Spotlight, tilt, magnetic, cursor ------------------------ */
+  /* ---------- Pointer craft: cursor, magnetic, tilt, depth --------------- */
+  const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
   if (fine && !reduce) {
+    const cursor = $('[data-cursor-ui]'), cLabel = cursor && $('[data-cursor-label]', cursor);
+    let cx = mouse.x, cy = mouse.y, craf = 0, curLabel = '';
+    const cLoop = () => {
+      cx = lerp(cx, mouse.x, 0.2); cy = lerp(cy, mouse.y, 0.2);
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      craf = Math.abs(mouse.x - cx) + Math.abs(mouse.y - cy) > 0.3 ? requestAnimationFrame(cLoop) : 0;
+    };
     d.addEventListener('pointermove', e => {
-      const s = e.target.closest && e.target.closest('.spotlight');
-      if (s) { const r = s.getBoundingClientRect(); s.style.setProperty('--mx', `${e.clientX - r.left}px`); s.style.setProperty('--my', `${e.clientY - r.top}px`); }
+      if (e.pointerType !== 'mouse') return;
+      mouse.x = e.clientX; mouse.y = e.clientY;
+      if (!cursor) return;
+      cursor.classList.add('is-on');
+      const t = e.target.closest ? e.target : null;
+      const labelEl = t && t.closest('[data-cursor]');
+      const lbl = labelEl ? labelEl.dataset.cursor : '';
+      if (lbl !== curLabel) { curLabel = lbl; if (lbl) cLabel.textContent = lbl; cursor.classList.toggle('is-label', !!lbl); }
+      cursor.classList.toggle('is-hover', !lbl && !!(t && t.closest('a, button, label, select, summary, input[type="range"], [data-tilt]')));
+      if (!craf) craf = requestAnimationFrame(cLoop);
     }, { passive: true });
+    d.addEventListener('pointerdown', () => cursor && cursor.classList.add('is-down'));
+    d.addEventListener('pointerup', () => cursor && cursor.classList.remove('is-down'));
+    d.documentElement.addEventListener('pointerleave', () => cursor && cursor.classList.remove('is-on'));
+
+    $$('.btn--magnetic, [data-magnetic]').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.translate = `${(x * 14).toFixed(1)}px ${(y * 12).toFixed(1)}px`;
+        el.classList.add('is-magnet');
+      });
+      el.addEventListener('pointerleave', () => { el.style.translate = ''; el.classList.remove('is-magnet'); });
+    });
 
     $$('[data-tilt]').forEach(el => {
       el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        el.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-3px)`;
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(1000px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateZ(0)`;
+        el.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
+        el.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
+        el.classList.add('is-tilting');
       });
-      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; el.classList.remove('is-tilting'); });
     });
 
-    $$('.btn--magnetic').forEach(el => {
-      el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect();
-        el.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 10}px, ${((e.clientY - r.top) / r.height - .5) * 10}px)`;
-      });
-      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-    });
-
-    const cursor = $('[data-cursor]');
-    if (cursor) {
-      let cx = -100, cy = -100, tx = -100, ty = -100, raf = 0;
-      const loop = () => { cx += (tx - cx) * .2; cy += (ty - cy) * .2; cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`; raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .2 ? requestAnimationFrame(loop) : 0; };
-      d.addEventListener('pointermove', e => {
-        tx = e.clientX; ty = e.clientY; cursor.classList.add('is-on');
-        cursor.classList.toggle('is-hover', !!(e.target.closest && e.target.closest('a, button, [data-tilt], input[type="range"], label')));
-        if (!raf) raf = requestAnimationFrame(loop);
-      }, { passive: true });
-      d.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
-    }
-  }
-
-  /* ---------- Pipeline (tabs + terminal) ------------------------------- */
-  const pl = $('[data-pipeline]');
-  if (pl) {
-    const data = JSON.parse($('[data-pipeline-script]', pl).textContent);
-    const tabs = $$('[role="tab"]', pl), term = $('[data-term]', pl), label = $('[data-pl-label]', pl), prog = $('[data-pl-progress]', pl);
-    const STEP = 5200;
-    let cur = 0, timer = 0, token = 0, visible = false;
-    const lineClass = l => (l.startsWith('$') ? 't-cmd' : l.startsWith('✔') ? 't-ok' : 't-dim');
-    function fill(el, ms) { el.style.transition = 'none'; el.style.transform = 'scaleX(0)'; void el.offsetWidth; el.style.transition = `transform ${ms}ms linear`; el.style.transform = 'scaleX(1)'; }
-    function show(i, focus) {
-      cur = i; const my = ++token; clearTimeout(timer);
-      tabs.forEach((t, n) => {
-        t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1;
-        t.classList.toggle('is-done', n < i);
-        const bar = $('.pipeline__bar i', t); bar.style.transition = 'none'; bar.style.transform = n < i ? 'scaleX(1)' : 'scaleX(0)';
-      });
-      if (focus) tabs[i].focus();
-      label.textContent = `STEP ${String(i + 1).padStart(2, '0')} · ${data[i].t.toUpperCase()}`;
-      term.textContent = '';
-      if (!reduce) { fill($('.pipeline__bar i', tabs[i]), STEP); fill(prog, STEP); }
-      const lines = data[i].lines; let li = 0;
-      const cursorEl = d.createElement('span'); cursorEl.className = 't-cursor';
-      const typeLine = () => {
-        if (my !== token) return;
-        if (li >= lines.length) { term.appendChild(cursorEl); return; }
-        const line = lines[li++], span = d.createElement('span'); span.className = lineClass(line); term.appendChild(span); term.appendChild(cursorEl);
-        if (reduce) { span.textContent = line + '\n'; typeLine(); return; }
-        let c = 0; const typeChar = () => { if (my !== token) return; span.textContent = line.slice(0, ++c); if (c < line.length) setTimeout(typeChar, line.startsWith('$') ? 26 : 9); else { span.textContent += '\n'; setTimeout(typeLine, 160); } };
-        typeChar();
+    // Mouse-depth parallax for floating elements
+    const depthEls = $$('[data-depth]').map(el => ({ el, k: parseFloat(el.dataset.depth) || 20, x: 0, y: 0 }));
+    if (depthEls.length) {
+      let draf = 0;
+      const dLoop = () => {
+        const nx = mouse.x / innerWidth - 0.5, ny = mouse.y / innerHeight - 0.5;
+        let moving = false;
+        depthEls.forEach(o => {
+          const tx = -nx * o.k, ty = -ny * o.k;
+          o.x = lerp(o.x, tx, 0.07); o.y = lerp(o.y, ty, 0.07);
+          if (Math.abs(tx - o.x) + Math.abs(ty - o.y) > 0.05) moving = true;
+          o.el.style.translate = `${o.x.toFixed(2)}px ${o.y.toFixed(2)}px`;
+        });
+        draf = moving ? requestAnimationFrame(dLoop) : 0;
       };
-      typeLine();
-      if (!reduce) timer = setTimeout(() => { if (visible) show((cur + 1) % data.length); }, STEP);
+      d.addEventListener('pointermove', () => { if (!draf) draf = requestAnimationFrame(dLoop); }, { passive: true });
     }
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(i));
-      t.addEventListener('keydown', e => {
-        const k = e.key; let n = null;
-        if (k === 'ArrowRight' || k === 'ArrowDown') n = (cur + 1) % tabs.length;
-        if (k === 'ArrowLeft' || k === 'ArrowUp') n = (cur - 1 + tabs.length) % tabs.length;
-        if (k === 'Home') n = 0; if (k === 'End') n = tabs.length - 1;
-        if (n !== null) { e.preventDefault(); show(n, true); }
+
+    // Play pill that follows the cursor inside the showreel frame
+    $$('[data-follow-area]').forEach(area => {
+      const pill = $('[data-follow]', area);
+      if (!pill) return;
+      let px = 0, py = 0, tx = 0, ty = 0, raf = 0;
+      const loop = () => {
+        px = lerp(px, tx, 0.14); py = lerp(py, ty, 0.14);
+        pill.style.translate = `${px.toFixed(1)}px ${py.toFixed(1)}px`;
+        raf = Math.abs(tx - px) + Math.abs(ty - py) > 0.3 ? requestAnimationFrame(loop) : 0;
+      };
+      area.addEventListener('pointermove', e => {
+        const r = area.getBoundingClientRect();
+        tx = e.clientX - r.left - r.width / 2; ty = e.clientY - r.top - r.height / 2;
+        area.classList.add('is-following');
+        if (!raf) raf = requestAnimationFrame(loop);
       });
+      area.addEventListener('pointerleave', () => { tx = 0; ty = 0; area.classList.remove('is-following'); if (!raf) raf = requestAnimationFrame(loop); });
     });
-    const plIo = new IntersectionObserver(([en]) => {
-      const was = visible; visible = en.isIntersecting;
-      if (visible && !was) show(cur);
-      if (!visible) { clearTimeout(timer); token++; }
-    }, { threshold: 0.3 });
-    plIo.observe(pl);
   }
+
+  /* ---------- Services accordion ---------------------------------------- */
+  $$('[data-acc]').forEach(acc => {
+    const panels = $$('[data-acc-panel]', acc);
+    const open = p => panels.forEach(x => {
+      const on = x === p;
+      x.classList.toggle('is-open', on);
+      $('.acc__toggle', x).setAttribute('aria-expanded', String(on));
+    });
+    panels.forEach(p => {
+      $('.acc__toggle', p).addEventListener('click', () => open(p));
+      if (fine) p.addEventListener('mouseenter', () => { if (innerWidth >= 900) open(p); });
+      p.addEventListener('focusin', () => open(p));
+    });
+  });
+
+  /* ---------- Symbol story (petals converge on scroll) ------------------ */
+  const story = $('[data-story]');
+  if (story) {
+    const petals = $$('[data-story-petal]', story), steps = $$('[data-story-step]', story), bar = $('[data-story-bar]', story);
+    const DIR = [[-1, -0.25, -18], [0.25, -1, 16], [-0.7, 0.85, -14]];
+    const render = p => {
+      story.style.setProperty('--p', p.toFixed(3));
+      petals.forEach((g, i) => {
+        const e = ease(clamp((p - 0.04 - i * 0.06) / 0.62));
+        const k = 1 - e, [dx, dy, rot] = DIR[i];
+        g.style.transform = `translate(${(dx * 120 * k).toFixed(1)}px, ${(dy * 120 * k).toFixed(1)}px) rotate(${(rot * k).toFixed(1)}deg)`;
+        const line = $('.story__line', g);
+        line.style.strokeDashoffset = String((1 - clamp((p - i * 0.08) / 0.45)).toFixed(3));
+        g.style.setProperty('--fill', clamp((p - 0.55) / 0.3).toFixed(3));
+      });
+      const idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+      steps.forEach((s, i) => { s.classList.toggle('is-on', i === idx); s.classList.toggle('is-done', i < idx); });
+      story.classList.toggle('is-converged', p > 0.78);
+      if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
+    };
+    const pinned = () => !reduce && innerWidth >= 760;
+    if (reduce) render(1);
+    else {
+      let auto = false;
+      scrollFns.push(() => {
+        if (!pinned()) return;
+        const r = story.getBoundingClientRect(), span = r.height - innerHeight;
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        render(clamp(-r.top / (span || 1)));
+      });
+      new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting || pinned() || auto) return;
+        auto = true;
+        const t0 = performance.now();
+        const f = now => { const p = clamp((now - t0) / 2600); render(ease(p)); if (p < 1) requestAnimationFrame(f); };
+        requestAnimationFrame(f);
+      }, { threshold: 0.35 }).observe(story);
+      render(0);
+    }
+  }
+
+  /* ---------- Showreel frame grows on scroll ---------------------------- */
+  $$('[data-reel-scale]').forEach(stage => {
+    if (reduce) { stage.style.setProperty('--s', 1); return; }
+    scrollFns.push(() => {
+      const r = stage.getBoundingClientRect(), vh = innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      const p = ease(clamp((vh - r.top) / (vh * 0.85)));
+      stage.style.setProperty('--s', (0.82 + 0.18 * p).toFixed(4));
+      stage.style.setProperty('--rad', `${(36 - 22 * p).toFixed(1)}px`);
+    });
+  });
+
+  /* ---------- Process: horizontal scroll while pinned ------------------- */
+  $$('[data-hpin]').forEach(sec => {
+    const track = $('[data-hpin-track]', sec), bar = $('[data-hpin-bar]', sec), vp = track.parentElement;
+    let dist = 0, active = false;
+    const measure = () => {
+      active = !reduce && innerWidth >= 900;
+      sec.classList.toggle('is-pinned', active);
+      if (!active) { sec.style.height = ''; track.style.transform = ''; return; }
+      dist = Math.max(0, track.scrollWidth - vp.clientWidth);
+      sec.style.height = `${innerHeight + dist}px`;
+    };
+    measure();
+    addEventListener('resize', measure);
+    addEventListener('load', measure);
+    scrollFns.push(() => {
+      if (!active) {
+        if (bar) bar.style.transform = `scaleX(${clamp(vp.scrollLeft / Math.max(1, vp.scrollWidth - vp.clientWidth)).toFixed(3)})`;
+        return;
+      }
+      const r = sec.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const p = clamp(-r.top / Math.max(1, dist));
+      track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
+      if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
+    });
+    vp.addEventListener('scroll', () => { if (!active && bar) bar.style.transform = `scaleX(${clamp(vp.scrollLeft / Math.max(1, vp.scrollWidth - vp.clientWidth)).toFixed(3)})`; }, { passive: true });
+  });
+
+  /* ---------- Marquees follow scroll speed and direction ---------------- */
+  const marquees = $$('[data-marquee]').map(m => ({ m, track: $('.marquee__track', m), row: $('.marquee__row', m), x: 0, w: 0, vis: false, base: m.classList.contains('marquee--logos') ? 34 : 48 }));
+  if (marquees.length && !reduce) {
+    let mraf = 0, mlast = 0, boost = 0;
+    const measureM = () => marquees.forEach(o => { o.w = o.row.getBoundingClientRect().width; });
+    const mLoop = ts => {
+      const dt = Math.min(0.05, (ts - (mlast || ts)) / 1000); mlast = ts;
+      boost = lerp(boost, Math.min(14, Math.abs(velocity) * 0.35), 0.08);
+      velocity *= 0.9;
+      let any = false;
+      marquees.forEach(o => {
+        if (!o.vis || !o.w) return;
+        any = true;
+        o.x -= o.base * (1 + boost) * dir * dt;
+        if (o.x <= -o.w) o.x += o.w;
+        if (o.x > 0) o.x -= o.w;
+        o.track.style.transform = `translate3d(${o.x.toFixed(2)}px,0,0)`;
+        o.m.style.setProperty('--skew', `${(-Math.min(8, boost * 0.6) * dir).toFixed(2)}deg`);
+      });
+      mraf = any ? requestAnimationFrame(mLoop) : 0;
+    };
+    const mio = new IntersectionObserver(es => {
+      es.forEach(e => { const o = marquees.find(x => x.m === e.target); if (o) o.vis = e.isIntersecting; });
+      measureM();
+      if (!mraf) { mlast = 0; mraf = requestAnimationFrame(mLoop); }
+    });
+    marquees.forEach(o => { o.m.classList.add('is-js'); mio.observe(o.m); });
+    addEventListener('resize', measureM);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(measureM);
+  }
+
+  /* ---------- Drag rails with momentum ---------------------------------- */
+  $$('[data-rail]').forEach(rail => {
+    const track = $('.rail__track', rail);
+    let down = false, sx = 0, sl = 0, moved = false, v = 0, lx = 0, lt = 0, raf = 0, skew = 0;
+    const settle = () => {
+      if (!down) { rail.scrollLeft -= v; v *= 0.93; }
+      skew = lerp(skew, down || Math.abs(v) > 0.4 ? clamp(-v * 0.25, -5, 5) : 0, 0.15);
+      if (!reduce) track.style.transform = `skewX(${skew.toFixed(2)}deg)`;
+      raf = (down || Math.abs(v) > 0.3 || Math.abs(skew) > 0.05) ? requestAnimationFrame(settle) : 0;
+      if (!raf) track.style.transform = '';
+    };
+    rail.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; sx = lx = e.clientX; sl = rail.scrollLeft; v = 0; lt = performance.now();
+      if (!raf) raf = requestAnimationFrame(settle);
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 5 && !moved) { moved = true; rail.classList.add('is-dragging'); }
+      rail.scrollLeft = sl - dx;
+      const now = performance.now(), dt = Math.max(1, now - lt);
+      v = lerp(v, (e.clientX - lx) * (16 / dt), 0.5); lx = e.clientX; lt = now;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return; down = false;
+      setTimeout(() => rail.classList.remove('is-dragging'), 0);
+      if (!raf) raf = requestAnimationFrame(settle);
+    });
+    rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    rail.addEventListener('dragstart', e => e.preventDefault());
+    const step = () => { const c = track.firstElementChild; return c ? c.getBoundingClientRect().width + 24 : 320; };
+    $$(`[data-rail-prev="${rail.dataset.rail}"]`).forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' })));
+    $$(`[data-rail-next="${rail.dataset.rail}"]`).forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' })));
+  });
+
+  onScroll();
 
   /* ---------- Compare slider ------------------------------------------- */
   $$('[data-compare]').forEach(c => {
@@ -382,22 +467,13 @@
   if (hp && fine) {
     const hpl = $('[data-hover-preview-label]', hp);
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, on = false;
-    const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; hp.style.transform = `translate3d(${x + 30}px, ${y - 110}px, 0) scale(${on ? 1 : .85})`; raf = requestAnimationFrame(loop); };
+    const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; hp.style.transform = `translate3d(${x + 30}px, ${y - 110}px, 0) scale(${on ? 1 : .85}) rotate(${((tx - x) * 0.05).toFixed(2)}deg)`; raf = requestAnimationFrame(loop); };
     $$('[data-preview]').forEach(row => {
       row.addEventListener('pointerenter', e => { hpl.textContent = row.dataset.preview; on = true; hp.classList.add('is-on'); x = tx = e.clientX; y = ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
       row.addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; });
       row.addEventListener('pointerleave', () => { on = false; hp.classList.remove('is-on'); setTimeout(() => { if (!on) { cancelAnimationFrame(raf); raf = 0; } }, 400); });
     });
   }
-
-  /* ---------- Drag-to-scroll rails ------------------------------------- */
-  $$('[data-hscroll]').forEach(rail => {
-    let down = false, sx = 0, sl = 0, moved = false;
-    rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft; });
-    addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 5) { moved = true; rail.classList.add('is-dragging'); } rail.scrollLeft = sl - dx; });
-    addEventListener('pointerup', () => { if (!down) return; down = false; setTimeout(() => rail.classList.remove('is-dragging'), 0); });
-    rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  });
 
   /* ---------- Filters (client websites, work) -------------------------- */
   $$('[data-filter-group]').forEach(group => {
@@ -465,16 +541,16 @@
         try {
           const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email, _subject: 'Newsletter signup — CEREVIK', type: 'newsletter' }) });
           if (!r.ok) throw new Error();
-          msg.textContent = 'You’re on the list. Welcome to Signals.'; form.reset();
+          msg.textContent = 'You’re on the list. Welcome!'; form.reset();
         } catch (err) { msg.textContent = 'Could not subscribe right now. Please try again.'; msg.classList.add('is-error'); }
       } else {
-        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Subscribe me to Signals')}&body=${encodeURIComponent('Please add ' + email + ' to the CEREVIK Signals newsletter.')}`;
+        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Subscribe me to the CEREVIK newsletter')}&body=${encodeURIComponent('Please add ' + email + ' to the CEREVIK newsletter.')}`;
         msg.textContent = 'Opening your email app to confirm…';
       }
     });
   });
 
-  /* Quick brief (home) → hands off to the full secure brief */
+  /* Quick brief (home) → hands off to the full project brief */
   const qb = $('[data-quick-brief]');
   if (qb) {
     const fields = $$('input:not(.hp), select', qb), err = $('[data-qb-error]', qb);
@@ -491,7 +567,7 @@
       e.preventDefault();
       if ($('.hp', qb).value || Date.now() - T0 < 1500) return;
       const bad = fields.filter(f => !check(f));
-      if (bad.length) { bad.forEach(f => f.parentElement.classList.add('is-invalid')); err.textContent = '✕ Validation failed — check the highlighted fields.'; bad[0].focus(); return; }
+      if (bad.length) { bad.forEach(f => f.parentElement.classList.add('is-invalid')); err.textContent = 'Please check the highlighted fields.'; bad[0].focus(); return; }
       err.textContent = '';
       const f = n => qb.elements.namedItem(n).value;
       const data = { name: clean(f('name'), 80), email: clean(f('email'), 120), service: f('service') };
