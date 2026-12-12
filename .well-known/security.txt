@@ -1,0 +1,7 @@
+# CEREVIK — responsible disclosure
+# Replace the contact address and expiry date before launch.
+Contact: mailto:security@cerevik.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, ar
+Canonical: https://www.cerevik.com/.well-known/security.txt
+Policy: https://www.cerevik.com/privacy.html

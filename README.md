@@ -1,0 +1,117 @@
+# CEREVIK — Intelligent Brand Experiences
+
+The website for **CEREVIK**, an AI advertising specialist media studio (AI film, graphic design, websites and digital platforms).
+
+It is a fast static site in plain HTML, CSS and JavaScript. It has no framework, no tracking and no runtime dependencies. It runs on any host, and you can preview it by opening `index.html` straight from your disk.
+
+---
+
+## What's inside
+
+| Area | Highlights |
+|---|---|
+| **Landing page** | A particle field that assembles the CEREVIK symbol (it reacts to the mouse and sends out shockwaves), a live HUD, a rotating "now rendering" line, scroll-lit manifesto text, a showreel dialog, a services grid, an interactive AI production pipeline (terminal, steps and preview), a before/after slider and a quick secure-brief form |
+| **Mega navigation** | **Services**, **Digital Platform** and **Client Websites** mega menus, plus an About dropdown. A full mobile drawer with accordions, a status bar and a scroll progress bar |
+| **Separate pages** | Services overview plus 8 service pages, Digital Platform overview plus 4 platform pages, Client Websites (filterable), Work (filterable), About, Contact, Privacy and 404 |
+| **Secure lead form** | A 4-step "secure brief terminal" with live validation, a honeypot, a time-trap, a rate limit, a SHA-256 integrity fingerprint and a reference receipt. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
+| **AI assistant widget** | A floating chat assistant that answers questions about services, pricing, the process and platforms, and links to the right pages. It runs locally, and nothing typed is stored or sent |
+| **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Neon Pulse), volume control and a visualiser. It never autoplays, and the visitor's choice is remembered |
+| **Light / dark** | Light by default, with a toggle in the header and the drawer. The logos switch automatically: dark lettering on light backgrounds, white lettering on dark ones |
+| **Brand** | The palette from the brand guide (Pale Mint `#99EFD6`, Signature Mint `#51D9B8`, Deep Emerald `#05916F`, Evergreen Black `#010F0B`), Open Sans, the petal-outline graphic language, and favicons and app icons made from the symbol |
+| **Security** | A Content-Security-Policy, security headers (`_headers` / `.htaccess`), `security.txt`, no inline scripts, `rel="noopener noreferrer"` on external links, and no personal data in URLs |
+| **Accessibility & SEO** | Semantic HTML, a skip link, keyboard-friendly menus and form, `prefers-reduced-motion` support, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt` |
+
+---
+
+## Editing the site
+
+The HTML pages at the repository root are **generated**. Edit the sources in `/src`, then rebuild:
+
+```bash
+node tools/build.mjs
+```
+
+This needs Node.js 18 or newer, and no `npm install`.
+
+| File | What it controls |
+|---|---|
+| `src/site.mjs` | **Start here.** Contact details, domain, social links, form endpoint, every service, platform, client website and work item |
+| `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
+| `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |
+| `assets/css/main.css` | All styles (theme tokens at the top) |
+| `assets/js/*.js` | Behaviour: `main.js` (UI), `hero.js` (particles), `audio.js` (mood engine), `assistant.js` (chat), `lead-form.js` (secure brief) |
+
+### Placeholders to replace
+
+Search `src/site.mjs` for **`← REPLACE`**:
+
+- `url`: your live domain (used for canonical links, Open Graph and the sitemap)
+- `email`, `phone`, `phoneHref`, `location`, `hours`
+- `formEndpoint`: see *Connecting the lead form* below
+- `clientLogin`: your client portal URL
+- `social`: Instagram, LinkedIn, YouTube, Behance, TikTok and X
+- `CLIENT_SITES`: the 12 client websites (name, URL, domain, industry, tags)
+- `WORK`: the 12 work items
+
+Also update:
+
+- `.well-known/security.txt` (contact address and expiry date)
+- `src/pages/legal.mjs` (have the privacy notice reviewed for your jurisdiction)
+- The stats on the home page (`4K`, `6+`, `100%`, `24/7`) in `src/pages/home.mjs`
+
+### Navigation links
+
+The **Services**, **Digital Platform** and **Client Websites** mega menus are built from the `SERVICES`, `PLATFORMS`, `CLIENT_CATEGORIES` and `CLIENT_SITES` lists in `src/site.mjs`. Add, rename or reorder items there and every menu, footer column, page and the sitemap update together. The layout of each menu is in `src/layout.mjs` (search for `mega-services`, `mega-platforms` and `mega-clients`).
+
+> The menus on www.alvinjampazar.com could not be read from this build environment (the site was not reachable), so the links in those menus are CEREVIK's own pages and `#` placeholders. Paste your real URLs into `CLIENT_SITES[].url` and the other entries in `src/site.mjs`, then rebuild.
+
+---
+
+## Adding your images and video
+
+Every empty frame is a placeholder `<figure class="ph">` that shows its intended size (for example `1600 × 900`). To fill one, put an `<img>` (or `<video>`) inside the figure in the matching `src/` file. The placeholder label hides itself automatically:
+
+```html
+<figure class="ph ph--16x9" ...>
+  <img src="${r}assets/img/work/project-01.webp" alt="Describe the image" loading="lazy">
+  …
+</figure>
+```
+
+Suggested folder: `assets/img/`. Export to **WebP** at about 2× the displayed size. Keep showreel files as MP4 (H.264) with a poster image.
+
+Brand artwork lives in `assets/brand/`. The untouched originals are in `assets/brand/original/`.
+
+---
+
+## Connecting the lead form
+
+The contact form and the home-page quick brief work straight away. While `formEndpoint` is empty, a completed brief opens the visitor's email app, already filled in and addressed to `SITE.email`.
+
+To receive briefs directly in your inbox:
+
+1. Create a free form at **[Formspree](https://formspree.io)** (or [Web3Forms](https://web3forms.com)).
+2. Copy its endpoint, for example `https://formspree.io/f/abcdwxyz`, into `formEndpoint` in `src/site.mjs`.
+3. Run `node tools/build.mjs`.
+
+Both services are already allowed by the Content-Security-Policy. If you use another provider, add its domain to `connect-src` and `form-action` in `src/layout.mjs` and in `_headers` / `.htaccess`.
+
+---
+
+## Previewing and deploying
+
+**Preview:** open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8080
+```
+
+**Deploy:** upload the repository root (the generated `.html` files, `assets/`, the favicons, `site.webmanifest`, `robots.txt`, `sitemap.xml`, `.well-known/`) to any static host:
+
+- **Netlify / Cloudflare Pages:** security headers are applied from `_headers`
+- **Apache / cPanel:** security headers, HTTPS redirect and the 404 page come from `.htaccess`
+- **Vercel / Nginx / others:** copy the headers from `_headers` into that host's config
+
+The `src/` and `tools/` folders are only needed for editing, and do not have to be uploaded.
+
+After going live, check the headers at [securityheaders.com](https://securityheaders.com) and submit `sitemap.xml` in Google Search Console.

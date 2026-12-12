@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// CEREVIK static site builder — zero dependencies.
+// Renders every page in /src into plain HTML at the repository root.
+//   node tools/build.mjs
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SITE, SERVICES, PLATFORMS } from '../src/site.mjs';
+import { renderPage } from '../src/layout.mjs';
+import home from '../src/pages/home.mjs';
+import about from '../src/pages/about.mjs';
+import contact from '../src/pages/contact.mjs';
+import { servicesOverview, servicePage } from '../src/pages/services.mjs';
+import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
+import { clientWebsites, work } from '../src/pages/clients.mjs';
+import { privacy, notFound } from '../src/pages/legal.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const pages = [
+  home,
+  servicesOverview, ...SERVICES.map(servicePage),
+  platformsOverview, ...PLATFORMS.map(platformPage),
+  clientWebsites, work, about, contact, privacy, notFound
+];
+
+let bytes = 0;
+for (const page of pages) {
+  const html = renderPage(page);
+  const out = join(ROOT, page.path);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, html);
+  bytes += html.length;
+  console.log(`  ✓ ${page.path}`);
+}
+
+// sitemap.xml
+const today = new Date().toISOString().slice(0, 10);
+const urls = pages.filter(p => p.path !== '404.html').map(p => {
+  const loc = `${SITE.url}/${p.path === 'index.html' ? '' : p.path}`;
+  const pr = p.path === 'index.html' ? '1.0' : p.path.includes('/') ? '0.7' : '0.8';
+  return `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`;
+});
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+
+console.log(`\nBuilt ${pages.length} pages (${(bytes / 1024).toFixed(0)} KB) + sitemap.xml + robots.txt`);
