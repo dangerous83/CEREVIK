@@ -255,6 +255,7 @@ export const SERVICES = [
     title: 'AI Video',
     group: 'video',
     icon: 'sparkles',
+    badge: 'New',
     menu: 'AI-powered video creation',
     h1: 'AI video,<br><em>directed with intent.</em>',
     intro: 'We combine generative AI with human direction and editing to create brand videos faster, from a single idea to a finished film that still feels like you.',

@@ -96,7 +96,7 @@ function servicesMega(r) {
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
     ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge)).join('\n    ')}
 ${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Dar Albahja brand presentations') : ''}
-${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
+${id === 'video' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
   </div>`;
   };
   return `<div class="mega" id="mega-services" data-mega role="region" aria-label="Services">
