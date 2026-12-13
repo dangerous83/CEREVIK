@@ -89,7 +89,7 @@ export function platformMock(kind, r) {
   <div class="ui-assets">
     <div class="ui-asset ui-asset--logo"><img src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273"><span>Symbol</span></div>
     <div class="ui-asset ui-asset--dark"><img src="${r}assets/brand/cerevik-logo-horizontal-dark.png" alt="" width="1033" height="274"><span>Logo · dark</span></div>
-    <div class="ui-asset ui-asset--light"><img src="${r}assets/brand/cerevik-logo-horizontal-light.png" alt="" width="1033" height="274"><span>Logo · light</span></div>
+    <div class="ui-asset ui-asset--light"><img src="${r}assets/brand/cerevik-logo-horizontal-light.png" alt="" width="1046" height="276"><span>Logo · light</span></div>
     <div class="ui-asset ui-asset--swatch"><i style="background:#99EFD6"></i><i style="background:#51D9B8"></i><i style="background:#05916F"></i><i style="background:#010F0B"></i><span>Palette</span></div>
     <div class="ui-asset ui-asset--type"><b>Aa</b><span>Open Sans</span></div>
     <div class="ui-asset ui-asset--doc">${icon('layers')}<span>Guidelines</span></div>

@@ -28,7 +28,7 @@ const socialLinks = (cls = 'social') => `<ul class="${cls}">
 </ul>`;
 
 const logo = (r, cls = '') => `<a class="logo${cls ? ' ' + cls : ''}" href="${r}index.html" aria-label="CEREVIK — home">
-  <img class="l-on-light" src="${r}assets/brand/cerevik-logo-horizontal-light.png" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274">
+  <img class="l-on-light" src="${r}assets/brand/cerevik-logo-horizontal-light.png" alt="CEREVIK — Intelligent Brand Experiences" width="1046" height="276">
   <img class="l-on-dark" src="${r}assets/brand/cerevik-logo-horizontal-dark.png" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274">
 </a>`;
 
