@@ -12,7 +12,7 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com",
   "media-src 'self' blob:",
   "connect-src 'self' https://formspree.io https://api.web3forms.com",
   "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
@@ -372,7 +372,9 @@ function widgets(r) {
 <dialog class="reel" data-reel aria-label="CEREVIK showreel">
   <div class="reel__inner">
     <button class="icon-btn reel__close" type="button" data-reel-close aria-label="Close showreel">${icon('close')}</button>
-    ${ph({ label: 'Showreel — place your MP4 here (or embed YouTube / Vimeo)', ratio: '16x9', kind: 'video', size: '1920 × 1080 · MP4 / H.264', cls: 'reel__media' })}
+    <div class="ph ph--16x9 ph--video reel__media">
+      <iframe title="CEREVIK showreel 2026" data-reel-frame data-src="https://drive.google.com/file/d/${SITE.showreelDriveId}/preview" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+    </div>
   </div>
 </dialog>`;
 }

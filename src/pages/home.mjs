@@ -1,5 +1,5 @@
 import { workArt, processArt } from '../media.mjs';
-import { SERVICES, PLATFORMS, CLIENT_SITES, SERVICE_GROUPS, WORK } from '../site.mjs';
+import { SITE, SERVICES, PLATFORMS, CLIENT_SITES, SERVICE_GROUPS, WORK } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
 import { vaultDialog } from './vault.mjs';
@@ -166,7 +166,9 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   </div>
   <div class="showreel__stage" data-reel-scale>
     <button class="showreel__frame" type="button" data-reel-open data-follow-area aria-label="Play the CEREVIK showreel">
-      ${ph({ label: 'Showreel cover frame, your best AI film still', ratio: '21x9', kind: 'video', size: '2520 × 1080' })}
+      <figure class="ph ph--21x9 ph--video" data-ph="video">
+        <img src="https://drive.google.com/thumbnail?id=${SITE.showreelDriveId}&amp;sz=w2560" alt="Still from the CEREVIK showreel 2026" width="2560" height="1440" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-reel-thumb>
+      </figure>
       <span class="follow-pill" data-follow aria-hidden="true">${icon('play')}<span>Play showreel</span></span>
     </button>
   </div>

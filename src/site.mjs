@@ -17,6 +17,8 @@ export const SITE = {
   // Lead form endpoint. Leave empty to fall back to opening the visitor's email app.
   // Works with Formspree (https://formspree.io/f/XXXX), Web3Forms, or your own API.
   formEndpoint: '',                      // ← REPLACE
+  // Showreel video on Google Drive (shared as "Anyone with the link"). The cover uses Drive's thumbnail.
+  showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
   clientLogin: '#',                      // ← REPLACE with your client portal URL
   social: {                              // ← REPLACE each '#'
     instagram: 'https://www.instagram.com/cerevik.art/',

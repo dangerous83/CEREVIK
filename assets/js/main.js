@@ -499,11 +499,24 @@
     fromHash();
   });
 
+  /* ---------- Showreel cover: hide Drive's thumbnail if it fails to load (the branded backdrop shows) */
+  $$('[data-reel-thumb]').forEach(img => {
+    const fail = () => { img.hidden = true; };
+    if (img.complete && !img.naturalWidth) fail(); else img.addEventListener('error', fail, { once: true });
+  });
+
   /* ---------- Showreel dialog ------------------------------------------ */
   const reel = $('[data-reel]');
   if (reel && typeof reel.showModal === 'function') {
     let lastFocus = null;
-    $$('[data-reel-open]').forEach(b => b.addEventListener('click', () => { lastFocus = d.activeElement; reel.showModal(); const v = $('video', reel); if (v) v.play().catch(() => {}); }));
+    const frame = $('[data-reel-frame]', reel);
+    $$('[data-reel-open]').forEach(b => b.addEventListener('click', () => {
+      lastFocus = d.activeElement; reel.showModal();
+      if (frame && frame.dataset.src && frame.getAttribute('src') !== frame.dataset.src) frame.src = frame.dataset.src;
+      const v = $('video', reel); if (v) v.play().catch(() => {});
+    }));
+    // Unloading the iframe on close stops the Drive player.
+    reel.addEventListener('close', () => { if (frame) frame.removeAttribute('src'); });
     const close = () => { const v = $('video', reel); if (v) v.pause(); reel.close(); };
     $('[data-reel-close]', reel).addEventListener('click', close);
     reel.addEventListener('click', e => { if (e.target === reel) close(); });

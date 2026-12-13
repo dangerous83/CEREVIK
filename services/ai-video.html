@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://formspree.io https://api.web3forms.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; form-action 'self' mailto: https://formspree.io https://api.web3forms.com; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://formspree.io https://api.web3forms.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; form-action 'self' mailto: https://formspree.io https://api.web3forms.com; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AI Video Production &amp; AI Video Generation | CEREVIK</title>
 <meta name="description" content="AI video production: brand and product videos, image-to-video, AI scenes and voice-over, directed and finished by humans. Faster video for your brand.">
@@ -627,11 +627,9 @@
 <dialog class="reel" data-reel aria-label="CEREVIK showreel">
   <div class="reel__inner">
     <button class="icon-btn reel__close" type="button" data-reel-close aria-label="Close showreel"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <figure class="ph ph--16x9 ph--video reel__media" data-ph="video">
-  <span class="ph__art" aria-hidden="true"><svg class="petal-mark" viewBox="-220 -170 300 330" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M0 0 C -46 -8 -118 -26 -158 -46 C -196 -66 -214 -36 -198 -14 C -180 10 -112 12 0 0 Z"/><path d="M0 0 C -16 -36 -14 -104 14 -138 C 34 -162 64 -152 60 -122 C 56 -84 32 -30 0 0 Z"/><path d="M0 0 C -34 26 -84 66 -110 100 C -128 126 -104 152 -78 138 C -48 122 -20 66 0 0 Z"/></svg></span>
-  <span class="ph__label"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span><b>Video placeholder</b> Showreel — place your MP4 here (or embed YouTube / Vimeo) · <i>1920 × 1080 · MP4 / H.264</i></span></span>
-  
-</figure>
+    <div class="ph ph--16x9 ph--video reel__media">
+      <iframe title="CEREVIK showreel 2026" data-reel-frame data-src="https://drive.google.com/file/d/1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF/preview" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+    </div>
   </div>
 </dialog>
 <script src="../assets/js/main.js" defer></script>
