@@ -346,6 +346,27 @@ main:focus { outline: none; }
 .nav__item.is-open .mega__inner > *:nth-child(3) { animation-delay: .1s; }
 .nav__item.is-open .mega__inner > *:nth-child(4) { animation-delay: .15s; }
 @keyframes megaIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* Mega menu motion: a mint line sweeps across the top, items rise in one after another,
+   icon tiles pop in, and a soft light passes over a link on hover. */
+.mega::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 1; background: linear-gradient(90deg, transparent, var(--mint) 30%, var(--accent) 50%, var(--mint) 70%, transparent); transform: scaleX(0); opacity: 0; transition: transform .9s var(--ease-out), opacity .4s; pointer-events: none; }
+.nav__item.is-open > .mega::before { transform: scaleX(1); opacity: 1; }
+.nav__item.is-open :is(.mega__link, .mega__clients > li, .mega__inline > li) { animation: megaItem .6s var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * .035s); }
+.nav__item.is-open :is(.mega__link, .mega__clients > li) .mega__ico { animation: megaIco .7s var(--spring) backwards; animation-delay: calc(.18s + var(--i, 0) * .035s); }
+.nav__item.is-open .mega__heading { animation: megaHead .7s var(--ease-out) backwards .05s; }
+.nav__item.is-open .mega__count { animation: megaIco .7s var(--spring) backwards .3s; }
+.nav__item.is-open .mega__bar { animation: megaIn .6s var(--ease-out) backwards .25s; }
+@keyframes megaItem { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } }
+@keyframes megaIco { from { opacity: 0; transform: scale(.4) rotate(-25deg); } }
+@keyframes megaHead { from { opacity: 0; letter-spacing: .4em; } }
+.mega__link, .mega__clients a { overflow: hidden; isolation: isolate; }
+.mega__link::after, .mega__clients a::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, var(--accent-soft) 50%, transparent 70%); transform: translateX(-110%); transition: transform .8s var(--ease-out); pointer-events: none; }
+.mega__link:hover::after, .mega__clients a:hover::after { transform: translateX(110%); }
+.mega__link { position: relative; }
+.mega__card--device .device-mini__screen { transition: transform .7s var(--spring); }
+.mega__card--device:hover .device-mini__screen { transform: translateY(-6px) rotate(-3deg); }
+.mega__cta::after { animation: ctaGlow 6s ease-in-out infinite alternate; }
+@keyframes ctaGlow { to { transform: translate(-30px, -24px) scale(1.25); } }
 .mega__inner--services { grid-template-columns: repeat(3, minmax(0, 1fr)) 300px; }
 .mega__inner--platforms { grid-template-columns: minmax(0, 1fr) 300px; }
 .mega__inner--clients { grid-template-columns: minmax(0, 1fr) 280px; }
@@ -456,11 +477,14 @@ main:focus { outline: none; }
 /* client websites dropdown: every client as a plain title link */
 .mega__count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); font-size: 11px; letter-spacing: 0; }
 .mega__clients { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), auto); grid-auto-flow: column; gap: 2px 14px; }
-.mega__clients a { position: relative; display: grid; gap: 1px; padding: 10px 36px 10px 12px; border-radius: 14px; transition: background-color .3s, transform .4s var(--spring); }
-.mega__clients a:hover { background: var(--surface); transform: translateX(3px); }
+.mega__clients a { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 34px 8px 8px; border-radius: 16px; transition: background-color .3s, transform .4s var(--spring), box-shadow .3s; }
+.mega__clients a:hover .mega__ico { background: var(--mint); color: var(--evergreen); transform: rotate(-8deg) scale(1.06); }
+.mega__ico--sm { width: 36px; height: 36px; border-radius: 12px; }
+.mega__ico--sm .ico { width: 17px; height: 17px; }
+.mega__clients a:hover { background: var(--surface); box-shadow: var(--shadow-sm); transform: translateX(3px); }
 .mega__clients a:hover .mega__title { color: var(--accent-ink); }
-.mega__clients .ico { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; translate: 0 -50%; color: var(--accent); opacity: 0; transition: opacity .3s, transform .4s var(--spring); transform: translate(-4px, 4px); }
-.mega__clients a:hover .ico { opacity: 1; transform: none; }
+.mega__clients .mega__ext { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; translate: 0 -50%; color: var(--accent); opacity: 0; transition: opacity .3s, transform .4s var(--spring); transform: translate(-4px, 4px); }
+.mega__clients a:hover .mega__ext { opacity: 1; transform: none; }
 
 /* ---------- 7. Home hero ------------------------------------------------ */
 .hero { position: relative; display: flex; align-items: center; min-height: 100svh; padding: calc(var(--nav-h) + 40px) 0 120px; overflow: hidden; isolation: isolate; }

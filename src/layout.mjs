@@ -1,5 +1,5 @@
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
-import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
+import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, CLIENT_CATEGORIES } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
 const CSP = [
@@ -80,8 +80,8 @@ function head(page, r) {
 }
 
 // ── Mega navigation ──────────────────────────────────────────────────────────
-function megaLink(href, ico, title, desc, extra = '', badge = '') {
-  return `<a class="mega__link" href="${href}"${extra}>
+function megaLink(href, ico, title, desc, extra = '', badge = '', i = 0) {
+  return `<a class="mega__link" href="${href}" style="--i:${i}"${extra}>
       <span class="mega__ico">${icon(ico)}</span>
       <span class="mega__txt"><span class="mega__title">${esc(title)}${badge ? ` <em class="badge badge--new">${esc(badge)}</em>` : ''}</span><span class="mega__desc">${esc(desc)}</span></span>
       <span class="mega__arrow">${icon('arrowRight')}</span>
@@ -92,11 +92,12 @@ function servicesMega(r) {
   const cols = [['design'], ['video'], ['media']];
   const group = id => {
     const g = SERVICE_GROUPS.find(x => x.id === id);
+    const list = SERVICES.filter(s => s.group === id);
     return `<div class="mega__group">
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
-    ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge)).join('\n    ')}
-${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Dar Albahja brand presentations') : ''}
-${id === 'video' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
+    ${list.map((s, k) => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge, k)).join('\n    ')}
+${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Dar Albahja brand presentations', '', '', list.length) : ''}
+${id === 'video' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences', '', '', list.length) : ''}
   </div>`;
   };
   return `<div class="mega" id="mega-services" data-mega role="region" aria-label="Services">
@@ -116,17 +117,22 @@ ${id === 'video' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interact
 </div>`;
 }
 
+// An outside link in the Digital Platform / Client Websites menus: icon tile, name, line, arrow.
+function extItem(href, ico, title, desc, i) {
+  return `<li style="--i:${i}"><a href="${href}" target="_blank" rel="noopener noreferrer"><span class="mega__ico mega__ico--sm">${icon(ico)}</span><span class="mega__txt"><span class="mega__title">${esc(title)}</span><span class="mega__desc">${esc(desc)}</span></span>${icon('arrowUpRight', 'mega__ext')}</a></li>`;
+}
+
 function platformsMega(r) {
   return `<div class="mega" id="mega-platforms" data-mega role="region" aria-label="Digital Platform">
   <div class="container mega__inner mega__inner--platforms">
     <div class="mega__col">
       <p class="mega__heading"><span>Platforms we've built</span><b class="mega__count">${LIVE_PLATFORMS.length}</b></p>
       <ul class="mega__clients" style="--rows:${Math.ceil(LIVE_PLATFORMS.length / 3)}">
-        ${LIVE_PLATFORMS.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer"><span class="mega__title">${esc(p.name)}</span><span class="mega__desc">${esc(p.tagline)}</span>${icon('arrowUpRight')}</a></li>`).join('\n        ')}
+        ${LIVE_PLATFORMS.map((p, k) => extItem(p.url, p.icon, p.name, p.tagline, k)).join('\n        ')}
       </ul>
       <p class="mega__heading mega__heading--sub"><span>CEREVIK platform suite</span></p>
       <ul class="mega__inline">
-        ${PLATFORMS.map(p => `<li><a href="${r}platforms/${p.slug}.html">${esc(p.title)}</a></li>`).join('\n        ')}
+        ${PLATFORMS.map((p, k) => `<li style="--i:${LIVE_PLATFORMS.length + k}"><a href="${r}platforms/${p.slug}.html">${esc(p.title)}</a></li>`).join('\n        ')}
       </ul>
     </div>
     <aside class="mega__feature">
@@ -149,7 +155,7 @@ function clientsMega(r) {
     <div class="mega__col">
       <p class="mega__heading"><span>All client websites</span><b class="mega__count">${CLIENT_SITES.length}</b></p>
       <ul class="mega__clients" style="--rows:${Math.ceil(CLIENT_SITES.length / 3)}">
-        ${CLIENT_SITES.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="mega__title">${esc(s.name)}</span><span class="mega__desc">${esc(s.tags[0] || s.domain)}</span>${icon('arrowUpRight')}</a></li>`).join('\n        ')}
+        ${CLIENT_SITES.map((s, k) => extItem(s.url, (CLIENT_CATEGORIES.find(c => c.id === s.category) || {}).icon || 'globe', s.name, s.tags[0] || s.domain, k)).join('\n        ')}
       </ul>
     </div>
     <aside class="mega__feature">
@@ -175,7 +181,7 @@ function aboutDrop(r) {
     ['about.html#careers', 'Careers', 'Join an AI-native creative team.', 'users']
   ];
   return `<div class="drop" id="drop-about" data-mega role="region" aria-label="About">
-  ${items.map(([h, t, d, i]) => megaLink(r + h, i, t, d)).join('\n  ')}
+  ${items.map(([h, t, d, i], k) => megaLink(r + h, i, t, d, '', '', k)).join('\n  ')}
 </div>`;
 }
 
