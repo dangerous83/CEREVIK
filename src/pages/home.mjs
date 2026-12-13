@@ -167,7 +167,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   <div class="showreel__stage" data-reel-scale>
     <button class="showreel__frame" type="button" data-reel-open data-follow-area aria-label="Play the CEREVIK showreel">
       <figure class="ph ph--21x9 ph--video" data-ph="video">
-        <img src="https://drive.google.com/thumbnail?id=${SITE.showreelDriveId}&amp;sz=w2560" alt="Still from the CEREVIK showreel 2026" width="2560" height="1440" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-reel-thumb>
+        <img src="${r}assets/img/showreel-cover.webp" alt="Animator shaping an emerald ribbon in a 3D studio, cover of the CEREVIK showreel 2026" width="1672" height="941" loading="lazy" decoding="async" data-reel-thumb>
       </figure>
       <span class="follow-pill" data-follow aria-hidden="true">${icon('play')}<span>Play showreel</span></span>
     </button>

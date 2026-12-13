@@ -12,7 +12,7 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com",
+  "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "connect-src 'self' https://formspree.io https://api.web3forms.com",
   "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
