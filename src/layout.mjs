@@ -43,7 +43,7 @@ function head(page, r) {
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta http-equiv="Content-Security-Policy" content="${page.mediaOrigin ? CSP.replace("media-src 'self' blob:", `media-src 'self' blob: ${page.mediaOrigin}`) : CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(seo.description)}">
@@ -79,7 +79,7 @@ function head(page, r) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">
 <link rel="stylesheet" href="${r}assets/css/main.css?v=${cssVersion}">
-<script src="${r}assets/js/theme-init.js"></script>
+${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}assets/css/${file}">\n`).join('')}<script src="${r}assets/js/theme-init.js"></script>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>`;
 }

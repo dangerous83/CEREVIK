@@ -1,3 +1,4 @@
+import { aiProjects } from '../ai-projects.mjs';
 import { collectionCards } from './collections.mjs';
 import { serviceArt, serviceGalleryArt } from '../media.mjs';
 import { SERVICES, SERVICE_GROUPS, BRANDING_PROJECTS } from '../site.mjs';
@@ -67,15 +68,16 @@ export function servicePage(s) {
     description: `${s.title} by CEREVIK — ${s.intro}`.slice(0, 158),
     nav: 'services',
     bodyClass: 'page-service',
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css'], scripts: ['ai-projects.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     body: r => `
 ${pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
-  actions: `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: `${r}work.html`, text: 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
+  actions: `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#ai-projects' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Watch AI projects' : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 
-${s.slug === 'brand-identity' ? `<section class="section section--flush-top">
+${s.slug === 'ai-video' ? aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `<section class="section section--flush-top">
   <div class="container">
     ${sectionHead({ label: 'Logo Branding', title: 'Dar Albahja brand presentations.' })}
     ${collectionCards(BRANDING_PROJECTS, { headingTag: 'h3', action: 'Open brand presentation' })}
@@ -116,13 +118,13 @@ ${s.slug === 'brand-identity' ? `<section class="section section--flush-top">
   </div>
 </section>
 
-<section class="section section--flush-top">
+${s.slug !== 'ai-video' ? `<section class="section section--flush-top">
   <div class="container">
     <div class="showcase" data-stagger>
       ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ r, artwork: serviceGalleryArt(s.slug, i), label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
     </div>
   </div>
-</section>
+</section>` : ''}
 
 <section class="section faq-section is-tinted">
   <div class="container faq-section__grid">

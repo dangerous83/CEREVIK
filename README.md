@@ -147,3 +147,19 @@ python3 tools/og-cards.py
 ```
 
 The renderer uses Open Sans when installed; portable font files can also be placed in `tools/fonts/`. `SITE.url` controls canonical links, sharing URLs, structured data, `robots.txt` and sitemap URLs. It currently points to the public GitHub Pages deployment. The private screening page and 404 remain `noindex` and stay out of the sitemap.
+
+### Public AI video projects
+
+The AI Video service page (`services/ai-video.html#ai-projects`) shows 25 projects from
+https://www.alvinjampazar.com/services/ai, including the featured reel.
+Edit titles, original video links, local thumbnail paths and availability in
+`src/ai-projects.json`, then run `node tools/build.mjs`. Covers live in
+`assets/img/ai-projects/`. Players load only when a visitor selects a card; original
+links remain usable without JavaScript. Direct MP4 playback is allowed only from
+`https://www.alvinjampazar.com` by the page and host media policies.
+
+URL check on 2026-12-13: 18 Google Drive previews responded successfully and all
+four direct MP4s returned partial video content (HTTP 206). The source links for
+Al Safa Park 2 — Dubai, Mother's Day and AI Motion Design Showcase returned 404.
+Their thumbnail placeholders remain visible and marked unavailable. Replace their
+URLs and remove `unavailable` when working links are supplied.
