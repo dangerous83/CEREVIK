@@ -259,10 +259,20 @@ function drawer(page, r) {
 
 // ── Footer ───────────────────────────────────────────────────────────────────
 function footer(r) {
-  const col = (title, links) => `<nav class="footer__col" aria-label="${esc(title)}">
+  const li = ([h, t, ext]) => `<li><a href="${h}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a></li>`;
+  // Long columns show the first `keep` links; the rest fold into a "More" toggle (native <details>, no JS needed).
+  const col = (title, links, { keep = Infinity, tail = [] } = {}) => {
+    const shown = links.slice(0, keep), extra = links.slice(keep);
+    return `<nav class="footer__col" aria-label="${esc(title)}">
       <p class="footer__heading">${esc(title)}</p>
-      <ul>${links.map(([h, t, ext]) => `<li><a href="${h}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a></li>`).join('')}</ul>
+      <ul>${shown.map(li).join('')}</ul>${extra.length ? `
+      <details class="footer__more">
+        <summary><span class="footer__more-open">${extra.length} more</span><span class="footer__more-close">Show less</span>${icon('chevronDown')}</summary>
+        <ul>${extra.map(li).join('')}</ul>
+      </details>` : ''}${tail.length ? `
+      <ul class="footer__tail">${tail.map(li).join('')}</ul>` : ''}
     </nav>`;
+  };
   return `<footer class="site-footer is-dark">
   <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
   <div class="container footer-cta">
@@ -280,8 +290,8 @@ function footer(r) {
       <p class="footer__status"><span class="pulse-dot"></span> Booking new projects</p>
       ${socialLinks('social')}
     </div>
-    ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]))}
-    ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']])}
+    ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7, tail: [[`${r}services.html`, 'All services']] })}
+    ${col('Digital Platform', LIVE_PLATFORMS.map(p => [p.url, p.name, true]), { keep: 7, tail: [[`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']] })}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>
