@@ -290,8 +290,8 @@ function footer(r) {
       <p class="footer__status"><span class="pulse-dot"></span> Booking new projects</p>
       ${socialLinks('social')}
     </div>
-    ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7, tail: [[`${r}services.html`, 'All services']] })}
-    ${col('Digital Platform', LIVE_PLATFORMS.map(p => [p.url, p.name, true]), { keep: 7, tail: [[`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']] })}
+    ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
+    ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']], { keep: 7 })}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>
