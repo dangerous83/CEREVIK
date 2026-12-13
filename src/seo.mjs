@@ -110,7 +110,7 @@ function organization() {
     slogan: SITE.tagline,
     description: 'CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.',
     url: SITE.url,
-    logo: { '@type': 'ImageObject', url: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`, width: 1033, height: 274 },
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`, width: 1046, height: 276 },
     image: `${SITE.url}/assets/img/og/index.jpg`,
     email: SITE.email,
     areaServed: 'Worldwide',
