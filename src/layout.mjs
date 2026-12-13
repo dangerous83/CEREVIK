@@ -254,9 +254,11 @@ function drawer(page, r) {
 
 // ── Footer ───────────────────────────────────────────────────────────────────
 function footer(r) {
+  const FOOT_MAX = 8;
+  const li = ([h, t, ext]) => `<li><a href="${h}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a></li>`;
   const col = (title, links) => `<nav class="footer__col" aria-label="${esc(title)}">
       <p class="footer__heading">${esc(title)}</p>
-      <ul>${links.map(([h, t, ext]) => `<li><a href="${h}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a></li>`).join('')}</ul>
+      <ul>${links.slice(0, FOOT_MAX).map(li).join('')}${links.length > FOOT_MAX ? `<li class="footer__more"><details><summary><span class="footer__more-open">+ ${links.length - FOOT_MAX} more</span><span class="footer__more-close">Show less</span>${icon('chevronDown')}</summary><ul>${links.slice(FOOT_MAX).map(li).join('')}</ul></details></li>` : ''}</ul>
     </nav>`;
   return `<footer class="site-footer is-dark">
   <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
