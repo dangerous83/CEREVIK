@@ -368,6 +368,12 @@ main:focus { outline: none; }
 .mega__card { display: flex; flex-direction: column; height: 100%; border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow-sm); transition: box-shadow .4s, transform .5s var(--ease-out); }
 .mega__card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .mega__card .ph { border-radius: 0; }
+.mega__reel { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.mega__reel-play { position: absolute; top: 50%; left: 50%; z-index: 3; display: grid; place-items: center; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--mint); color: var(--evergreen); box-shadow: 0 0 0 10px color-mix(in srgb, var(--mint) 28%, transparent); transition: transform .4s var(--ease-out); }
+.mega__reel-play .ico { width: 22px; height: 22px; margin-left: 3px; }
+.mega__reel:hover .mega__reel-play, .mega__reel:focus-visible .mega__reel-play { transform: scale(1.1); }
+.mega__reel img { transition: transform .8s var(--ease-out); }
+.mega__reel:hover img { transform: scale(1.04); }
 .mega__card-body { display: grid; gap: 8px; padding: 18px 20px 20px; }
 .mega__card-body .label { margin: 0; font-size: 10.5px; }
 .mega__card-title { font-size: 18px; font-weight: 300; line-height: 1.3; color: var(--ink); letter-spacing: -.01em; }

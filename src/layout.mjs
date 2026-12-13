@@ -108,10 +108,13 @@ ${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interact
   <div class="container mega__inner mega__inner--services">
     ${cols.map(c => `<div class="mega__col">${c.map(group).join('')}</div>`).join('\n    ')}
     <aside class="mega__feature">
-      <a class="mega__card" href="${r}work.html">
-        ${ph({ label: 'Showreel still', ratio: '4x3', kind: 'video', play: true })}
-        <span class="mega__card-body"><span class="label">Showreel 2026</span><span class="mega__card-title">Human judgement. Intelligent execution.</span><span class="link-arrow">See the work ${icon('arrowRight')}</span></span>
-      </a>
+      <div class="mega__card mega__card--reel">
+        <button class="mega__reel" type="button" data-reel-open aria-label="Play the CEREVIK showreel">
+          <figure class="ph ph--4x3 ph--video"><img src="${r}assets/img/showreel-cover.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"></figure>
+          <span class="mega__reel-play" aria-hidden="true">${icon('play')}</span>
+        </button>
+        <span class="mega__card-body"><span class="label">Showreel 2026</span><span class="mega__card-title">Human judgement. Intelligent execution.</span><a class="link-arrow" href="${r}work.html">See the work ${icon('arrowRight')}</a></span>
+      </div>
     </aside>
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
