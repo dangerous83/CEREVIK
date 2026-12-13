@@ -462,11 +462,15 @@ main:focus { outline: none; }
 /* client websites dropdown: every client as a plain title link */
 .mega__count { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); font-size: 11px; letter-spacing: 0; }
 .mega__clients { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 4), auto); grid-auto-flow: column; gap: 2px 14px; }
-.mega__clients a { position: relative; display: grid; gap: 1px; padding: 10px 36px 10px 12px; border-radius: 14px; transition: background-color .3s, transform .4s var(--spring); }
+.mega__clients a { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 1px; align-items: center; padding: 10px 36px 10px 10px; border-radius: 14px; transition: background-color .3s, transform .4s var(--spring); }
 .mega__clients a:hover { background: var(--surface); transform: translateX(3px); }
 .mega__clients a:hover .mega__title { color: var(--accent-ink); }
-.mega__clients .ico { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; translate: 0 -50%; color: var(--accent); opacity: 0; transition: opacity .3s, transform .4s var(--spring); transform: translate(-4px, 4px); }
-.mega__clients a:hover .ico { opacity: 1; transform: none; }
+.mega__clients .mega__ext { position: absolute; right: 12px; top: 50%; width: 15px; height: 15px; translate: 0 -50%; color: var(--accent); opacity: 0; transition: opacity .3s, transform .4s var(--spring); transform: translate(-4px, 4px); }
+.mega__clients a:hover .mega__ext { opacity: 1; transform: none; }
+.mega__mini-ico { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-ink); transition: background .35s, color .35s, transform .5s var(--spring); }
+.mega__mini-ico .ico { width: 16px; height: 16px; }
+.mega__clients a:hover .mega__mini-ico { background: var(--mint); color: var(--evergreen); transform: rotate(-8deg) scale(1.06); }
+.mega__clients .mega__title, .mega__clients .mega__desc { grid-column: 2; }
 
 /* ---------- 7. Home hero ------------------------------------------------ */
 .hero { position: relative; display: flex; align-items: center; min-height: 100svh; padding: calc(var(--nav-h) + 40px) 0 120px; overflow: hidden; isolation: isolate; }
@@ -1219,8 +1223,9 @@ main:focus { outline: none; }
 @media (max-width: 640px) { .live-grid { grid-template-columns: 1fr; } }
 .mega__heading--sub { margin-top: 20px; }
 .mega__inline { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.mega__inline a { display: inline-block; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); transition: color .3s, border-color .3s; }
+.mega__inline a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); transition: color .3s, border-color .3s; }
 .mega__inline a:hover { color: var(--accent-ink); border-color: var(--mint); }
+.mega__inline .ico { width: 15px; height: 15px; color: var(--accent); }
 
 /* ---------- 28. Widgets ------------------------------------------------ */
 /* Cursor follower (fine pointers only) */

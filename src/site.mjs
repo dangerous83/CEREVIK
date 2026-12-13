@@ -563,22 +563,22 @@ export const CLIENT_CATEGORIES = [
 ];
 
 export const CLIENT_SITES = [
-  { name: 'INOW', url: 'https://inowuae.com/', domain: 'inowuae.com', category: 'corporate', tags: ['Corporate website'] },
-  { name: 'CREAIVA', url: 'https://creaiva.online/', domain: 'creaiva.online', category: 'creative', tags: ['Creative agency website'] },
-  { name: 'ITSEC', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity brand'] },
-  { name: 'SecureVisa', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['Business consultancy'] },
-  { name: 'Malath Investment', url: 'https://www.malathinvestment.com', domain: 'malathinvestment.com', category: 'corporate', tags: ['Investment platform'] },
-  { name: 'Global Harvest', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', category: 'creative', tags: ['Agriculture platform'] },
-  { name: 'Tina Port', url: 'https://www.tinaramos.online/', domain: 'tinaramos.online', category: 'creative', tags: ['Creative portfolio'] },
-  { name: 'UHUD', url: 'https://www.uhud.online', domain: 'uhud.online', category: 'realestate', tags: ['Premium real estate'] },
-  { name: 'Alcon', url: 'https://www.alcon-online.site/', domain: 'alcon-online.site', category: 'healthcare', tags: ['Vision care technology'] },
-  { name: 'Kangen Water 4 Life', url: 'https://kangenwateralife4u.com/', domain: 'kangenwateralife4u.com', category: 'healthcare', tags: ['Alkaline water wellness'] },
-  { name: 'ILS', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['International logistics'] },
-  { name: 'Koll', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['UAE business platform'] },
-  { name: 'MTS GmbH', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
-  { name: 'Arcane', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] },
-  { name: 'FPH', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Fourth Pacific Holdings'] },
-  { name: 'Alvin Workspace', url: 'https://alvin-workflow.online/', domain: 'alvin-workflow.online', category: 'tech', tags: ['Project report history'] }
+  { name: 'INOW', icon: 'monitor', url: 'https://inowuae.com/', domain: 'inowuae.com', category: 'corporate', tags: ['Corporate website'] },
+  { name: 'CREAIVA', icon: 'pen', url: 'https://creaiva.online/', domain: 'creaiva.online', category: 'creative', tags: ['Creative agency website'] },
+  { name: 'ITSEC', icon: 'shield', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity brand'] },
+  { name: 'SecureVisa', icon: 'check', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['Business consultancy'] },
+  { name: 'Malath Investment', icon: 'chart', url: 'https://www.malathinvestment.com', domain: 'malathinvestment.com', category: 'corporate', tags: ['Investment platform'] },
+  { name: 'Global Harvest', icon: 'globe', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', category: 'creative', tags: ['Agriculture platform'] },
+  { name: 'Tina Port', icon: 'image', url: 'https://www.tinaramos.online/', domain: 'tinaramos.online', category: 'creative', tags: ['Creative portfolio'] },
+  { name: 'UHUD', icon: 'pin', url: 'https://www.uhud.online', domain: 'uhud.online', category: 'realestate', tags: ['Premium real estate'] },
+  { name: 'Alcon', icon: 'eye', url: 'https://www.alcon-online.site/', domain: 'alcon-online.site', category: 'healthcare', tags: ['Vision care technology'] },
+  { name: 'Kangen Water 4 Life', icon: 'wave', url: 'https://kangenwateralife4u.com/', domain: 'kangenwateralife4u.com', category: 'healthcare', tags: ['Alkaline water wellness'] },
+  { name: 'ILS', icon: 'send', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['International logistics'] },
+  { name: 'Koll', icon: 'target', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['UAE business platform'] },
+  { name: 'MTS GmbH', icon: 'scan', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
+  { name: 'Arcane', icon: 'cube', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] },
+  { name: 'FPH', icon: 'layers', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Fourth Pacific Holdings'] },
+  { name: 'Alvin Workspace', icon: 'clock', url: 'https://alvin-workflow.online/', domain: 'alvin-workflow.online', category: 'tech', tags: ['Project report history'] }
 ];
 
 // ── Brand presentations and interactive screen projects ────────────────────

@@ -130,11 +130,11 @@ function platformsMega(r) {
     <div class="mega__col">
       <p class="mega__heading"><span>Platforms we've built</span><b class="mega__count">${LIVE_PLATFORMS.length}</b></p>
       <ul class="mega__clients" style="--rows:${Math.ceil(LIVE_PLATFORMS.length / 3)}">
-        ${LIVE_PLATFORMS.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer"><span class="mega__title">${esc(p.name)}</span><span class="mega__desc">${esc(p.tagline)}</span>${icon('arrowUpRight')}</a></li>`).join('\n        ')}
+        ${LIVE_PLATFORMS.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer"><span class="mega__mini-ico">${icon(p.icon || 'globe')}</span><span class="mega__title">${esc(p.name)}</span><span class="mega__desc">${esc(p.tagline)}</span>${icon('arrowUpRight', 'mega__ext')}</a></li>`).join('\n        ')}
       </ul>
       <p class="mega__heading mega__heading--sub"><span>CEREVIK platform suite</span></p>
       <ul class="mega__inline">
-        ${PLATFORMS.map(p => `<li><a href="${r}platforms/${p.slug}.html">${esc(p.title)}</a></li>`).join('\n        ')}
+        ${PLATFORMS.map(p => `<li><a href="${r}platforms/${p.slug}.html">${icon(p.icon || 'sparkles')}${esc(p.title)}</a></li>`).join('\n        ')}
       </ul>
     </div>
     <aside class="mega__feature">
@@ -157,7 +157,7 @@ function clientsMega(r) {
     <div class="mega__col">
       <p class="mega__heading"><span>All client websites</span><b class="mega__count">${CLIENT_SITES.length}</b></p>
       <ul class="mega__clients" style="--rows:${Math.ceil(CLIENT_SITES.length / 3)}">
-        ${CLIENT_SITES.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="mega__title">${esc(s.name)}</span><span class="mega__desc">${esc(s.tags[0] || s.domain)}</span>${icon('arrowUpRight')}</a></li>`).join('\n        ')}
+        ${CLIENT_SITES.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="mega__mini-ico">${icon(s.icon || 'globe')}</span><span class="mega__title">${esc(s.name)}</span><span class="mega__desc">${esc(s.tags[0] || s.domain)}</span>${icon('arrowUpRight', 'mega__ext')}</a></li>`).join('\n        ')}
       </ul>
     </div>
     <aside class="mega__feature">
