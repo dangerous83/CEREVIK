@@ -1,161 +1,303 @@
-/* The three folded petals of the CEREVIK mark. No textures or scene library.
-   Each pair of Bézier curves follows the silhouette in cerevik-symbol.png. */
+/* One surface from symbol to signature. Each sample has a fixed petal,
+   position on a strand and destination inside the CEREVIK wordmark. */
 (() => {
   'use strict';
+  const { sin, cos, PI } = Math, TAU = 2*PI;
+  const mix = (a,b,t) => a+(b-a)*t;
+  const ease = (a,b,x) => {
+    const t = Math.max(0,Math.min(1,(x-a)/(b-a)));
+    return t*t*(3-2*t);
+  };
 
-  const petals = [
-    [[207,156, 132,137, 34,126, 9,106, -4,94, 5,80, 19,69],
-     [207,156, 171,85, 93,51, 65,45, 50,42, 33,58, 19,69]],
-    [[207,156, 232,154, 237,139, 252,84, 260,54, 275,8, 248,4],
-     [207,156, 194,115, 162,81, 187,54, 201,39, 231,1, 248,4]],
-    [[207,156, 147,133, 94,157, 68,180, 54,192, 27,256, 66,267],
-     [207,156, 177,193, 143,237, 118,257, 104,268, 83,272, 66,267]]
+  // The two sides of each folded petal in the symbol's 267 × 273 coordinates.
+  const edges = [
+    [[207,156,118,135,47,119,22,112,1,106,-4,91,18,69],
+     [207,156,193,126,192,110,185,107,145,89,102,62,78,49,57,39,42,48,18,69]],
+    [[207,156,227,163,245,114,256,70,264,31,268,4,246,4],
+     [207,156,187,106,162,82,187,52,210,29,231,3,246,4]],
+    [[207,156,171,142,137,159,88,171,48,182,30,250,55,260],
+     [207,156,172,195,144,231,119,257,102,274,76,271,55,260]]
   ];
-
-  function curve(a, u) {
-    const i = u < .65 ? 0 : 6;
-    const t = i ? (u - .65) / .35 : u / .65, s = 1 - t;
-    return [i, i + 1].map(k => s*s*s*a[k] + 3*s*s*t*a[k+2] + 3*s*t*t*a[k+4] + t*t*t*a[k+6]);
+  function cubic(path,u) {
+    const knots = path.length===20 ? [0,.19,.65,1] : [0,.65,1];
+    const segment = knots.findIndex(end => end>u || end===1)-1;
+    const j = segment*6;
+    const t = (u-knots[segment])/(knots[segment+1]-knots[segment]), s = 1-t;
+    return [j,j+1].map(i => s*s*s*path[i] + 3*s*s*t*path[i+2] + 3*s*t*t*path[i+4] + t*t*t*path[i+6]);
   }
 
-  // A closed, rounded section with a twisting centreline and a tapered fold.
-  function point(id, u, angle) {
-    const [a,b] = petals[id].map(edge => curve(edge, u));
-    const w = Math.cos(angle), t = .5 + w * .5;
-    const span = Math.hypot(b[0]-a[0], b[1]-a[1]) / 130;
-    const arch = Math.sin(Math.PI*u);
-    const bow = [.16, -.13, .12][id] * arch + [.04, .17, -.16][id]*u;
-    const twist = (u - .48) * [.85, -1.05, -.88][id];
-    const z = bow + span * (w*twist + .16*(1-w*w)*arch + .105*Math.sin(angle));
-    return [(a[0]*(1-t)+b[0]*t-133)/130, (137-a[1]*(1-t)-b[1]*t)/130, z];
-  }
+  // Trace of the horizontal lockup. These paths are both the particle
+  // destinations and the crisp surface that the particles coalesce into.
+  const lettering = [
+    'M112 0H48C-16 0 -16 94 48 94H112V71H51C20 71 20 22 51 22H112Z',
+    'M124 0H207L218 22H152V40H203L192 62H152V71H225V94H124Z M226 0H306C344 0 352 54 312 62L343 94H308L279 62H210L222 40H305C317 40 317 22 305 22H237Z',
+    'M350 0H433L444 22H378V40H429L418 62H378V71H451V94H350Z M446 0H476L515 71L555 0H584L534 88Q531 94 525 94H506Q500 94 497 88Z M590 10L596 0H616V94H590Z M632 0H658V39L712 0H751L687 45L752 94H711L658 53V94H632Z'
+  ].map(d => new Path2D(d));
 
-  function geometry() {
-    const vertices = [], indices = [], rows = 78, cols = 56;
-    const delta = (a,b) => a.map((v,i) => v - b[i]);
-    petals.forEach((_, id) => {
-      for (let i = 0; i <= rows; i++) {
-        for (let j = 0; j <= cols; j++) {
-          const u = .0001 + .9998 * i/rows, angle = 2*Math.PI*j/cols;
-          const p = point(id,u,angle);
-          const [x,y,z] = delta(point(id,u+.0001,angle), point(id,u-.0001,angle));
-          const [a,b,c] = delta(point(id,u,angle+.001), point(id,u,angle-.001));
-          const n = [y*c-z*b,z*a-x*c,x*b-y*a], length = Math.hypot(...n);
-          const k = vertices.length / 9;
-          vertices.push(...p, ...n.map(v => v/length), u, Math.cos(angle), id);
-          if (i < rows && j < cols) indices.push(k,k+1,k+cols+1, k+1,k+cols+2,k+cols+1);
+  function makeSurface(steps,rows) {
+    const mask = document.createElement('canvas');
+    mask.width = 752; mask.height = 94;
+    const m = mask.getContext('2d');
+    lettering.forEach(path => m.fill(path));
+    let pixels;
+    try {
+      pixels = m.getImageData(0,0,752,94).data;
+    } catch {
+      // Some privacy settings prevent canvas readback. Test the paths directly.
+    }
+    const inside = [];
+    for (let x=0; x<752; x++) for (let y=0; y<94; y++) {
+      const n = y*752+x;
+      if (pixels ? pixels[n*4+3]>127 : lettering.some(path=>m.isPointInPath(path,x+.5,y+.5))) inside.push(n);
+    }
+    // Interleave all three petals within every column of the final lettering.
+    const count = 3*steps*rows;
+    const output = new Float32Array(count*2);
+    const start = new Float32Array(count*2), end = new Float32Array(count*2);
+    const noise = new Float32Array(count);
+    let seed = 239;
+    for (let id=0; id<3; id++) {
+      for (let i=0; i<steps; i++) {
+        const u = i/(steps-1), a = cubic(edges[id][0],u), b = cubic(edges[id][1],u);
+        for (let j=0; j<rows; j++) {
+          const v = j/(rows-1);
+          const k = (id*rows+j)*steps+i;
+          start[2*k] = (mix(a[0],b[0],v)-133)/130;
+          start[2*k+1] = (mix(a[1],b[1],v)-137)/130;
+          const index = (i*rows+j)*3+id;
+          const pixel = inside[Math.floor(index*inside.length/count)];
+          end[2*k] = ((pixel%752)+.5)/752-.5;
+          end[2*k+1] = (Math.floor(pixel/752)+.5-47)/752;
+          noise[k] = (seed = seed*16807%2147483647)/2147483647;
         }
       }
-    });
-    return { vertices:new Float32Array(vertices), indices:new Uint16Array(indices) };
+    }
+    return { steps,rows,start,end,noise,output };
   }
 
-  const vertex = `
-    attribute vec3 position, normal, param;
-    uniform vec4 camera;
-    uniform float layer;
-    varying vec3 N, P, uv;
-    mat2 turn(float a) { float s=sin(a), c=cos(a); return mat2(c,s,-s,c); }
-    void main() {
-      float open=camera.z, id=param.z;
-      vec3 p=position, n=normal;
-      vec2 root=vec2(.57,-.146);
-      p.xy-=root;
-      p.z-=layer*(.048+.077*param.x);
-      p.xy*=1.-layer*.028;
-      p.xy+=layer*param.x*vec2(.032,-.065);
+  function palette(ctx,id,r) {
+    const g = ctx.createLinearGradient(.57*r,.15*r,[-1,.88,-.69][id]*r,[-.48,-1,.98][id]*r);
+    const stops = [
+      ['#47dcb7','#20b491','#63e1c4','#a1f2da','#c0f8e8'],
+      ['#017357','#079e80','#31c5a5','#79e3c9','#b5f7e1'],
+      ['#00775e','#049f81','#21c3a1','#52dbba','#7fe9ce']
+    ][id];
+    stops.forEach((c,i) => g.addColorStop([0,.16,.48,.82,1][i],c));
+    return g;
+  }
 
-      float spin=open*(id-1.)*.56+layer*.022;
-      p.xy=turn(spin)*p.xy;
-      n.xy=turn(spin)*n.xy;
-      p.xy+=root;
-      p+=open*(id<.5 ? vec3(-.48,.08,.42) : id<1.5 ? vec3(.35,.57,-.32) : vec3(-.12,-.57,.12));
-      mat2 yaw=turn(camera.x+open*1.22);
-      mat2 pitch=turn(camera.y-open*.52);
-      mat2 roll=turn(open*1.35);
-      p.xz=yaw*p.xz; n.xz=yaw*n.xz;
-      p.yz=pitch*p.yz; n.yz=pitch*n.yz;
-      p.xy=roll*p.xy; n.xy=roll*n.xy;
-      N=n; P=p; uv=param;
-      gl_Position=vec4(p.xy*camera.w, -.21*p.z, 1.-p.z*.18);
-    }`;
-
-  // Curved softboxes, narrow strip lights and a fine etched-edge reflection.
-  const fragment = `
-    precision highp float;
-    varying vec3 N, P, uv;
-    uniform float light, layer;
-    float band(float x, float w) { return exp(-abs(x)/w); }
-    void main() {
-      vec3 eye=normalize(vec3(-P.xy,5.5-P.z));
-      vec3 n=normalize(N);
-      if (dot(n,eye)<0.) n=-n;
-      vec3 r=reflect(-eye,n);
-      float f=1.-max(dot(eye,n),0.);
-      float edge=abs(uv.y);
-      float u=uv.x;
-      float phase=uv.z*2.1+light+layer*.62;
-      float flow=.35*sin(phase+u*4.4)+.19*P.x;
-      float a=r.y*.71-r.x*.58+r.z*.25+flow;
-      float b=r.y*.57+r.x*.73-.31*r.z-.24*sin(u*5.+phase);
-      float c=uv.y+.29*cos(phase+u*5.)-.15;
-      vec3 green=vec3(.012,.74,.49), ice=vec3(.57,1.,.91);
-      vec3 col=vec3(.001,.032,.027);
-      col+=green*(.22+.24*sin(c*4.+u*6.+phase))*(.6+u);
-      col+=green*(.67*band(a-.22,.32)+.37*band(b+.5,.18));
-      col+=ice*(.31*band(b-.48,.22)+.6*band(a+.51,.18));
-      col*=.28+.72*smoothstep(.0,.34,u);
-      col*=.48+.52*smoothstep(.08,.25,abs(a+.07));
-      col+=ice*(.72*band(a-.24,.035)+.56*band(b-.52,.045));
-      col+=vec3(.88,1.,1.)*(1.55*band(a+.52,.015)+1.25*band(a-.28,.012)+.9*band(b+.51,.012));
-      col+=vec3(.16,.73,.84)*band(b+.54,.018);
-      col+=ice*(.9*band(c-.39,.032)+.7*band(c-.43,.009))*smoothstep(.15,.77,u);
-      float groove=pow(.5+.5*cos((uv.y+.08*sin(3.*u))*177.),5.);
-      col+=ice*groove*smoothstep(.32,.89,edge)*.21;
-      col+=ice*(1.24*pow(f,3.)+.45*pow(edge,48.)+.92*band(edge-.966,.007));
-      col+=vec3(.75,1.,.89)*band(1.-u,.024);
-      col+=vec3(.84,1.,.98)*band(length(P.xy-vec2(.55,-.14)),.055);
-      col+=vec3(.30,.28,.74)*band(b-.55,.022);
-      col*=1.-layer*.23;
-      gl_FragColor=vec4(col,1.);
-    }`;
-
-  window.CEREVIK.prism = canvas => {
-    const gl = canvas.getContext('webgl', { alpha:true, antialias:true, powerPreference:'low-power' });
-    if (!gl) return null;
-    const program = gl.createProgram();
-    for (const [type,code] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader,code);
-      gl.compileShader(shader);
-      gl.attachShader(program,shader);
-      gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return null;
-    gl.useProgram(program);
-    const { vertices,indices } = geometry();
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-    ['position','normal','param'].forEach((name,i) => {
-      const loc = gl.getAttribLocation(program,name);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc,3,gl.FLOAT,false,36,i*12);
-    });
-    gl.enable(gl.DEPTH_TEST);
-    const layer = gl.getUniformLocation(program,'layer');
-    const camera = gl.getUniformLocation(program,'camera'), light = gl.getUniformLocation(program,'light');
-    return (x,y,progress,time) => {
-      gl.viewport(0,0,canvas.width,canvas.height);
-      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.uniform4f(camera,x,y,progress,.68 / (1 + progress * 1.3));
-      gl.uniform1f(light,time);
-      for (let i=0; i<3; i++) {
-        gl.uniform1f(layer,i);
-        gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+  // The three intervals join end to end on a (2,3) torus knot. The
+  // second coordinate traverses a twisting ribbon, not a flat outline.
+  function project(surface,view,p) {
+    const { steps,rows,start,end,noise,output } = surface;
+    const { r, knot, width, depth, word, lift, px, py } = view;
+    const curl = ease(0,.34,p);
+    const expand = ease(.33,.69,p);
+    const yaw = (ease(.15,.66,p)-.5)*1.64 + px*.23;
+    const pitch = .65*sin(11*p-1.8) + py*.25;
+    const spin = -3.78 + 3.6*ease(.11,.65,p);
+    const cy=cos(yaw),sy=sin(yaw),cx=cos(pitch),sx=sin(pitch),cz=cos(spin),sz=sin(spin);
+    const rot = -.59*sin(curl*PI);
+    const lean = sin(expand*PI)*.33;
+    for (let id=0; id<3; id++) {
+      for (let i=0; i<steps; i++) {
+        const u=i/(steps-1), t=(id+u)*TAU/3;
+        const ct=cos(t), st=sin(t), c2=cos(2*t), s2=sin(2*t);
+        const z=sin(3*t), wave=u*TAU*1.16+id*TAU/3+p*7.6;
+        const a0=cos(wave), a1=sin(wave), neck=sin(u*PI);
+        const twist=cos(t*3+p*10), tilt=sin(t*3+p*10);
+        const unfurl=ease(.01+.055*(1-u),.34,p);
+        const roll=rot*(.45+u);
+        const rc=cos(roll),rs=sin(roll);
+        const loosen=sin(unfurl*PI);
+        const stretch=ease(.35+.035*sin(PI*u),.67,p);
+        const gather=ease(.635+.12*u,.835+.105*u,p);
+        for (let j=0; j<rows; j++) {
+          const v=j/(rows-1)*2-1;
+          const k=(id*rows+j)*steps+i;
+          let x=start[2*k], y=start[2*k+1];
+          const liftOff=loosen*(.11+v*.05)*neck;
+          const x0=(x*rc-y*rs)*(1+liftOff)*r, y0=(y*rc+x*rs)*(1+liftOff)*r;
+          const a=1+v*.54, b=2+v*.39*twist;
+          const X=ct*a-c2*b, Y=st*a+s2*b, Z=z*.81+v*.67*tilt;
+          const tx=X*cy-Z*sy, ty=Y*cx-(X*sy+Z*cy)*sx;
+          x=mix(x0,(tx*cz-ty*sz)*knot,unfurl);
+          y=mix(y0,(ty*cz+tx*sz)*knot,unfurl);
+          const strand=.19*v+.037*v*v;
+          const wx=(u-.5)*width + depth*(strand*a1+.13*a0)*neck;
+          const wy=depth*(a1*(.46+strand)+.23*v*a0+.05*v+(u-.5)*lean)*(.035+.965*neck);
+          x=mix(x,wx,stretch);
+          y=mix(y,wy,stretch);
+          if (gather>0) {
+            const n=noise[k]-.5;
+            const settle = gather + n*.56*gather*(1-gather);
+            const scatter = settle*(1-settle)*4;
+            x=mix(x,end[2*k]*word,settle) + n*scatter*depth*.16;
+            y=mix(y,end[2*k+1]*word-lift,settle) + scatter*depth*(n*.29+v*.09);
+          }
+          output[2*k]=x;
+          output[2*k+1]=y;
+        }
       }
+    }
+  }
+
+  // A small additive light buffer keeps tens of thousands of particles
+  // in a single canvas upload. Subpixel weighting avoids flicker on slow scrubs.
+  function particleLayer() {
+    const layer=document.createElement('canvas');
+    const pen=layer.getContext('2d',{willReadFrequently:true});
+    let field;
+    return (ctx,surface,view,light,amount,release) => {
+      const { steps,rows,output,noise }=surface;
+      const { w,h,dust,cy }=view;
+      const scale=Math.min(1.6,1500/w,devicePixelRatio||1);
+      const width=Math.ceil(w*scale), height=Math.ceil(h*scale);
+      if (layer.width!==width || layer.height!==height) {
+        layer.width=width; layer.height=height;
+        field=pen.createImageData(width,height);
+      }
+      const data=field.data;
+      data.fill(0);
+      const colours=light ? [[-.9,-.32,-.46],[-.95,-.46,-.64],[-.92,-.19,-.42]] :
+        [[.18,1,.84],[.74,1,.91],[.06,.94,.58]];
+      for (let id=0;id<3;id++) {
+        const [r,g,b]=colours[id];
+        const point=(offset,value)=>{
+          if (light && !data[offset+3]) data[offset]=data[offset+1]=data[offset+2]=255;
+          data[offset]+=value*r;
+          data[offset+1]+=value*g;
+          data[offset+2]+=value*b;
+          data[offset+3]=255;
+        };
+        const limit=(id+1)*steps*rows;
+        for (let k=id*steps*rows;k<limit;k++) {
+          const n=noise[k];
+          const power=(.04+.89*release+n*n*n*n*1.6)*dust*scale;
+          if (power<.1) continue;
+          const x=(output[k*2]+w*.5)*scale, y=(output[k*2+1]+cy)*scale;
+          if (x<0 || x>=width-1 || y<0 || y>=height-1) continue;
+          const col=x|0, row=y|0;
+          const fx=x-col, fy=y-row, val=power*225;
+          const p=(row*width+col)*4;
+          point(p,val*(1-fx)*(1-fy));
+          point(p+4,val*fx*(1-fy));
+          point(p+4*width,val*(1-fx)*fy);
+          point(p+4*width+4,val*fx*fy);
+        }
+      }
+      pen.putImageData(field,0,0);
+      ctx.globalCompositeOperation=light?'multiply':'screen';
+      ctx.globalAlpha=amount;
+      ctx.drawImage(layer,-w*.5,-cy,w,h);
+      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation='source-over';
+    };
+  }
+
+  // One light per petal travels along its moving edge.
+  function glints(ctx,{steps,rows,output},view,p,light) {
+    const strength=ease(.06,.21,p)*(1-ease(.6,.68,p));
+    if (!strength) return;
+    ctx.save();
+    ctx.globalAlpha=strength;
+    const ink=light ? '#008567' : '#83ffdc';
+    const radius=Math.min(56,view.w*.075);
+    for (let id=0; id<3; id++) {
+      const u=(.5-.46*cos(p*10+id*2.1))*(steps-1);
+      const k=2*((id*rows+(id===1 ? 0 : rows-1))*steps+Math.floor(u));
+      const x=mix(output[k],output[k+2],u%1);
+      const y=mix(output[k+1],output[k+3],u%1);
+      const glow=ctx.createRadialGradient(x,y,0,x,y,radius);
+      glow.addColorStop(0,ink);
+      glow.addColorStop(.09,ink+'85');
+      glow.addColorStop(.35,ink+'27');
+      glow.addColorStop(1,ink+'00');
+      ctx.fillStyle=glow;
+      ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+      ctx.fillStyle=light?'#035d4d':'white';
+      ctx.beginPath(); ctx.arc(x,y,radius*.041,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function strands(ctx,surface,view,p,light,particles) {
+    const { steps,rows,output }=surface;
+    const thread=ease(0,.165,p), resolve=ease(.89,.977,p);
+    const loosen=ease(.606,.662,p);
+    const colour = light ? ['#028268','#049c8b','#007e74'] : ['#47ffdf','#9fffe3','#10e891'];
+    const order=[2,0,1];
+    for (const id of order) {
+      const base=id*rows*steps;
+      if (thread<1) {
+        ctx.beginPath();
+        for (let i=base;i<base+steps;i++) ctx.lineTo(output[2*i],output[2*i+1]);
+        for (let i=base+rows*steps-1;i>=base+(rows-1)*steps;i--) ctx.lineTo(output[2*i],output[2*i+1]);
+        ctx.closePath();
+        ctx.fillStyle=palette(ctx,id,view.r);
+        ctx.globalAlpha=1-thread;
+        ctx.fill();
+        // Short shadows at the two folds in the original mark.
+        const r=view.r;
+        const [x,y]=[[.44,-.26],[.70,.07],[.26,.048]][id];
+        const crease=ctx.createRadialGradient(x*r,y*r,0,x*r,y*r,r*.51);
+        crease.addColorStop(0,id===1 ? '#00251e5e' : '#00251e99');
+        crease.addColorStop(.44,'#00433150');
+        crease.addColorStop(1,'#00433100');
+        ctx.fillStyle=crease;
+        ctx.fill();
+      }
+      if (thread<=0 || resolve>=1) continue;
+      ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+      ctx.strokeStyle=colour[id];
+      if (loosen<1) for (let j=0; j<rows; j++) {
+        const offset=base+j*steps;
+        const shine=.5+.5*cos(j*.31+id*1.6+p*15);
+        const edge=j===0 || j===rows-1;
+        ctx.globalAlpha=thread*(1-loosen)*(edge ? .94 : .18+.39*shine**3);
+        ctx.lineWidth=edge ? 1.32 : .75;
+        ctx.beginPath();
+        for (let k=offset; k<offset+steps; k+=4) ctx.lineTo(output[2*k],output[2*k+1]);
+        ctx.lineTo(output[2*(offset+steps-1)],output[2*(offset+steps-1)+1]);
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation='source-over';
+    if (thread>0 && resolve<1) particles(ctx,surface,view,light,thread*(1-resolve),loosen);
+    glints(ctx,surface,view,p,light);
+    if (resolve>0) {
+      ctx.save();
+      ctx.globalAlpha=resolve;
+      ctx.translate(-view.word/2,-view.word*47/752-view.lift);
+      ctx.scale(view.word/752,view.word/752);
+      const mint=ctx.createLinearGradient(125,94,299,8);
+      mint.addColorStop(0,light?'#038968':'#27c6a6');
+      mint.addColorStop(1,light?'#02b28c':'#bdfbe3');
+      lettering.forEach((path,i) => {
+        ctx.fillStyle=i===1 ? mint : light ? '#052720' : '#f5fffc';
+        ctx.fill(path);
+      });
+      ctx.restore();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  window.CEREVIK.prism = () => {
+    let surface;
+    const particles=particleLayer();
+    return (ctx,view,p,light) => {
+      const compact = view.w<740;
+      const steps=compact ? 184 : 300;
+      if (!surface || surface.steps!==steps) surface=makeSurface(steps,compact?36:52);
+      if (p===0) {
+        // Only the six outlines are visible while the pointer orbits the mark.
+        const {rows,start,output}=surface;
+        for (const row of [0,rows-1,rows,2*rows-1,2*rows,3*rows-1]) {
+          const first=2*row*steps;
+          for (let i=first;i<first+steps*2;i++) output[i]=start[i]*view.r;
+        }
+      } else if (p<.977) project(surface,view,p);
+      strands(ctx,surface,view,p,light,particles);
     };
   };
 })();

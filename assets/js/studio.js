@@ -1,200 +1,138 @@
-/* Homepage director. Scroll distance is the playhead, with no wheel/touch interception. */
+/* Native scroll drives the whole mark. No timers, autoplay or wheel capture. */
 (() => {
   'use strict';
   const hero = document.querySelector('[data-hero]');
-  if (!hero) return;
-  const get = name => hero.querySelector(`[data-${name}]`);
-  const all = name => Array.from(hero.querySelectorAll(`[data-${name}]`));
-  const stage = get('stage'), next = get('next'), buttons = all('jump');
-  const scenes = all('scene'), shots = all('shot'), last = scenes.length-1;
-  const art = hero.querySelector('.studio__art');
-  const prism = get('prism'), canvas = get('model'), trails = get('trails');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = p => Math.min(1, Math.max(0,p));
-  function ease(a,b,x) {
-    const t = clamp((x-a)/(b-a));
-    return t*t*(3-2*t);
-  }
+  if (!hero || !window.CEREVIK?.prism || !window.Path2D || !window.ResizeObserver) return;
+  const stage = hero.querySelector('[data-stage]');
+  const canvas = hero.querySelector('[data-morph]');
+  const signature = hero.querySelector('[data-signature]');
+  const ring = hero.querySelector('[data-progress-ring]');
+  const cue = hero.querySelector('[data-cue]');
+  const next = hero.querySelector('[data-next]');
+  const root = document.documentElement;
+  const ctx = canvas.getContext('2d',{willReadFrequently:true});
+  if (!ctx) return;
+  const draw = window.CEREVIK.prism();
+  const TAU=2*Math.PI;
+  const clamp = n => Math.min(1,Math.max(0,n));
+  const ease = (a,b,x) => { const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+  let seed=135;
+  const random = () => (seed=seed*16807%2147483647)/2147483647;
+  const dust = Array.from({length:1150},() => ({
+    angle:random()*TAU, radius:.34+random()**1.5*1.6, size:.24+random()**7*1.2, z:random()
+  }));
 
-  // Draw the two long-exposure arcs only on resize, moving the layer as a whole.
-  function atmosphere(w,h,dpr) {
-    const ctx = trails.getContext('2d');
-    if (!ctx) return;
-    trails.width = Math.round(w*dpr);
-    trails.height = Math.round(h*dpr);
-    const size = prism.offsetWidth;
-    ctx.setTransform(dpr*size/1000,0,0,dpr*size/1000,prism.offsetLeft*dpr,prism.offsetTop*dpr);
-    let seed = 1024;
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    ctx.globalCompositeOperation = 'lighter';
-    const line = ctx.createLinearGradient(-700,100,500,0);
-    line.addColorStop(0,'#05c29700');
-    line.addColorStop(.42,'#48eec6');
-    line.addColorStop(.69,'#0daa91');
-    line.addColorStop(.91,'#71ffdd');
-    line.addColorStop(1,'#04cd9d');
-    ctx.strokeStyle = line;
-    for (let i=0; i<130; i++) {
-      const t = random()-.5, k = random()-.5;
-      ctx.globalAlpha = i%19 ? .035+random()*.10 : .34;
-      ctx.lineWidth = .4+random()*.7;
-      ctx.beginPath();
-      ctx.moveTo(-1000, 460+350*k);
-      if (i < 85) ctx.bezierCurveTo(-140, -40+300*t, -190, 650+330*k, 800, -500+850*t);
-      else ctx.bezierCurveTo(-100, 270+300*t, -300, -165+520*k, 900, -230+650*t);
-      ctx.stroke();
+  function atmosphere(v,p,light) {
+    const tint = light ? '#068364' : '#8dffe1';
+    const portrait = v.w<v.h*.85;
+    const rx = Math.min(v.w*(portrait ? .48 : .435),v.h*.55);
+    const turn = p*TAU;
+    ctx.fillStyle=tint;
+    for (const star of dust) {
+      const angle=star.angle+turn*(.4+.4*star.z);
+      const d=star.radius*rx*(1+.35*Math.sin(turn));
+      const x=Math.cos(angle)*d+v.px*star.z*14;
+      const y=Math.sin(angle)*d*.81+v.py*star.z*12;
+      if (Math.abs(y)>v.h*.42 || Math.abs(x)>v.w*.49) continue;
+      ctx.globalAlpha=star.z**3*.66;
+      ctx.fillRect(x,y,star.size,star.size);
     }
-    for (let i=0; i<1600; i++) {
-      const x = random()*1660-1000, y = random()*1080-540;
-      const r = .28 + Math.pow(random(),7)*1.7;
-      ctx.globalAlpha = random()**2*.78;
-      ctx.fillStyle = i%3 ? '#49c6a9' : '#b2ffed';
-      ctx.beginPath();
-      ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.fill();
-      if (r>1.55) {
-        ctx.globalAlpha *= .1;
-        ctx.beginPath();
-        ctx.arc(x,y,r*2.4,0,Math.PI*2);
-        ctx.fill();
+    const alpha=1-ease(.06,.35,p);
+    if (alpha>0) {
+      ctx.save();
+      ctx.rotate((portrait ? -.92 : -.31)+p*1.53+v.px*.035);
+      for (let i=0;i<3;i++) {
+        const R=rx*(.9+i*.051+p*.9);
+        const H=R*((portrait ? .76 : .52)+i*.055+v.py*.04);
+        const a=turn+i*2.17-.48;
+        const x=R*Math.cos(a),y=H*Math.sin(a);
+        const g=ctx.createLinearGradient(-x,-y,x,y);
+        g.addColorStop(0,tint+'09'); g.addColorStop(.63,tint+'1d'); g.addColorStop(1,tint+'88');
+        ctx.globalAlpha=alpha*(i===1?.45:.72);
+        ctx.lineWidth=.7; ctx.strokeStyle=g;
+        ctx.beginPath(); ctx.ellipse(0,0,R,H,0,0,TAU); ctx.stroke();
+        ctx.globalAlpha=alpha;
+        const glow=ctx.createRadialGradient(x,y,0,x,y,17);
+        glow.addColorStop(0,tint);glow.addColorStop(.16,tint+'77');glow.addColorStop(1,tint+'00');
+        ctx.fillStyle=glow;ctx.fillRect(x-17,y-17,34,34);
+        ctx.fillStyle=tint;ctx.beginPath();ctx.arc(x,y,2,0,TAU);ctx.fill();
       }
+      ctx.restore();
     }
+    ctx.globalAlpha=1;
   }
 
-  let draw = null, frame = 0, prev = 0, elapsed = 0, open = 0, drawn = -1;
-  let x = 0, y = 0, targetX = 0, targetY = 0;
-  function animate(now) {
-    frame = 0;
-    if (motion.matches || document.hidden || open >= 1 || !inView) return;
-    const dt = Math.min(.05, (now-prev)/1000);
-    const active = Math.abs(x-targetX)+Math.abs(y-targetY) > .002 || open !== drawn;
-    if (active || dt >= .031) {
-      elapsed += dt;
-      drawn = open;
-      prev = now;
-      const follow = 1 - Math.exp(-6*dt);
-      x += (targetX-x)*follow;
-      y += (targetY-y)*follow;
-      const yaw = -.15 + x*.32 + Math.sin(elapsed*.74)*.057;
-      const pitch = -.09 + y*.26 + Math.sin(elapsed*.56)*.052;
-      if (draw) draw(yaw,pitch,open,Math.sin(elapsed*.53)*.35);
-      const zoom = draw ? 1 + open*1.65 + open*open*2.1 : 1 + open*1.6;
-      prism.style.transform = `translate3d(${x*10}px,${y*9+Math.sin(elapsed*1.14)*5}px,0) scale(${zoom}) rotate(${draw ? 0 : open*74+x*6}deg)`;
-      prism.style.setProperty('--flare',1-ease(0,.15,open));
-      trails.style.transform = `translate3d(${-x*16}px,${-y*12}px,0) scale(${1.06+open*.7}) rotate(${Math.sin(elapsed*.31)*2-open*16}deg)`;
-    }
-    frame = requestAnimationFrame(animate);
+  let distance=0, frame=0, pointerX=0, pointerY=0, px=0, py=0;
+  let w,h,dpr,lastProgress=-1;
+  function paint() {
+    frame=0;
+    const rect=hero.getBoundingClientRect();
+    root.classList.toggle('in-studio',rect.bottom>=h-4);
+    if (!distance || rect.top>=h || rect.bottom<=0) return;
+    const p=clamp(-rect.top/distance);
+    const move = Math.abs(pointerX-px)+Math.abs(pointerY-py)>.002;
+    if (lastProgress===p && !move) return;
+    lastProgress=p;
+    px+=(pointerX-px)*.16;
+    py+=(pointerY-py)*.16;
+    const light=root.dataset.theme==='light';
+    const unit=Math.min(w,h);
+    const cy=h*(w<=700 || h<=520 ? .46 : .48);
+    const view={
+      w,h,px,py,cy,
+      r: Math.min(h*.24,w*.334),
+      knot: Math.min(w*.125,h*.094),
+      width: w*.92, depth:Math.min(h*.40,w*.35),
+      word:Math.min(w*.82,h*1.65,1550), lift:Math.min(h*.079,70),
+      dust: Math.max(.64,Math.min(1.25,unit/860))
+    };
+    ctx.setTransform(dpr,0,0,dpr,w*dpr/2,cy*dpr);
+    ctx.clearRect(-w,-h,2*w,2*h);
+    atmosphere(view,p,light);
+    draw(ctx,view,p,light);
+    const arrive=ease(.852,.983,p);
+    signature.style.opacity=arrive;
+    signature.style.transform=`translateY(${(1-arrive)*32}px)`;
+    signature.style.top=`${cy-view.lift+view.word*.0625+Math.min(h*.054,52)}px`;
+    ring.style.strokeDashoffset=1-p;
+    const label=p>.97?'Explore the studio':'Scroll to unfold';
+    if (cue.textContent!==label) cue.textContent=label;
+    if (move) request();
   }
-  function wake() {
-    if (!frame && inView && open < 1 && !motion.matches && !document.hidden) frame = requestAnimationFrame(animate);
-  }
-  stage.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch' || open >= 1 || motion.matches) return;
-    targetX = clamp(e.clientX / innerWidth)*2-1;
-    targetY = clamp(e.clientY / innerHeight)*2-1;
-  }, { passive:true });
-  stage.addEventListener('pointerleave', () => { targetX = targetY = 0; });
-  document.addEventListener('visibilitychange',wake);
-  canvas.addEventListener('webglcontextlost', e => {
-    e.preventDefault();
-    draw = null;
-    prism.classList.remove('has-model');
-  });
-  canvas.addEventListener('webglcontextrestored', resize);
-
-  let inView = true, selected = 0, distance = 0, position = -1;
-  function render(p) {
-    if (position === p) return;
-    position = p;
-    selected = Math.min(last,Math.floor(p+.5));
-    open = ease(0,.89,p);
-    art.style.opacity = 1-ease(.25,.83,p);
-    art.style.visibility = open >= 1 ? 'hidden' : 'visible';
-    wake();
-    shots.forEach((shot,i) => {
-      const t = p-i;
-      const reveal = ease(.12,.87,t);
-      const visible = t > .12 && t < 1.87;
-      shot.style.visibility = visible ? 'visible' : 'hidden';
-      if (!visible) return;
-      // The mark dissolves into film. Later images slide through an angled shutter.
-      shot.style.opacity = i === 0 ? reveal : 1;
-      const edge = (1-reveal)*124;
-      shot.style.clipPath = !i || reveal === 1 ? 'none' :
-        `polygon(${edge}% 0, 100% 0, 100% 100%, ${edge-24}% 100%)`;
-      shot.firstElementChild.style.transform = motion.matches ? 'none' :
-        `scale(${1+.26*(1-reveal)+.12*clamp(t-1)}) translateX(${(1-reveal)*5-clamp(t-1)*4}%)`;
-    });
-    scenes.forEach((scene,i) => {
-      const delta = p-i;
-      const on = selected === i;
-      scene.toggleAttribute('inert',!on);
-      // Keep one complete caption readable even if the scroll stops mid-wipe.
-      if (on) scene.style.translate = `0 ${-delta*30}px`;
-      const button = buttons[i];
-      if (on) button.setAttribute('aria-current','step');
-      else button.removeAttribute('aria-current');
-      button.style.setProperty('--fill',i === last ? Number(on) : clamp(p-i+.055));
-    });
-    next.setAttribute('aria-label', selected < last ? buttons[selected+1].getAttribute('aria-label') : 'Continue to the studio introduction');
-  }
-
-  let pending = false;
-  function sync() {
-    pending = false;
-    const rect = hero.getBoundingClientRect();
-    inView = rect.bottom > 0 && rect.top < innerHeight;
-    document.documentElement.classList.toggle('in-studio',rect.bottom >= innerHeight-10);
-    if (inView) wake();
-    if (distance) render(clamp(-rect.top/distance)*last);
-    else render(selected);
+  function request() {
+    if (!frame) frame=requestAnimationFrame(paint);
   }
   function resize() {
-    const h = stage.clientHeight;
-    const dpr = Math.min(devicePixelRatio || 1,1.65);
-    const scrub = !motion.matches && h <= innerHeight + 2 && CSS.supports('height','100dvh') && CSS.supports('position','sticky');
+    w=stage.clientWidth; h=stage.clientHeight;
+    const scrub=!motion.matches && CSS.supports('height','100svh') && CSS.supports('position','sticky');
     hero.classList.toggle('is-scrubbing',scrub);
-    distance = scrub ? hero.offsetHeight - stage.offsetHeight : 0;
-    position = -1;
-    sync();
-    atmosphere(art.clientWidth,art.clientHeight,dpr);
-    if (motion.matches) {
-      prism.classList.remove('has-model');
-      prism.style.transform = trails.style.transform = '';
-      prism.style.removeProperty('--flare');
-      return;
+    distance=scrub ? hero.offsetHeight-h : 0;
+    dpr=Math.min(2,devicePixelRatio||1,2200/w);
+    canvas.width=Math.round(w*dpr);
+    canvas.height=Math.round(h*dpr);
+    lastProgress=-1;
+    if (!distance) {
+      signature.removeAttribute('style');
+      ring.style.strokeDashoffset=1;
+      cue.textContent='Explore the studio';
     }
-    const side = Math.min(1380, Math.round(prism.offsetWidth*Math.max(dpr,1.35)));
-    if (canvas.width !== side) canvas.width = canvas.height = side;
-    if (!draw && window.CEREVIK?.prism) draw = window.CEREVIK.prism(canvas);
-    if (draw) {
-      draw(-.15,-.09,open,0);
-      prism.classList.add('has-model');
-    }
-    wake();
+    paint();
   }
-  function seek(index) {
-    if (distance) {
-      const top = scrollY + hero.getBoundingClientRect().top + distance*index/last;
-      window.scrollTo({ top, behavior:'smooth' });
-    } else render(index);
-  }
-  buttons.forEach((button,i) => button.addEventListener('click', () => seek(i)));
-  next.addEventListener('click', e => {
-    if (selected === last || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  stage.addEventListener('pointermove',e=>{
+    if (e.pointerType!=='mouse' || !distance) return;
+    pointerX=e.clientX/w*2-1; pointerY=e.clientY/h*2-1; request();
+  },{passive:true});
+  stage.addEventListener('pointerleave',()=>{pointerX=pointerY=0; request();});
+  next.addEventListener('click',e=>{
+    if (!distance || lastProgress>.97 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    seek(selected+1);
+    window.scrollTo({top:scrollY+hero.getBoundingClientRect().top+distance,behavior:'smooth'});
   });
-  hero.classList.add('is-ready');
-  addEventListener('scroll', () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(sync);
-  }, { passive:true });
-  addEventListener('pageshow',sync);
+  document.addEventListener('cerevik:theme',()=>{lastProgress=-1;request();});
   motion.addEventListener('change',resize);
+  addEventListener('scroll',request,{passive:true});
+  addEventListener('pageshow',request);
   resize();
-  const observer = new ResizeObserver(resize);
-  observer.observe(stage);
-  observer.observe(art);
+  new ResizeObserver(resize).observe(stage);
 })();
