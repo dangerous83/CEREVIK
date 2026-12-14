@@ -176,9 +176,18 @@
 .logo-only .page-home .studio__enter:focus-visible { outline: 2px solid var(--mint); }
 
 /* Places where the three strands leave the margin and take shape. */
-.journey { position: fixed; inset: 0; pointer-events: none; z-index: 6; width: 100%; height: 100%; }
+/* Section backgrounds stay below the fixed drawing. Group each section's
+   foreground above it, including transformed carousels and sticky panels. */
+.has-journey .page-home :is(.section:not(.brief) > *, .site-footer > .container, .marquee) {
+  position: relative;
+  z-index: 2;
+}
+.has-journey :is(.story__sticky, .hpin__sticky, .brief__text, .quick-form) { z-index: 2; }
+.has-journey .site-footer, .has-journey .brief__card { isolation: auto; }
+.has-journey .marquee { background-color: var(--bg); }
+.journey { position: fixed; inset: 0; pointer-events: none; z-index: 1; width: 100%; height: 100%; }
 .journey-slot { display: none; }
-.has-journey .brief__card[data-reveal] { scale: none; translate: none; }
+.has-journey .page-home .brief__card[data-reveal] { scale: none; translate: none; opacity: 1; }
 .has-journey .journey-slot {
   display: block; position: relative; width: 100%; height: clamp(265px, 30vw, 440px);
   align-self: center; pointer-events: none;

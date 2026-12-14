@@ -156,11 +156,14 @@
     const end=pinned ? start+pin.offsetHeight-sticky.offsetHeight : y-h*.41;
     // Let a free-scrolling figure turn on approach and departure too.
     const t=pinned ? clamp(-start/(end-start)) : ease(-.05,1.05,1-y/h);
-    const target=pinned ? y-sticky.getBoundingClientRect().top : y-Math.max(start,Math.min(0,end));
+    // Track the caption until it fades, then ease into the travelling path.
+    const offset=Math.max(start,Math.min(0,end));
+    const follow=ease(.09,.36,Math.abs(offset)/h);
+    const target=pinned ? y-sticky.getBoundingClientRect().top : y-offset*follow;
     const lines=pinned ? captions[name] : compactCaptions[name] || captions[name];
     const n=t*(lines.length-1), index=Math.round(n);
     if (caption.textContent!==lines[index]) caption.textContent=lines[index];
-    caption.style.opacity=(1-ease(.35,.5,Math.abs(n-index)))*(1-ease(0,.28,Math.max(start,-end)/h));
+    caption.style.opacity=(1-ease(.35,.5,Math.abs(n-index)))*(1-ease(.01,.13,Math.max(start,-end)/h));
     return {name,x,y:target,r,start,end,t,dark:slot.dark};
   }
 
@@ -185,7 +188,11 @@
     const travel=sin(PI*t)**2;
     const morph=ease(.32,.68,t);
     const r=mix(mix(a.r,b.r,f),Math.min(w*.175,h*.147),travel);
-    const x=mix(a.x,b.x,f)+arc*Math.min(w*.08,h*.12)*sin(t*tau);
+    // Sweep toward the gutter while crossing opaque galleries. Leave
+    // the hero and the final approach to the footer logo untouched.
+    const route=b.name==='return' ? 0 : ease(.04,.74,travel);
+    const edge=a.x<w*.4 ? .085 : .915;
+    const x=mix(mix(a.x,b.x,f)+arc*Math.min(w*.08,h*.12)*sin(t*tau),w*edge,route);
     const y=mix(a.y,b.y,f)+arc*h*(.086*sin(phase*.58)-.09);
     const paths=[];
     for (let j=0;j<3;j++) {
@@ -322,7 +329,10 @@
       // Uncover the lettering to their right and leave the link clickable.
       const reveal=ease(.94,1,arrival);
       logo?.style.setProperty('--unrevealed',(100-100*reveal)+'%');
-      const strength=ease(.42,.81,exit)*(1-land)*(1-.28*pose.travel);
+      // Soften the strands before the caption or body copy reaches them.
+      const gap=a===b ? 0 : Math.min(-a.end,b.start);
+      const backdrop=b.name==='return' ? 0 : ease(.015,.24,gap/h);
+      const strength=ease(.42,.81,exit)*(1-land)*(1-.28*pose.travel)*(1-.78*backdrop);
       if(strength>0) render(ctx,pose,phase,light && !(pose.f<.5?a:b).dark,strength);
       if(land>0 && reveal<1) {
         ctx.save();
