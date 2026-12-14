@@ -10,7 +10,7 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 
 | Area | Highlights |
 |---|---|
-| **Landing page** | Flowing mint silk ribbons that follow the cursor and ripple on click, a scroll story where the three petals join into the CEREVIK symbol, scroll-lit statement text, an expanding services accordion, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
+| **Landing page** | A 3D CEREVIK mark that responds to the pointer and separates as visitors scroll through AI film, identity and web design, a scroll story where the three petals join into the CEREVIK symbol, scroll-lit statement text, an expanding services accordion, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
 | **Mega navigation** | **Services**, **Digital Platform** and **Client Websites** mega menus, plus an About dropdown. A full mobile drawer with accordions and a scroll progress bar |
 | **Separate pages** | Services overview plus 8 service pages, Digital Platform overview plus 4 platform pages, Client Websites (filterable), Work (filterable), About, Contact, Privacy and 404 |
 | **Lead form** | A friendly 4-step project brief with live validation, spam protection (a hidden honeypot field, a time-trap and a rate limit) and a reference number on the thank-you screen. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
@@ -18,7 +18,7 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 | **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Uplift), volume control and a visualiser. It never autoplays, and the visitor's choice is remembered |
 | **Interactive details** | A custom cursor ring with hover labels, magnetic buttons, cards that tilt toward the pointer, depth parallax, a marquee that speeds up with your scroll, and calm reveal animations. All of it respects `prefers-reduced-motion`, and the pointer effects switch off on touch screens |
 | **Realistic AI (private)** | The hero button "Realistic AI" opens a password dialog. After the right password, visitors reach `realistic-ai.html`, a private page with ten trailer placeholders that play from Google Drive. The trailer list is encrypted in `assets/js/vault-data.js`, so the Drive links are not in the page source. The page is `noindex` and left out of the sitemap |
-| **Light / dark** | Light by default, with a toggle in the header and the drawer. The logos switch automatically: dark lettering on light backgrounds, white lettering on dark ones |
+| **Light / dark** | Dark by default, with a toggle in the header and the drawer. The logos switch automatically: dark lettering on light backgrounds, white lettering on dark ones |
 | **Brand** | The palette from the brand guide (Pale Mint `#99EFD6`, Signature Mint `#51D9B8`, Deep Emerald `#05916F`, Evergreen Black `#010F0B`), Open Sans, the petal-outline graphic language, and favicons and app icons made from the symbol |
 | **Security** | A Content-Security-Policy, security headers (`_headers` / `.htaccess`), `security.txt`, no inline scripts, `rel="noopener noreferrer"` on external links, and no personal data in URLs |
 | **Accessibility & SEO** | Semantic HTML, a skip link, keyboard-friendly menus and form, `prefers-reduced-motion` support, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt` |
@@ -43,7 +43,8 @@ This needs Node.js 18 or newer, and no `npm install`.
 | `src/seo.mjs` | Page titles, descriptions, keywords and structured data (schema.org) |
 | `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
 | `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |
-| `assets/css/main.css` | All styles (theme tokens at the top) |
+| `assets/css/main.css` | Shared styles (theme tokens at the top) |
+| `assets/css/studio.css`, `assets/js/studio.js`, `assets/js/prism.js` | Homepage layout, scene controls and WebGL petals. Edit `SCENES` in `src/pages/home.mjs` for the copy and links. The timeline works without WebGL. Reduced motion uses manual scene controls and the still render in `assets/img/prism.webp`. |
 | `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `audio.js` (mood engine), `assistant.js` (chat), `lead-form.js` (project brief) |
 
 ### Placeholders to replace

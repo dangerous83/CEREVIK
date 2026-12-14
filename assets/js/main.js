@@ -31,7 +31,7 @@
     if (persist) store.set('cerevik-theme', t);
     d.dispatchEvent(new CustomEvent('cerevik:theme', { detail: t }));
   }
-  applyTheme(html.getAttribute('data-theme') || 'light', false);
+  applyTheme(html.getAttribute('data-theme') || 'dark', false);
   $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     if (d.startViewTransition && !reduce) d.startViewTransition(() => applyTheme(next, true));

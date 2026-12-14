@@ -38,44 +38,83 @@ const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}wo
   <span class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><span class="work-card__title">${esc(w.title)}</span><span class="work-card__client">${esc(w.client)}</span></span>
 </a>`;
 
+const SCENES = [
+  {
+    name: 'Studio', label: 'AI creative studio',
+    lines: ['Intelligent', 'brand', 'experiences.'],
+    copy: 'We direct AI films, design brand identities and build websites that bring them to life.'
+  },
+  {
+    name: 'AI film', label: 'AI film production', art: 'ai-projects/main-ai-reel',
+    lines: ['Stories in', 'motion.'],
+    copy: 'From the first storyboard to the final cut, we direct every shot of your AI film.',
+    link: 'services/ai-video.html#ai-projects', action: 'Watch AI projects'
+  },
+  {
+    name: 'Identity', label: 'Brand identity', art: 'editorial/graphic-print',
+    lines: ['A signature', 'look.'],
+    copy: 'We create logos, colour palettes and type systems that make your brand recognisable at a glance.',
+    link: 'logo-branding.html', action: 'Explore branding'
+  },
+  {
+    name: 'Web', label: 'Web design & development', art: 'editorial/web-showcase',
+    lines: ['Made to', 'interact.'],
+    copy: 'Explore the websites we’ve designed and built for clients, from first sketch to launch.',
+    link: 'client-websites.html', action: 'View websites'
+  }
+];
+
+function studioHero(r) {
+  return `<section class="studio" data-hero aria-label="CEREVIK studio and services">
+  <div class="studio__stage" data-stage>
+    <div class="studio__art" aria-hidden="true">
+      <canvas class="studio__trails" data-trails></canvas>
+      <div class="studio__prism" data-prism>
+        <img width="1280" height="1280" alt="" fetchpriority="high" src="${r}assets/img/prism.webp">
+        <canvas data-model></canvas>
+      </div>
+    </div>
+    ${SCENES.slice(1).map(({art}) => `<div class="studio__shot" data-shot aria-hidden="true"><img src="${r}assets/img/${art}.webp" fetchpriority="low" alt=""></div>`).join('\n    ')}
+    <div class="container studio__deck">
+      ${SCENES.map(({label, lines, copy, link, action}, i) => {
+        const tag = i === 0 ? 'h1' : 'h2';
+        return `<div class="studio__scene" id="scene-${i}" data-scene${i ? ' inert' : ''}>
+        <p class="studio__label">${label}</p>
+        <${tag} class="studio__title">${lines.map(l => `<span>${l}</span>`).join(' ')}</${tag}>
+        <p class="studio__copy">${copy}</p>
+        <div class="studio__actions">
+          ${i ? btn({ href: r + link, text: action, ico: 'arrowUpRight', cls: 'btn--magnetic' }) : `<button class="btn btn--primary btn--magnetic" type="button" data-reel-open aria-haspopup="dialog">${icon('play')}Watch showreel</button>
+          <button class="btn btn--ghost btn--magnetic" type="button" data-vault-open aria-haspopup="dialog">${icon('lock')}Realistic AI</button>`}
+        </div>
+      </div>`;
+      }).join('\n      ')}
+    </div>
+    <div class="container studio__bar">
+      <a class="studio__scroll" href="#foundation" data-next><span>${icon('arrowUp')}</span><b>Scroll to explore</b></a>
+      <nav class="studio__timeline" aria-label="Studio scenes">
+        ${SCENES.map(({name}, i) => `<button type="button" aria-label="Show ${name}" aria-controls="scene-${i}" data-jump="${i}"${i ? '' : ' aria-current="step"'}>
+          <span>0${i+1}</span><b>${name}</b><i aria-hidden="true"></i>
+        </button>`).join('\n        ')}
+      </nav>
+      <button class="studio__audio" type="button" data-mood-quick aria-pressed="false" aria-label="Play or pause ambient sound">
+        <span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span>
+      </button>
+    </div>
+  </div>
+</section>`;
+}
+
 export default {
   path: 'index.html',
-  scripts: ['vault-data.js', 'vault.js'],
+  styles: ['studio.css'],
+  scripts: ['prism.js', 'studio.js', 'vault-data.js', 'vault.js'],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
   nav: 'home',
   bodyClass: 'page-home',
   body: r => `
-<section class="hero" data-hero>
-  <canvas class="silk silk--hero" data-silk="hero" aria-hidden="true"></canvas>
-  <div class="hero__veil" aria-hidden="true"></div>
-  <div class="container hero__inner">
-    <div class="hero__content">
-      <div class="hero__label">${label('AI Advertising Specialist Media')}</div>
-      <h1 class="display hero__title" aria-label="Intelligent brand experiences.">
-        <span class="line" aria-hidden="true"><span>Intelligent brand</span></span>
-        <span class="line" aria-hidden="true"><span>experiences.</span></span>
-      </h1>
-      <p class="hero__lead">CEREVIK is an AI-native creative studio. We direct AI films, design distinctive brands and build the websites and platforms that carry them.</p>
-      <div class="hero__actions">
-        ${btn({ href: `${r}contact.html`, text: 'Start a project', cls: 'btn--lg btn--magnetic' })}
-        <button class="btn btn--ghost btn--lg btn--magnetic" type="button" data-vault-open aria-haspopup="dialog"><span class="btn__ico btn__ico--lead">${icon('play')}</span><span class="btn__text">Realistic AI</span></button>
-      </div>
-      <div class="hero__meta">
-        <button class="chip chip--audio" type="button" data-mood-quick aria-pressed="false"><span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span></button>
-        <p class="hero__hint">${icon('sparkles')}<span>Move your cursor through the light. Click for a ripple.</span></p>
-      </div>
-    </div>
-    <ul class="hero__tags" aria-label="What we do">
-      <li class="hero__tag hero__tag--a" data-depth="18"><a href="${r}services/ai-video.html">${icon('sparkles')}AI Video</a></li>
-      <li class="hero__tag hero__tag--b" data-depth="34"><a href="${r}services/graphic-design.html">${icon('pen')}Graphic Design</a></li>
-      <li class="hero__tag hero__tag--c" data-depth="24"><a href="${r}services/web-ui-ux-design.html">${icon('monitor')}Web UI/UX</a></li>
-      <li class="hero__tag hero__tag--d" data-depth="44"><a href="${r}services/3d-animation.html">${icon('cube')}3D Animation</a></li>
-    </ul>
-  </div>
-  <a class="hero__scroll" href="#foundation" aria-label="Scroll to the next section"><span class="hero__scroll-line" aria-hidden="true"><i></i></span><span>Scroll</span></a>
-</section>
+${studioHero(r)}
 
 <section class="section intro" id="foundation">
   <div class="container">

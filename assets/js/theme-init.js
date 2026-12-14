@@ -4,8 +4,11 @@
   d.classList.add('js', 'at-top');
   try {
     var t = localStorage.getItem('cerevik-theme');
-    d.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    if (t === 'light') {
+      d.setAttribute('data-theme', 'light');
+      document.querySelector('meta[name=theme-color]').content = '#F5F7F4';
+    }
   } catch (e) {
-    d.setAttribute('data-theme', 'light');
+    // Storage may be unavailable. Keep the dark default from the HTML.
   }
 })();
