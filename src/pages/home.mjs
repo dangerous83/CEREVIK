@@ -45,6 +45,7 @@ function studioHero(r) {
       <canvas data-morph></canvas>
       <img class="studio__still" src="${r}assets/brand/cerevik-symbol.png" width="267" height="273" alt="">
     </div>
+    <button type="button" class="studio__enter" data-enter aria-label="Enter CEREVIK studio"></button>
     <div class="studio__signature" data-signature>
       <h1><span class="sr-only">CEREVIK — </span>Intelligent brand experiences</h1>
       <p>We direct AI films, design brand identities and build websites that bring them to life.</p>
@@ -69,7 +70,7 @@ function studioHero(r) {
 export default {
   path: 'index.html',
   styles: ['studio.css'],
-  scripts: ['prism.js', 'studio.js', 'vault-data.js', 'vault.js'],
+  scripts: ['prism.js', 'journey.js', 'studio.js', 'vault-data.js', 'vault.js'],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',

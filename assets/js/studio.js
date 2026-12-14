@@ -14,6 +14,7 @@
   const ctx = canvas.getContext('2d',{willReadFrequently:true});
   if (!ctx) return;
   const draw = window.CEREVIK.prism();
+  const journey = window.CEREVIK.journey?.();
   const TAU=2*Math.PI;
   const clamp = n => Math.min(1,Math.max(0,n));
   const ease = (a,b,x) => { const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
@@ -24,6 +25,8 @@
   }));
 
   function atmosphere(v,p,light) {
+    if (!p) return;
+    const fade = ease(0,.09,p);
     const tint = light ? '#068364' : '#8dffe1';
     const portrait = v.w<v.h*.85;
     const rx = Math.min(v.w*(portrait ? .48 : .435),v.h*.55);
@@ -35,10 +38,10 @@
       const x=Math.cos(angle)*d+v.px*star.z*14;
       const y=Math.sin(angle)*d*.81+v.py*star.z*12;
       if (Math.abs(y)>v.h*.42 || Math.abs(x)>v.w*.49) continue;
-      ctx.globalAlpha=star.z**3*.66;
+      ctx.globalAlpha=star.z**3*.66*fade;
       ctx.fillRect(x,y,star.size,star.size);
     }
-    const alpha=1-ease(.06,.35,p);
+    const alpha=fade*(1-ease(.1,.35,p));
     if (alpha>0) {
       ctx.save();
       ctx.rotate((portrait ? -.92 : -.31)+p*1.53+v.px*.035);
@@ -64,21 +67,26 @@
   }
 
   let distance=0, frame=0, pointerX=0, pointerY=0, px=0, py=0;
-  let w,h,dpr,lastProgress=-1;
+  let w,h,dpr,lastProgress=-1,lastExit=-1;
   function paint() {
     frame=0;
     const rect=hero.getBoundingClientRect();
     root.classList.toggle('in-studio',rect.bottom>=h-4);
-    if (!distance || rect.top>=h || rect.bottom<=0) return;
+    root.classList.toggle('logo-only', rect.top>=-6);
+    hero.classList.toggle('is-leaving',rect.bottom<h*.91);
+    if (!distance || rect.top>=h) return;
+    const exit=clamp((h-rect.bottom-1)/h);
+    const light=root.dataset.theme==='light';
+    journey?.paint(exit,light);
+    if (rect.bottom<=0) return;
     const p=clamp(-rect.top/distance);
     const move = Math.abs(pointerX-px)+Math.abs(pointerY-py)>.002;
-    if (lastProgress===p && !move) return;
-    lastProgress=p;
+    if (lastProgress===p && lastExit===exit && !move) return;
+    lastProgress=p; lastExit=exit;
     px+=(pointerX-px)*.16;
     py+=(pointerY-py)*.16;
-    const light=root.dataset.theme==='light';
     const unit=Math.min(w,h);
-    const cy=h*(w<=700 || h<=520 ? .46 : .48);
+    const cy=h*(.5-ease(0,.18,p)*(w<=700 || h<=520 ? .04 : .02)+.46*ease(.03,.74,exit));
     const view={
       w,h,px,py,cy,
       r: Math.min(h*.24,w*.334),
@@ -90,8 +98,15 @@
     ctx.setTransform(dpr,0,0,dpr,w*dpr/2,cy*dpr);
     ctx.clearRect(-w,-h,2*w,2*h);
     atmosphere(view,p,light);
-    draw(ctx,view,p,light);
-    const arrive=ease(.852,.983,p);
+    // Let the letters unwind into the same ribbons that thread the sections.
+    if (exit>0) {
+      ctx.translate(w*.51*ease(.31,.82,exit),0);
+      const shrink=1-ease(.31,.82,exit);
+      view.width*=shrink;
+      view.depth*=shrink;
+    }
+    if (exit<.82) draw(ctx,view,p-.39*ease(.02,.48,exit),light);
+    const arrive=ease(.852,.983,p)*(1-ease(0,.18,exit));
     signature.style.opacity=arrive;
     signature.style.transform=`translateY(${(1-arrive)*32}px)`;
     signature.style.top=`${cy-view.lift+view.word*.0625+Math.min(h*.054,52)}px`;
@@ -107,6 +122,7 @@
     w=stage.clientWidth; h=stage.clientHeight;
     const scrub=!motion.matches && CSS.supports('height','100svh') && CSS.supports('position','sticky');
     hero.classList.toggle('is-scrubbing',scrub);
+    journey?.resize(scrub);
     distance=scrub ? hero.offsetHeight-h : 0;
     dpr=Math.min(2,devicePixelRatio||1,2200/w);
     canvas.width=Math.round(w*dpr);
@@ -124,6 +140,10 @@
     pointerX=e.clientX/w*2-1; pointerY=e.clientY/h*2-1; request();
   },{passive:true});
   stage.addEventListener('pointerleave',()=>{pointerX=pointerY=0; request();});
+  hero.querySelector('[data-enter]').addEventListener('click',()=>{
+    if (!distance) return document.querySelector('#foundation').scrollIntoView();
+    window.scrollTo({top:distance*.34,behavior:'smooth'});
+  });
   next.addEventListener('click',e=>{
     if (!distance || lastProgress>.97 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -134,5 +154,9 @@
   addEventListener('scroll',request,{passive:true});
   addEventListener('pageshow',request);
   resize();
+  root.classList.add('studio-ready');
   new ResizeObserver(resize).observe(stage);
+  const layout = new ResizeObserver(request);
+  layout.observe(document.querySelector('main'));
+  layout.observe(document.querySelector('.site-footer'));
 })();

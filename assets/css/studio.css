@@ -17,11 +17,11 @@
 .page-home .nav__actions { gap: 18px; }
 .page-home .nav__logo img { height: clamp(36px,3vw,50px); }
 .page-home .site-header:focus-within, .in-studio .site-header { transform: none; }
-.in-studio .assistant__teaser { display: none; }
+
 .in-studio .to-top, .in-studio .mood:not(:focus-within):not(:has([aria-expanded="true"])) { opacity: 0; visibility: hidden; pointer-events: none; }
 .in-studio .assistant__fab { width: 52px; height: 52px; }
 .in-studio .assistant__fab-symbol { width: 27px; }
-.in-studio .assistant__fab-ring { animation: none; opacity: .2; }
+.page-home .assistant__fab-ring { animation: none; opacity: .2; }
 
 .studio {
   --field: #010908;
@@ -37,7 +37,7 @@
     radial-gradient(ellipse 40% 47% at 50% var(--centre),var(--aura), transparent),
     radial-gradient(ellipse 78% 50% at 50% 62%,var(--haze),transparent),var(--field);
 }
-.studio.is-scrubbing { height: 365svh; height: calc(265svh + 100dvh); }
+.studio.is-scrubbing { height: 490svh; height: calc(390svh + 100dvh); }
 .studio.is-scrubbing .studio__stage { position: sticky; top: 0; min-height: 100dvh; }
 .in-studio .site-header.is-scrolled:not(.is-open) .nav {
   height: var(--nav-h); background: transparent; backdrop-filter: none;
@@ -133,4 +133,82 @@
   .studio__bar { bottom: 6px; }
   .in-studio .assistant { bottom: 10px; }
   .studio__signature p { display: none; }
+}
+
+/* Before the first scroll only the symbol is on stage. Tab still exposes
+   the skip link, navigation and controls for keyboard users. */
+.studio__enter {
+  display: none; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+  width: min(68vw,50svh); aspect-ratio: 1; border-radius: 40%;
+}
+.logo-only .studio__enter { display: block; }
+:is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__still {
+  top: 50%; width: min(68vw,50svh);
+}
+:is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__stage { background: var(--field); }
+:is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__signature { opacity: 0; }
+:is(.js.at-top:not(.studio-ready),.logo-only) .page-home
+  :is(.site-header:not(.is-open),.studio__bar,.assistant,.mood,.to-top,.cursor,.scroll-progress):not(:has(:focus-visible)) {
+  opacity: 0; pointer-events: none; transition: none;
+}
+.page-home .assistant__teaser { display: none; }
+.studio.is-leaving .studio__bar:not(:focus-within) { opacity: 0; pointer-events: none; }
+.page-home .studio__bar, .page-home .assistant, .page-home .site-header { transition: opacity .35s, transform .55s var(--ease-out); }
+.logo-only .page-home :is(.studio__bar, .assistant, .site-header, .cursor) { transition: none; }
+
+.logo-only .page-home .studio__enter:focus-visible { outline: 2px solid var(--mint); }
+
+/* Places where the three strands leave the margin and take shape. */
+.journey { position: fixed; inset: 0; pointer-events: none; z-index: 6; width: 100%; height: 100%; }
+.journey-slot { display: none; }
+.has-journey .brief__card[data-reveal] { scale: none; translate: none; }
+.has-journey .journey-slot {
+  display: block; position: relative; width: 100%; height: clamp(265px, 30vw, 440px);
+  align-self: center; pointer-events: none;
+}
+.has-journey .page-home .section-head:has(> .journey-slot),
+.has-journey .intro__top {
+  grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
+  align-content: center; align-items: end; gap: 22px 5vw;
+}
+.has-journey .section-head > .journey-slot, .has-journey .intro__top > .journey-slot {
+  grid-column: 2; grid-row: 1 / span 2;
+}
+.has-journey .section-head:has(.journey-slot) :is(.lead,.section-head__side) {
+  justify-self: start; justify-items: start; align-self: start;
+}
+.has-journey .intro__top .statement { font-size: clamp(25px,2.65vw,46px); align-self: start; }
+.has-journey .intro__top { margin-bottom: clamp(48px,6vw,88px); }
+.has-journey .story__art > :not(.journey-slot) { display: none; }
+.has-journey .story__art .journey-slot { height: 100%; }
+.has-journey .hpin__head { grid-template-columns: 1.2fr .6fr 1fr; gap: 2.5vw; align-items: center; }
+.has-journey .hpin__head .journey-slot { height: min(15vw, 19svh); grid-column: 2; grid-row: 1; }
+.has-journey :is(.platform-home__text,.brief__text,.faq-section__grid .section-head__meta) .journey-slot { height: clamp(185px,18vw,290px); margin-bottom: 20px; }
+.has-journey .faq-section__grid .section-head { position: static; }
+.has-journey .site-footer { padding-top: 44px; }
+.has-journey .site-footer .journey-slot { height: clamp(230px,26vw,375px); }
+.has-journey .site-footer .journey-slot { margin-bottom: 34px; }
+.has-journey .site-footer [data-figure="return"] { margin-top: 34px; }
+@media (max-width: 960px) {
+  .has-journey .page-home .section-head:has(> .journey-slot), .has-journey .intro__top,
+  .has-journey .hpin:not(.is-pinned) .hpin__head { grid-template-columns: 1fr; }
+  .has-journey .section-head > .journey-slot, .has-journey .intro__top > .journey-slot,
+  .has-journey .hpin:not(.is-pinned) .hpin__head .journey-slot { grid-column: 1; grid-row: 1; }
+  .has-journey .journey-slot, .has-journey .hpin:not(.is-pinned) .hpin__head .journey-slot {
+    height: clamp(220px,min(73vw,38svh),350px);
+  }
+  .has-journey .story__art { width: min(80vw,330px); aspect-ratio: 1; }
+  .has-journey .hpin:not(.is-pinned) .hpin__head { gap: 24px; }
+}
+@media (min-width: 761px) and (max-width: 960px), (min-width: 761px) and (max-height: 670px) {
+  .has-journey .story { height: auto; }
+  .has-journey .story__sticky { position: relative; height: auto; padding-block: 80px; }
+  .has-journey .story__step small { display: block; }
+  .has-journey .story__step { opacity: 1; }
+  .has-journey .story__progress { display: none; }
+}
+/* The scrolling mark supplies the movement in the full-width bands. */
+.has-journey .page-home canvas[data-silk] { display: none; }
+.has-journey .page-home :is(.story__sticky,.hpin__sticky,.footer-cta) {
+  background-image: radial-gradient(ellipse at 67% 45%, #0873581a, transparent 58%);
 }

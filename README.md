@@ -10,7 +10,7 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 
 | Area | Highlights |
 |---|---|
-| **Landing page** | A reversible scroll animation that unfolds the CEREVIK symbol into a three-loop knot, waves and the CEREVIK wordmark, a scroll story where the three petals join into the CEREVIK symbol, scroll-lit statement text, an expanding services accordion, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
+| **Landing page** | A logo-only opening and reversible scroll animation. The three petals form a knot, waves and the CEREVIK wordmark. They then take on shapes tied to each section and reassemble at the footer. The page also includes scroll-lit statement text, an expanding services accordion, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
 | **Mega navigation** | **Services**, **Digital Platform** and **Client Websites** mega menus, plus an About dropdown. A full mobile drawer with accordions and a scroll progress bar |
 | **Separate pages** | Services overview plus 8 service pages, Digital Platform overview plus 4 platform pages, Client Websites (filterable), Work (filterable), About, Contact, Privacy and 404 |
 | **Lead form** | A friendly 4-step project brief with live validation, spam protection (a hidden honeypot field, a time-trap and a rate limit) and a reference number on the thank-you screen. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
@@ -44,7 +44,8 @@ This needs Node.js 18 or newer, and no `npm install`.
 | `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
 | `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |
 | `assets/css/main.css` | Shared styles (theme tokens at the top) |
-| `assets/css/studio.css`, `assets/js/studio.js`, `assets/js/prism.js` | Homepage layout, native scroll controls and Canvas 2D logo morph. Edit the petal curves and wordmark paths in `prism.js` and the copy in `studioHero` in `src/pages/home.mjs`. Reduced motion shows the original symbol and headline without the sticky timeline. |
+| `assets/css/studio.css`, `assets/js/studio.js`, `assets/js/prism.js` | Homepage layout, native scroll controls and Canvas 2D logo morph. Edit the petal curves and wordmark paths in `prism.js` and the copy in `studioHero` in `src/pages/home.mjs`. The opening stays on the icon until the visitor scrolls or activates it. Reduced motion keeps the symbol and skips the sticky timeline. |
+| `assets/js/journey.js` | The `stations` list pairs homepage headings with three paths each. Each shape morphs in response to its position in the viewport or progress through the pinned section. The final shape returns to the original logo at the bottom of the footer. |
 | `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `audio.js` (mood engine), `assistant.js` (chat), `lead-form.js` (project brief) |
 
 ### Placeholders to replace
