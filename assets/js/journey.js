@@ -132,86 +132,98 @@
     ctx.beginPath(); ctx.arc(x,y,Math.max(1.25,r*.066),0,tau); ctx.fillStyle=ink; ctx.fill();
   }
 
-  function sculpture(ctx,slot,rect,view) {
-    const {name,pin,dark,previous}=slot;
-    const {h,edge,phase}=view;
-    const room=slot.caption ? Math.min(46,rect.height*.19) : 0;
-    const y=rect.top+(rect.height-room)*.5;
-    const x=rect.left+rect.width*.5;
-    const pos=1-y/h;
-    const final=name==='return';
-    const finish=final?ease(0,.76,view.bottom/h):1;
-    const visible=final ? 1-finish : ease(-.19,.23,pos)*(1-ease(.79,1.19,pos));
-    if (visible<=0) {
-      if (slot.caption) slot.caption.style.opacity=0;
-      return;
+  // Times are distances from the viewport in CSS pixels. A sticky scene
+  // occupies an interval, a normal heading has a short tracking interval.
+  function station(slot,h,bottom) {
+    const {name,el,pin,caption}=slot;
+    const rect=el.getBoundingClientRect();
+    const room=caption ? Math.min(46,rect.height*.19) : 0;
+    const height=rect.height-room;
+    const x=rect.left+rect.width/2;
+    const y=rect.top+height/2;
+    const r=Math.min(rect.width*.32,height*.385,h*.26);
+    if(name==='return') {
+      return {name,x,y:y-bottom,r:Math.min(rect.width*.32,height*.348,h*.28),
+        start:bottom,end:bottom,t:1};
     }
-    let t=clamp((pos+.08)/1.16);
-    const pinned=pin && pin.offsetHeight>h+40 && getComputedStyle(pin.firstElementChild).position==='sticky';
-    if (pinned) {
-      t=clamp(-pin.getBoundingClientRect().top/(pin.offsetHeight-h));
-    }
-    if (final) t=1-finish;
-    if (slot.caption) {
-      const lines=pinned ? captions[name] : compactCaptions[name] || captions[name];
-      const n=t*(lines.length-1), index=Math.round(n);
-      if (slot.caption.textContent!==lines[index]) slot.caption.textContent=lines[index];
-      const fade=ease(.21,.48,pos)*(1-ease(.8,1.02,pos));
-      const strength=pinned?ease(0,.14,pos)*(1-ease(.89,1.05,pos)):fade;
-      slot.caption.style.opacity=strength*(1-ease(.35,.5,Math.abs(n-index)))*view.alpha;
-    }
-    const light=view.light && !dark;
-    const ink=light ? ['#008866','#024c46','#009c88'] : ['#4affc9','#c8fff5','#1bdab8'];
-    const r=Math.min(rect.width*.326,(rect.height-room)*.398);
+    const sticky=pin?.firstElementChild;
+    const pinned=sticky && getComputedStyle(sticky).position==='sticky' && pin.offsetHeight>sticky.offsetHeight;
+    const start=pinned ? pin.getBoundingClientRect().top : y-h*.59;
+    const end=pinned ? start+pin.offsetHeight-sticky.offsetHeight : y-h*.41;
+    // Let a free-scrolling figure turn on approach and departure too.
+    const t=pinned ? clamp(-start/(end-start)) : ease(-.05,1.05,1-y/h);
+    const target=pinned ? y-sticky.getBoundingClientRect().top : y-Math.max(start,Math.min(0,end));
+    const lines=pinned ? captions[name] : compactCaptions[name] || captions[name];
+    const n=t*(lines.length-1), index=Math.round(n);
+    if (caption.textContent!==lines[index]) caption.textContent=lines[index];
+    caption.style.opacity=(1-ease(.35,.5,Math.abs(n-index)))*(1-ease(0,.28,Math.max(start,-end)/h));
+    return {name,x,y:target,r,start,end,t,dark:slot.dark};
+  }
+
+  function contour(scene,j,i) {
+    const {name,t}=scene;
+    if(name==='return') return window.CEREVIK.petal(j,i/N);
+    const [X,Y,Z]=point(name,j,i,t);
     const theta=(t-.5)*(name==='cube'?2.55:1.2);
     const tilt=sin(t*tau)*.18+(name==='world'?-.36:0);
-    const cols=rect.width<390 ? 15 : 23;
-    const scatter=name==='infinity'||name==='bloom'||name==='symbol';
-    const width=r*(scatter?.136:.074);
-    const spring=1+.07*sin(visible*PI*3)*(1-visible);
-    const intensity=view.alpha*(final ? ease(0,.19,view.bottom/h) : 1);
-    // Keep forms beside the brief, process and FAQ copy inside their own
-    // columns even as they collapse back into a filament.
-    const rail=x<view.w*.6 && rect.width<view.w*.6 ? rect.right : edge;
-    const baseX=mix(rail,x,visible);
-    const incoming=pinned || !previous ? 1 : final ? ease(.04,.59,visible) : ease(.14,.48,pos);
+    const z=Z*cos(theta)-X*sin(theta);
+    const scale=1+.12*z;
+    const u=(X*cos(theta)+Z*sin(theta))*scale, v=Y*scale;
+    return [u*cos(tilt)-v*sin(tilt),u*sin(tilt)+v*cos(tilt),z];
+  }
+
+  // Interpolate the very same three curves between successive waypoints.
+  // A travelling loop keeps them moving through long stretches of cards.
+  function flight(a,b,w,h,phase) {
+    const t=a===b ? 0 : clamp(-a.end/Math.max(1,b.start-a.end));
+    const f=ease(0,1,t);
+    const arc=sin(PI*f);
+    const travel=sin(PI*t)**2;
+    const morph=ease(.32,.68,t);
+    const r=mix(mix(a.r,b.r,f),Math.min(w*.175,h*.147),travel);
+    const x=mix(a.x,b.x,f)+arc*Math.min(w*.08,h*.12)*sin(t*tau);
+    const y=mix(a.y,b.y,f)+arc*h*(.086*sin(phase*.58)-.09);
+    const paths=[];
+    for (let j=0;j<3;j++) {
+      const path=[];
+      const offset=j*tau/3;
+      for (let i=0;i<=N;i++) {
+        const u=i/N, angle=tau*u;
+        const A=contour(a,j,i), B=a===b?A:contour(b,j,i);
+        const turn=angle+offset+phase*.42;
+        const ripple=1+.23*cos(3*angle+phase*.64);
+        const loopX=ripple*cos(turn), loopY=.7*sin(turn)+.34*sin(2*turn+phase*.36);
+        const px=mix(mix(A[0],B[0],morph),loopX,travel);
+        const py=mix(mix(A[1],B[1],morph),loopY,travel);
+        const twist=2*angle+offset+phase;
+        const width=r*(.094+.052*travel);
+        path.push([x+r*px,y+r*py,width*cos(twist),width*sin(twist)]);
+      }
+      paths.push(path);
+    }
+    const globe=mix(Number(a.name==='world'),Number(b.name==='world'),morph)*(1-travel);
+    return {paths,x,y,r,travel,f,globe};
+  }
+
+  function render(ctx,pose,phase,light,intensity) {
+    const {paths,x,y,r}=pose;
+    const ink=light ? ['#008866','#024c46','#009c88'] : ['#4affc9','#c8fff5','#1bdab8'];
+    const cols=r<100 ? 15 : 23;
     ctx.save();
     ctx.globalCompositeOperation=light?'source-over':'lighter';
     ctx.lineJoin='round'; ctx.lineCap='round';
     const haze=ctx.createRadialGradient(x,y,0,x,y,r*1.65);
     haze.addColorStop(0,ink[0]+'20'); haze.addColorStop(1,ink[0]+'00');
-    ctx.fillStyle=haze; ctx.globalAlpha=visible*intensity;
+    ctx.fillStyle=haze; ctx.globalAlpha=intensity;
     ctx.fillRect(x-r*1.65,y-r*1.65,r*3.3,r*3.3);
 
     for (let j=0;j<3;j++) {
-      const path=[];
-      const colour=ink[j], b=j*tau/3;
-      for (let i=0;i<=N;i++) {
-        const u=i/N;
-        let [X,Y,Z]=point(final?'symbol':name,j,i,t);
-        if (incoming<1) {
-          // Carry the previous contour out of the margin, then redistribute
-          // the very same samples onto this chapter's three new paths.
-          const [a,b,c]=point(previous,j,i,.98);
-          const f=clamp(incoming+sin(u*tau+j)*.08*sin(PI*incoming));
-          X=mix(a,X,f); Y=mix(b,Y,f); Z=mix(c,Z,f);
-        }
-        const z=Z*cos(theta)-X*sin(theta);
-        const scale=r*spring*(1+.12*z);
-        const U=(X*cos(theta)+Z*sin(theta))*scale, V=Y*scale;
-        const px=U*cos(tilt)-V*sin(tilt);
-        const py=U*sin(tilt)+V*cos(tilt);
-        const curl=sin(visible*PI)*sin(u*tau+b+phase);
-        const cx=baseX+px*visible+curl*r*.23;
-        const cy=y+mix((u-.5)*rect.height,py,visible)+curl*r*.14;
-        const twist=2*tau*u+b+phase;
-        path.push([cx,cy,cos(twist)*width*visible,sin(twist)*width*visible]);
-      }
+      const path=paths[j], colour=ink[j], b=j*tau/3;
       ctx.strokeStyle=colour;
       for(let row=0;row<cols;row++) {
         const q=row/(cols-1)*2-1;
         const rim=row===0||row===cols-1;
-        ctx.globalAlpha=intensity*visible*(rim?.83:.065+.14*(.5+.5*cos(6*q+phase)));
+        ctx.globalAlpha=intensity*(rim?.83:.065+.14*(.5+.5*cos(6*q+phase)));
         ctx.lineWidth=rim?1.26:.72;
         ctx.beginPath();
         for(const [px,py,dx,dy] of path) ctx.lineTo(px+q*dx,py+q*dy);
@@ -222,45 +234,24 @@
       for(let i=0;i<N*4;i++) {
         const [px,py,dx,dy]=path[i%N];
         const q=sin(i*745.1+b)*1.46;
-        ctx.globalAlpha=visible*intensity*(.32+.29*cos(i*138.7+phase));
+        ctx.globalAlpha=intensity*(.32+.29*cos(i*138.7+phase));
         ctx.fillRect(px+q*dx+sin(i*32)*2,py+q*dy+cos(i*37)*2,1.25,1.25);
       }
       const at=(.5+.48*sin(phase*.63+b))*N;
       const k=Math.floor(at), a=path[k], c=path[k+1];
-      ctx.globalAlpha=visible*intensity;
+      ctx.globalAlpha=intensity;
       glow(ctx,mix(a[0],c[0],at-k),mix(a[1],c[1],at-k),Math.min(37,r*.23),colour);
     }
-    if(name==='world') {
-      ctx.translate(baseX,y);
-      ctx.rotate(tilt);
-      ctx.strokeStyle=ink[0]; ctx.lineWidth=1.1;
-      ctx.globalAlpha=visible*incoming*intensity*.75;
-      for(const latitude of [-.6,0,.6]) {
+    if (pose.globe>0) {
+      ctx.strokeStyle=ink[0];
+      ctx.globalAlpha=intensity*pose.globe*.72;
+      ctx.lineWidth=1;
+      for(const lat of [-.6,0,.6]) {
+        const radius=r*Math.sqrt(1-lat*lat);
         ctx.beginPath();
-        const radius=r*visible*Math.sqrt(1-latitude**2);
-        ctx.ellipse(0,r*latitude,radius,radius*.14,0,0,tau);
+        ctx.ellipse(x,y+lat*r,radius,radius*.14,0,0,tau);
         ctx.stroke();
       }
-    }
-    ctx.restore();
-  }
-
-  function thread(ctx,{edge,h,phase,alpha,light}) {
-    const colour=light?'#048365':'#66ffda';
-    const amplitude=Math.min(10,(innerWidth-edge)*.48);
-    ctx.save();
-    ctx.strokeStyle=colour;
-    ctx.lineWidth=.85;
-    const steps=104;
-    for(let j=0;j<3;j++) {
-      const x=u=>edge+sin(u*11+j*tau/3+phase)*amplitude*(.55+.45*sin(phase+u*7));
-      ctx.beginPath();
-      ctx.globalAlpha=.26*alpha;
-      for(let i=0;i<=steps;i++) ctx.lineTo(x(i/steps),h*i/steps);
-      ctx.stroke();
-      const u=.49+.26*sin(phase*.52+j*.47);
-      ctx.globalAlpha=alpha*(j===1?.96:.47);
-      glow(ctx,x(u),h*u,j===1?16:8,colour);
     }
     ctx.restore();
   }
@@ -286,9 +277,8 @@
         caption.className='journey-caption';
         el.append(caption);
       }
-      slots.push({el,name,caption,previous:slots.at(-1)?.name,pin:host.closest('.story,.hpin'),dark:!!host.closest('.is-dark')});
+      slots.push({el,name,caption,pin:host.closest('.story,.hpin'),dark:!!host.closest('.is-dark')});
     }
-    const symbol=document.querySelector('.studio__still');
     let w,h,dpr,active=false;
     function resize(enabled) {
       document.documentElement.classList.toggle('has-journey',enabled);
@@ -299,26 +289,33 @@
       canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
     }
-    function paint(exit,light) {
+    function paint(view,light,draw) {
+      const {exit,cx,cy}=view;
       if (!exit && !active) return;
       active=exit>0;
       ctx.clearRect(0,0,w,h);
-      if(!active) return;
+      if (!active) return;
       const bottom=Math.max(0,document.documentElement.scrollHeight-innerHeight-scrollY);
-      const view={w,h,light,bottom,phase:scrollY/Math.max(h,480)*4.6,
-        edge:w-Math.min(26,w*.024),alpha:ease(.33,.69,exit)};
-      thread(ctx,{...view,alpha:view.alpha*ease(.04,.7,bottom/h)});
-      for(const slot of slots) {
-        const rect=slot.el.getBoundingClientRect();
-        if(rect.bottom<0 || rect.top>h) continue;
-        sculpture(ctx,slot,rect,view);
-        if (slot.name==='return' && symbol.naturalWidth) {
-          const land=1-ease(.02,.22,bottom/h);
-          const size=Math.min(rect.width*.68,rect.height*.72);
-          ctx.globalAlpha=land;
-          ctx.drawImage(symbol,rect.left+(rect.width-size)/2,rect.top+(rect.height-size*273/267)/2,size,size*273/267);
-          ctx.globalAlpha=1;
-        }
+      const phase=scrollY/Math.max(h,480)*3;
+      const scenes=slots.map(slot=>station(slot,h,bottom));
+      let i=0;
+      while(i<scenes.length-1 && scenes[i+1].start<=0) i++;
+      const a=scenes[i], b=a.end<0 && i+1<scenes.length ? scenes[i+1] : a;
+      const pose=flight(a,b,w,h,phase);
+      if (exit<.9) {
+        ctx.save();
+        ctx.translate(cx,cy);
+        draw(ctx,{...view,paths:pose.paths,drift:0},1,light);
+        ctx.restore();
+      }
+      const land=1-ease(.01,.21,bottom/h);
+      const strength=ease(.42,.81,exit)*(1-land)*(1-.28*pose.travel);
+      if(strength>0) render(ctx,pose,phase,light && !(pose.f<.5?a:b).dark,strength);
+      if(land>0) {
+        ctx.save();
+        ctx.translate(pose.x,pose.y);
+        draw(ctx,{...view,r:pose.r,exit:0,fill:land},0,light);
+        ctx.restore();
       }
     }
     return {resize,paint};

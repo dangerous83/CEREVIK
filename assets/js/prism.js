@@ -142,24 +142,30 @@
     }
   }
 
-  // Carry each letter forward into the three filaments at the page edge.
-  // Every particle follows a fixed route, so reversing the scroll retraces it.
-  function stream({steps,rows,end,noise,output},{word,lift,w,h,exit,drift}) {
-    const edge=w*.5-Math.min(26,w*.024);
+  // The footer uses the original outline, travelling out along one edge
+  // and back along the other, with the same origin as the filled petals.
+  window.CEREVIK.petal=(j,u)=>{
+    const [x,y]=cubic(edges[j][u<.5?0:1],1-Math.abs(2*u-1));
+    return [(x-133)/130,(y-137)/130,0];
+  };
+
+  // Move each column of letters directly onto a sample of the live ribbon.
+  function stream({steps,rows,end,noise,output},{word,lift,h,exit,drift,cx,cy,paths}) {
     for (let j=0;j<3;j++) {
+      const path=paths[j];
       for (let i=0;i<steps;i++) {
         const u=i/(steps-1);
-        const t=ease(.04+.21*u,.78-.14*u,exit);
-        const phase=4.6*exit+u*5.2+j*TAU/3;
+        const t=ease(.035+.15*u,.69+.12*u,exit);
         const arc=sin(t*PI);
+        const [x,y,dx,dy]=path[Math.round(u*(path.length-1))];
+        const wave=sin(u*TAU+exit*4+j*TAU/3);
         for(let row=0;row<rows;row++) {
-          const k=(j*rows+row)*steps+i, v=row/(rows-1)-.5;
+          const k=(j*rows+row)*steps+i, v=2*row/(rows-1)-1;
           const n=noise[k]-.5;
-          const a=t+.22*arc*n;
-          output[2*k]=mix(end[2*k]*word,edge,a)+arc*v*16;
-          const y=end[2*k+1]*word-lift+drift;
-          output[2*k+1]=mix(y,.395*h,a)
-            +arc*Math.min(w,h)*(.1*sin(phase)+.061*v+.05*n);
+          const a=t+.24*arc*n;
+          output[2*k]=mix(end[2*k]*word,x-cx+dx*v,a)+arc*v*12;
+          output[2*k+1]=mix(end[2*k+1]*word-lift+drift,y-cy+dy*v,a)
+            +arc*h*(.145*wave+.048*v+.065*n);
         }
       }
     }
@@ -258,7 +264,7 @@
         for (let i=base+rows*steps-1;i>=base+(rows-1)*steps;i--) ctx.lineTo(output[2*i],output[2*i+1]);
         ctx.closePath();
         ctx.fillStyle=palette(ctx,id,view.r);
-        ctx.globalAlpha=1-thread;
+        ctx.globalAlpha=(1-thread)*(view.fill??1);
         ctx.fill();
         // Short shadows at the two folds in the original mark.
         const r=view.r;
@@ -315,9 +321,9 @@
       if (view.exit>0) {
         const flow=ease(.025,.14,view.exit);
         if (flow<1) strands(ctx,surface,view,1,light,particles);
-        if (flow>0) {
+        if (flow>0 && view.paths) {
           stream(surface,view);
-          particles(ctx,surface,view,light,flow*(1-ease(.58,.805,view.exit)),1);
+          particles(ctx,surface,view,light,flow*(1-ease(.63,.9,view.exit)),1);
         }
         return;
       }

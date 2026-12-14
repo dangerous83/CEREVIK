@@ -84,10 +84,9 @@
     if (!distance || rect.top>=h) return;
     const exit=clamp((h-rect.bottom-1)/h);
     const light=root.dataset.theme==='light';
-    journey?.paint(exit,light);
-    if (rect.bottom<=0) return;
+
     const move = Math.abs(pointerX-px)+Math.abs(pointerY-py)>.002;
-    if (lastProgress===p && lastExit===exit && !move) return;
+    if (!exit && lastProgress===p && lastExit===exit && !move) return;
     lastProgress=p; lastExit=exit;
     px+=(pointerX-px)*.16;
     py+=(pointerY-py)*.16;
@@ -107,10 +106,12 @@
       lift:Math.min(h*.079,70)*ease(.82,.974,p),
       dust: Math.max(.64,Math.min(1.25,unit/860))
     };
+    journey?.paint(view,light,draw);
+    if (rect.bottom<=0) return;
     ctx.setTransform(dpr,0,0,dpr,cx*dpr,cy*dpr);
     ctx.clearRect(-w,-h,2*w,2*h);
     atmosphere(view,p,light);
-    if (exit<.84) draw(ctx,view,p,light);
+    if (!exit) draw(ctx,view,p,light);
     lines.forEach((line,i)=>{
       const enter=ease(breaks[i],breaks[i]+.056,p);
       const leave=ease(breaks[i+1]-.038,breaks[i+1],p);
