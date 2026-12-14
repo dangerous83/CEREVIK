@@ -55,7 +55,7 @@
     ['.showreel .section-head','reel'], ['.hpin__head','process'], ['.work-home .section-head','frames'],
     ['.platform-home__text','cube'], ['.craft .section-head','pen'], ['.clients-home .section-head','world'],
     ['.brief__text','send'], ['.faq-section__grid .section-head__meta','ask'],
-    ['.footer-cta','heart'], ['.footer__bottom','return']
+    ['.footer-cta','heart'], ['.footer__logo img','return']
   ];
 
   // Keep a short line with each drawing. Pinned scenes change the line
@@ -143,8 +143,12 @@
     const y=rect.top+height/2;
     const r=Math.min(rect.width*.32,height*.385,h*.26);
     if(name==='return') {
-      return {name,x,y:y-bottom,r:Math.min(rect.width*.32,height*.348,h*.28),
-        start:bottom,end:bottom,t:1};
+      // The symbol occupies the first 268 pixels of the 1033px lockup.
+      // Land while the brand column is visible, even in a tall mobile footer.
+      const start=Math.min(bottom,y-h*.54);
+      const scale=rect.width/1033;
+      return {name,x:rect.left+135*scale,y:y-Math.max(0,start),logoY:y,
+        r:130*scale,start,end:start,t:1,dark:true};
     }
     const sticky=pin?.firstElementChild;
     const pinned=sticky && getComputedStyle(sticky).position==='sticky' && pin.offsetHeight>sticky.offsetHeight;
@@ -266,11 +270,14 @@
     for(const [selector,name] of stations) {
       const host=document.querySelector(selector);
       if (!host) continue;
+      if (name==='return') {
+        slots.push({el:host,name});
+        continue;
+      }
       const el=document.createElement('div');
       el.className='journey-slot'; el.dataset.figure=name;
       el.setAttribute('aria-hidden','true');
-      if (name==='return') host.before(el);
-      else host.prepend(el);
+      host.prepend(el);
       let caption;
       if (captions[name]) {
         caption=document.createElement('span');
@@ -279,6 +286,7 @@
       }
       slots.push({el,name,caption,pin:host.closest('.story,.hpin'),dark:!!host.closest('.is-dark')});
     }
+    const logo=slots.find(slot=>slot.name==='return')?.el;
     let w,h,dpr,active=false;
     function resize(enabled) {
       document.documentElement.classList.toggle('has-journey',enabled);
@@ -308,13 +316,21 @@
         draw(ctx,{...view,paths:pose.paths,drift:0},1,light);
         ctx.restore();
       }
-      const land=1-ease(.01,.21,bottom/h);
+      const arrival=a.name==='return' ? 1 : b.name==='return' ? pose.f : 0;
+      const land=ease(.76,.962,arrival);
+      // Draw the folded petals until they coincide with the real image.
+      // Uncover the lettering to their right and leave the link clickable.
+      const reveal=ease(.94,1,arrival);
+      logo?.style.setProperty('--unrevealed',(100-100*reveal)+'%');
       const strength=ease(.42,.81,exit)*(1-land)*(1-.28*pose.travel);
       if(strength>0) render(ctx,pose,phase,light && !(pose.f<.5?a:b).dark,strength);
-      if(land>0) {
+      if(land>0 && reveal<1) {
         ctx.save();
-        ctx.translate(pose.x,pose.y);
-        draw(ctx,{...view,r:pose.r,exit:0,fill:land},0,light);
+        // Follow the moving link before the image starts to unroll.
+        const dock=ease(.76,.94,arrival);
+        ctx.translate(mix(pose.x,b.x,dock),mix(pose.y,b.logoY,dock));
+        const r=mix(pose.r,b.r,dock);
+        draw(ctx,{...view,r,exit:0,fill:land*(1-ease(.28,.42,reveal))},0,light);
         ctx.restore();
       }
     }

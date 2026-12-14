@@ -204,7 +204,9 @@
 .has-journey .faq-section__grid .section-head { position: static; }
 .has-journey .site-footer { padding-top: 44px; }
 .has-journey .site-footer .journey-slot { height: clamp(230px,26vw,375px); margin-bottom: 34px; }
-.has-journey .site-footer [data-figure="return"] { margin-top: 34px; }
+/* The existing home link is the destination. Keep it in normal flow. */
+.has-journey .footer__logo img { clip-path: inset(0 var(--unrevealed, 0%) 0 0); }
+.has-journey .footer__logo:focus-visible img { clip-path: none; }
 @media (max-width: 960px) {
   .has-journey .page-home .section-head:has(> .journey-slot), .has-journey .intro__top,
   .has-journey .hpin:not(.is-pinned) .hpin__head { grid-template-columns: 1fr; }
