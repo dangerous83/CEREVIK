@@ -142,6 +142,29 @@
     }
   }
 
+  // Carry each letter forward into the three filaments at the page edge.
+  // Every particle follows a fixed route, so reversing the scroll retraces it.
+  function stream({steps,rows,end,noise,output},{word,lift,w,h,exit,drift}) {
+    const edge=w*.5-Math.min(26,w*.024);
+    for (let j=0;j<3;j++) {
+      for (let i=0;i<steps;i++) {
+        const u=i/(steps-1);
+        const t=ease(.04+.21*u,.78-.14*u,exit);
+        const phase=4.6*exit+u*5.2+j*TAU/3;
+        const arc=sin(t*PI);
+        for(let row=0;row<rows;row++) {
+          const k=(j*rows+row)*steps+i, v=row/(rows-1)-.5;
+          const n=noise[k]-.5;
+          const a=t+.22*arc*n;
+          output[2*k]=mix(end[2*k]*word,edge,a)+arc*v*16;
+          const y=end[2*k+1]*word-lift+drift;
+          output[2*k+1]=mix(y,.395*h,a)
+            +arc*Math.min(w,h)*(.1*sin(phase)+.061*v+.05*n);
+        }
+      }
+    }
+  }
+
   // A small additive light buffer keeps tens of thousands of particles
   // in a single canvas upload. Subpixel weighting avoids flicker on slow scrubs.
   function particleLayer() {
@@ -150,7 +173,7 @@
     let field;
     return (ctx,surface,view,light,amount,release) => {
       const { steps,rows,output,noise }=surface;
-      const { w,h,dust,cy }=view;
+      const { w,h,dust,cx,cy }=view;
       const scale=Math.min(1.6,1500/w,devicePixelRatio||1);
       const width=Math.ceil(w*scale), height=Math.ceil(h*scale);
       if (layer.width!==width || layer.height!==height) {
@@ -175,7 +198,7 @@
           const n=noise[k];
           const power=(.04+.89*release+n*n*n*n*1.6)*dust*scale;
           if (power<.1) continue;
-          const x=(output[k*2]+w*.5)*scale, y=(output[k*2+1]+cy)*scale;
+          const x=(output[k*2]+cx)*scale, y=(output[k*2+1]+cy)*scale;
           if (x<0 || x>=width-1 || y<0 || y>=height-1) continue;
           const col=x|0, row=y|0;
           const fx=x-col, fy=y-row, val=power*225;
@@ -189,7 +212,7 @@
       pen.putImageData(field,0,0);
       ctx.globalCompositeOperation=light?'multiply':'screen';
       ctx.globalAlpha=amount;
-      ctx.drawImage(layer,-w*.5,-cy,w,h);
+      ctx.drawImage(layer,-cx,-cy,w,h);
       ctx.globalAlpha=1;
       ctx.globalCompositeOperation='source-over';
     };
@@ -267,8 +290,8 @@
     glints(ctx,surface,view,p,light);
     if (resolve>0) {
       ctx.save();
-      ctx.globalAlpha=resolve;
-      ctx.translate(-view.word/2,-view.word*47/752-view.lift);
+      ctx.globalAlpha=resolve*(1-ease(.025,.14,view.exit));
+      ctx.translate(-view.word/2,-view.word*47/752-view.lift+view.drift);
       ctx.scale(view.word/752,view.word/752);
       const mint=ctx.createLinearGradient(125,94,299,8);
       mint.addColorStop(0,light?'#038968':'#27c6a6');
@@ -289,6 +312,15 @@
       const compact = view.w<740;
       const steps=compact ? 184 : 300;
       if (!surface || surface.steps!==steps) surface=makeSurface(steps,compact?36:52);
+      if (view.exit>0) {
+        const flow=ease(.025,.14,view.exit);
+        if (flow<1) strands(ctx,surface,view,1,light,particles);
+        if (flow>0) {
+          stream(surface,view);
+          particles(ctx,surface,view,light,flow*(1-ease(.58,.805,view.exit)),1);
+        }
+        return;
+      }
       if (p===0) {
         // Only the six outlines are visible while the pointer orbits the mark.
         const {rows,start,output}=surface;

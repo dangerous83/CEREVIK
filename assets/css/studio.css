@@ -37,7 +37,7 @@
     radial-gradient(ellipse 40% 47% at 50% var(--centre),var(--aura), transparent),
     radial-gradient(ellipse 78% 50% at 50% 62%,var(--haze),transparent),var(--field);
 }
-.studio.is-scrubbing { height: 490svh; height: calc(390svh + 100dvh); }
+.studio.is-scrubbing { height: 610svh; height: calc(510svh + 100dvh); }
 .studio.is-scrubbing .studio__stage { position: sticky; top: 0; min-height: 100dvh; }
 .in-studio .site-header.is-scrolled:not(.is-open) .nav {
   height: var(--nav-h); background: transparent; backdrop-filter: none;
@@ -51,9 +51,26 @@
   width: min(50vw,32svh);
 }
 .is-scrubbing .studio__still { display: none; }
+.studio__lines { display: none; pointer-events: none; }
+.is-scrubbing .studio__lines {
+  display: grid; position: absolute; top: 50%; left: 8%; translate: 0 -50%;
+  font-size: min(5.45vw, 10.5svh, 112px); letter-spacing: -.055em;
+  font-weight: 350; line-height: 1.09; color: var(--ink);
+}
+.studio__lines p { grid-area: 1 / 1; opacity: 0; margin: 0; white-space: nowrap; }
+.studio__lines span { display: block; color: var(--accent-ink); font-weight: 520; }
+@media (max-aspect-ratio: 1/1) {
+  .is-scrubbing .studio__lines {
+    top: 21%; left: 0; width: 100%; text-align: center;
+    font-size: min(10.7vw, 7.2svh, 78px);
+  }
+}
 .studio__signature {
   position: absolute; left: 0; right: 0; top: 59%; padding-inline: 20px;
   text-align: center; pointer-events: none;
+}
+.in-studio:not(.in-prologue) .studio:not(.is-leaving) .studio__signature {
+  transition: opacity .45s, transform .55s var(--ease-out);
 }
 .studio__signature h1 {
   font-size: clamp(10px,1.36vw,24px); font-weight: 480; line-height: 1.5;
@@ -147,14 +164,14 @@
 }
 :is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__stage { background: var(--field); }
 :is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__signature { opacity: 0; }
-:is(.js.at-top:not(.studio-ready),.logo-only) .page-home
+:is(.js.at-top:not(.studio-ready),.in-prologue) .page-home
   :is(.site-header:not(.is-open),.studio__bar,.assistant,.mood,.to-top,.cursor,.scroll-progress):not(:has(:focus-visible)) {
   opacity: 0; pointer-events: none; transition: none;
 }
 .page-home .assistant__teaser { display: none; }
-.studio.is-leaving .studio__bar:not(:focus-within) { opacity: 0; pointer-events: none; }
+.studio.is-leaving .studio__bar:not(:focus-within) { opacity: 0; pointer-events: none; transition: opacity .12s; }
 .page-home .studio__bar, .page-home .assistant, .page-home .site-header { transition: opacity .35s, transform .55s var(--ease-out); }
-.logo-only .page-home :is(.studio__bar, .assistant, .site-header, .cursor) { transition: none; }
+.in-prologue .page-home :is(.studio__bar, .assistant, .site-header, .cursor) { transition: none; }
 
 .logo-only .page-home .studio__enter:focus-visible { outline: 2px solid var(--mint); }
 
@@ -186,8 +203,7 @@
 .has-journey :is(.platform-home__text,.brief__text,.faq-section__grid .section-head__meta) .journey-slot { height: clamp(185px,18vw,290px); margin-bottom: 20px; }
 .has-journey .faq-section__grid .section-head { position: static; }
 .has-journey .site-footer { padding-top: 44px; }
-.has-journey .site-footer .journey-slot { height: clamp(230px,26vw,375px); }
-.has-journey .site-footer .journey-slot { margin-bottom: 34px; }
+.has-journey .site-footer .journey-slot { height: clamp(230px,26vw,375px); margin-bottom: 34px; }
 .has-journey .site-footer [data-figure="return"] { margin-top: 34px; }
 @media (max-width: 960px) {
   .has-journey .page-home .section-head:has(> .journey-slot), .has-journey .intro__top,
@@ -212,3 +228,11 @@
 .has-journey .page-home :is(.story__sticky,.hpin__sticky,.footer-cta) {
   background-image: radial-gradient(ellipse at 67% 45%, #0873581a, transparent 58%);
 }
+
+.journey-caption {
+  position: absolute; bottom: 0; left: 0; width: 100%; text-align: center;
+  font-size: clamp(14px,1.24vw,21px); letter-spacing: -.015em;
+  color: var(--ink-2); font-weight: 450; line-height: 1.35; text-wrap: balance;
+}
+.has-journey .story__art { transform: none; }
+.has-journey .hpin.is-pinned .journey-caption { font-size: 13px; }

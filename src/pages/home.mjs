@@ -45,13 +45,19 @@ function studioHero(r) {
       <canvas data-morph></canvas>
       <img class="studio__still" src="${r}assets/brand/cerevik-symbol.png" width="267" height="273" alt="">
     </div>
-    <button type="button" class="studio__enter" data-enter aria-label="Enter CEREVIK studio"></button>
+    <button type="button" class="studio__enter" data-enter aria-label="Enter CEREVIK studio with music"></button>
+    <div class="studio__lines" data-lines>
+      <p>An idea <span>takes shape.</span></p>
+      <p>Three strands <span>intertwine.</span></p>
+      <p>A story finds <span>its rhythm.</span></p>
+      <p>A brand <span>emerges.</span></p>
+    </div>
     <div class="studio__signature" data-signature>
       <h1><span class="sr-only">CEREVIK — </span>Intelligent brand experiences</h1>
       <p>We direct AI films, design brand identities and build websites that bring them to life.</p>
     </div>
     <div class="container studio__bar">
-      <button class="studio__audio" type="button" data-mood-quick aria-pressed="false" aria-label="Play or pause ambient sound">
+      <button class="studio__audio" type="button" data-mood-quick aria-pressed="false" aria-label="Play or pause ambient sound" aria-keyshortcuts="M">
         <span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span>
       </button>
       <a class="studio__scroll" href="#foundation" data-next>

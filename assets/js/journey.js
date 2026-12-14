@@ -58,6 +58,29 @@
     ['.footer-cta','heart'], ['.footer__bottom','return']
   ];
 
+  // Keep a short line with each drawing. Pinned scenes change the line
+  // with the form, using the same progress value as the geometry.
+  const captions={
+    infinity:['One idea can take many forms.'],
+    symbol:['Start with a question.', 'Connect the pieces.', 'Leave a mark.'],
+    bloom:['Design, film and media grow together.'],
+    reel:['Every frame has a job.'],
+    process:['Write the brief.', 'Plan the shots.', 'Build the scene.', 'Find the cut.', 'Launch the film.'],
+    frames:['One story, many formats.'],
+    cube:['Your work travels with you.'],
+    pen:['Every curve starts by hand.'],
+    world:['Built here. Open everywhere.'],
+    send:['Send us the first thought.'],
+    ask:['What’s on your mind?'],
+    heart:['Made by people, for people.']
+  };
+
+  // Small screens scroll past these drawings in a single gesture.
+  const compactCaptions={
+    symbol:['Three strands, one direction.'],
+    process:['From the first sketch to the final cut.']
+  };
+
   // Three spatial curves form the backbone of each ribbon. The time parameter
   // comes only from scroll position, including the two pinned sections.
   function shape(name,j,i,t) {
@@ -112,22 +135,34 @@
   function sculpture(ctx,slot,rect,view) {
     const {name,pin,dark,previous}=slot;
     const {h,edge,phase}=view;
-    const y=rect.top+rect.height*.5;
+    const room=slot.caption ? Math.min(46,rect.height*.19) : 0;
+    const y=rect.top+(rect.height-room)*.5;
     const x=rect.left+rect.width*.5;
     const pos=1-y/h;
     const final=name==='return';
     const finish=final?ease(0,.76,view.bottom/h):1;
     const visible=final ? 1-finish : ease(-.19,.23,pos)*(1-ease(.79,1.19,pos));
-    if (visible<=0) return;
+    if (visible<=0) {
+      if (slot.caption) slot.caption.style.opacity=0;
+      return;
+    }
     let t=clamp((pos+.08)/1.16);
     const pinned=pin && pin.offsetHeight>h+40 && getComputedStyle(pin.firstElementChild).position==='sticky';
     if (pinned) {
       t=clamp(-pin.getBoundingClientRect().top/(pin.offsetHeight-h));
     }
     if (final) t=1-finish;
+    if (slot.caption) {
+      const lines=pinned ? captions[name] : compactCaptions[name] || captions[name];
+      const n=t*(lines.length-1), index=Math.round(n);
+      if (slot.caption.textContent!==lines[index]) slot.caption.textContent=lines[index];
+      const fade=ease(.21,.48,pos)*(1-ease(.8,1.02,pos));
+      const strength=pinned?ease(0,.14,pos)*(1-ease(.89,1.05,pos)):fade;
+      slot.caption.style.opacity=strength*(1-ease(.35,.5,Math.abs(n-index)))*view.alpha;
+    }
     const light=view.light && !dark;
     const ink=light ? ['#008866','#024c46','#009c88'] : ['#4affc9','#c8fff5','#1bdab8'];
-    const r=Math.min(rect.width*.326,rect.height*.398);
+    const r=Math.min(rect.width*.326,(rect.height-room)*.398);
     const theta=(t-.5)*(name==='cube'?2.55:1.2);
     const tilt=sin(t*tau)*.18+(name==='world'?-.36:0);
     const cols=rect.width<390 ? 15 : 23;
@@ -245,7 +280,13 @@
       el.setAttribute('aria-hidden','true');
       if (name==='return') host.before(el);
       else host.prepend(el);
-      slots.push({el,name,previous:slots.at(-1)?.name,pin:host.closest('.story,.hpin'),dark:!!host.closest('.is-dark')});
+      let caption;
+      if (captions[name]) {
+        caption=document.createElement('span');
+        caption.className='journey-caption';
+        el.append(caption);
+      }
+      slots.push({el,name,caption,previous:slots.at(-1)?.name,pin:host.closest('.story,.hpin'),dark:!!host.closest('.is-dark')});
     }
     const symbol=document.querySelector('.studio__still');
     let w,h,dpr,active=false;
@@ -265,7 +306,7 @@
       if(!active) return;
       const bottom=Math.max(0,document.documentElement.scrollHeight-innerHeight-scrollY);
       const view={w,h,light,bottom,phase:scrollY/Math.max(h,480)*4.6,
-        edge:w-Math.min(26,w*.024),alpha:ease(.36,.78,exit)};
+        edge:w-Math.min(26,w*.024),alpha:ease(.33,.69,exit)};
       thread(ctx,{...view,alpha:view.alpha*ease(.04,.7,bottom/h)});
       for(const slot of slots) {
         const rect=slot.el.getBoundingClientRect();

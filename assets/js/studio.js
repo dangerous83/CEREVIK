@@ -1,4 +1,4 @@
-/* Native scroll drives the whole mark. No timers, autoplay or wheel capture. */
+/* Native scroll drives every frame, including the copy reveals. */
 (() => {
   'use strict';
   const hero = document.querySelector('[data-hero]');
@@ -10,7 +10,11 @@
   const ring = hero.querySelector('[data-progress-ring]');
   const cue = hero.querySelector('[data-cue]');
   const next = hero.querySelector('[data-next]');
+  const lines = [...hero.querySelector('[data-lines]').children];
   const root = document.documentElement;
+  // Hold the completed wordmark long enough to read it and use the controls.
+  const introEnd = .84;
+  const breaks = [.018,.225,.455,.663,.837];
   const ctx = canvas.getContext('2d',{willReadFrequently:true});
   if (!ctx) return;
   const draw = window.CEREVIK.prism();
@@ -28,8 +32,8 @@
     if (!p) return;
     const fade = ease(0,.09,p);
     const tint = light ? '#068364' : '#8dffe1';
-    const portrait = v.w<v.h*.85;
-    const rx = Math.min(v.w*(portrait ? .48 : .435),v.h*.55);
+    const portrait = v.w<=v.h;
+    const rx = Math.min(v.w*(portrait ? .48 : .435),v.h*.55)*(1-.36*v.split);
     const turn = p*TAU;
     ctx.fillStyle=tint;
     for (const star of dust) {
@@ -71,47 +75,55 @@
   function paint() {
     frame=0;
     const rect=hero.getBoundingClientRect();
-    root.classList.toggle('in-studio',rect.bottom>=h-4);
-    root.classList.toggle('logo-only', rect.top>=-6);
-    hero.classList.toggle('is-leaving',rect.bottom<h*.91);
+    root.classList.toggle('in-studio',rect.bottom>=h*.70);
+    const progress=distance ? clamp(-rect.top/distance) : 1;
+    const p=clamp(progress/introEnd);
+    root.classList.toggle('logo-only',rect.top>=-6);
+    root.classList.toggle('in-prologue',distance ? p<1 : rect.top>=-6);
+    hero.classList.toggle('is-leaving',rect.bottom<h*.975);
     if (!distance || rect.top>=h) return;
     const exit=clamp((h-rect.bottom-1)/h);
     const light=root.dataset.theme==='light';
     journey?.paint(exit,light);
     if (rect.bottom<=0) return;
-    const p=clamp(-rect.top/distance);
     const move = Math.abs(pointerX-px)+Math.abs(pointerY-py)>.002;
     if (lastProgress===p && lastExit===exit && !move) return;
     lastProgress=p; lastExit=exit;
     px+=(pointerX-px)*.16;
     py+=(pointerY-py)*.16;
     const unit=Math.min(w,h);
-    const cy=h*(.5-ease(0,.18,p)*(w<=700 || h<=520 ? .04 : .02)+.46*ease(.03,.74,exit));
+    const portrait=w<=h;
+    const split=ease(0,.115,p)*(1-ease(.802,.956,p));
+    const cx=w*(.5+(portrait?0:.218)*split);
+    const cy=h*(.5+(portrait?.126:0)*split-.024*ease(.84,1,p));
     const view={
-      w,h,px,py,cy,
-      r: Math.min(h*.24,w*.334),
-      knot: Math.min(w*.125,h*.094),
-      width: w*.92, depth:Math.min(h*.40,w*.35),
-      word:Math.min(w*.82,h*1.65,1550), lift:Math.min(h*.079,70),
+      w,h,px,py,cx,cy,split,exit,
+      // Counter the moving stage equally for lettering, particles and copy.
+      drift:.8*exit*h,
+      r: Math.min(h*.24,w*.334)*(1-.18*split),
+      knot: Math.min(w*(portrait?.126:.068),h*(portrait?.075:.099)),
+      width: w*(portrait?.89:.49), depth:Math.min(h*(portrait?.31:.42),w*(portrait?.35:.224)),
+      word:Math.min(w*.82,h*1.65,1550)*(1-split*(portrait?.02:.46)),
+      lift:Math.min(h*.079,70)*ease(.82,.974,p),
       dust: Math.max(.64,Math.min(1.25,unit/860))
     };
-    ctx.setTransform(dpr,0,0,dpr,w*dpr/2,cy*dpr);
+    ctx.setTransform(dpr,0,0,dpr,cx*dpr,cy*dpr);
     ctx.clearRect(-w,-h,2*w,2*h);
     atmosphere(view,p,light);
-    // Let the letters unwind into the same ribbons that thread the sections.
-    if (exit>0) {
-      ctx.translate(w*.51*ease(.31,.82,exit),0);
-      const shrink=1-ease(.31,.82,exit);
-      view.width*=shrink;
-      view.depth*=shrink;
-    }
-    if (exit<.82) draw(ctx,view,p-.39*ease(.02,.48,exit),light);
-    const arrive=ease(.852,.983,p)*(1-ease(0,.18,exit));
+    if (exit<.84) draw(ctx,view,p,light);
+    lines.forEach((line,i)=>{
+      const enter=ease(breaks[i],breaks[i]+.056,p);
+      const leave=ease(breaks[i+1]-.038,breaks[i+1],p);
+      const opacity=enter*(1-leave);
+      line.style.opacity=opacity;
+      line.style.transform='translateY('+((1-enter-leave)*.24)+'em)';
+    });
+    const arrive=p===1 ? 1-ease(0,.18,exit) : 0;
     signature.style.opacity=arrive;
     signature.style.transform=`translateY(${(1-arrive)*32}px)`;
-    signature.style.top=`${cy-view.lift+view.word*.0625+Math.min(h*.054,52)}px`;
+    signature.style.top=`${cy-view.lift+view.drift+view.word*.0625+Math.min(h*.054,52)}px`;
     ring.style.strokeDashoffset=1-p;
-    const label=p>.97?'Explore the studio':'Scroll to unfold';
+    const label=p===1?'Explore the studio':'Scroll to unfold';
     if (cue.textContent!==label) cue.textContent=label;
     if (move) request();
   }
@@ -135,6 +147,33 @@
     }
     paint();
   }
+  // Use the existing mood player, including its volume and explicit off choice.
+  // Wheel gestures can leave Web Audio suspended. Retry on a real activation.
+  const sound=hero.querySelector('[data-mood-quick]');
+  const playing=()=>sound.getAttribute('aria-pressed')==='true';
+  let startMusic=true;
+  try { startMusic=JSON.parse(localStorage.getItem('cerevik-audio')||'null')?.on!==false; } catch {}
+  if (startMusic && (window.AudioContext || window.webkitAudioContext)) {
+    const events=['wheel','touchstart','touchend','pointerdown','pointerup','keydown','click'];
+    const stop=()=>events.forEach(type=>document.removeEventListener(type,begin,true));
+    function begin(e) {
+      if (!e.isTrusted) return;
+      if (playing() || e.target.closest?.('[data-mood],[data-mood-quick]')) return stop();
+      if (!root.classList.contains('in-prologue') || e.key?.toLowerCase()==='m') return stop();
+      if (e.type==='keydown' && !['PageDown','ArrowDown','Enter',' '].includes(e.key)) return;
+      if (e.type==='wheel' && (e.deltaY<=0 || e.ctrlKey)) return;
+      if (e.type==='pointerdown' && e.pointerType==='touch') return;
+      sound.click();
+      if (playing()) stop();
+      else if (e.type==='wheel') document.removeEventListener('wheel',begin,true);
+    }
+    events.forEach(type=>document.addEventListener(type,begin,{capture:true,passive:true}));
+  }
+  document.addEventListener('keydown',e=>{
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.key.toLowerCase()!=='m') return;
+    if (e.target.closest('input,select,textarea,[contenteditable]')) return;
+    if (root.classList.contains('in-studio')) sound.click();
+  });
   stage.addEventListener('pointermove',e=>{
     if (e.pointerType!=='mouse' || !distance) return;
     pointerX=e.clientX/w*2-1; pointerY=e.clientY/h*2-1; request();
@@ -142,10 +181,10 @@
   stage.addEventListener('pointerleave',()=>{pointerX=pointerY=0; request();});
   hero.querySelector('[data-enter]').addEventListener('click',()=>{
     if (!distance) return document.querySelector('#foundation').scrollIntoView();
-    window.scrollTo({top:distance*.34,behavior:'smooth'});
+    window.scrollTo({top:distance*introEnd*.146,behavior:'smooth'});
   });
   next.addEventListener('click',e=>{
-    if (!distance || lastProgress>.97 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!distance || lastProgress===1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     window.scrollTo({top:scrollY+hero.getBoundingClientRect().top+distance,behavior:'smooth'});
   });
