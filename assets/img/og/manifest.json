@@ -243,6 +243,24 @@
     "background": "assets/img/editorial/technology.webp"
   },
   {
+    "path": "assets/img/og/privacy.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Terms of Use — CEREVIK",
+    "title": "Terms of Use | CEREVIK",
+    "description": "Terms for using the CEREVIK website, design references, project enquiries and creative services information.",
+    "background": "assets/img/editorial/technology.webp"
+  },
+  {
+    "path": "assets/img/og/index.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Admin — CEREVIK",
+    "title": "Admin | CEREVIK",
+    "description": "Private CEREVIK analytics workspace.",
+    "background": "assets/img/editorial/brand.webp"
+  },
+  {
     "path": "assets/img/og/realistic-ai.jpg",
     "width": 1200,
     "height": 630,

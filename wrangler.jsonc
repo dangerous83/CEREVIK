@@ -1,0 +1,12 @@
+{
+  "name": "cerevik",
+  "pages_build_output_dir": ".",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "ANALYTICS_DB",
+      "database_name": "cerevik-analytics",
+      "database_id": "794fca50-e2d1-413c-bbf9-88ee07f10f4f"
+    }
+  ]
+}

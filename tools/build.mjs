@@ -14,7 +14,8 @@ import contact from '../src/pages/contact.mjs';
 import { servicesOverview, servicePage } from '../src/pages/services.mjs';
 import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
 import { clientWebsites, work } from '../src/pages/clients.mjs';
-import { privacy, notFound } from '../src/pages/legal.mjs';
+import { privacy, terms, notFound } from '../src/pages/legal.mjs';
+import { admin } from '../src/pages/admin.mjs';
 import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
 import { vaultPage } from '../src/pages/vault.mjs';
 
@@ -24,7 +25,7 @@ const pages = [
   home,
   servicesOverview, ...SERVICES.map(servicePage),
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, logoBranding, interactiveScreens, about, contact, privacy, vaultPage, notFound
+  clientWebsites, work, logoBranding, interactiveScreens, about, contact, privacy, terms, admin, vaultPage, notFound
 ];
 
 let bytes = 0;
@@ -55,6 +56,6 @@ const urls = pages.filter(p => p.path !== '404.html' && !p.noindex).map(p => {
 });
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 const sitePrefix = new URL(SITE.url).pathname.replace(/\/$/, '');
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${sitePrefix}/src/\nDisallow: ${sitePrefix}/tools/\nDisallow: ${sitePrefix}/private/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${sitePrefix}/src/\nDisallow: ${sitePrefix}/tools/\nDisallow: ${sitePrefix}/private/\nDisallow: ${sitePrefix}/server/\nDisallow: ${sitePrefix}/functions/\nDisallow: ${sitePrefix}/admin\nDisallow: ${sitePrefix}/api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 console.log(`\nBuilt ${pages.length} pages (${(bytes / 1024).toFixed(0)} KB) + sitemap.xml + robots.txt`);

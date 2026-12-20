@@ -19,7 +19,11 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
     <h2>How we use it</h2>
     <p>We use these details only to respond to your enquiry, prepare proposals and, if you subscribed, send occasional updates. We do not sell or rent your information.</p>
     <h2>Cookies and storage</h2>
-    <p>This website does not use advertising or tracking cookies. It stores a few preferences in your own browser (for example light or dark mode and audio settings). You can clear them at any time in your browser settings.</p>
+    <p>This website stores preferences such as light or dark mode and audio settings in your browser. For first-party analytics, a random anonymous identifier is stored in your tab’s session storage and renewed after 30 minutes of inactivity. It is not used to track you across other websites. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
+    <h2>Website analytics</h2>
+    <p>We record page paths, referring website domains, approximate country, device category and activity such as clicks on contact links, project-brief starts and submission requests. Analytics never includes the names, email addresses, phone numbers or messages entered in forms, or page query strings. We use these counts to understand which pages and services interest visitors. Counts are browser estimates, not identified people.</p>
+    <p>Analytics is processed on Cloudflare and retained for up to 90 days. Short-lived hashed request identifiers are used to limit abuse; raw IP addresses are not stored in our analytics database. We respect supported Do Not Track and Global Privacy Control signals. You may also change analytics preferences below.</p>
+    <p><button class="link-btn" type="button" data-analytics-preference>Turn off site analytics</button> <span class="fine" role="status" data-analytics-preference-status></span></p>
     <h2>Keeping it safe</h2>
     <p>We use FormSubmit to deliver project enquiries and newsletter signup requests to our inbox. The details you submit are processed by FormSubmit for delivery and spam prevention. You can also email us directly at <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
     <p>Forms are sent over HTTPS and filtered for spam. Only the people who need your enquiry to reply can see it.</p>
@@ -32,6 +36,39 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
   </div>
 </section>
 `
+};
+
+export const terms = {
+  path: 'terms.html',
+  title: 'Terms of Use',
+  description: 'Terms for using the CEREVIK website and making project enquiries.',
+  nav: '', bodyClass: 'page-legal',
+  body: r => `
+${pageHero({ r, artwork: 'technology', crumbs: [['', 'Terms']], label: 'Legal', title: 'Terms of use.', lead: 'Last updated 21 December 2026. Clear expectations, from the first conversation.' })}
+<section class="section section--flush-top"><div class="container prose" data-reveal>
+  <h2>About these terms</h2>
+  <p>These terms explain how you may use the CEREVIK website and its service information. CEREVIK is based in Pangasinan, Philippines and works with clients internationally. For questions, contact <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
+  <h2>Website information and enquiries</h2>
+  <p>Service descriptions, galleries and other website material help you explore our work and discuss a potential project. Sending a brief, choosing a design or requesting a quotation does not by itself confirm an order, reserve production time or create a paid project.</p>
+  <h2>Project scope and payment</h2>
+  <p>Deliverables, fees, currency, payment milestones, timelines, revisions, support and any cancellation or refund arrangements will be set out in your written quotation or project agreement. Please review and agree those details before work starts. Additional requests may require an updated scope and price.</p>
+  <h2>White Label designs and previews</h2>
+  <p>Gallery images are visual design references. A preview is not a live website, a promise of every pictured feature, or an immediate purchase. The final layout, content, functionality, licensing, hosting and launch arrangements are confirmed for each project.</p>
+  <h2>Content and intellectual property</h2>
+  <p>Website artwork, branding, text and portfolio materials may belong to CEREVIK, our clients or their respective rights holders. You may browse and share links to the website. Reusing, reselling or modifying protected material requires the relevant permission or licence. Ownership and usage rights for commissioned work are addressed in the project agreement.</p>
+  <h2>Material you provide</h2>
+  <p>Please provide accurate contact and project details, and supply only material you have permission to use. Do not submit confidential credentials, payment-card details or sensitive personal information through a general enquiry form.</p>
+  <h2>Acceptable use</h2>
+  <p>Do not use this website to send spam, impersonate another person, upload malicious material, interfere with its operation or access private areas without permission.</p>
+  <h2>AI-assisted work</h2>
+  <p>Some creative services use AI-assisted tools under human direction. The production approach, review process and rights requirements for your deliverables will be discussed as part of the project scope. Website examples do not guarantee an identical result for another brief.</p>
+  <h2>Forms, newsletters and external services</h2>
+  <p>Project enquiries and newsletter signup requests use FormSubmit for delivery. External services and linked websites have their own terms and privacy practices. A submission confirmation indicates that the form service accepted a request; it does not guarantee delivery to an inbox. If a request is urgent or you do not receive a reply, email <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>. You may ask us to stop newsletter updates at any time.</p>
+  <h2>Availability and updates</h2>
+  <p>We aim to keep this website accurate and available, but content, links and service availability may change. We may update these website terms and show the revision date here. Specific project commitments remain governed by the agreement for that project.</p>
+  <h2>Privacy and contact</h2>
+  <p>Read our <a href="${r}privacy.html">Privacy notice</a> for information about forms and website analytics. Contact us at <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>, PH <a href="tel:+639678798809">+63 967 879 8809</a> or UAE <a href="tel:+971561643886">+971 56 164 3886</a>.</p>
+</div></section>`
 };
 
 export const notFound = {

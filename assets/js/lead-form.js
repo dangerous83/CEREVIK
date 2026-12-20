@@ -133,6 +133,7 @@
 
   /* ---------- Step navigation ------------------------------------------ */
   function goTo(i, focus = true) {
+    if (i > cur) document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_step', target: String(i + 1) } }));
     steps[cur].hidden = true; steps[cur].classList.remove('is-active');
     cur = i;
     steps[cur].hidden = false; steps[cur].classList.add('is-active');
@@ -247,13 +248,17 @@
         window.location.href = mailtoFor(d);
       }
     } catch (ex) {
+      document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: 'lead' } }));
       err.textContent = '';
       err.append('Sorry, your brief did not send. Please try again, or ');
       const a = document.createElement('a'); a.href = mailtoFor(d); a.textContent = 'send it by email'; err.append(a, '.');
       busy(false);
       return;
     }
-    if (!honeypot) recordSend();
+    if (!honeypot) {
+      recordSend();
+      if (mode === 'sent') document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_submit', target: 'lead' } }));
+    }
 
     $('[data-ref]').textContent = d.ref;
     if (mode === 'mail') {
