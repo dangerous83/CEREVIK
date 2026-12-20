@@ -9,14 +9,18 @@ export const SITE = {
   tagline: 'Intelligent Brand Experiences',
   descriptor: 'AI Advertising Specialist Media',
   url: 'https://dangerous83.github.io/CEREVIK', // Public site URL; update here when moving to a custom domain.
-  email: 'hello@cerevik.com',            // ← REPLACE
-  phone: '+000 000 0000',                // ← REPLACE (display format)
-  phoneHref: '+0000000000',              // ← REPLACE (digits only, for tel: links)
-  location: 'Remote-first studio · Working worldwide', // ← REPLACE
+  email: 'info@cerevik.com',
+  phone: '+63 967 879 8809',
+  phoneHref: '+639678798809',
+  phones: [
+    { label: 'PH', number: '+63 967 879 8809', href: '+639678798809', region: 'PH' },
+    { label: 'UAE', number: '+971 56 164 3886', href: '+971561643886', region: 'AE' }
+  ],
+  location: 'Pangasinan, Philippines',
   hours: 'Sun–Thu · 09:00–18:00',        // ← REPLACE
   // Lead form endpoint. Leave empty to fall back to opening the visitor's email app.
-  // Works with Formspree (https://formspree.io/f/XXXX), Web3Forms, or your own API.
-  formEndpoint: '',                      // ← REPLACE
+  // FormSubmit delivers to SITE.email after the inbox owner activates its confirmation email.
+  formEndpoint: 'https://formsubmit.co/ajax/info@cerevik.com',
   // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
   showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
   clientLogin: '#',                      // ← REPLACE with your client portal URL

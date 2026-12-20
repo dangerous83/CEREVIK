@@ -551,11 +551,22 @@
       if (!EMAIL.test(email)) { msg.textContent = 'Please enter a valid email address.'; msg.classList.add('is-error'); input.focus(); return; }
       const endpoint = form.dataset.endpoint;
       if (endpoint) {
+        const submit = $('button[type="submit"]', form);
+        if (submit.disabled) return;
+        submit.disabled = true;
+        msg.textContent = 'Sending your signup…';
         try {
-          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email, _subject: 'Newsletter signup — CEREVIK', type: 'newsletter' }) });
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email, _subject: 'Newsletter signup — CEREVIK', type: 'newsletter', _replyto: email, _template: 'table', _url: location.href }), signal: AbortSignal.timeout(20000) });
           if (!r.ok) throw new Error();
-          msg.textContent = 'You’re on the list. Welcome!'; form.reset();
-        } catch (err) { msg.textContent = 'Could not subscribe right now. Please try again.'; msg.classList.add('is-error'); }
+          const result = await r.json();
+          if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error('Signup was not confirmed');
+          msg.textContent = 'Your signup request has been sent. Thank you!'; form.reset();
+        } catch (err) {
+          msg.textContent = 'Could not send your signup. Try again or ';
+          const link = document.createElement('a');
+          link.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('CEREVIK newsletter signup')}&body=${encodeURIComponent('Please add ' + email + ' to the CEREVIK newsletter.')}`;
+          link.textContent = `email ${form.dataset.email}`; msg.append(link, '.'); msg.classList.add('is-error');
+        } finally { submit.disabled = false; }
       } else {
         location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Subscribe me to the CEREVIK newsletter')}&body=${encodeURIComponent('Please add ' + email + ' to the CEREVIK newsletter.')}`;
         msg.textContent = 'Opening your email app to confirm…';

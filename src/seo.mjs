@@ -113,9 +113,11 @@ function organization() {
     logo: { '@type': 'ImageObject', url: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`, width: 1046, height: 276 },
     image: `${SITE.url}/assets/img/og/index.jpg`,
     email: SITE.email,
+    telephone: SITE.phoneHref,
+    address: { '@type': 'PostalAddress', addressRegion: 'Pangasinan', addressCountry: 'PH' },
     areaServed: 'Worldwide',
     knowsAbout: ['AI advertising', 'AI video production', 'Brand identity design', 'Web UI/UX design', 'Graphic design', 'Motion design', '2D animation', '3D animation', 'Videography', 'Photography', 'Video editing', 'Social media marketing', 'Digital platform development'],
-    contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: SITE.email, availableLanguage: ['English'], areaServed: 'Worldwide' }],
+    contactPoint: SITE.phones.map(p => ({ '@type': 'ContactPoint', contactType: 'sales', email: SITE.email, telephone: p.href, availableLanguage: ['English'], areaServed: p.region })),
     sameAs: Object.values(SITE.social).filter(u => u && u !== '#'),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',

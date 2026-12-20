@@ -21,9 +21,9 @@ const CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
-  "connect-src 'self' https://formspree.io https://api.web3forms.com",
+  "connect-src 'self' https://formspree.io https://api.web3forms.com https://formsubmit.co",
   "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
-  "form-action 'self' mailto: https://formspree.io https://api.web3forms.com",
+  "form-action 'self' mailto: https://formspree.io https://api.web3forms.com https://formsubmit.co",
   "base-uri 'self'",
   "object-src 'none'"
 ].join('; ');
@@ -346,7 +346,7 @@ function footer(r) {
       </form>
       <ul class="footer__contact">
         <li>${icon('mail')}<a href="mailto:${SITE.email}">${esc(SITE.email)}</a></li>
-        <li>${icon('call')}<a href="tel:${SITE.phoneHref}">${esc(SITE.phone)}</a></li>
+        ${SITE.phones.map(p => `<li>${icon('call')}<a href="tel:${p.href}">${p.label} · ${esc(p.number)}</a></li>`).join('\n        ')}
         <li>${icon('pin')}<span>${esc(SITE.location)}</span></li>
       </ul>
     </div>
@@ -388,7 +388,7 @@ function widgets(r) {
   </div>
 </section>
 
-<section class="assistant" data-assistant data-email="${esc(SITE.email)}" aria-label="CEREVIK assistant">
+<section class="assistant" data-assistant data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" aria-label="CEREVIK assistant">
   <div class="assistant__teaser" data-assistant-teaser hidden>
     <button class="assistant__teaser-close" type="button" data-assistant-dismiss aria-label="Dismiss">${icon('close')}</button>
     <p><b>Planning an AI film or campaign?</b> I can point you to the right service in seconds.</p>

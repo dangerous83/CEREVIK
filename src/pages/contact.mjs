@@ -130,7 +130,7 @@ ${pageHero({
         <p class="contact-card__title">Prefer to talk first?</p>
         <ul class="contact-list">
           <li>${icon('mail')}<span><small>Email</small><a href="mailto:${SITE.email}">${esc(SITE.email)}</a></span><button class="icon-btn icon-btn--sm" type="button" data-copy="${esc(SITE.email)}" aria-label="Copy email address">${icon('copy')}</button></li>
-          <li>${icon('call')}<span><small>Phone or WhatsApp</small><a href="tel:${SITE.phoneHref}">${esc(SITE.phone)}</a></span></li>
+          ${SITE.phones.map(p => `<li>${icon('call')}<span><small>${p.label} · Phone or WhatsApp</small><a href="tel:${p.href}">${esc(p.number)}</a> · <a href="https://wa.me/${p.href.replace('+', '')}" target="_blank" rel="noopener noreferrer">WhatsApp</a></span></li>`).join('\n          ')}
           <li>${icon('pin')}<span><small>Studio</small>${esc(SITE.location)}</span></li>
           <li>${icon('clock')}<span><small>Hours</small>${esc(SITE.hours)}</span></li>
         </ul>
