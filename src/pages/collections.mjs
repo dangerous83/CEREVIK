@@ -72,6 +72,7 @@ export function brandFilmSection(r, { headingTag = 'h3' } = {}) {
           <span class="film-card__cover${f.cover ? '' : ' film-card__cover--art'}">
             ${f.cover ? `<img src="${r}${f.cover}" width="1280" height="720" alt="" loading="lazy" decoding="async" draggable="false">` : `<span class="film-card__art" aria-hidden="true"><span class="film-card__mark">${esc(f.name)}</span><span class="film-card__no">${String(i + 1).padStart(2, '0')}</span></span>`}
             <span class="film-card__play" aria-hidden="true">${icon('play')}</span>
+            ${f.length ? `<span class="book-card__pages">${esc(f.length)}</span>` : ''}
           </span>
           <span class="deck-card__body">
             <span class="deck-card__txt"><span class="book-card__meta">${esc(f.part)}</span><${headingTag} class="deck-card__title">${esc(f.name)}</${headingTag}><span class="deck-card__scope">${esc(f.summary)}</span></span>
@@ -103,7 +104,7 @@ ${ctaBand(r, { interest })}
 
 export const logoBranding = collectionPage({
   path: 'logo-branding.html', title: 'Logo Branding',
-  description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, MacMillan Trust brand films and full brand books.',
+  description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.',
   artwork: 'naming-system', projects: BRANDING_PROJECTS, ico: 'fingerprint', action: 'Open brand presentation',
   lead: 'Logos, identity systems and brand books for restaurants, schools, food companies, care organisations and creative studios. Every presentation opens right here.', interest: 'brand-identity',
   heroActions: r => `${btn({ href: '#logo-presentations', text: 'View presentations', ico: 'eye' })}${btn({ href: `${r}contact.html?interest=brand-identity`, text: 'Start a project', variant: 'ghost' })}`,
