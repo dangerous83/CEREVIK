@@ -238,10 +238,10 @@
     try {
       if (honeypot) { await wait(700); } // bots get a quiet "success" and nothing is sent
       else if (endpoint) {
-        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, services: d.services.join(', '), _subject: `Project brief — ${d.name}`, _replyto: d.email, _template: 'table', _url: location.href, type: 'project-enquiry' }), signal: AbortSignal.timeout(20000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, services: d.services.join(', '), _subject: `Project brief — ${d.name}`, _replyto: d.email, _template: 'table', _url: location.href, type: 'project-enquiry', consent: form.elements.namedItem('consent').checked }), signal: AbortSignal.timeout(35000) });
         const result = await res.json();
-        if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error('Submission was not confirmed');
+        if (!res.ok) throw new Error(result.error || `HTTP ${res.status}`);
+        if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error(result.error || 'Submission was not confirmed');
       } else {
         await wait(700);
         mode = 'mail';
@@ -250,7 +250,7 @@
     } catch (ex) {
       document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: 'lead' } }));
       err.textContent = '';
-      err.append('Sorry, your brief did not send. Please try again, or ');
+      err.append(ex.message && !/^HTTP/.test(ex.message) && !/abort|timeout|fetch/i.test(ex.message) ? ex.message + ' You can also ' : 'Your brief could not be sent. Please try again, or ');
       const a = document.createElement('a'); a.href = mailtoFor(d); a.textContent = 'send it by email'; err.append(a, '.');
       busy(false);
       return;

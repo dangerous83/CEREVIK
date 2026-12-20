@@ -556,7 +556,7 @@
         submit.disabled = true;
         msg.textContent = 'Sending your signup…';
         try {
-          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email, _subject: 'Newsletter signup — CEREVIK', type: 'newsletter', _replyto: email, _template: 'table', _url: location.href }), signal: AbortSignal.timeout(20000) });
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email, _subject: 'Newsletter signup — CEREVIK', type: 'newsletter', _replyto: email, _template: 'table', _url: location.href }), signal: AbortSignal.timeout(35000) });
           if (!r.ok) throw new Error();
           const result = await r.json();
           if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error('Signup was not confirmed');
