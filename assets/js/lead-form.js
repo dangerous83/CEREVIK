@@ -110,8 +110,21 @@
       sessionStorage.removeItem('cerevik-brief');
     }
   } catch (e) { /* ignore */ }
-  const interest = new URLSearchParams(location.search).get('interest');
+  const params = new URLSearchParams(location.search);
+  const interest = params.get('interest');
   if (interest) checkInterest(interest);
+  const designOptions = $('[data-wl-options]');
+  const chosenDesign = designOptions && [...designOptions.options].find(option => option.value && option.value === params.get('design'));
+  if (chosenDesign) {
+    checkInterest('white-label');
+    const selection = $('[data-wl-selection]');
+    selection.hidden = false;
+    $('[data-wl-selection-label]').textContent = chosenDesign.textContent;
+    if (msgEl && !msgEl.value) {
+      msgEl.value = `I'm interested in the ${chosenDesign.textContent} white label website design.\n\nMy business and requirements: `;
+      if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
+    }
+  }
   function checkInterest(v) {
     const val = String(v).startsWith('platform') ? 'platform' : String(v);
     const box = $$('input[name="services"]').find(b => b.value === val);

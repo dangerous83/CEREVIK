@@ -1,0 +1,487 @@
+[
+  {
+    "slug": "accounting",
+    "name": "Accounting",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "agriculture",
+    "name": "Agriculture",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "ai",
+    "name": "AI & Innovation",
+    "category": "Technology"
+  },
+  {
+    "slug": "airline",
+    "name": "Airline",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "architecture",
+    "name": "Architecture",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "auction",
+    "name": "Auction",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "automotive",
+    "name": "Automotive",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "bakery",
+    "name": "Bakery",
+    "category": "Food & Hospitality"
+  },
+  {
+    "slug": "barber",
+    "name": "Barber",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "beauty",
+    "name": "Beauty",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "blockchain",
+    "name": "Blockchain",
+    "category": "Technology"
+  },
+  {
+    "slug": "bookstore",
+    "name": "Bookstore",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "camping",
+    "name": "Camping",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "cinema",
+    "name": "Cinema",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "cleaning",
+    "name": "Cleaning",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "coffee",
+    "name": "Coffee",
+    "category": "Food & Hospitality"
+  },
+  {
+    "slug": "construction",
+    "name": "Construction",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "consulting",
+    "name": "Consulting",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "cosmetics",
+    "name": "Cosmetics",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "coworking",
+    "name": "Coworking",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "crm",
+    "name": "CRM & Sales",
+    "category": "Technology"
+  },
+  {
+    "slug": "crowdfunding",
+    "name": "Crowdfunding",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "crypto",
+    "name": "Crypto",
+    "category": "Technology"
+  },
+  {
+    "slug": "cybersecurity",
+    "name": "Cybersecurity",
+    "category": "Technology"
+  },
+  {
+    "slug": "dance",
+    "name": "Dance",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "daycare",
+    "name": "Daycare",
+    "category": "Education"
+  },
+  {
+    "slug": "dentist",
+    "name": "Dentist",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "driving",
+    "name": "Driving",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "education",
+    "name": "Education",
+    "category": "Education"
+  },
+  {
+    "slug": "electrician",
+    "name": "Electrician",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "events",
+    "name": "Events",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "fashion",
+    "name": "Fashion",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "fintech",
+    "name": "Fintech",
+    "category": "Technology"
+  },
+  {
+    "slug": "fishing",
+    "name": "Fishing",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "fitness",
+    "name": "Fitness",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "florist",
+    "name": "Florist",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "fooddelivery",
+    "name": "Food Delivery",
+    "category": "Food & Hospitality"
+  },
+  {
+    "slug": "freelancer",
+    "name": "Freelancer",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "furniture",
+    "name": "Furniture",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "gadgets",
+    "name": "Gadgets",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "gaming",
+    "name": "Gaming",
+    "category": "Technology"
+  },
+  {
+    "slug": "garden",
+    "name": "Garden",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "grocery",
+    "name": "Grocery",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "hiking",
+    "name": "Hiking",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "hotel",
+    "name": "Hotel",
+    "category": "Food & Hospitality"
+  },
+  {
+    "slug": "hr",
+    "name": "Human Resources",
+    "category": "Technology"
+  },
+  {
+    "slug": "hvac",
+    "name": "Air Conditioning & HVAC",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "insurance",
+    "name": "Insurance",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "interiors",
+    "name": "Interiors",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "isp",
+    "name": "Internet Provider",
+    "category": "Technology"
+  },
+  {
+    "slug": "jewelry",
+    "name": "Jewelry",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "language",
+    "name": "Language",
+    "category": "Education"
+  },
+  {
+    "slug": "laundry",
+    "name": "Laundry",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "law",
+    "name": "Law",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "library",
+    "name": "Library",
+    "category": "Education"
+  },
+  {
+    "slug": "loan",
+    "name": "Loan",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "logistics",
+    "name": "Logistics",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "marketing",
+    "name": "Marketing",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "marketplace",
+    "name": "Marketplace",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "martialarts",
+    "name": "Martial Arts",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "mealkit",
+    "name": "Meal Kits",
+    "category": "Food & Hospitality"
+  },
+  {
+    "slug": "medical",
+    "name": "Medical",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "museum",
+    "name": "Museum",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "music",
+    "name": "Music",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "nft",
+    "name": "NFT & Digital Collectibles",
+    "category": "Technology"
+  },
+  {
+    "slug": "nonprofit",
+    "name": "Nonprofit",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "perfume",
+    "name": "Perfume",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "pestcontrol",
+    "name": "Pest Control",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "petstore",
+    "name": "Pet Store",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "pharmacy",
+    "name": "Pharmacy",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "photography",
+    "name": "Photography",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "plumbing",
+    "name": "Plumbing",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "podcast",
+    "name": "Podcast",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "pool",
+    "name": "Pool",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "printing",
+    "name": "Printing",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "projectmgmt",
+    "name": "Project Management",
+    "category": "Technology"
+  },
+  {
+    "slug": "realestate",
+    "name": "Real Estate",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "recruitment",
+    "name": "Recruitment",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "restaurant",
+    "name": "Restaurant",
+    "category": "Food & Hospitality"
+  },
+  {
+    "slug": "saas",
+    "name": "SaaS & Software",
+    "category": "Technology"
+  },
+  {
+    "slug": "security",
+    "name": "Security",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "shoes",
+    "name": "Shoes",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "smarthome",
+    "name": "Smart Home",
+    "category": "Technology"
+  },
+  {
+    "slug": "solar",
+    "name": "Solar",
+    "category": "Property & Home"
+  },
+  {
+    "slug": "sports",
+    "name": "Sports",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "subscription",
+    "name": "Subscription",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "swimming",
+    "name": "Swimming",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "tattoo",
+    "name": "Tattoo",
+    "category": "Health & Wellness"
+  },
+  {
+    "slug": "tax",
+    "name": "Tax",
+    "category": "Business & Finance"
+  },
+  {
+    "slug": "telecom",
+    "name": "Telecom",
+    "category": "Technology"
+  },
+  {
+    "slug": "travel",
+    "name": "Travel",
+    "category": "Travel & Outdoors"
+  },
+  {
+    "slug": "tutoring",
+    "name": "Tutoring",
+    "category": "Education"
+  },
+  {
+    "slug": "vr",
+    "name": "Virtual Reality",
+    "category": "Technology"
+  },
+  {
+    "slug": "watches",
+    "name": "Watches",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "wedding",
+    "name": "Wedding",
+    "category": "Creative & Events"
+  },
+  {
+    "slug": "wine",
+    "name": "Wine",
+    "category": "Shops & Retail"
+  },
+  {
+    "slug": "yoga",
+    "name": "Yoga",
+    "category": "Health & Wellness"
+  }
+]

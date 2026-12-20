@@ -136,7 +136,7 @@ export const SERVICES = [
     title: 'White Label',
     group: 'design',
     icon: 'layers',
-    menu: 'Ready-made rebrandable websites',
+    menu: 'Browse 97 rebrandable website designs',
     h1: 'Ready-made websites,<br><em>made yours.</em>',
     intro: 'Professionally built website templates that we rebrand with your name, colours and content, so you launch quickly under your own brand.',
     deliverables: [

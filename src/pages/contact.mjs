@@ -1,4 +1,5 @@
 import { SITE, SERVICES } from '../site.mjs';
+import { whiteLabelSelection } from '../white-label.mjs';
 import { icon, esc, sectionHead, faqList, label, petalMark } from '../helpers.mjs';
 import { pageHero } from '../components.mjs';
 
@@ -22,6 +23,7 @@ export default {
   nav: 'contact',
   bodyClass: 'page-contact',
   scripts: ['lead-form.js'],
+  styles: ['white-label.css'],
   body: r => `
 ${pageHero({
   r, artwork: 'strategy', crumbs: [['', 'Contact']], label: 'Contact',
@@ -32,6 +34,7 @@ ${pageHero({
 <section class="section section--flush-top contact">
   <div class="container contact__grid">
     <form class="brief-form" data-lead-form data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" novalidate data-reveal>
+      ${whiteLabelSelection()}
       <div class="brief-form__head">
         <ol class="stepper" aria-label="Form progress">
           ${['About you', 'Your project', 'Budget & timing', 'Review'].map((t, i) => `<li class="stepper__item${i === 0 ? ' is-active' : ''}" data-stepper="${i}"><span class="stepper__num"><span>${i + 1}</span>${icon('check')}</span><span class="stepper__txt">${t}</span></li>`).join('')}
