@@ -147,7 +147,14 @@ function platformsMega(r) {
     </div>
     <aside class="mega__feature">
       <a class="mega__card mega__card--device" href="${r}platforms/studio.html">
-        <span class="device-mini" aria-hidden="true"><span class="device-mini__screen"><span class="device-mini__logo"></span><span class="device-mini__line"></span><span class="device-mini__img"></span><span class="device-mini__line short"></span><span class="device-mini__btn"></span></span></span>
+        <span class="device-mini mega__fx" aria-hidden="true">
+          <span class="device-mini__pulse"></span><span class="device-mini__pulse device-mini__pulse--late"></span>
+          <span class="device-mini__chip device-mini__chip--a">${icon('play')}</span>
+          <span class="device-mini__chip device-mini__chip--b">${icon('sparkles')}</span>
+          <span class="device-mini__chip device-mini__chip--c">${icon('chart')}</span>
+          <span class="device-mini__twinkle t1"></span><span class="device-mini__twinkle t2"></span><span class="device-mini__twinkle t3"></span>
+          <span class="device-mini__screen"><span class="device-mini__toast">${icon('check')} Render ready</span><span class="device-mini__logo"></span><span class="device-mini__line"></span><span class="device-mini__img"></span><span class="device-mini__line short"></span><span class="device-mini__btn"><span class="device-mini__tap"></span></span></span>
+        </span>
         <span class="mega__card-body"><span class="label">CEREVIK Studio</span><span class="mega__card-title">A studio in your pocket.</span><span class="link-arrow">Explore the app ${icon('arrowRight')}</span></span>
       </a>
     </aside>
@@ -173,6 +180,20 @@ function clientsMega(r) {
         <span class="label">Your brand, online</span>
         <p class="mega__card-title">Your website could be the next launch.</p>
         <a class="btn btn--primary btn--sm" href="${r}contact.html?interest=web-ui-ux-design"><span class="btn__text">Plan a website</span><span class="btn__ico">${icon('arrowRight')}</span></a>
+        <span class="launch mega__fx" aria-hidden="true">
+          <span class="launch__buddy"><span class="launch__buddy-body"><span class="launch__eyes"><i></i><i></i></span><span class="launch__smile"></span></span></span>
+          <span class="launch__win">
+            <span class="launch__bar"><i></i><i></i><i></i><span class="launch__url"><span>yourbrand.com</span></span></span>
+            <span class="launch__body">
+              <span class="launch__hero"><b></b><b></b></span>
+              <span class="launch__cards"><b></b><b></b><b></b></span>
+              <span class="launch__go"><span class="launch__go-a">Launch</span><span class="launch__go-b">Live ${icon('check')}</span></span>
+            </span>
+            <span class="launch__cursor"><svg viewBox="0 0 16 20"><path d="M1 1l13 10.2-5.6.6 3.2 6.6-2.4 1.2-3.2-6.7L1 17z"/></svg></span>
+          </span>
+          <span class="launch__rocket"><svg viewBox="0 0 24 40"><path class="launch__fin" d="M6 24l-5 7v5l6-4zM18 24l5 7v5l-6-4z"/><path class="launch__hull" d="M12 1c5 4 7 11 7 18v13H5V19C5 12 7 5 12 1z"/><circle class="launch__port" cx="12" cy="15" r="3.4"/></svg><span class="launch__flame"></span></span>
+          <span class="launch__confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </span>
       </div>
     </aside>
   </div>
