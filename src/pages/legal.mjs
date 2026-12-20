@@ -21,6 +21,7 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
     <h2>Cookies and storage</h2>
     <p>This website does not use advertising or tracking cookies. It stores a few preferences in your own browser (for example light or dark mode and audio settings). You can clear them at any time in your browser settings.</p>
     <h2>Keeping it safe</h2>
+    <p>We use FormSubmit to deliver project enquiries and newsletter signup requests to our inbox. The details you submit are processed by FormSubmit for delivery and spam prevention. You can also email us directly at <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
     <p>Forms are sent over HTTPS and filtered for spam. Only the people who need your enquiry to reply can see it.</p>
     <h2>Retention</h2>
     <p>We keep enquiry details only as long as needed to respond and for legitimate business records, then delete them.</p>

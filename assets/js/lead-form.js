@@ -237,8 +237,10 @@
     try {
       if (honeypot) { await wait(700); } // bots get a quiet "success" and nothing is sent
       else if (endpoint) {
-        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, services: d.services.join(', '), _subject: `Project brief — ${d.name}`, _replyto: d.email }) });
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, services: d.services.join(', '), _subject: `Project brief — ${d.name}`, _replyto: d.email, _template: 'table', _url: location.href, type: 'project-enquiry' }), signal: AbortSignal.timeout(20000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error('Submission was not confirmed');
       } else {
         await wait(700);
         mode = 'mail';

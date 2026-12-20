@@ -13,7 +13,10 @@
   const log = $('[data-assistant-log]'), chipsEl = $('[data-assistant-chips]'), form = $('[data-assistant-form]'), input = $('[data-assistant-input]');
   const teaser = $('[data-assistant-teaser]');
   const R = document.documentElement.dataset.root || '';
-  const EMAIL = root.dataset.email || 'hello@cerevik.com';
+  const EMAIL = root.dataset.email || 'info@cerevik.com';
+  const PHONES = JSON.parse(root.dataset.phones || '[]');
+  const ADDRESS = root.dataset.address || 'Pangasinan, Philippines';
+  const CONTACT = `Email: ${EMAIL}. ${PHONES.map(p => `${p.label}: ${p.number}`).join('. ')}. Address: ${ADDRESS}.`;
   let opened = false, greeted = false;
 
   const L = (t, h) => [t, h];
@@ -38,8 +41,8 @@
     { k: ['price', 'pricing', 'cost', 'costs', 'budget', 'quote', 'how much', 'rate', 'rates', 'fee', 'package', 'packages'], a: 'Every project is scoped to its goals, so pricing depends on deliverables and timeline. Share a budget range in the project brief and we will send a clear proposal within one business day.', l: [L('Get a proposal', 'contact.html')] },
     { k: ['how long', 'timeline', 'turnaround', 'deadline', 'fast', 'quick', 'urgent', 'asap', 'when'], a: 'First AI concepts typically arrive within days. Campaigns, identities and websites run in clear phases over a few weeks. Mention your deadline in the brief and we will confirm what is possible.', l: [L('Start a brief', 'contact.html')] },
     { k: ['ai', 'artificial', 'generative', 'genai', 'model', 'models', 'tools', 'machine'], a: 'AI is part of our production method, not a replacement for craft. We orchestrate the right generative models for each task, and every output is reviewed and refined by our team.', l: [L('How we work', 'services.html')] },
-    { k: ['secure', 'security', 'privacy', 'nda', 'confidential', 'data', 'gdpr', 'safe'], a: 'Your details are used only to reply to you, and we never sell or share them. We are also happy to sign an NDA before detailed discussions.', l: [L('Privacy notice', 'privacy.html')] },
-    { k: ['contact', 'email', 'phone', 'call', 'talk', 'human', 'person', 'meeting', 'book', 'whatsapp', 'reach'], a: `You can reach a real person at ${EMAIL}, or send a short brief and a strategist will reply within one business day.`, l: [L('Start a project', 'contact.html'), L('Email us', `mailto:${EMAIL}`)] },
+    { k: ['secure', 'security', 'privacy', 'nda', 'confidential', 'data', 'gdpr', 'safe'], a: 'Your enquiry details are used to reply to you, and newsletter requests are used for the updates you choose. FormSubmit processes website forms for delivery to our inbox. We do not sell your details, and can discuss an NDA before detailed project conversations.', l: [L('Privacy notice', 'privacy.html')] },
+    { k: ['contact', 'email', 'phone', 'number', 'numbers', 'call', 'talk', 'human', 'person', 'meeting', 'book', 'whatsapp', 'reach', 'address', 'location', 'located', 'where', 'pangasinan', 'philippines', 'uae'], a: `${CONTACT} Send us a short brief and our team will reply within one business day.`, l: [L('Email us', `mailto:${EMAIL}`), ...PHONES.map(p => L(`Call ${p.label}`, `tel:${p.href}`)), ...PHONES.map(p => L(`WhatsApp ${p.label}`, `https://wa.me/${p.href.replace('+', '')}`)), L('Start a project', 'contact.html')] },
     { k: ['job', 'jobs', 'career', 'careers', 'hiring', 'join', 'intern', 'internship', 'vacancy', 'freelance'], a: 'We love meeting talented people who combine craft with curiosity about intelligent tools. Send us your portfolio.', l: [L('Careers', 'about.html#careers')] },
     { k: ['who are you', 'about', 'cerevik', 'company', 'meaning', 'name', 'what do you do'], a: 'CEREVIK is an AI advertising specialist media studio. The name joins CERE — from cerebral: intelligence and ideas — with VIK, a distinctive ending. Our promise: intelligent brand experiences.', l: [L('About CEREVIK', 'about.html')] },
     { k: ['services', 'service', 'offer', 'capabilities', 'what can you'], a: 'We work across three areas: Design (brand identity, web UI/UX, graphic design, white label), Video & Animation (motion design, 2D and 3D animation, AI video) and Media & Production (social media, videography, photography, video editing and weekend tutorials). Which interests you?', c: ['Design', 'AI video', 'Photography', 'Weekend tutorials'], l: [L('All services', 'services.html')] },
@@ -68,7 +71,7 @@
       const wrap = document.createElement('div'); wrap.className = 'msg__actions';
       links.forEach(([t, h]) => {
         const a = document.createElement('a');
-        a.href = /^(mailto:|https?:|#)/.test(h) ? h : R + h; a.textContent = t;
+        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + h; a.textContent = t;
         a.insertAdjacentHTML('beforeend', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>');
         wrap.appendChild(a);
       });
