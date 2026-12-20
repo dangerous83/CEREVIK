@@ -54,3 +54,5 @@
 @media(max-width:600px){.admin-header{min-height:90px;gap:12px}.admin-header img{width:130px}.admin-login{margin:64px auto}.admin-back{font-size:11px}.admin-columns{grid-template-columns:minmax(0,1fr)}.admin-metric,.admin-panel{padding:20px}.admin-metric strong{font-size:42px}.admin-metrics{gap:12px}.admin-controls{width:100%}.admin-controls select{flex:1}.admin-footer{flex-direction:column;gap:14px}.admin-dashboard{padding-top:40px}}
 
 .admin-enquiry {padding:16px 0;border-bottom:1px solid #173c2d;overflow-wrap:anywhere;font-size:13px}.admin-enquiry summary {cursor:pointer;color:#99efd6}.admin-enquiry p {color:#b5cbc3;margin-top:12px;white-space:pre-wrap}
+
+.admin-inbox-controls {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0}.admin-inbox-controls [aria-pressed=true] {border-color:#51d9b8;color:#99efd6}.admin-inbox-controls .admin-note {margin:0}

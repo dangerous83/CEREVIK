@@ -27,13 +27,30 @@
     const line = document.createElementNS(svg.namespaceURI, 'polyline'); line.setAttribute('points', points.map((p,i) => `${10+i*980/(points.length-1)},${200-p.visits*180/maximum}`).join(' ')); line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','3');line.setAttribute('stroke-linejoin','round');svg.append(line);container.append(svg);
     const ticks=node('div',undefined,'admin-chart-labels');ticks.append(node('span',points[0].date),node('span',`Peak: ${count(maximum)} visits / day`),node('span',points.at(-1).date));container.append(ticks);
   }
+  let inboxView='inbox';
+  const deliveryLabels={queued:'Email queued',sending:'Sending email',deferred:'Email not sent',accepted:'Email service accepted', 'activation-required':'Email activation required'};
+  function renderInbox(inbox){
+    const el=document.querySelector('[data-admin-enquiries]');el.replaceChildren();
+    if(!inbox.enquiries.length)el.append(node('p',inboxView==='trash'?'Trash is empty.':'No enquiries saved yet.','admin-empty'));
+    for(const item of inbox.enquiries){
+      const entry=node('details',undefined,'admin-enquiry'),p=item.payload;
+      entry.append(node('summary',`${p.name||'Newsletter'} · ${p.email} · ${deliveryLabels[item.delivery]||item.delivery} · ${new Date(item.created).toLocaleString()}`));
+      for(const [key,value] of Object.entries(p))if(value)entry.append(node('p',`${key}: ${value}`));
+      if(item.delivery_detail)entry.append(node('p',`Email status: ${item.delivery_detail}`));
+      if(item.attempts)entry.append(node('p',`Delivery attempts: ${item.attempts}`));
+      const actions=node('div',undefined,'admin-inbox-controls');
+      function action(label,name){const button=node('button',label,'admin-control');button.type='button';button.addEventListener('click',async()=>{button.disabled=true;try{await api('enquiry',{id:item.id,action:name});await load();document.querySelector('[data-inbox-status]').textContent=name==='retry'?'Email retry requested. Refresh shortly to see the result.':name==='trash'?'Moved to Trash. You can restore it.':'Enquiry restored.';}catch(e){error.textContent=e.message;error.hidden=false;button.disabled=false;}});actions.append(button);}
+      if(inboxView==='trash')action('Restore','restore');else{action('Move to Trash','trash');if(!['accepted','sending'].includes(item.delivery))action('Retry email','retry');}
+      entry.append(actions);el.append(entry);
+    }
+    document.querySelectorAll('[data-inbox-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.inboxView===inboxView)));
+  }
+  document.querySelectorAll('[data-inbox-view]').forEach(button=>button.addEventListener('click',()=>{inboxView=button.dataset.inboxView;load().catch(()=>{});}));
   async function load() {
     error.hidden = true; document.querySelector('[data-admin-refresh]').disabled = true;
     try {
-      const [data,inbox] = await Promise.all([api(`summary?days=${days.value}`),api('enquiries')]);
-      const inboxEl=document.querySelector('[data-admin-enquiries]');inboxEl.replaceChildren();
-      if(!inbox.enquiries.length)inboxEl.append(node('p','No enquiries saved yet.','admin-empty'));
-      for(const item of inbox.enquiries){const entry=node('details',undefined,'admin-enquiry');const p=item.payload;entry.append(node('summary',`${p.name || 'Newsletter'} · ${p.email} · ${item.delivery} · ${new Date(item.created).toLocaleString()}`));for(const [key,value] of Object.entries(p))if(value)entry.append(node('p',`${key}: ${value}`));inboxEl.append(entry);}
+      const [data,inbox] = await Promise.all([api(`summary?days=${days.value}`),api(`enquiries?view=${inboxView}`)]);
+      renderInbox(inbox);
       login.hidden = true; dashboard.hidden = false;
       document.querySelectorAll('[data-metric]').forEach(el => { el.textContent = count(data.totals[el.dataset.metric]); });
       document.querySelector('[data-admin-updated]').textContent = `Updated ${new Date(data.updatedAt).toLocaleString()} · Last ${data.days} days`;

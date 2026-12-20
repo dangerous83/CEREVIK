@@ -1,4 +1,4 @@
-import { ENQUIRIES_SCHEMA } from './enquiries.mjs';
+import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry } from './enquiries.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser.
 // ADMIN_PASSWORD is an encrypted deployment secret. It must never be committed.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
@@ -108,12 +108,13 @@ async function summary(request, db, now) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/summary', '/api/admin/enquiries'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/summary', '/api/admin/enquiries', '/api/admin/enquiry'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
   const db = env.ANALYTICS_DB, now = Date.now();
   try {
+    await ensureEnquiries(db);
     await initialise(db);
     // Daily cleanup is batched and only runs once for each isolate/day.
     const cleanupKey = `cleanup:${Math.floor(now / 86400000)}`;
@@ -121,7 +122,7 @@ export async function handleAnalytics(context) {
       schemaReady.get(db).cleanupDay = cleanupKey;
       context.waitUntil(db.batch([
         db.prepare('DELETE FROM analytics_events WHERE ts < ?').bind(now - 90 * 86400000),
-        db.prepare('DELETE FROM enquiries WHERE created < ?').bind(now - 90 * 86400000),
+        db.prepare('DELETE FROM enquiries WHERE created < ? OR (trashed > 0 AND trashed < ?)').bind(now - 90 * 86400000, now - 30 * 86400000),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
       ]));
@@ -131,8 +132,22 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/session' && request.method === 'GET') return json({ authenticated: await authenticated(request, db, now) });
     if (route === '/api/admin/enquiries' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
-      const rows=await db.prepare('SELECT id,created,kind,payload,delivery FROM enquiries ORDER BY created DESC LIMIT 100').all();
+      const trash=url.searchParams.get('view')==='trash';
+      const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0 ORDER BY created DESC LIMIT 100`).all();
       return json({enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload)}))});
+    }
+    if (route === '/api/admin/enquiry' && request.method === 'POST') {
+      if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
+      const data=await bodyJSON(request);
+      if(!/^[a-f0-9-]{36}$/.test(data.id||'')||!['trash','restore','retry'].includes(data.action))return json({error:'Invalid action.'},400);
+      const exists=await db.prepare('SELECT id,trashed,delivery FROM enquiries WHERE id=?').bind(data.id).first();
+      if(!exists)return json({error:'Enquiry not found.'},404);
+      if(data.action==='retry'){
+        if(exists.trashed)return json({error:'Restore this enquiry before retrying email.'},400);
+        if(!await limit(db,'email-retry:'+await digest(cookieValue(request))+':'+Math.floor(now/600000),10,now+600000))return json({error:'Please wait before retrying more emails.'},429);
+        context.waitUntil(deliverEnquiry(env,data.id));
+      }else await db.prepare('UPDATE enquiries SET trashed=? WHERE id=?').bind(data.action==='trash'?now:0,data.id).run();
+      return json({ok:true});
     }
     if (route === '/api/admin/summary' && request.method === 'GET') return await summary(request, db, now);
     if (route === '/api/admin/logout' && request.method === 'POST') {
