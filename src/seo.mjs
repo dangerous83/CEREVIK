@@ -62,6 +62,8 @@ const PAGE_SEO = {
     keywords: ['contact CEREVIK', 'start a project', 'request a quote', 'creative project brief', 'hire a creative studio', 'AI video quote']
   },
   'privacy.html': { title: 'Privacy Notice', description: 'How CEREVIK handles the information you share through this website. Plain language, no surprises.', keywords: ['privacy notice'] },
+  'terms.html': { title: 'Terms of Use', description: 'Terms for using the CEREVIK website, design references, project enquiries and creative services information.', keywords: ['CEREVIK terms of use', 'website terms'] },
+  'admin.html': { title: 'Admin', description: 'Private CEREVIK analytics workspace.', keywords: [] },
   'realistic-ai.html': { title: 'Realistic AI | Private Trailers', description: 'Private screening of CEREVIK Realistic AI trailers. Access is by password.', keywords: [] },
   '404.html': { title: 'Page not found', description: 'This page could not be found. Return to the CEREVIK home page.', keywords: [] }
 };
@@ -218,6 +220,6 @@ export function schemaFor(page, seo) {
 
 
 export function socialImageFor(page) {
-  const filename = page.path.replace(/\.html$/, '').replace(/\//g, '-');
+  const filename = ({ 'terms.html': 'privacy', 'admin.html': 'index' })[page.path] || page.path.replace(/\.html$/, '').replace(/\//g, '-');
   return { path: `assets/img/og/${filename}.jpg`, width: 1200, height: 630, alt: `${strip(page.title)} — CEREVIK` };
 }

@@ -561,7 +561,9 @@
           const result = await r.json();
           if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error('Signup was not confirmed');
           msg.textContent = 'Your signup request has been sent. Thank you!'; form.reset();
+          document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'newsletter_submit', target: 'newsletter' } }));
         } catch (err) {
+          document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'newsletter_error', target: 'newsletter' } }));
           msg.textContent = 'Could not send your signup. Try again or ';
           const link = document.createElement('a');
           link.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('CEREVIK newsletter signup')}&body=${encodeURIComponent('Please add ' + email + ' to the CEREVIK newsletter.')}`;

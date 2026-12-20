@@ -3,5 +3,9 @@ Allow: /
 Disallow: /CEREVIK/src/
 Disallow: /CEREVIK/tools/
 Disallow: /CEREVIK/private/
+Disallow: /CEREVIK/server/
+Disallow: /CEREVIK/functions/
+Disallow: /CEREVIK/admin
+Disallow: /CEREVIK/api/
 
 Sitemap: https://dangerous83.github.io/CEREVIK/sitemap.xml
