@@ -1,8 +1,10 @@
+import { ENQUIRIES_SCHEMA } from './enquiries.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser.
 // ADMIN_PASSWORD is an encrypted deployment secret. It must never be committed.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
 const COOKIE = '__Host-cerevik_admin';
 const SCHEMA = [
+  ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS analytics_events_ts ON analytics_events(ts)`,
   `CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)`,
@@ -106,7 +108,7 @@ async function summary(request, db, now) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/summary'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/summary', '/api/admin/enquiries'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -119,6 +121,7 @@ export async function handleAnalytics(context) {
       schemaReady.get(db).cleanupDay = cleanupKey;
       context.waitUntil(db.batch([
         db.prepare('DELETE FROM analytics_events WHERE ts < ?').bind(now - 90 * 86400000),
+        db.prepare('DELETE FROM enquiries WHERE created < ?').bind(now - 90 * 86400000),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
       ]));
@@ -126,6 +129,11 @@ export async function handleAnalytics(context) {
     if (route === '/api/collect' && request.method === 'POST') return await collect(request, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now);
     if (route === '/api/admin/session' && request.method === 'GET') return json({ authenticated: await authenticated(request, db, now) });
+    if (route === '/api/admin/enquiries' && request.method === 'GET') {
+      if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
+      const rows=await db.prepare('SELECT id,created,kind,payload,delivery FROM enquiries ORDER BY created DESC LIMIT 100').all();
+      return json({enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload)}))});
+    }
     if (route === '/api/admin/summary' && request.method === 'GET') return await summary(request, db, now);
     if (route === '/api/admin/logout' && request.method === 'POST') {
       const token = cookieValue(request);

@@ -1,0 +1,1 @@
+export const ENQUIRIES_SCHEMA = `CREATE TABLE IF NOT EXISTS enquiries (id TEXT PRIMARY KEY, created INTEGER NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, delivery TEXT NOT NULL DEFAULT 'queued')`;

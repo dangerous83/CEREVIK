@@ -1,3 +1,4 @@
+import { ENQUIRIES_SCHEMA } from '../../server/enquiries.mjs';
 // First-party form endpoint: one activated recipient and one canonical origin.
 // Never let a visitor choose the recipient, forwarding URL or mail headers.
 const CANONICAL = 'https://www.cerevik.com/';
@@ -5,7 +6,7 @@ const FORMSUBMIT = 'https://formsubmit.co/ajax/7d4ed1d15b323d91cdf65005d1ab49a0'
 const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const clean = (value, max) => String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0,max);
 
-export async function onRequestPost({request,env}) {
+export async function onRequestPost({request,env,waitUntil}) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return reply({success:false,error:'Invalid request origin.'},403);
   if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) return reply({success:false,error:'Invalid form format.'},415);
   let data;
@@ -25,10 +26,21 @@ export async function onRequestPost({request,env}) {
     const fields=new URLSearchParams({name:type==='newsletter'?'Newsletter signup':name,email,_replyto:email,_subject:type==='newsletter'?'Newsletter signup — CEREVIK':`Project brief — ${name}`,_template:'table',_url:CANONICAL,type});
     if(type==='project-enquiry')for(const [key,max] of Object.entries({company:100,phone:24,services:300,budget:80,timeline:80,source:60,links:300,ref:80}))fields.set(key,clean(data[key],max));
     fields.set('message',type==='newsletter'?'Please add this email address to the CEREVIK newsletter.':message);
-    const upstream=await fetch(FORMSUBMIT,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded',Origin:'https://www.cerevik.com',Referer:CANONICAL},body:fields.toString(),signal:AbortSignal.timeout(25000)});
-    const result=await upstream.json();
-    if(upstream.ok&&(result.success===true||result.success==='true')&&!/needs? activation|activate.*form|check your email/i.test(result.message||''))return reply({success:true});
-    if(/activat|confirm.*email/i.test(result.message||''))return reply({success:false,error:'Email delivery is awaiting confirmation for www.cerevik.com. Please email info@cerevik.com directly while we complete the connection.'},409);
-    return reply({success:false,error:'The email service could not accept your request. Your details are still here; please try again or email info@cerevik.com.'},502);
-  } catch {return reply({success:false,error:'The email service did not respond in time. Your details are still here; please try again or email info@cerevik.com.'},503);}
+    await env.ANALYTICS_DB.prepare(ENQUIRIES_SCHEMA).run();
+    const stored=Object.fromEntries(fields);delete stored._replyto;delete stored._subject;delete stored._template;delete stored._url;
+    const id=clean(data.requestId,50)||crypto.randomUUID();
+    if(!/^[a-f0-9-]{36}$/.test(id))return reply({success:false,error:'Invalid request reference.'},400);
+    const inserted=await env.ANALYTICS_DB.prepare('INSERT OR IGNORE INTO enquiries (id,created,kind,payload,delivery) VALUES (?,?,?,?,?)').bind(id,now,type,JSON.stringify(stored),'queued').run();
+    if(inserted.meta?.changes!==0)waitUntil((async()=>{
+      let delivery='deferred';
+      try {
+        const upstream=await fetch(FORMSUBMIT,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded',Origin:'https://www.cerevik.com',Referer:CANONICAL},body:fields.toString(),signal:AbortSignal.timeout(25000)});
+        const result=await upstream.json();
+        if(upstream.ok&&(result.success===true||result.success==='true')&&!/activat|check your email/i.test(result.message||''))delivery='accepted';
+        else if(/activat/i.test(result.message||''))delivery='activation-required';
+      }catch{}
+      await env.ANALYTICS_DB.prepare('UPDATE enquiries SET delivery=? WHERE id=?').bind(delivery,id).run();
+    })());
+    return reply({success:true,reference:id,delivery:'queued'});
+  } catch {return reply({success:false,error:'We could not save your enquiry. Your details are still here; please try again or email info@cerevik.com.'},503);}
 }

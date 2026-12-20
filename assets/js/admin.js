@@ -30,7 +30,10 @@
   async function load() {
     error.hidden = true; document.querySelector('[data-admin-refresh]').disabled = true;
     try {
-      const data = await api(`summary?days=${days.value}`);
+      const [data,inbox] = await Promise.all([api(`summary?days=${days.value}`),api('enquiries')]);
+      const inboxEl=document.querySelector('[data-admin-enquiries]');inboxEl.replaceChildren();
+      if(!inbox.enquiries.length)inboxEl.append(node('p','No enquiries saved yet.','admin-empty'));
+      for(const item of inbox.enquiries){const entry=node('details',undefined,'admin-enquiry');const p=item.payload;entry.append(node('summary',`${p.name || 'Newsletter'} · ${p.email} · ${item.delivery} · ${new Date(item.created).toLocaleString()}`));for(const [key,value] of Object.entries(p))if(value)entry.append(node('p',`${key}: ${value}`));inboxEl.append(entry);}
       login.hidden = true; dashboard.hidden = false;
       document.querySelectorAll('[data-metric]').forEach(el => { el.textContent = count(data.totals[el.dataset.metric]); });
       document.querySelector('[data-admin-updated]').textContent = `Updated ${new Date(data.updatedAt).toLocaleString()} · Last ${data.days} days`;
@@ -39,7 +42,7 @@
       const tbody = document.querySelector('[data-admin-actions]'); tbody.replaceChildren();
       if (!data.actions.length) { const row=node('tr'),cell=node('td','No clicks or form activity recorded in this period.');cell.colSpan=4;row.append(cell);tbody.append(row); }
       data.actions.forEach(action => { const row=node('tr');[labels[action.event]||action.event,action.path,action.target||'—',count(action.count)].forEach(text=>row.append(node('td',text)));tbody.append(row); });
-      document.querySelector('[data-admin-coverage]').textContent = `Tracking began ${data.installedAt || 'with this installation'} UTC. Earlier visits are not available. Successful submission counts indicate acceptance by the form service, not confirmed email delivery.`;
+      document.querySelector('[data-admin-coverage]').textContent = `Tracking began ${data.installedAt || 'with this installation'} UTC. Earlier visits are not available. Submission counts indicate saved enquiries. Email delivery status is shown in the private inbox.`;
     } catch(e) { if(e.status===401){showLogin();message.textContent='Your session expired. Please sign in again.';}else{error.textContent=e.message;error.hidden=false;throw e;} }
     finally { document.querySelector('[data-admin-refresh]').disabled = false; }
   }

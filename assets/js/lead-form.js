@@ -232,6 +232,7 @@
     busy(true); err.textContent = '';
     const d = collect();
     const stamp = new Date();
+    d.requestId = form.dataset.requestId || (form.dataset.requestId = crypto.randomUUID());
     d.page = location.pathname; d.submitted_at = stamp.toISOString(); d.ref = reference(stamp);
 
     let mode = 'sent';
@@ -266,7 +267,7 @@
       $('[data-done-copy]').textContent = `Your email app has opened with your brief. Press send to finish, or write to ${studioEmail} directly.`;
     } else {
       $('[data-done-title]').textContent = `Thank you, ${d.name.split(' ')[0]}!`;
-      $('[data-done-copy]').textContent = `We have your brief. A strategist will reply to ${d.email} within one business day.`;
+      $('[data-done-copy]').textContent = `Your enquiry has been received. A strategist will reply to ${d.email} within one business day.`;
     }
     form.classList.add('is-done');
     const done = $('[data-form-done]'); done.hidden = false; done.focus({ preventScroll: true });
