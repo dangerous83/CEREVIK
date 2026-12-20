@@ -44,7 +44,7 @@ const PAGE_SEO = {
     description: `Explore ${CLIENT_SITES.length} client websites, including INOW and CREAIVA, across corporate, creative, technology and other industries.`,
     keywords: ['client websites', 'website portfolio', 'web design portfolio', 'business websites', 'corporate website design', 'real estate website', 'logistics website', 'cybersecurity website']
   },
-  'logo-branding.html': { title: 'Logo Branding: Brand Presentations', description: 'Explore the Dar Albahja A and Dar Albahja B logo and brand presentations.', keywords: ['logo branding', 'brand presentations', 'Dar Albahja'] },
+  'logo-branding.html': { title: 'Logo Branding: Brand Books & Presentations', description: 'Brand identity guidelines for Idevant, NexoSphere, Purely Freeze, Nexo TV and Fourth Pacific Holdings, plus the Dar Albahja logo presentations.', keywords: ['logo branding', 'brand identity guidelines', 'brand book', 'brand presentations', 'Dar Albahja', 'Purely Freeze', 'Nexo TV'] },
   'interactive-screens.html': { title: 'Interactive Screens: Selected Projects', description: 'Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.', keywords: ['interactive screens', 'interactive experience', 'event screens'] },
   'work.html': {
     title: 'Work: Selected Brand, Video & Design Projects',

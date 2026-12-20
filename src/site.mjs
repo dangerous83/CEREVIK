@@ -587,6 +587,15 @@ export const BRANDING_PROJECTS = [
   { name: 'Dar Albahja A', url: 'https://dangerous83.github.io/Dar-Albahja---A/', label: 'Brand direction A', summary: 'Explore the Dar Albahja A logo and brand presentation.' }
 ];
 
+// Client brand identity guidelines (interactive PDFs in /assets/brand-books, covers in /assets/img/brand-books)
+export const BRAND_BOOKS = [
+  { slug: 'idevant', name: 'Idevant', sector: 'Advertising & AI creative', line: 'Every idea takes shape.', pages: 34 },
+  { slug: 'nexosphere', name: 'NexoSphere', sector: 'Careers, commerce & community', line: 'One world. More possibilities.', pages: 38 },
+  { slug: 'purely-freeze', name: 'Purely Freeze', sector: 'Packaged ice, Dubai', line: 'Clarity. In every detail.', pages: 36 },
+  { slug: 'nexo-tv', name: 'Nexo TV', sector: 'AI film streaming', line: 'Cinema, reimagined.', pages: 36 },
+  { slug: 'fph', name: 'Fourth Pacific Holdings', short: 'FPH', sector: 'Corporate holding group', line: 'Building businesses. Creating legacies.', pages: 29 }
+];
+
 export const INTERACTIVE_PROJECTS = [
   { name: 'ILS Summit', url: 'https://dangerous83.github.io/FREIGHT-FORWARDERS-SUMMIT-2026/', label: 'Event experience', summary: 'Explore the ILS Summit interactive screen project.' },
   { name: 'ITSEC & SVG', url: 'https://dangerous83.github.io/SVG-Interactive-Screen/', label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' },

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
-import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
+import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
 // Changed styles and scripts get a new URL so returning visitors receive the current layout.
@@ -108,7 +108,7 @@ function servicesMega(r) {
     return `<div class="mega__group">
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
     ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge)).join('\n    ')}
-${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Dar Albahja brand presentations') : ''}
+${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Client brand books & presentations') : ''}
 ${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
   </div>`;
   };
@@ -124,6 +124,15 @@ ${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interact
         <span class="mega__card-body"><span class="label">Showreel 2026</span><span class="mega__card-title">Human judgement. Intelligent execution.</span><a class="link-arrow" href="${r}work.html">See the work ${icon('arrowRight')}</a></span>
       </div>
     </aside>
+    <div class="mega__books">
+      <div class="mega__books-head">
+        <p class="mega__heading"><span>Brand identity clients</span><b class="mega__count">${BRAND_BOOKS.length}</b></p>
+        <a class="link-arrow" href="${r}services/brand-identity.html#brand-books">All brand books ${icon('arrowRight')}</a>
+      </div>
+      <ul class="mega__books-list">
+        ${BRAND_BOOKS.map(b => `<li><a href="${r}assets/brand-books/${b.slug}-brand-identity.pdf" target="_blank" rel="noopener noreferrer" aria-label="${esc(b.name)} brand identity guidelines (PDF, opens in a new tab)"><span class="mega__book-cover"><img src="${r}assets/img/brand-books/${b.slug}-sm.webp" alt="" width="200" height="283" loading="lazy" decoding="async"></span><span class="mega__txt"><span class="mega__title">${esc(b.short || b.name)}</span><span class="mega__desc">${esc(b.short ? b.name : b.sector)}</span></span></a></li>`).join('\n        ')}
+      </ul>
+    </div>
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
     <p>${icon('sparkles')} Not sure where to start? <button type="button" class="link-btn" data-assistant-open>Ask the CEREVIK assistant</button></p>

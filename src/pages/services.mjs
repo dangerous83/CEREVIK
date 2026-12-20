@@ -1,6 +1,6 @@
 import { aiProjects } from '../ai-projects.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
-import { collectionCards } from './collections.mjs';
+import { collectionCards, brandBookSection } from './collections.mjs';
 import { serviceArt, serviceGalleryArt } from '../media.mjs';
 import { SERVICES, SERVICE_GROUPS, BRANDING_PROJECTS } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, label, plain } from '../helpers.mjs';
@@ -80,7 +80,9 @@ ${pageHero({
 })}
 
 ${s.slug === 'white-label' ? whiteLabelGallery(r) : ''}
-${s.slug === 'ai-video' ? aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `<section class="section section--flush-top">
+${s.slug === 'ai-video' ? aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `${brandBookSection(r)}
+
+<section class="section section--flush-top">
   <div class="container">
     ${sectionHead({ label: 'Logo Branding', title: 'Dar Albahja brand presentations.' })}
     ${collectionCards(BRANDING_PROJECTS, { headingTag: 'h3', action: 'Open brand presentation' })}
