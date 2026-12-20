@@ -20,7 +20,7 @@ export const SITE = {
   hours: 'Sun–Thu · 09:00–18:00',        // ← REPLACE
   // Lead form endpoint. Leave empty to fall back to opening the visitor's email app.
   // FormSubmit delivers to SITE.email after the inbox owner activates its confirmation email.
-  formEndpoint: 'https://formsubmit.co/ajax/info@cerevik.com',
+  formEndpoint: '/api/forms',
   // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
   showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
   clientLogin: '#',                      // ← REPLACE with your client portal URL
