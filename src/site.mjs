@@ -23,7 +23,7 @@ export const SITE = {
   social: {                              // ← REPLACE each '#'
     instagram: 'https://www.instagram.com/cerevik.art/',
     facebook: 'https://www.facebook.com/profile.php?id=61597720340205',
-    linkedin: '#',
+    linkedin: 'https://www.linkedin.com/in/cerevik-design-9597a7457/',
     youtube: '#',
     behance: '#',
     tiktok: '#',
