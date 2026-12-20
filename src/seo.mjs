@@ -44,7 +44,7 @@ const PAGE_SEO = {
     description: `Explore ${CLIENT_SITES.length} client websites, including INOW and CREAIVA, across corporate, creative, technology and other industries.`,
     keywords: ['client websites', 'website portfolio', 'web design portfolio', 'business websites', 'corporate website design', 'real estate website', 'logistics website', 'cybersecurity website']
   },
-  'logo-branding.html': { title: 'Logo Branding: Brand Books & Presentations', description: 'Brand identity guidelines for Idevant, NexoSphere, Purely Freeze, Nexo TV and Fourth Pacific Holdings, plus the Dar Albahja logo presentations.', keywords: ['logo branding', 'brand identity guidelines', 'brand book', 'brand presentations', 'Dar Albahja', 'Purely Freeze', 'Nexo TV'] },
+  'logo-branding.html': { title: 'Logo Branding: Identity Presentations, Brand Books & Films', description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, MacMillan Trust brand films and full brand books.', keywords: ['logo branding', 'logo design Dubai', 'brand identity presentation', 'brand book', 'brand guidelines', 'logo reveal', 'Habit Mahshi', 'Bake Point', 'Al Masar', 'Salam', 'Dar Albahja'] },
   'interactive-screens.html': { title: 'Interactive Screens: Selected Projects', description: 'Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.', keywords: ['interactive screens', 'interactive experience', 'event screens'] },
   'work.html': {
     title: 'Work: Selected Brand, Video & Design Projects',

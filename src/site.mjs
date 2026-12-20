@@ -591,13 +591,30 @@ export const BRANDING_PROJECTS = [
   { name: 'Dar Albahja A', url: 'https://dangerous83.github.io/Dar-Albahja---A/', label: 'Brand direction A', summary: 'Explore the Dar Albahja A logo and brand presentation.' }
 ];
 
-// Client brand identity guidelines (interactive PDFs in /assets/brand-books, covers in /assets/img/brand-books)
+// Client brand identity guidelines. Pages are images in /assets/books/<slug>/ (no PDF is published); covers in /assets/img/brand-books
 export const BRAND_BOOKS = [
   { slug: 'idevant', name: 'Idevant', sector: 'Advertising & AI creative', line: 'Every idea takes shape.', pages: 34 },
   { slug: 'nexosphere', name: 'NexoSphere', sector: 'Careers, commerce & community', line: 'One world. More possibilities.', pages: 38 },
   { slug: 'purely-freeze', name: 'Purely Freeze', sector: 'Packaged ice, Dubai', line: 'Clarity. In every detail.', pages: 36 },
   { slug: 'nexo-tv', name: 'Nexo TV', sector: 'AI film streaming', line: 'Cinema, reimagined.', pages: 36 },
   { slug: 'fph', name: 'Fourth Pacific Holdings', short: 'FPH', sector: 'Corporate holding group', line: 'Building businesses. Creating legacies.', pages: 29 }
+];
+
+// Logo and brand identity presentations. Pages are images in /assets/books/<slug>/; covers in /assets/img/logo-branding
+// ratio = page width / height (16:9 slides 1.778, landscape A4 1.414)
+export const LOGO_DECKS = [
+  { slug: 'habit-mahshi', name: 'Habit Mahshi', sector: 'Restaurant', scope: 'Logo, packaging & signage', pages: 44, ratio: 1.778 },
+  { slug: 'salam', name: 'Salam', sector: 'Children\'s care organisation', scope: 'Full identity & wayfinding', pages: 55, ratio: 1.414 },
+  { slug: 'dsps', name: 'Aldhia Scientific Private School', short: 'DSPS', sector: 'Private school', scope: 'Logo, stationery & signage', pages: 34, ratio: 1.778 },
+  { slug: 'almasar', name: 'Al Masar', sector: 'Food company', scope: 'Logo, fleet & uniform', pages: 29, ratio: 1.778 },
+  { slug: 'bakepoint', name: 'Bake Point', sector: 'Bakery', scope: 'Logo, packaging & signage', pages: 48, ratio: 1.778 },
+  { slug: 'artistic-imagery', name: 'Artistic Imagery', sector: 'AI creative studio, Dubai', scope: 'Brand profile & services', pages: 42, ratio: 1.414 }
+];
+
+// Logo and brand films (Google Drive videos, played in an in-page dialog)
+export const BRAND_FILMS = [
+  { name: 'MacMillan Trust', part: 'Film 1', url: 'https://drive.google.com/file/d/15cRIcXl_4T_yuIQWLERjJsQRiDKz4QtD/view', summary: 'Logo reveal and brand film.' },
+  { name: 'MacMillan Trust', part: 'Film 2', url: 'https://drive.google.com/file/d/1TjrZ7dOELt1kYZRN23gnsPFpelrtc4VJ/view', summary: 'Logo reveal and brand film.' }
 ];
 
 export const INTERACTIVE_PROJECTS = [
