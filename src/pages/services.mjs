@@ -1,4 +1,5 @@
 import { aiProjects } from '../ai-projects.mjs';
+import { privateFilmSelection } from '../private-films.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
 import { photographyGallery, PHOTOGRAPHY_COUNT } from '../photography.mjs';
 import { collectionCards, brandBookSection } from './collections.mjs';
@@ -70,7 +71,7 @@ export function servicePage(s) {
     description: `${s.title} by CEREVIK — ${s.intro}`.slice(0, 158),
     nav: 'services',
     bodyClass: 'page-service',
-    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css'], scripts: ['ai-projects.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css'], scripts: ['ai-projects.js', 'private-films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
     ...(s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
@@ -78,11 +79,11 @@ ${pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
-  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#ai-projects' : s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Watch AI projects' : s.slug === 'photography' ? `Explore ${PHOTOGRAPHY_COUNT} images` : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
+  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#private-ai-films' : s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Explore private films' : s.slug === 'photography' ? `Explore ${PHOTOGRAPHY_COUNT} images` : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 
 ${s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'photography' ? photographyGallery(r) : ''}
-${s.slug === 'ai-video' ? aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `${brandBookSection(r)}
+${s.slug === 'ai-video' ? privateFilmSelection(r) + '\n\n' + aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `${brandBookSection(r)}
 
 <section class="section section--flush-top">
   <div class="container">
