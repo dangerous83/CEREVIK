@@ -158,6 +158,346 @@
         "width": 800,
         "height": 800
       }
+    ],
+    "projects": [
+      {
+        "slug": "dar-albahja-arabic-menu",
+        "title": "Dar Albahja",
+        "subtitle": "Arabic Menu",
+        "description": "Arabic menu imagery with a consistent visual direction, styled for Dar Albahja.",
+        "initial": 8,
+        "photos": [
+          {
+            "file": "dar-albahja/arabic-menu-01.webp",
+            "number": 1,
+            "alt": "A dark-glazed dish with almonds and flower garnish in a terracotta bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-02.webp",
+            "number": 2,
+            "alt": "A dark braised dish with sliced ginger on a patterned gold plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-03.webp",
+            "number": 3,
+            "alt": "A vegetable and chickpea dish on a patterned blue plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-04.webp",
+            "number": 4,
+            "alt": "A terracotta dish topped with citrus slices and olives — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-05.webp",
+            "number": 5,
+            "alt": "A braised dish with sliced garnish in a red earthenware bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-06.webp",
+            "number": 6,
+            "alt": "A vegetable dish with strips of ginger in a terracotta bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-07.webp",
+            "number": 7,
+            "alt": "Chickpeas and vegetables garnished with green peppers — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-08.webp",
+            "number": 8,
+            "alt": "A spiced dish topped with two red chillies — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-09.webp",
+            "number": 9,
+            "alt": "Green vegetables with strips of ginger in a terracotta bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-10.webp",
+            "number": 10,
+            "alt": "A vegetable dish with potatoes and ginger garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-11.webp",
+            "number": 11,
+            "alt": "A golden dish with flower garnish on a decorative plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-12.webp",
+            "number": 12,
+            "alt": "A vegetable dish with carrots on a gold-rimmed plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-13.webp",
+            "number": 13,
+            "alt": "A warm vegetable dish in a traditional patterned bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-14.webp",
+            "number": 14,
+            "alt": "A dish topped with two eggs and fresh herbs — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-15.webp",
+            "number": 15,
+            "alt": "A braised dish topped with strips of ginger — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-16.webp",
+            "number": 16,
+            "alt": "A spiced dish with a bright citrus and herb garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-17.webp",
+            "number": 17,
+            "alt": "A terracotta bowl filled with vegetables and a shredded garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-18.webp",
+            "number": 18,
+            "alt": "Grilled chicken served on a wooden board with fries and bread — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-19.webp",
+            "number": 19,
+            "alt": "A plated main course with rice and vegetable garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-20.webp",
+            "number": 20,
+            "alt": "A rice dish with aubergine slices and a lemon wedge — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-21.webp",
+            "number": 21,
+            "alt": "A plated main course with vegetables and garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-22.webp",
+            "number": 22,
+            "alt": "White rice and vegetables on a square white plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-23.webp",
+            "number": 23,
+            "alt": "A main course arranged with sliced vegetables on a round plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-24.webp",
+            "number": 24,
+            "alt": "A dark-glazed main course with mixed vegetables — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-25.webp",
+            "number": 25,
+            "alt": "A round pastry with a decorative filling and garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-26.webp",
+            "number": 26,
+            "alt": "A round golden dish on a bed of green leaves — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-27.webp",
+            "number": 27,
+            "alt": "A mound of grains with a dark sauce and garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-28.webp",
+            "number": 28,
+            "alt": "A pale dessert with a lattice topping on a white plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-29.webp",
+            "number": 29,
+            "alt": "A breakfast spread with bread, dips, eggs and drinks — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-30.webp",
+            "number": 30,
+            "alt": "Two small breakfast portions in a terracotta bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-31.webp",
+            "number": 31,
+            "alt": "Two seasoned patties with citrus garnish on a white plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-32.webp",
+            "number": 32,
+            "alt": "Seasoned patties with lemon slices on a white plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-33.webp",
+            "number": 33,
+            "alt": "A bowl of pale soup with olive oil and herbs — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-34.webp",
+            "number": 34,
+            "alt": "Layered flatbread served on a white plate — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-35.webp",
+            "number": 35,
+            "alt": "A colourful vegetable dish in a terracotta bowl — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-36.webp",
+            "number": 36,
+            "alt": "An orange-toned salad with sliced garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-37.webp",
+            "number": 37,
+            "alt": "A beetroot salad with colourful shredded vegetables — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-38.webp",
+            "number": 38,
+            "alt": "A mixed salad with pale green vegetables — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-39.webp",
+            "number": 39,
+            "alt": "A fresh green salad with sliced radish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-40.webp",
+            "number": 40,
+            "alt": "A smooth red dip with a herb garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-41.webp",
+            "number": 41,
+            "alt": "A chickpea salad with lemon garnish — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-42.webp",
+            "number": 42,
+            "alt": "Three patties topped with onion and herbs — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-43.webp",
+            "number": 43,
+            "alt": "A colourful chopped salad with multiple toppings — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-44.webp",
+            "number": 44,
+            "alt": "A creamy yellow soup served with crisp bread — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-45.webp",
+            "number": 45,
+            "alt": "A creamy mushroom soup garnished with herbs — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-46.webp",
+            "number": 46,
+            "alt": "A pale soup served with toasted bread — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          },
+          {
+            "file": "dar-albahja/arabic-menu-47.webp",
+            "number": 47,
+            "alt": "A dark soup served with bread and small side dishes — Dar Albahja Arabic menu",
+            "width": 1122,
+            "height": 1402
+          }
+        ]
+      }
     ]
   },
   {

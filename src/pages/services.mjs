@@ -1,6 +1,6 @@
 import { aiProjects } from '../ai-projects.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
-import { photographyGallery } from '../photography.mjs';
+import { photographyGallery, PHOTOGRAPHY_COUNT } from '../photography.mjs';
 import { collectionCards, brandBookSection } from './collections.mjs';
 import { serviceArt, serviceGalleryArt } from '../media.mjs';
 import { SERVICES, SERVICE_GROUPS, BRANDING_PROJECTS } from '../site.mjs';
@@ -78,7 +78,7 @@ ${pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
-  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#ai-projects' : s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Watch AI projects' : s.slug === 'photography' ? 'Explore 54 photographs' : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
+  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#ai-projects' : s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Watch AI projects' : s.slug === 'photography' ? `Explore ${PHOTOGRAPHY_COUNT} images` : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 
 ${s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'photography' ? photographyGallery(r) : ''}

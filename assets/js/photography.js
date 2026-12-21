@@ -37,9 +37,9 @@
     const link = event.target.closest('[data-photo-preview]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault(); trigger = link;
-    const group = link.closest('[data-photo-collection]');
+    const group = link.closest('[data-photo-set]');
     collection = [...group.querySelectorAll('[data-photo-preview]')];
-    collectionName = group.querySelector('h2').textContent; index = collection.indexOf(link);
+    collectionName = group.dataset.photoSetTitle; index = collection.indexOf(link);
     render(); dialog.showModal(); document.documentElement.classList.add('photo-preview-open');
     dialog.querySelector('[data-photo-close]').focus();
   });
