@@ -25,9 +25,9 @@
   const preference = document.querySelector('[data-analytics-preference]');
   if (preference) {
     const status = document.querySelector('[data-analytics-preference-status]');
-    const update = () => { const browserPreference = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true; preference.disabled = browserPreference; preference.textContent = browserPreference ? 'Analytics disabled by browser preference' : optedOut() ? 'Enable site analytics' : 'Turn off site analytics'; status.textContent = optedOut() ? 'Analytics is off in this browser.' : 'Anonymous site analytics is on.'; };
+    const update = () => { const browserPreference = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true; preference.disabled = browserPreference; preference.textContent = browserPreference ? 'Analytics disabled by browser preference' : optedOut() ? 'Enable site analytics' : 'Turn off site analytics'; status.textContent = optedOut() ? 'Analytics is off in this browser.' : 'Site analytics is on.'; };
     preference.addEventListener('click', () => {
-      try { if (optedOut()) localStorage.removeItem('cerevik-analytics-off'); else { localStorage.setItem('cerevik-analytics-off', '1'); sessionStorage.removeItem('cerevik-analytics-session'); } update(); } catch { status.textContent = 'Your browser controls storage preferences. You can also use Do Not Track.'; }
+      try { if (optedOut()) localStorage.removeItem('cerevik-analytics-off'); else { localStorage.setItem('cerevik-analytics-off', '1'); sessionStorage.removeItem('cerevik-analytics-session'); } update(); document.dispatchEvent(new CustomEvent('cerevik:analytics-preference')); } catch { status.textContent = 'Your browser controls storage preferences. You can also use Do Not Track.'; }
     });
     update();
   }

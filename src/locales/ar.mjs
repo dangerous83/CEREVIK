@@ -78,3 +78,16 @@ export const SERVICE_DETAILS = {
  'video-editing':['اختيار اللقطات وبناء تسلسل واضح يخدم الرسالة.','موازنة الألوان وصقل الطابع البصري للمشاهد.','تنظيف الصوت وموازنته وتنسيق الحوار والمؤثرات.','إضافة النصوص والترجمة بالمقاسات واللغات المطلوبة.','إعادة ترتيب الإيقاع والمقاس ليناسب المقاطع القصيرة.','ملفات جاهزة للنشر بالأبعاد والترميز المتفق عليهما.'],
  'weekend-tutorials':['تطبيق عملي على أساسيات التصميم والأدوات الإبداعية.','تدريب على ترتيب اللقطات والإيقاع والصوت والتصدير.','استكشاف التوجيهات ومسارات إنتاج الصور والفيديو.','تمارين تساعد على تحويل الفكرة إلى نتيجة ملموسة.','ملاحظات عملية على المشاريع والنتائج أثناء التدريب.','ملخصات وموارد مرتبطة بموضوع الجلسة المتفق عليه.']
 };
+
+Object.assign(AR, {
+ 'Google Analytics':'تحليلات Google',
+ "We use Google Analytics through Google Tag Manager (GTM-TCFV9DXW) to understand visits and website usage. Google Analytics may use cookies and process device, browser, page and usage information on Google's systems. Our installation removes query strings and fragments from the page and referrer URLs supplied to the Google tag. Advertising storage, advertising personalisation and advertising user-data consent are disabled by default. Google tags are not loaded when you turn off site analytics or send a supported Do Not Track or Global Privacy Control signal. Use the analytics preference above to change this setting.":'نستخدم تحليلات Google عبر مدير العلامات Google Tag Manager (GTM-TCFV9DXW) لفهم الزيارات واستخدام الموقع. قد تستخدم تحليلات Google ملفات تعريف الارتباط وتعالج بيانات الجهاز والمتصفح والصفحات والاستخدام على أنظمة Google. يزيل إعدادنا معاملات الروابط وأجزاءها من عناوين الصفحة والمصدر المرسلة إلى علامة Google. تكون موافقات تخزين الإعلانات وتخصيصها وبيانات مستخدمي الإعلانات معطلة افتراضياً. لا نحمل علامات Google عند إيقاف تحليلات الموقع أو إرسال إشارة مدعومة لعدم التتبع أو التحكم العالمي في الخصوصية. يمكنك تغيير هذا الإعداد باستخدام خيار التحليلات أعلاه.',
+ 'Your enquiry details are used to reply to you. See our privacy notice for website analytics and your choices.':'نستخدم تفاصيل استفسارك للرد عليك. راجع إشعار الخصوصية لمعرفة تحليلات الموقع وخياراتك.',
+ 'Analytics disabled by browser preference':'التحليلات معطلة وفق إعدادات المتصفح',
+ 'Enable site analytics':'تفعيل تحليلات الموقع',
+ 'Analytics is off in this browser.':'التحليلات معطلة في هذا المتصفح.',
+ 'Anonymous site analytics is on.':'تحليلات الموقع مفعلة.',
+ 'Your browser controls storage preferences. You can also use Do Not Track.':'يتحكم متصفحك في تفضيلات التخزين. يمكنك أيضاً استخدام خيار عدم التتبع.'
+});
+
+AR['Site analytics is on.'] = 'تحليلات الموقع مفعلة.';

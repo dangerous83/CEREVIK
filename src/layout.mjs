@@ -17,13 +17,13 @@ function version(file) {
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com",
   "media-src 'self' blob:",
-  "connect-src 'self' https://formspree.io https://api.web3forms.com https://formsubmit.co",
-  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
+  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://formspree.io https://api.web3forms.com https://formsubmit.co",
+  "frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
   "form-action 'self' mailto: https://formspree.io https://api.web3forms.com https://formsubmit.co",
   "base-uri 'self'",
   "object-src 'none'"
@@ -54,6 +54,8 @@ function head(page, r) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${page.mediaOrigin ? CSP.replace("media-src 'self' blob:", `media-src 'self' blob: ${page.mediaOrigin}`) : CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+${hasArabic(page) ? `<!-- Google Tag Manager: GTM-TCFV9DXW -->
+<script src="${r}assets/js/google-tag-manager.js?v=${version('js/google-tag-manager.js')}" data-gtm-id="GTM-TCFV9DXW"></script>` : ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(seo.description)}">
 <meta name="keywords" content="${esc(seo.keywords)}">

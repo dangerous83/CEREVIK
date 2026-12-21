@@ -143,7 +143,7 @@ ${pageHero({
           <li><b>Your proposal</b><span>Scope, timeline and investment, clearly set out.</span></li>
         </ol>
       </div>
-      <p class="privacy-note" data-reveal>${icon('eye')}<span>Your details are only used to reply to you. No spam and no tracking cookies.</span></p>
+      <p class="privacy-note" data-reveal>${icon('eye')}<span>Your enquiry details are used to reply to you. See our privacy notice for website analytics and your choices.</span></p>
     </aside>
   </div>
 </section>
