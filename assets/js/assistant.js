@@ -17,6 +17,8 @@
   const PHONES = JSON.parse(root.dataset.phones || '[]');
   const ADDRESS = root.dataset.address || 'Pangasinan, Philippines';
   const CONTACT = `Email: ${EMAIL}. ${PHONES.map(p => `${p.label}: ${p.number}`).join('. ')}. Address: ${ADDRESS}.`;
+  const isArabic = document.documentElement.lang === 'ar';
+  const tr = text => isArabic && window.CEREVIK_TRANSLATE ? window.CEREVIK_TRANSLATE(text) : text;
   let opened = false, greeted = false;
 
   const L = (t, h) => [t, h];
@@ -48,11 +50,36 @@
     { k: ['services', 'service', 'offer', 'capabilities', 'what can you'], a: 'We work across three areas: Design (brand identity, web UI/UX, graphic design, white label), Video & Animation (motion design, 2D and 3D animation, AI video) and Media & Production (social media, videography, photography, video editing and weekend tutorials). Which interests you?', c: ['Design', 'AI video', 'Photography', 'Weekend tutorials'], l: [L('All services', 'services.html')] },
     { k: ['thank', 'thanks', 'great', 'awesome', 'perfect', 'cool', 'nice'], a: 'Happy to help! Anything else you would like to explore?', c: ['Start a project', 'Our services'] }
   ];
+  function arabicReply(text) {
+    const q=norm(text);
+    const groups=[
+      [['ذكاء','اصطناعي','فيلم','أفلام','ai','film'], 'ai-video', 'ننتج أفلاماً وإعلانات واقعية بالذكاء الاصطناعي، بإخراج ومونتاج وتلوين بشري. يمكنك استكشاف الأفلام الخاصة وطلب كلمة مرور العرض.'],
+      [['هوية','شعار','branding','brand','logo'], 'brand-identity', 'نصمم الشعارات والهويات البصرية والألوان والخطوط وأدلة الهوية، لتواصل متسق يعبر عن علامتك.'],
+      [['موقع','مواقع','واجهة','website','web','ui','ux'], 'web-ui-ux-design', 'نصمم مواقع وواجهات رقمية واضحة ومتجاوبة، مع إمكانية دعم العربية والإنجليزية بحسب نطاق المشروع.'],
+      [['وايت','قالب','قوالب','white label','template'], 'white-label', 'يمكنك تصفح 97 مرجعاً لتصميم المواقع واختيار الاتجاه المناسب لنخصصه لعلامتك ومحتواك.'],
+      [['جرافيك','graphic','تصميم'], 'graphic-design', 'نقدم تصاميم للمطبوعات والحملات والتغليف والعروض والمنصات الرقمية.'],
+      [['موشن','motion'], 'motion-design', 'نحرك الشعارات والرسومات والعناوين وننتج محتوى بصرياً متحركاً للحملات.'],
+      [['ثنائية','2d'], '2d-animation', 'ننتج رسوماً متحركة ثنائية الأبعاد وفيديوهات توضيحية وتعليمية مع شخصيات وسرد واضح.'],
+      [['ثلاثية','3d'], '3d-animation', 'نقدم تحريكاً ثلاثي الأبعاد للمنتجات والتصور المعماري والجولات الافتراضية.'],
+      [['اجتماعي','سوشيال','social'], 'social-media', 'نخطط ونصمم محتوى المنشورات والقصص والفيديوهات القصيرة بهوية متسقة.'],
+      [['فوتوغرافي','صور','طعام','photography'], 'photography', 'استكشف صور الأطعمة والمشروبات والمنتجات والعائلة والزفاف. ألبوم دار البهجة يعرض 8 صور أولاً، ثم زر عرض المزيد.'],
+      [['تصوير','videography'], 'videography', 'نقدم تصوير فيديو للشركات والمنتجات والفعاليات والمقابلات مع المونتاج والتسليم.'],
+      [['مونتاج','تحرير','editing'], 'video-editing', 'نرتب اللقطات ونصقل الألوان والصوت والترجمة ونجهز نسخاً للمنصات المختلفة.'],
+      [['ورش','تعلم','tutorial'], 'weekend-tutorials', 'نقدم ورشاً إبداعية مباشرة عبر الإنترنت في التصميم والمونتاج وأدوات الذكاء الاصطناعي.']
+    ];
+    const contact=`البريد: ${EMAIL}. الفلبين: ${PHONES.find(p=>p.region==='PH')?.number || '+63 967 879 8809'}. الإمارات: ${PHONES.find(p=>p.region==='AE')?.number || '+971 56 164 3886'}. العنوان: بانغاسينان، الفلبين.`;
+    if(/سعر|أسعار|تكلفة|pricing|price|budget/.test(q))return {a:'نحدد التكلفة والمدة بحسب نطاق العمل والمخرجات. أرسل تفاصيل مشروعك للحصول على عرض مكتوب. '+contact,l:[L('Start a brief','contact.html')]};
+    if(/تواصل|بريد|رقم|عنوان|contact|human|email|phone/.test(q))return {a:contact,l:[L('Email',`mailto:${EMAIL}`),L('Start a project','contact.html')]};
+    const group=groups.find(([keys])=>keys.some(k=>q.includes(k)));
+    if(group)return {a:group[2],l:[L('Explore',`services/${group[1]}.html`),L('Start a project',`contact.html?interest=${group[1]}`)]};
+    return {a:'مرحباً! أساعدك في اختيار خدمات التصميم وأفلام الذكاء الاصطناعي والمواقع والمنصات. نخدم عملاء دبي والإمارات والفلبين عن بُعد. كيف يمكنني مساعدتك؟',c:['AI video','Brand identity','Websites','Pricing','Talk to a human'],l:[L('All services','services.html')]};
+  }
   const START_CHIPS = ['Our services', 'AI video', 'Websites', 'Digital Platform', 'Pricing', 'Talk to a human'];
   const CHIP_MAP = { 'Start a project': 'contact', 'Talk to a human': 'contact human', 'AI video': 'ai video', 'Design': 'graphic design', 'Photography': 'photography', 'Weekend tutorials': 'tutorial', 'Websites': 'website', 'Website': 'website', 'Digital Platform': 'platform', 'Our services': 'services', 'Pricing': 'pricing', 'Graphic design': 'graphic design', 'Brand identity': 'brand identity' };
 
   const norm = s => ` ${String(s).toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ')} `;
   function reply(text) {
+    if (isArabic) return arabicReply(text);
     const q = norm(text); let best = null, score = 0;
     INTENTS.forEach(it => {
       let s = 0;
@@ -65,13 +92,13 @@
 
   function addMsg(who, text, links) {
     const m = document.createElement('div');
-    m.className = `msg msg--${who}`;
+    m.className = `msg msg--${who}`; if (who === 'user') m.dataset.noTranslate = '';
     const p = document.createElement('p'); p.textContent = text; m.appendChild(p);
     if (links && links.length) {
       const wrap = document.createElement('div'); wrap.className = 'msg__actions';
       links.forEach(([t, h]) => {
         const a = document.createElement('a');
-        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + h; a.textContent = t;
+        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + (isArabic ? 'ar/' : '') + h; a.textContent = tr(t);
         a.insertAdjacentHTML('beforeend', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>');
         wrap.appendChild(a);
       });
@@ -81,7 +108,7 @@
   }
   function setChips(list) {
     chipsEl.textContent = '';
-    list.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.addEventListener('click', () => send(c)); chipsEl.appendChild(b); });
+    list.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tr(c); b.addEventListener('click', () => send(c)); chipsEl.appendChild(b); });
   }
   function botSay(res) {
     const typing = document.createElement('div'); typing.className = 'msg msg--bot msg--typing'; typing.setAttribute('aria-label', 'Assistant is typing');
@@ -105,7 +132,7 @@
     if (open) {
       if (teaser) teaser.hidden = true;
       try { sessionStorage.setItem('cerevik-teaser', '1'); } catch (e) { /* ignore */ }
-      if (!greeted) { greeted = true; botSay({ a: 'Hi, I’m the CEREVIK assistant. Ask me about AI films, design, websites or our platforms — or start a project in minutes.', c: START_CHIPS }); }
+      if (!greeted) { greeted = true; botSay(isArabic ? arabicReply('مرحبا') : { a: 'Hi, I’m the CEREVIK assistant. Ask me about AI films, design, websites or our platforms — or start a project in minutes.', c: START_CHIPS }); }
       setTimeout(() => input.focus({ preventScroll: true }), 60);
     }
   }

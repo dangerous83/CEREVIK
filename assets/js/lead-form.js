@@ -121,7 +121,7 @@
     selection.hidden = false;
     $('[data-wl-selection-label]').textContent = chosenDesign.textContent;
     if (msgEl && !msgEl.value) {
-      msgEl.value = `I'm interested in the ${chosenDesign.textContent} white label website design.\n\nMy business and requirements: `;
+      msgEl.value = document.documentElement.lang === 'ar' ? `أهتم بتصميم الموقع ${chosenDesign.textContent} لتخصيصه لعلامتي التجارية.\n\nنشاطي ومتطلبات المشروع: ` : `I'm interested in the ${chosenDesign.textContent} white label website design.\n\nMy business and requirements: `;
       if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
     }
   }

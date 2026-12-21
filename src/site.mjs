@@ -8,7 +8,7 @@ export const SITE = {
   name: 'CEREVIK',
   tagline: 'Intelligent Brand Experiences',
   descriptor: 'AI Advertising Specialist Media',
-  url: 'https://dangerous83.github.io/CEREVIK', // Public site URL; update here when moving to a custom domain.
+  url: 'https://www.cerevik.com', // Canonical production origin.
   email: 'info@cerevik.com',
   phone: '+63 967 879 8809',
   phoneHref: '+639678798809',

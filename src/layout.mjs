@@ -1,3 +1,4 @@
+import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
@@ -41,7 +42,8 @@ const logo = (r, cls = '') => `<a class="logo${cls ? ' ' + cls : ''}" href="${r}
 
 // ── <head> ───────────────────────────────────────────────────────────────────
 function head(page, r) {
-  const url = `${SITE.url}/${page.path === 'index.html' ? '' : page.path}`;
+  const url = pageURL(page.sourcePath || page.path, page.lang);
+  const sourcePath = page.sourcePath || page.path;
   const seo = seoFor(page);
   const title = seo.title;
   const jsonLd = schemaFor(page, seo);
@@ -60,11 +62,15 @@ function head(page, r) {
 <meta name="theme-color" content="#010F0B">
 <meta name="color-scheme" content="dark light">
 <link rel="canonical" href="${url}">
+${hasArabic(page) ? `<link rel="alternate" hreflang="en" href="${pageURL(sourcePath)}">
+<link rel="alternate" hreflang="ar" href="${pageURL(sourcePath, 'ar')}">
+<link rel="alternate" hreflang="x-default" href="${pageURL(sourcePath)}">` : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(seo.description)}">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="${page.lang === 'ar' ? 'ar_AE' : 'en_GB'}">
+${hasArabic(page) ? `<meta property="og:locale:alternate" content="${page.lang === 'ar' ? 'en_GB' : 'ar_AE'}">` : ''}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${socialUrl}">
 <meta property="og:image:secure_url" content="${socialUrl}">
@@ -87,6 +93,9 @@ ${page.nav === 'home' ? `<link rel="preload" href="${r}assets/fonts/open-sans-la
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">`}
 <link rel="stylesheet" href="${r}assets/css/main.css?v=${version('css/main.css')}">
+${page.lang === 'ar' ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="${r}assets/css/arabic.css?v=${version('css/arabic.css')}">` : ''}
+<link rel="stylesheet" href="${r}assets/css/language.css?v=${version('css/language.css')}">
 ${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}assets/css/${file}?v=${version('css/' + file)}">\n`).join('')}
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>`;
@@ -225,6 +234,12 @@ function aboutDrop(r) {
 </div>`;
 }
 
+function languageSwitch(page, r) {
+  if (!hasArabic(page)) return '';
+  const arabic = page.lang === 'ar';
+  return `<a class="language-switch" data-language-switch href="${r}${arabic ? '' : 'ar/'}${page.sourcePath || page.path}" hreflang="${arabic ? 'en' : 'ar'}" lang="${arabic ? 'en' : 'ar'}" aria-label="${arabic ? 'Switch to English' : 'التبديل إلى العربية'}">${arabic ? 'English' : 'العربية'}</a>`;
+}
+
 function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
@@ -255,6 +270,7 @@ function header(page, r) {
         <li class="nav__item${a('contact')}"><a class="nav__link" href="${r}contact.html"${cur('contact')}>Contact</a></li>
       </ul>
       <div class="nav__actions">
+${languageSwitch(page, r)}
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Toggle light / dark">
           <span class="theme-toggle__sun">${icon('sun')}</span><span class="theme-toggle__moon">${icon('moon')}</span>
         </button>
@@ -315,6 +331,7 @@ function footer(r) {
     </nav>`;
   };
   return `<footer class="site-footer is-dark">
+  <p class="service-area container">Based in Pangasinan, Philippines. Serving clients in Dubai, the UAE and worldwide.</p>
   <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
   <div class="container footer-cta">
     <div data-reveal>${label('Ready when you are')}</div>
@@ -435,10 +452,10 @@ export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');
-  const scripts = page.minimal ? (page.scripts || []) : ['main.js', 'silk.js', 'audio.js', 'assistant.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
-  return `<!DOCTYPE html>
+  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'main.js', 'silk.js', 'audio.js', 'assistant.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
+  return localizeHTML(`<!DOCTYPE html>
 <!-- Generated by tools/build.mjs from /src — edit the source files, then rebuild. -->
-<html lang="en" data-theme="dark" data-root="${r}">
+<html lang="${page.lang || 'en'}" dir="${page.lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="dark" data-root="${r}">
 ${head(page, r)}
 <body class="${page.bodyClass || ''}">
 ${page.minimal ? '' : header(page, r)}
@@ -450,5 +467,5 @@ ${page.minimal ? '' : widgets(r)}
 ${scripts.map(s => `<script src="${r}assets/js/${s}?v=${version('js/' + s)}" defer></script>`).join('\n')}
 </body>
 </html>
-`;
+`, page);
 }

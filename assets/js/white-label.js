@@ -11,11 +11,11 @@
   const more = gallery.querySelector('[data-wl-more]');
   const pageSize = 24;
   let limit = pageSize;
-  const normalise = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normalise = value => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
   function render() {
     const query = normalise(search.value);
-    const matches = cards.filter(card => (category.value === 'all' || card.dataset.category === category.value) && normalise(`${card.dataset.name} ${card.dataset.category} ${card.dataset.id}`).includes(query));
+    const matches = cards.filter(card => (category.value === 'all' || card.dataset.category === category.value) && normalise(`${card.dataset.name} ${card.dataset.category} ${card.dataset.id} ${card.querySelector('h3').textContent} ${card.querySelector('.wl-card__category').textContent}`).includes(query));
     const visible = new Set(matches.slice(0, limit));
     cards.forEach(card => { card.hidden = !visible.has(card); });
     status.textContent = `Showing ${visible.size} of ${matches.length} design${matches.length === 1 ? '' : 's'}`;
