@@ -8,5 +8,11 @@
       "database_name": "cerevik-analytics",
       "database_id": "794fca50-e2d1-413c-bbf9-88ee07f10f4f"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILM_BUCKET",
+      "bucket_name": "cerevik-private-films"
+    }
   ]
 }
