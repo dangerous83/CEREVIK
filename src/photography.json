@@ -1,0 +1,415 @@
+[
+  {
+    "slug": "food",
+    "title": "Food",
+    "description": "Menus, restaurant campaigns and close-up food stories.",
+    "photos": [
+      {
+        "file": "food-1-Gourmet-Elegance.jpg",
+        "number": 1,
+        "alt": "Cheeseburger with lettuce photographed against a dark background",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-2-Culinary-Masterpiece.jpg",
+        "number": 2,
+        "alt": "Rice and chicken dish with sauce on a patterned plate",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-3-Fresh-Vibrant.jpg",
+        "number": 3,
+        "alt": "Sauce poured over a fried bite held above a bowl",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-4-Rustic-Charm.jpg",
+        "number": 4,
+        "alt": "Burger held in one hand against a dark background",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-5-Appetizing-Art.jpg",
+        "number": 5,
+        "alt": "Breaded cheese sticks with dipping sauce",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-6-Modern-Cuisine.jpg",
+        "number": 6,
+        "alt": "Golden onion rings with a side of sauce",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-7-Savory-Delight.jpg",
+        "number": 7,
+        "alt": "Chicken and rice plated with a colourful sauce",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-8-Comfort-Food.jpg",
+        "number": 8,
+        "alt": "Grilled salmon served with vegetables and lemon",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-9-Breakfast-Bliss.jpg",
+        "number": 9,
+        "alt": "Sliced grilled meat served with vegetables",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-10-Mediterranean-Feast.jpg",
+        "number": 10,
+        "alt": "Green grain salad with a lemon wedge",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-11-Sweet-Indulgence.jpg",
+        "number": 11,
+        "alt": "Dumplings and vegetables served with a red dipping sauce",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-12-Asian-Fusion.jpg",
+        "number": 12,
+        "alt": "Toasted sandwich with an avocado and vegetable filling",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-13-Farm-to-Table.jpg",
+        "number": 13,
+        "alt": "Grilled chicken breast with rice and vegetables",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-14-Grilled-Perfection.jpg",
+        "number": 14,
+        "alt": "Pancakes topped with strawberries and syrup",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-15-Signature-Dish.jpg",
+        "number": 15,
+        "alt": "Dumplings, broccoli and vegetables on a white plate",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-16-Pasta-Perfection.jpg",
+        "number": 16,
+        "alt": "White sauce poured over a red-glazed sandwich",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-17-Fresh-Salads.jpg",
+        "number": 17,
+        "alt": "Loaded fries topped with cheese and a creamy sauce",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-18-Seafood-Sensation.jpg",
+        "number": 18,
+        "alt": "Glazed chicken wings with lemon wedges",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-19-Artisan-Bread.jpg",
+        "number": 19,
+        "alt": "Crispy fries topped with mushrooms and melted cheese",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-20-Spice-Journey.jpg",
+        "number": 20,
+        "alt": "Chocolate sauce poured over ice cream",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-21-Dinner-Special.jpg",
+        "number": 21,
+        "alt": "Ice cream scooped into a bowl with a dusting of spice",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "food-22-Brunch-Goals.jpg",
+        "number": 22,
+        "alt": "Sauce poured from a ladle into a bowl",
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "slug": "beverages",
+    "title": "Beverages",
+    "description": "Drinks, refreshments and styled beverage campaigns.",
+    "photos": [
+      {
+        "file": "bev-1-Tropical-Paradise.jpg",
+        "number": 1,
+        "alt": "Yellow tropical drink garnished with lime and mint",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-2-Coffee-Culture.jpg",
+        "number": 2,
+        "alt": "Red berry drink garnished with lime and mint",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-3-Mocktail-Magic.jpg",
+        "number": 3,
+        "alt": "Colourful beverage cans arranged on a pale background",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "bev-4-Citrus-Splash.jpg",
+        "number": 4,
+        "alt": "Four beverage cans lined up for a product photograph",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-5-Smoothie-Bowl.jpg",
+        "number": 5,
+        "alt": "Beverage cans styled with citrus, ice and berries",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-6-Ice-Cold-Refreshment.jpg",
+        "number": 6,
+        "alt": "Hand holding a layered fruit and granola cup",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-7-Berry-Bliss.jpg",
+        "number": 7,
+        "alt": "Green beverage can styled beside a lime wedge",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-8-Signature-Shake.jpg",
+        "number": 8,
+        "alt": "Seed pudding and fruit in a clear branded cup",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "bev-9-Green-Vitality.jpg",
+        "number": 9,
+        "alt": "Pink beverage can styled with orange wedges",
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "slug": "products",
+    "title": "Products",
+    "description": "Fragrance, packaging and commercial product details.",
+    "photos": [
+      {
+        "file": "prod-1-Midnight-Essence.jpg",
+        "number": 1,
+        "alt": "Amber perfume bottle with a black cap in warm light",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "prod-2-Golden-Luxury.jpg",
+        "number": 2,
+        "alt": "Clear perfume bottle with a gold cap",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "prod-3-Crystal-Clear.jpg",
+        "number": 3,
+        "alt": "Black fragrance bottle styled with a ribbon",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "prod-4-Rose-Elegance.jpg",
+        "number": 4,
+        "alt": "Hands holding a small perfume bottle",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "prod-5-Noir-Collection.jpg",
+        "number": 5,
+        "alt": "Collection of small perfume bottles arranged on textured fabric",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "prod-6-Artisan-Bottle.jpg",
+        "number": 6,
+        "alt": "Red perfume bottle photographed on a pale background",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "prod-7-Premium-Scent.jpg",
+        "number": 7,
+        "alt": "Fragrance bottle with drifting smoke",
+        "width": 800,
+        "height": 800
+      }
+    ]
+  },
+  {
+    "slug": "family",
+    "title": "Family",
+    "description": "Portraits, little moments and family connections.",
+    "photos": [
+      {
+        "file": "fam-1-Golden-Hour-Bonds.webp",
+        "number": 1,
+        "alt": "Parent holding a baby during a family portrait",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-2-Generations-Together.webp",
+        "number": 2,
+        "alt": "Sleeping baby with a blue pacifier",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-3-Outdoor-Joy.webp",
+        "number": 3,
+        "alt": "Parent smiling beside a baby",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-4-Intimate-Connections.webp",
+        "number": 4,
+        "alt": "Two parents leaning toward their baby",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-5-Playful-Memories.webp",
+        "number": 5,
+        "alt": "Sleeping baby beside a blue knitted toy",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-6-Cherished-Moments.webp",
+        "number": 6,
+        "alt": "Baby smiling toward the camera",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-7-Love-in-Focus.webp",
+        "number": 7,
+        "alt": "Parent and baby smiling in a seated portrait",
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "file": "fam-8-Forever-Together.webp",
+        "number": 8,
+        "alt": "Two parents holding their baby together",
+        "width": 1080,
+        "height": 1080
+      }
+    ]
+  },
+  {
+    "slug": "weddings",
+    "title": "Weddings",
+    "description": "Bridal portraits, celebrations and moments together.",
+    "photos": [
+      {
+        "file": "wed-1-Bride-with-Bouquet.jpg",
+        "number": 1,
+        "alt": "Bridal portrait with a bright flower bouquet",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-2-Bridal-Elegance.jpg",
+        "number": 2,
+        "alt": "Bride wearing a tiara outdoors",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-3-Bridal-Portrait.jpg",
+        "number": 3,
+        "alt": "Side portrait of a bride with long dark hair",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-4-I-Said-Yes.jpg",
+        "number": 4,
+        "alt": "Close-up of an engagement ring with I said Yes lettering",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-5-Bridal-Grandeur.jpg",
+        "number": 5,
+        "alt": "Bride in a long white gown beside modern buildings",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-6-Together-Forever.jpg",
+        "number": 6,
+        "alt": "Wedding couple smiling together",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-7-Beach-Bride.jpg",
+        "number": 7,
+        "alt": "Bride in a veil holding a colourful bouquet",
+        "width": 800,
+        "height": 800
+      },
+      {
+        "file": "wed-8-Couple-s-Embrace.jpg",
+        "number": 8,
+        "alt": "Wedding couple leaning toward each other",
+        "width": 800,
+        "height": 800
+      }
+    ]
+  }
+]

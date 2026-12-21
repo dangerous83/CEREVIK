@@ -1,5 +1,6 @@
 import { aiProjects } from '../ai-projects.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
+import { photographyGallery } from '../photography.mjs';
 import { collectionCards, brandBookSection } from './collections.mjs';
 import { serviceArt, serviceGalleryArt } from '../media.mjs';
 import { SERVICES, SERVICE_GROUPS, BRANDING_PROJECTS } from '../site.mjs';
@@ -71,15 +72,16 @@ export function servicePage(s) {
     bodyClass: 'page-service',
     ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css'], scripts: ['ai-projects.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
+    ...(s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
 ${pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
-  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#ai-projects' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Watch AI projects' : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
+  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#ai-projects' : s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Watch AI projects' : s.slug === 'photography' ? 'Explore 54 photographs' : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 
-${s.slug === 'white-label' ? whiteLabelGallery(r) : ''}
+${s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'photography' ? photographyGallery(r) : ''}
 ${s.slug === 'ai-video' ? aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `${brandBookSection(r)}
 
 <section class="section section--flush-top">
@@ -123,7 +125,7 @@ ${s.slug === 'ai-video' ? aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identi
   </div>
 </section>
 
-${!['ai-video', 'white-label'].includes(s.slug) ? `<section class="section section--flush-top">
+${!['ai-video', 'white-label', 'photography'].includes(s.slug) ? `<section class="section section--flush-top">
   <div class="container">
     <div class="showcase" data-stagger>
       ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ r, artwork: serviceGalleryArt(s.slug, i), label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}
