@@ -1,5 +1,50 @@
 export const PRIVATE_FILMS = [
   {
+    "id": "four-reason-to-stay",
+    "title": "Four Reason to Stay",
+    "poster": "assets/img/private-films/four-reason-to-stay.webp",
+    "width": 720,
+    "height": 1280,
+    "duration": 98,
+    "objectKey": "four-reason-to-stay.mp4"
+  },
+  {
+    "id": "i-married-a-broke-stranger",
+    "title": "I Married a Broke Stranger",
+    "poster": "assets/img/private-films/i-married-a-broke-stranger.webp",
+    "width": 720,
+    "height": 1280,
+    "duration": 125,
+    "objectKey": "i-married-a-broke-stranger.mp4"
+  },
+  {
+    "id": "when-we-had-nothing",
+    "title": "When We Had Nothing",
+    "poster": "assets/img/private-films/when-we-had-nothing.webp",
+    "width": 720,
+    "height": 1280,
+    "duration": 98,
+    "objectKey": "when-we-had-nothing.mp4"
+  },
+  {
+    "id": "sing-me-home",
+    "title": "Sing Me Home",
+    "poster": "assets/img/private-films/sing-me-home.webp",
+    "width": 720,
+    "height": 1280,
+    "duration": 96,
+    "objectKey": "sing-me-home.mp4"
+  },
+  {
+    "id": "red-horizon",
+    "title": "Red Horizon",
+    "poster": "assets/img/private-films/red-horizon.webp",
+    "width": 720,
+    "height": 1280,
+    "duration": 100,
+    "objectKey": "red-horizon.mp4"
+  },
+  {
     "id": "last-signal",
     "title": "The Last Signal",
     "poster": "assets/img/private-films/last-signal.webp",

@@ -7,7 +7,7 @@ const duration = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).
 export function privateFilmSelection(r) {
   return `<section class="section private-films" id="private-ai-films" aria-labelledby="private-films-title">
   <div class="container">
-    ${sectionHead({ label: 'Private film selection', title: '<span id="private-films-title">Realistic AI. Cinematic storytelling.</span>', lead: 'Five special AI films with realistic characters, expressive performances and cinematic detail. Private screenings for clients exploring advanced AI production.' })}
+    ${sectionHead({ label: 'Private film selection', title: '<span id="private-films-title">Realistic AI. Cinematic storytelling.</span>', lead: `${PRIVATE_FILMS.length} special AI films with realistic characters, expressive performances and cinematic detail. Private screenings for clients exploring advanced AI production.` })}
     <div class="private-films__intro"><span>${icon('video')} Advanced AI film production</span><span>${icon('eye')} Password-protected screenings</span></div>
     <div class="private-film-grid">
       ${PRIVATE_FILMS.map(f => `<article class="private-film">

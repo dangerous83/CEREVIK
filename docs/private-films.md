@@ -1,6 +1,6 @@
 # Private AI film screenings
 
-The five priority films are defined in `src/private-film-data.mjs`. Only their poster images and public titles belong in this repository. The MP4 files must stay in a private Cloudflare R2 bucket, with public `r2.dev` access and public custom domains disabled.
+The ten priority films are defined in `src/private-film-data.mjs`. Only their poster images and public titles belong in this repository. The MP4 files must stay in a private Cloudflare R2 bucket, with public `r2.dev` access and public custom domains disabled.
 
 ## Deployment configuration
 
@@ -14,6 +14,11 @@ Set `FILM_PASSWORD` as an encrypted Cloudflare Pages production secret. Never co
 
 Upload the prepared H.264/AAC MP4 files with these exact object keys:
 
+- `four-reason-to-stay.mp4`
+- `i-married-a-broke-stranger.mp4`
+- `when-we-had-nothing.mp4`
+- `sing-me-home.mp4`
+- `red-horizon.mp4`
 - `last-signal.mp4`
 - `perfect-wife.mp4`
 - `son-they-told-me-was-dead.mp4`
