@@ -65,8 +65,8 @@ const stamp = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|assets\/(?
 const clean = href => /^(?:#|mailto:|tel:|javascript:)/.test(href) || (/^[a-z]+:|^\/\//i.test(href) && !href.startsWith(SITE.url)) ? href
   : href.replace(/(^|\/)index\.html(?=$|[?#])/, (m, slash) => slash || './').replace(/\.html(?=$|[?#])/, '').replace(/(^|\/)contact\?(?=interest=|design=)/, '$1contact#');
 const tidy = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|(<a\b[^>]*?\shref=")([^"]*)(")/g, (m, head, href, end) => head ? head + clean(href) + end : m)
-  // Cloudflare would replace the email address with a link that leads nowhere for a search engine. This asks it not to.
-  .replace(/<a\b[^>]*?\shref="mailto:[^"]*"[^>]*>[\s\S]*?<\/a>/g, m => `<!--email_off-->${m}<!--/email_off-->`);
+  // Cloudflare would replace every email address with a link that leads nowhere for a search engine. This asks it not to.
+  .replace(/<body\b[^>]*>/, m => `${m}<!--email_off-->`).replace('</body>', '<!--/email_off--></body>');
 
 // The date in the sitemap changes only when the content of a page changes, not with every build.
 const DATES = join(ROOT, 'src/lastmod.json'), dates = existsSync(DATES) ? JSON.parse(readFileSync(DATES, 'utf8')) : {};

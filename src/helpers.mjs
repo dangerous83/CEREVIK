@@ -6,7 +6,7 @@ export const esc = (s = '') => String(s)
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** Removes the <em> emphasis used in site.mjs headings (brand headings are one colour). */
-export const plain = (s = '') => String(s).replace(/<\/?em>/g, '');
+export const plain = (s = '') => String(s).replace(/<\/?em>/g, '').replace(/\s*<br>/g, ' <br>');
 
 /* The three petal outlines of the CEREVIK graphic language ("a system of curves and
    convergence"). They meet at 0,0 — the shared point of focus. */
