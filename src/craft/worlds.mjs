@@ -17,7 +17,7 @@ const WORLDS = [
   ['services/white-label.html', 'White Label', 'Put your name on 97 designs', .43, '#04120e'],
   ['interactive-screens.html', 'Interactive Screens', 'Walk past a living wall', .66, '#010f0b'],
   ['services/web-ui-ux-design.html', 'Web UI/UX Design', 'Take a website apart', .73, '#02120d'],
-  ['logo-branding.html', 'Logo Branding', 'Press your logo into six materials', .725, '#04100c']
+  ['logo-branding.html', 'Logo Branding', 'Light one mark in six materials', .725, '#04100c']
 ];
 export const WORLD_FILES = { styles: ['worlds.css'], scripts: ['worlds.js'] };
 

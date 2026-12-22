@@ -1,29 +1,28 @@
 import { icon, btn, label } from '../helpers.mjs';
-import { crumbs, text } from '../craft.mjs';
+import { crumbs } from '../craft.mjs';
 
-/* Logo Branding: one mark in six materials, then the same mark from 16 pixels to 40 metres. */
-const MATERIALS = [['foil', 'Gold foil', 'Stamped with heat. For packaging and invitations.'], ['neon', 'Neon', 'Bent glass and gas. For shopfronts and bars.'], ['stone', 'Carved stone', 'Cut at an angle, so the light draws it. For entrances.'], ['thread', 'Thread', 'Stitched in changing directions. For uniforms and caps.'], ['glass', 'Etched glass', 'Frosted on clear. For doors and awards.'], ['paper', 'Pressed paper', 'No ink at all, only depth. For cards and certificates.']];
+/* Logo Branding: the CEREVIK mark as a sculpture over still water, in six materials. The visitor holds the light.
+   Every picture is rendered in advance (assets/img/mark), so the page opens at once on any computer. */
+const MATERIALS = [['glass', 'Glass', 'Awards and doors'], ['neon', 'Neon', 'Shopfronts and bars'], ['marble', 'Marble', 'Lobbies and counters'], ['metal', 'Metal', 'Signs and badges'], ['thread', 'Thread', 'Uniforms and caps'], ['paper', 'Paper', 'Cards and packaging']];
 
 export function hero(r) {
-  return `<section class="craft is-dark lm" data-lm aria-labelledby="craft-title">
-  <div class="craft__scene lm-glow" aria-hidden="true"></div>
-  <div class="container lm__grid">
-    <div class="lm__side">
-      <div class="craft__copy">
-        ${crumbs(r, [[`${r}work.html`, 'Work'], ['', 'Logo Branding']])}
-        ${label('Logo Branding')}
-        <h1 class="display display--page" id="craft-title">One mark. Every material.</h1>
-        <p class="page-hero__lead">A logo has to survive heat, thread, stone and light. Press yours into six materials and move the lamp.</p>
-      </div>
-      <form class="lm-desk" data-lm-desk aria-label="Try a material">
-        <fieldset class="lm-list"><legend class="sr-only">Material</legend>${MATERIALS.map(([v, t, d], i) => `<label class="lm-item lm-item--${v}"><input type="radio" name="lm-material" value="${i}"${i ? '' : ' checked'}><span class="lm-item__chip" aria-hidden="true"></span><span class="lm-item__text"><b>${t}</b><small>${d}</small></span></label>`).join('')}</fieldset>
-        <div class="lm-own">${text('initials', 'Your initials', '', { max: 3, placeholder: 'AB', attrs: 'data-lm-initials' })}<a class="k-act k-act--main" href="${r}contact.html?interest=brand-identity" data-idea-link>${icon('arrowRight')}<span>Start my logo</span></a></div>
-      </form>
+  return `<section class="craft is-dark mk" data-mk aria-labelledby="craft-title">
+  <div class="mk-stage" data-mk-stage>
+    <img class="mk-still" data-mk-still src="${r}assets/img/mark/glass-05.webp" srcset="${r}assets/img/mark/sm/glass-05.webp 960w, ${r}assets/img/mark/glass-05.webp 1600w" sizes="(max-width: 900px) 110vh, 100vw" width="1600" height="900" alt="The CEREVIK mark as a giant glass sculpture above still water, in front of a ring of light. A small figure with a lantern looks up at it." fetchpriority="high" decoding="async">
+    <canvas class="mk-canvas" data-mk-canvas aria-hidden="true"></canvas><canvas class="mk-canvas" data-mk-air aria-hidden="true"></canvas>
+    <i class="mk-shade" aria-hidden="true"></i>
+  </div>
+  <div class="container mk__grid">
+    <div class="craft__copy">
+      ${crumbs(r, [[`${r}work.html`, 'Work'], ['', 'Logo Branding']])}
+      ${label('Logo Branding')}
+      <h1 class="display display--page" id="craft-title">Make your mark.</h1>
+      <p class="page-hero__lead">A strong logo works in glass, neon, marble or thread. Choose a material and move the light.</p>
     </div>
-    <div class="lm-bench" data-lm-bench>
-      <div class="lm-slab" data-lm-slab><canvas data-lm-canvas role="img" aria-label="Your logo in the chosen material"></canvas><img class="lm-still" src="${r}assets/img/materials/foil.webp" alt="" width="900" height="900" data-lm-still hidden></div>
-      <p class="k-hint lm-hint">${icon('sun')}<span>Move the light across the material.</span></p>
-    </div>
+    <form class="k-desk mk-desk" data-mk-desk aria-label="Try a material">
+      <fieldset class="mk-list"><legend>Material</legend><div>${MATERIALS.map(([v, t, d], i) => `<label class="mk-item"><input type="radio" name="mk-material" value="${v}"${i ? '' : ' checked'}><img src="${r}assets/img/mark/t-${v}.webp" width="132" height="132" alt="" loading="lazy" decoding="async"><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div></fieldset>
+      <a class="k-act k-act--main" href="${r}contact.html?interest=brand-identity" data-idea-link>${icon('arrowRight')}<span>Start my logo</span></a>
+    </form>
   </div>
 </section>`;
 }

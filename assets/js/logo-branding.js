@@ -1,39 +1,60 @@
-/* The Logo Branding page: a workbench of materials, then one logo from 16 pixels to 40 metres. */
+/* The Logo Branding page: the mark as a sculpture that the visitor lights, then one logo from 16 pixels to 40 metres.
+   The sculpture is a set of finished pictures, one per position of the lamp. Neighbours are mixed while the light moves. */
 (() => {
   'use strict';
-  const K = window.CEREVIK?.kit, root = document.querySelector('[data-lm]'); if (!K || !root) return;
-  const { $, $$, clamp, mix, ease, put, calm, rtl } = K, slab = $('[data-lm-slab]'), canvas = $('[data-lm-canvas]'), still = $('[data-lm-still]'), input = $('[data-lm-initials]'), radios = $$('input[name="lm-material"]');
-  const PETALS = K.SYMBOL.map(d => new Path2D(d)), NAMES = ['foil', 'neon', 'stone', 'thread', 'glass', 'paper'], GLOW = ['rgba(233,180,90,.22)', 'rgba(40,255,184,.24)', 'rgba(220,226,230,.16)', 'rgba(86,130,220,.2)', 'rgba(80,220,180,.2)', 'rgba(255,240,214,.18)'];
-  let letters = '', now = 0, from = 0, turn = 1, age = 9, grid = [], last = 0, on = -1;
-  const FONT = '"Bricolage Grotesque", "Noto Sans Arabic", "Open Sans", Arial, sans-serif';
-  /** Draws the logo of the moment, centred, `size` wide at most. */
-  function logo(c, size, color) {
-    c.save(); c.fillStyle = color;
-    if (!letters) { const k = size / 268; c.scale(k, k); for (const p of PETALS) c.fill(p); }
-    else { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = `800 100px ${FONT}`; try { c.letterSpacing = '4px'; } catch { /* Older browsers keep normal spacing. */ } const m = c.measureText(letters), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(size / w, size * .92 / h); c.scale(k, k); c.fillText(letters, (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }
-    c.restore();
-  }
+  const K = window.CEREVIK?.kit, root = document.querySelector('[data-mk]'); if (!K || !root) return;
+  const { $, $$, clamp, mix, ease, put, calm, rtl } = K, stage1 = $('[data-mk-stage]'), still = $('[data-mk-still]'), radios = $$('input[name="mk-material"]'), PETALS = K.SYMBOL.map(d => new Path2D(d));
+  let grid = [], last = 0, on = -1;
+  const logo = (c, size, color) => { c.save(); c.fillStyle = color; const k = size / 268; c.scale(k, k); for (const p of PETALS) c.fill(p); c.restore(); };
 
-  // ── The bench ──
-  const press = null, /* finished pictures instead of live materials: they took a minute to start on some computers */ light = { x: -.4, y: .5, z: .62 }, goal = { x: -.4, y: .5 }; let hands = 0, rx = 0, ry = 0;
-  function cast() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.translate(256, 256); logo(g, letters.length > 1 ? 392 : 356, '#000'); press?.shape(c); tiny(); }
-  const show = time => press?.render({ time, light: [light.x, light.y, light.z], from, to: now, mix: turn, age });
-  if (!press) { slab.classList.add('is-still'); still.hidden = false; $('.lm-own .k-text').hidden = true; }
-  function pick(i) { if (i === now && turn >= 1) return; from = now; now = i; turn = calm ? 1 : 0; age = 0; root.style.setProperty('--glow', GLOW[i]); if (!press) still.src = `${K.root}assets/img/materials/${NAMES[i]}.webp`; else if (calm) { age = 9; show(3); } }
-  radios.forEach(r => r.addEventListener('change', () => { hands = 1; pick(Number(r.value)); }));
-  input.addEventListener('input', () => { letters = input.value.replace(/\s/g, '').toLocaleUpperCase('en').slice(0, 3); cast(); if (calm) show(3); }); $('[data-lm-desk]').addEventListener('submit', e => { e.preventDefault(); input.blur(); });
-  const aim = e => { const b = canvas.getBoundingClientRect(); goal.x = clamp((e.clientX - b.left) / b.width * 2 - 1, -1.5, 1.5); goal.y = clamp(1 - (e.clientY - b.top) / b.height * 2, -1.5, 1.5); aim.at = performance.now(); if (calm) { light.x = goal.x; light.y = goal.y; show(3); } };
-  root.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || e.target === canvas) aim(e); }, { passive: true }); canvas.addEventListener('pointerdown', aim);
-  $('[data-idea-link]').addEventListener('click', () => { const m = $$('.lm-item b')[now].textContent; K.idea(K.arabic ? `جرّبت الشعار على موقعكم${letters ? ` بالأحرف: ${letters}` : ''}.\nالخامة التي أعجبتني: ${m}\n\nنشاطي التجاري: ` : `I tried a logo on your site${letters ? ` with the initials ${letters}` : ''}.\nThe material I liked: ${m}\n\nMy business: `); });
-  root.style.setProperty('--glow', GLOW[0]);
-  K.font('Bricolage Grotesque', 'bricolage-grotesque-latin-wght-normal.woff2', '200 800').then(() => { if (letters) cast(); }); cast(); show(3);
-  if (press) { new ResizeObserver(() => { if (calm) show(3); }).observe(canvas); }
-  if (!calm) K.loop(root, (t, dt) => {
-    // Until somebody picks a material, the bench shows them one after another.
-    if (!hands && t > 5 && t - (pick.t || 0) > 5.2) { pick.t = t; const n = (now + 1) % 6; radios[n].checked = true; pick(n); }
-    if (!aim.at || performance.now() - aim.at > 4000) { goal.x = Math.cos(t * .6) * .62; goal.y = .3 + Math.sin(t * .8) * .42; } const k = 1 - Math.exp(-dt * 6); light.x += (goal.x - light.x) * k; light.y += (goal.y - light.y) * k; turn = Math.min(1, turn + dt / 1.25); age += dt;
-    const s = 1 - Math.exp(-dt * 5); rx += (light.y * 5 - rx) * s; ry += (light.x * 6 - ry) * s; put(slab, '--rx', `${rx.toFixed(2)}deg`); put(slab, '--ry', `${ry.toFixed(2)}deg`); show(t);
-  });
+  // ── The lamp ──
+  const FRAMES = 16, KEYS = [0, 5, 10, 15], FOCUS = [.655, .43], small = innerWidth <= 900, dir = `${K.root}assets/img/mark/${small ? 'sm/' : ''}`, sets = {};
+  const set = name => sets[name] ||= { pics: Array(FRAMES).fill(null), asked: new Map() };
+  function ask(name, i) { const s = set(name); if (s.asked.has(i)) return s.asked.get(i); const im = new Image(); im.decoding = 'async'; im.src = `${dir}${name}-${String(i).padStart(2, '0')}.webp`; const job = im.decode().then(() => { s.pics[i] = im; dirty = true; }, () => { s.asked.delete(i); }); s.asked.set(i, job); return job; }
+  /** Loads the pictures in an order that is useful from the first one on: the ends, the middle, then everything between. */
+  async function fetchAll(name, list) { for (const i of list) { await ask(name, i); if (name !== now && list.length > KEYS.length) return; } }
+  const EVERY = [5, 10, 0, 15, 7, 12, 2, 6, 9, 13, 3, 11, 4, 8, 1, 14];
+  /** The two loaded pictures around a position of the lamp, and how much of the second one is needed. */
+  function pair(name, f) { const p = set(name).pics; let a = Math.floor(f), b = Math.ceil(f); while (a >= 0 && !p[a]) a--; while (b < FRAMES && !p[b]) b++; if (a < 0) a = b; if (b >= FRAMES) b = a; if (a < 0 || a >= FRAMES) return null; return [p[a], p[b], a === b ? 0 : clamp((f - a) / (b - a))]; }
+
+  let now = 'glass', was = null, turn = 1, dirty = true, light = 5, goal = 5, hands = 0, aimed = -1e9, idle = 0; const spot = { x: 0, y: 0, r: 1, on: false }, origin = { x: 0, y: 0 };
+  const view1 = K.canvas($('[data-mk-canvas]'), () => { dirty = true; }, { max: small ? 2 : 1.25 }), air = K.canvas($('[data-mk-air]'), null, { max: 1.5 }), chance = K.rng(11), sprite = document.createElement('canvas'), sparks = [], motes = Array.from({ length: small ? 26 : 54 }, () => ({ x: chance(), y: chance(), s: 1 + chance() * 2.4, f: chance() * 6.28, v: .3 + chance() }));
+  { sprite.width = sprite.height = 64; const s = sprite.getContext('2d'), g = s.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(240,255,250,1)'); g.addColorStop(.12, 'rgba(170,245,222,.9)'); g.addColorStop(.36, 'rgba(81,217,184,.22)'); g.addColorStop(1, 'rgba(5,145,111,0)'); s.fillStyle = g; s.fillRect(0, 0, 64, 64); }
+  /** Where the picture sits: it always covers the stage, with the sculpture in view. */
+  const place = () => { const { w, h } = view1, k = Math.max(w / 1600, h / 900), W = 1600 * k, H = 900 * k, fx = small ? .5 : FOCUS[0]; return { W, H, x: small ? clamp(w * fx - W * FOCUS[0], w - W, 0) : rtl ? w * .34 - W * FOCUS[0] : (w - W) * .62, y: clamp(h * .43 - H * FOCUS[1], h - H, 0) }; };
+  const center = () => { const p = place(); return { x: p.x + p.W * FOCUS[0], y: p.y + p.H * FOCUS[1], r: p.W * .24 }; };
+  /** In Arabic the sculpture stands on the left. The empty side is still water, taken from the quiet part of the same picture. */
+  const calmWater = {}; function water(name) { if (calmWater[name]) return calmWater[name]; const im = set(name).pics.find(Boolean); if (!im) return null; const e = calmWater[name] = document.createElement('canvas'); e.width = 512; e.height = 900; const g = e.getContext('2d'); g.translate(512, 0); g.scale(-1, 1); g.drawImage(im, 0, 0, im.naturalWidth * .32, im.naturalHeight, 0, 0, 512, 900); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, 130, 0); m.addColorStop(0, 'transparent'); m.addColorStop(1, '#000'); g.fillStyle = m; g.fillRect(0, 0, 512, 900); return e; }
+  function paint() {
+    const { c, w, h } = view1; if (!w) return; const p = place(), put2 = (name, a = 1) => { const q = pair(name, light); if (!q) return false; c.globalAlpha = a; c.drawImage(q[0], p.x, p.y, p.W, p.H); if (q[2] > .004) { c.globalAlpha = a * q[2]; c.drawImage(q[1], p.x, p.y, p.W, p.H); } if (rtl && !small) { const s = water(name), x = p.x + p.W * .92; c.globalAlpha = a; if (s) for (let k = 0, X = x; X < w; k++, X += p.W * .3) c.drawImage(s, X, p.y, p.W * .32, p.H); } c.globalAlpha = 1; return true; };
+    if (turn >= 1 || !was) { if (put2(now)) root.classList.add('is-live'); return; }
+    // The new material spreads from the lamp as a ring of light.
+    put2(was); const R = Math.hypot(w, h) * 1.05 * turn ** 1.5; c.save(); c.beginPath(); c.arc(origin.x, origin.y, R, 0, 7); c.clip(); put2(now); c.restore(); c.globalCompositeOperation = 'lighter'; for (const [lw, a] of [[46, .05], [18, .12], [5, .4], [1.6, .9]]) { c.lineWidth = lw; c.strokeStyle = `rgba(120,240,208,${a * (1 - turn)})`; c.beginPath(); c.arc(origin.x, origin.y, R, 0, 7); c.stroke(); } c.globalCompositeOperation = 'source-over';
+  }
+  function breathe(t, dt) {
+    const { c, w, h } = air; if (!w) return; c.setTransform(air.d, 0, 0, air.d, 0, 0); c.clearRect(0, 0, w, h); c.globalCompositeOperation = 'lighter';
+    for (const m of motes) { const x = (m.x + Math.sin(t * .05 * m.v + m.f) * .05) * w, y = ((m.y - t * .008 * m.v) % 1 + 1) % 1 * h * .8, r = m.s * 3.4; c.globalAlpha = .1 + .34 * (.5 + .5 * Math.sin(t * m.v + m.f)); c.drawImage(sprite, x - r, y - r, r * 2, r * 2); }
+    const R = 46 * spot.r; c.globalAlpha = .34 + .66 * clamp(spot.r); c.drawImage(sprite, spot.x - R, spot.y - R, R * 2, R * 2); c.globalAlpha = .4; c.drawImage(sprite, spot.x - R * 2.6, spot.y - R * 2.6, R * 5.2, R * 5.2);
+    if (sparks.length < 90 && Math.random() < dt * 40) { const a = Math.random() * 6.28, v = 8 + Math.random() * 34; sparks.push({ x: spot.x, y: spot.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, long: .8 + Math.random() * 1.4, r: 2.4 + Math.random() * 5, f: Math.random() * 6 }); }
+    for (let i = sparks.length; i--;) { const s = sparks[i]; s.age += dt; if (s.age > s.long) { sparks.splice(i, 1); continue; } s.vx += Math.sin(s.age * 5 + s.f) * 50 * dt; s.vy += (Math.cos(s.age * 4 + s.f) * 40 + 9) * dt; s.x += s.vx * dt; s.y += s.vy * dt; const q = s.age / s.long; c.globalAlpha = Math.min(1, s.age * 9) * (1 - q) ** 1.5; c.drawImage(sprite, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  async function pick(name) { pick.wish = name; if (name === now) return; if (calm) { now = name; still.removeAttribute('srcset'); still.src = `${dir}${name}-05.webp`; return; } const first = Math.round(clamp(light, 0, FRAMES - 1) / 5) * 5; await ask(name, first); if (pick.wish !== name || !set(name).pics[first]) return; was = now; now = name; turn = 0; origin.x = spot.x; origin.y = spot.y; if (hands) fetchAll(name, EVERY); else fetchAll(name, KEYS); }
+  radios.forEach(r => r.addEventListener('change', () => { hands = 1; pick(r.value); })); $('[data-mk-desk]').addEventListener('submit', e => e.preventDefault());
+  $('[data-idea-link]').addEventListener('click', () => { const m = $('input[name="mk-material"]:checked').closest('label').querySelector('b').textContent; K.idea(K.arabic ? `شاهدت علامتكم على موقعكم بخامة: ${m}.\n\nأريد شعاراً يعمل على كل الخامات. نشاطي التجاري: ` : `I saw your mark on your site in this material: ${m}.\n\nI want a logo that works everywhere. My business: `); });
+  const desk = $('[data-mk-desk]'), room = () => put(root, '--mk-desk', `${desk.offsetHeight + 34}px`); new ResizeObserver(room).observe(desk); room();
+  if (!calm) {
+    const aim = e => { const b = stage1.getBoundingClientRect(), o = center(); spot.gx = e.clientX - b.left; spot.gy = e.clientY - b.top; goal = clamp(.5 + (spot.gx - o.x) / (o.r * 2.5)) * (FRAMES - 1); aimed = performance.now(); };
+    root.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') aim(e); }, { passive: true }); root.addEventListener('touchmove', e => { if (e.target.closest('.mk-desk')) return; aim(e.touches[0]); }, { passive: true }); root.addEventListener('pointerdown', aim, { passive: true });
+    const begin = () => fetchAll('glass', EVERY); if (document.readyState === 'complete') setTimeout(begin, 60); else addEventListener('load', () => setTimeout(begin, 60), { once: true });
+    K.loop(root, (t, dt) => {
+      const o = center(), free = performance.now() - aimed > 2600; let depth = 1;
+      if (free) { const a = -.2 + Math.sin(t * .42) * 1.95; goal = clamp(.5 + a / 4.3) * (FRAMES - 1); spot.gx = o.x + Math.sin(a) * o.r * 1.24; spot.gy = o.y - o.r * .3 + Math.cos(t * .9) * o.r * .14 + Math.cos(a) * o.r * .22; depth = .62 + .38 * Math.cos(a); }
+      const k = 1 - Math.exp(-dt * (free ? 3 : 9)); if (!spot.on) { spot.on = true; spot.x = spot.gx; spot.y = spot.gy; } spot.x += (spot.gx - spot.x) * k; spot.y += (spot.gy - spot.y) * k; spot.r += (depth - spot.r) * k; const before = light; light += (goal - light) * (1 - Math.exp(-dt * (free ? 2.6 : 7))); if (Math.abs(light - before) > .002) dirty = true;
+      if (turn < 1) { turn = Math.min(1, turn + dt / 1.15); dirty = true; } if (dirty) { dirty = false; paint(); } breathe(t, dt);
+      // Until somebody chooses, the sculpture changes its material by itself.
+      if (!hands && turn >= 1 && set(now).pics.filter(Boolean).length >= 4) { idle += dt; if (idle > 7.5) { idle = 0; const n = (radios.findIndex(r => r.checked) + 1) % radios.length; radios[n].checked = true; pick(radios[n].value); } }
+    });
+  }
 
   // ── One logo, seven sizes ──
   const section = $('[data-lz]'), stage = $('[data-lz-stage]'), steps = $$('[data-lz-step]');
@@ -89,6 +110,8 @@
     // The next world comes from far too close; the present one shrinks into its logo.
     const e = f < .16 ? 0 : f > .84 ? 1 : ease(.16, .84, f), draw = (n, k, a) => { if (n > 6 || a <= .003) return; const s = S / 100 * k; shade.k = s * d; c.globalAlpha = a; if (a < 1) { const m = draw.b ||= document.createElement('canvas'); if (m.width !== c.canvas.width || m.height !== c.canvas.height) { m.width = c.canvas.width; m.height = c.canvas.height; } const g = m.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, m.width, m.height); g.setTransform(d * s, 0, 0, d * s, d * cx, d * cy); WORLD[n](g); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(m, 0, 0); c.setTransform(d, 0, 0, d, 0, 0); } else { c.save(); c.translate(cx, cy); c.scale(s, s); WORLD[n](c); c.restore(); } c.globalAlpha = 1; };
     if (e > .3) draw(i + 1, Math.exp((1 - e) * STEP), 1); if (e < .72) draw(i, Math.exp(-e * STEP), 1 - ease(.38, .7, e));
+    // One world, one light: every place is seen in CEREVIK green, a little like at night.
+    c.globalCompositeOperation = 'color'; c.globalAlpha = .9; c.fillStyle = '#12a37e'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 1; const dusk = c.createRadialGradient(cx, cy, S * .8, cx, cy, Math.max(w, h) * .72); dusk.addColorStop(0, '#f2fffa'); dusk.addColorStop(.45, '#7fb5a4'); dusk.addColorStop(1, '#1d4a3c'); c.fillStyle = dusk; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
     const n = Math.round(z); if (n !== on) { on = n; steps.forEach((li, k) => li.classList.toggle('is-on', k === n || calm)); }
   }
   tiny(); if (calm) scene(.38); else K.scrub(section, stage, scene); K.quiet(root, section);

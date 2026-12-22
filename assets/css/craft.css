@@ -46,3 +46,10 @@
 /* On a small laptop the controls leave room for the round buttons in the corner. */
 @media (min-width: 901px) and (max-width: 1300px) { .craft .k-desk, .craft .wk-foot { margin-right: 46px; } }
 @media (min-width: 1301px) and (max-width: 1400px) { .craft .k-desk, .craft .wk-foot { margin-right: 20px; } }
+
+/* On a phone the captions of a scene leave the corner to the round buttons. */
+@media (max-width: 900px) { .craft ~ section :is(.k-steps, .lz__sizes) { padding-right: 60px; } .craft ~ .pl .pl-who { margin-right: 54px; } .craft ~ .pl .pl-who > div { margin-right: 0; padding-right: 0; } }
+@media (max-width: 760px) {
+  .craft ~ .pl .pl__text { min-width: 0; max-width: 100%; } .craft ~ .pl .pl-who { min-width: 0; margin-right: 46px; } .craft ~ .pl .pl-who > div { gap: 5px; } .craft ~ .pl .pl-who label > span { padding-inline: 9px; font-size: 13.500px; } .craft ~ .yours .yours__hue { max-width: none; margin-right: 58px; } .craft ~ section .st-switch { margin-right: 54px; }
+  [dir="rtl"] .craft ~ section .gd-plates__go { margin-right: 60px; } [dir="rtl"] .craft ~ .hl .hl-text .btn { margin-right: 48px; }
+}
