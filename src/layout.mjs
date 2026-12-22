@@ -353,7 +353,7 @@ function footer(r) {
     </div>
     ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
     ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], ...(SITE.clientLogin ? [[SITE.clientLogin, 'Client login']] : [])], { keep: 7 })}
-    ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}where-we-work.html`, 'Where we work'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy'], [`${r}terms.html`, 'Terms']])}
+    ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}where-we-work.html`, 'Where we work'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>
       <p class="footer__news-copy">A short monthly note on AI, film and brand craft. No noise.</p>
