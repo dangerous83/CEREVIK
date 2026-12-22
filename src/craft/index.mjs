@@ -7,6 +7,10 @@ import * as motionDesign from './motion-design.mjs';
 import * as animation2d from './animation-2d.mjs';
 import * as animation3d from './animation-3d.mjs';
 import * as socialMedia from './social-media.mjs';
+import * as videography from './videography.mjs';
+import * as studio from './photography-studio.mjs';
+import * as videoEditing from './video-editing.mjs';
+import { photographyGallery } from '../photography.mjs';
 import { sectionHead, btn } from '../helpers.mjs';
 import { BRANDING_PROJECTS } from '../site.mjs';
 import { collectionCards, brandFilmSection } from '../pages/collections.mjs';
@@ -52,5 +56,17 @@ ${shelf(r)}
   'social-media': {
     styles: ['craft.css', 'social-media.css'], scripts: ['kit.js', 'bo.js', 'social-media.js'],
     top: (s, group, r) => `${socialMedia.hero(s, group, r)}\n\n${socialMedia.planner(s)}`
+  },
+  'videography': {
+    styles: ['craft.css', 'videography.css'], scripts: ['kit.js', 'people.js', 'videography.js'],
+    top: (s, group, r) => `${videography.hero(s, group, r)}\n\n${videography.day(s)}`
+  },
+  'photography': {
+    styles: ['craft.css', 'photo-studio.css', 'photography.css'], scripts: ['kit.js', 'still.js', 'photo-studio.js', 'photography.js'],
+    top: (s, group, r) => `${studio.hero(s, group, r)}\n\n${studio.sheet(s, r)}\n\n${photographyGallery(r)}`
+  },
+  'video-editing': {
+    styles: ['craft.css', 'video-editing.css'], scripts: ['kit.js', 'runner.js', 'video-editing.js'],
+    top: (s, group, r) => `${videoEditing.hero(s, group, r)}\n\n${videoEditing.timeline(s)}`
   }
 };

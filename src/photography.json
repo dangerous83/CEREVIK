@@ -7,28 +7,28 @@
       {
         "file": "food-1-Gourmet-Elegance.jpg",
         "number": 1,
-        "alt": "Cheeseburger with lettuce photographed against a dark background",
+        "alt": "Crispy chicken sandwich with cheese and lettuce against a dark background",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-2-Culinary-Masterpiece.jpg",
         "number": 2,
-        "alt": "Rice and chicken dish with sauce on a patterned plate",
+        "alt": "Crispy fried bites with two sauces on a grey plate, one held on a fork",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-3-Fresh-Vibrant.jpg",
         "number": 3,
-        "alt": "Sauce poured over a fried bite held above a bowl",
+        "alt": "Glazed fried prawn dipped in creamy sauce against a dark background",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-4-Rustic-Charm.jpg",
         "number": 4,
-        "alt": "Burger held in one hand against a dark background",
+        "alt": "Burger with cheese, mushrooms and jalapeño held in one hand against a dark background",
         "width": 800,
         "height": 800
       },
@@ -49,49 +49,49 @@
       {
         "file": "food-7-Savory-Delight.jpg",
         "number": 7,
-        "alt": "Chicken and rice plated with a colourful sauce",
+        "alt": "Crispy fried chicken with two sauces on a white plate, seen from above",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-8-Comfort-Food.jpg",
         "number": 8,
-        "alt": "Grilled salmon served with vegetables and lemon",
+        "alt": "Grilled spiced fillet served with salad, rice and lemon",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-9-Breakfast-Bliss.jpg",
         "number": 9,
-        "alt": "Sliced grilled meat served with vegetables",
+        "alt": "Sliced roast meat with mashed potato, broccoli and carrots",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-10-Mediterranean-Feast.jpg",
         "number": 10,
-        "alt": "Green grain salad with a lemon wedge",
+        "alt": "Bowl of tabbouleh with a lemon wedge, seen from above",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-11-Sweet-Indulgence.jpg",
         "number": 11,
-        "alt": "Dumplings and vegetables served with a red dipping sauce",
+        "alt": "Steamed dumplings with broccoli, carrots and red chilli sauce",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-12-Asian-Fusion.jpg",
         "number": 12,
-        "alt": "Toasted sandwich with an avocado and vegetable filling",
+        "alt": "Spinach wrap cut in half and served with green leaves",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-13-Farm-to-Table.jpg",
         "number": 13,
-        "alt": "Grilled chicken breast with rice and vegetables",
+        "alt": "Chicken topped with melted cheese and balsamic glaze, with broccoli, cucumber and tomato",
         "width": 800,
         "height": 800
       },
@@ -112,49 +112,49 @@
       {
         "file": "food-16-Pasta-Perfection.jpg",
         "number": 16,
-        "alt": "White sauce poured over a red-glazed sandwich",
+        "alt": "Creamy sauce poured over a red-glazed bite topped with spring onion",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-17-Fresh-Salads.jpg",
         "number": 17,
-        "alt": "Loaded fries topped with cheese and a creamy sauce",
+        "alt": "Cheese fries topped with creamy mushrooms",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-18-Seafood-Sensation.jpg",
         "number": 18,
-        "alt": "Glazed chicken wings with lemon wedges",
+        "alt": "Glazed fried prawns with lemon wedges and spring onion",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-19-Artisan-Bread.jpg",
         "number": 19,
-        "alt": "Crispy fries topped with mushrooms and melted cheese",
+        "alt": "Loaded fries with melted cheese, creamy mushrooms and balsamic glaze",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-20-Spice-Journey.jpg",
         "number": 20,
-        "alt": "Chocolate sauce poured over ice cream",
+        "alt": "Balsamic glaze poured over chicken topped with melted cheese",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-21-Dinner-Special.jpg",
         "number": 21,
-        "alt": "Ice cream scooped into a bowl with a dusting of spice",
+        "alt": "Glazed fried prawn on a fork, dipped in white sauce",
         "width": 800,
         "height": 800
       },
       {
         "file": "food-22-Brunch-Goals.jpg",
         "number": 22,
-        "alt": "Sauce poured from a ladle into a bowl",
+        "alt": "Dumpling on a fork dripping red chilli sauce over a white bowl",
         "width": 800,
         "height": 800
       }
@@ -508,14 +508,14 @@
       {
         "file": "bev-1-Tropical-Paradise.jpg",
         "number": 1,
-        "alt": "Yellow tropical drink garnished with lime and mint",
+        "alt": "Passion fruit drink garnished with lime and mint",
         "width": 800,
         "height": 800
       },
       {
         "file": "bev-2-Coffee-Culture.jpg",
         "number": 2,
-        "alt": "Red berry drink garnished with lime and mint",
+        "alt": "Red strawberry drink garnished with lime and mint",
         "width": 800,
         "height": 800
       },
@@ -543,7 +543,7 @@
       {
         "file": "bev-6-Ice-Cold-Refreshment.jpg",
         "number": 6,
-        "alt": "Hand holding a layered fruit and granola cup",
+        "alt": "Hand holding a layered strawberry yoghurt and granola cup",
         "width": 800,
         "height": 800
       },
@@ -557,7 +557,7 @@
       {
         "file": "bev-8-Signature-Shake.jpg",
         "number": 8,
-        "alt": "Seed pudding and fruit in a clear branded cup",
+        "alt": "Chia pudding with strawberries in a clear branded cup",
         "width": 800,
         "height": 800
       },
@@ -592,7 +592,7 @@
       {
         "file": "prod-3-Crystal-Clear.jpg",
         "number": 3,
-        "alt": "Black fragrance bottle styled with a ribbon",
+        "alt": "Black bottle with a paper label and a raffia bow",
         "width": 800,
         "height": 800
       },
@@ -606,7 +606,7 @@
       {
         "file": "prod-5-Noir-Collection.jpg",
         "number": 5,
-        "alt": "Collection of small perfume bottles arranged on textured fabric",
+        "alt": "Small perfume oil bottles with gold caps arranged on stones",
         "width": 800,
         "height": 800
       },
@@ -620,7 +620,7 @@
       {
         "file": "prod-7-Premium-Scent.jpg",
         "number": 7,
-        "alt": "Fragrance bottle with drifting smoke",
+        "alt": "Open jar of oud incense with drifting smoke",
         "width": 800,
         "height": 800
       }

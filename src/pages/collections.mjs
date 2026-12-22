@@ -94,6 +94,6 @@ export const interactiveScreens = collectionPage({
   description: 'Explore the ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.',
   artwork: 'touchscreen-kiosk', projects: INTERACTIVE_PROJECTS, ico: 'monitor', action: 'Open interactive experience',
   lead: 'Interactive experiences for events, brands and specialist content. Open each project to explore.',
-  scenes: { styles: ['craft.css', 'interactive-screens.css'], scripts: ['kit.js', 'screen-wall.js'] },
+  scenes: { styles: ['craft.css', 'interactive-screens.css'], scripts: ['kit.js', 'people.js', 'screen-wall.js'] },
   hero: r => `${screenScenes.hero(r)}\n\n${screenScenes.hall(r)}`, projectsHead: null
 });

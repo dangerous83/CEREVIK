@@ -105,7 +105,7 @@
     "alt": "Videography — CEREVIK",
     "title": "Cinematic Videography & Corporate Video Production | CEREVIK",
     "description": "Videography and video production for brands, events and products: corporate films, commercials, interviews and event coverage, filmed and edited.",
-    "background": "assets/img/editorial/production.webp"
+    "background": "assets/img/editorial/brand.webp"
   },
   {
     "path": "assets/img/og/services-photography.jpg",
@@ -114,7 +114,7 @@
     "alt": "Photography — CEREVIK",
     "title": "Professional Photography: Product, Brand & Portrait | CEREVIK",
     "description": "Professional photography for products, brands, portraits, food and interiors. Styled, lit and retouched so every image is ready to publish.",
-    "background": "assets/img/editorial/photo-studio.webp"
+    "background": "assets/img/editorial/brand.webp"
   },
   {
     "path": "assets/img/og/services-video-editing.jpg",
@@ -123,7 +123,7 @@
     "alt": "Video Editing — CEREVIK",
     "title": "Video Editing & Post-Production Services | CEREVIK",
     "description": "Video editing and post-production: story edit, colour grading, sound, captions and social cut-downs for YouTube, Reels and corporate video.",
-    "background": "assets/img/editorial/editing.webp"
+    "background": "assets/img/editorial/brand.webp"
   },
   {
     "path": "assets/img/og/services-weekend-tutorials.jpg",

@@ -1,3 +1,4 @@
+import { SERVICE_AR_FLOW, FAQ_AR_REGION } from './locales/ar-services.mjs';
 import { SERVICE_AR, SERVICE_DETAILS } from './locales/ar.mjs';
 import { translate, pageURL } from './i18n.mjs';
 // ─────────────────────────────────────────────────────────────────────────────
@@ -240,7 +241,7 @@ export function schemaFor(page, seo) {
   if (page.path.startsWith('services/')) {
     const s = SERVICES.find(x => x.slug === slug);
     graph.push(service(s, lang));
-    if (lang !== 'ar') graph.push(faq(s.faqs));
+    graph.push(faq(lang === 'ar' ? [...SERVICE_AR_FLOW[s.slug].faqs, FAQ_AR_REGION] : s.faqs));
     webpage.mainEntity = { '@id': `${url}#service` };
   }
   if (page.path === 'platforms.html') {

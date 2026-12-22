@@ -118,7 +118,7 @@
     put(gate, 'transform', `translate3d(${(rect[0] + inset).toFixed(1)}px,${(rect[1] + pad).toFixed(1)}px,0)`);
     put(gate, 'opacity', '1'); gate.style.setProperty('--near', ease(.35, .8, e).toFixed(2));
     put(gate, 'width', `${(rect[2] - 2 * inset).toFixed(1)}px`); put(gate, 'height', `${(rect[3] - pad - inset).toFixed(1)}px`);
-    if (!film) { const s = stillBox.style; s.left = rect[0] + 'px'; s.top = rect[1] + 'px'; s.width = rect[2] + 'px'; s.height = rect[3] + 'px'; s.borderRadius = 18 * e + 'px'; }
+    if (!film) { const s = stillBox.style; s.right = 'auto'; s.left = rect[0] + 'px'; s.top = rect[1] + 'px'; s.width = rect[2] + 'px'; s.height = rect[3] + 'px'; s.borderRadius = 18 * e + 'px'; }
   }
 
   // The same frame again further down: words, sketch, noise, raw, graded.
@@ -131,7 +131,7 @@
     put(bar2, 'transform', `scaleX(${Q.toFixed(4)})`);
     put(words, 'opacity', (1 - ease(.2, .28, Q)).toFixed(3));
     if (!film) {
-      const f = fit(area2, ratio), s = still2.style, q = scrub(calm ? 1 : Q); s.left = f[0] + 'px'; s.top = f[1] + 'px'; s.width = f[2] + 'px'; s.height = f[3] + 'px'; s.borderRadius = '18px';
+      const f = fit(area2, ratio), s = still2.style, q = scrub(calm ? 1 : Q); s.right = 'auto'; s.left = f[0] + 'px'; s.top = f[1] + 'px'; s.width = f[2] + 'px'; s.height = f[3] + 'px'; s.borderRadius = '18px';
       const mode = q.wipe > .5 ? q.wipeTo : q.look, img = $('img', still2);
       put(img, 'filter', mode === 1 ? 'brightness(.04)' : mode === 2 ? 'grayscale(1) contrast(2.4) brightness(.55)' : mode < 1 ? `blur(${(26 * (1 - (q.resolve || 0))).toFixed(1)}px) saturate(1.6)` : mode === 4 ? 'saturate(.42) contrast(.68) brightness(1.18)' : 'none');
     }
