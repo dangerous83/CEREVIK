@@ -161,7 +161,10 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
 
   window.CEREVIK.field=canvas=>{
     const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
-    if(!gl || !window.CEREVIK.lettering) return null;
+    if(!window.CEREVIK.lettering) return null;
+    // Browsers without WebGL draw the same scene with fewer points in Canvas 2D.
+    const flat=gl ? null : canvas.getContext('2d');
+    if(!gl && !flat) return null;
     const program=(v,f)=>{
       const p=gl.createProgram();
       for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]) {
@@ -186,7 +189,7 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
         aPoint:gl.getAttribLocation(points,'a'),aHue:gl.getAttribLocation(points,'hue'),aMist:gl.getAttribLocation(mist,'a'),aShow:gl.getAttribLocation(show,'a')};
       return true;
     }
-    if(!build()) return null;
+    if(gl && !build()) return null;
     canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); lost=true; });
     canvas.addEventListener('webglcontextrestored',()=>{ lost=!build(); if(!lost) resize(w,h); });
 
@@ -202,6 +205,12 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
     const heads=Array.from({length:WISPS},()=>({x:0,y:0,z:0}));
     function resize(width,height) {
       w=width; h=height;
+      if(flat) {
+        canvas.width=w; canvas.height=h;
+        const few=w<740?2600:6200;
+        if(few!==N) populate(few);
+        return;
+      }
       dpr=min(window.devicePixelRatio||1,w<740?1.75:1.5,2300/w);
       canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
       kit.mw=max(32,Math.round(w/9)); kit.mh=max(32,Math.round(h/9));
@@ -335,9 +344,55 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
         const flick=.72+.28*sin(t*(1.4+3*r2)+r1*TAU);
         let alpha=name ? (.2+.62*r2*r2)*far*flick : (r2>.84?.3*flick:.05);
         alpha=min(.95,alpha+bright+speed*(name?.2:.62))*(1-s.warp*.55);
-        put(X[i],Y[i],(1+1.5*r2*r2+speed*.7)*(name?.8+.55*far:1),alpha*power,mix(.35+.5*r1,1,speed*.6));
+        put(X[i],Y[i],(1+1.5*r2*r2+speed*.7)*(name?.8+.55*far:1)*(flat?1.2:1),alpha*power*(flat&&name?1.35:1),mix(.35+.5*r1,1,speed*.6));
       }
       seeded=true;
+    }
+
+    // ── Canvas 2D version ────────────────────────────────────────────────────
+    // Small points are grouped by colour and strength, large ones are stamps.
+    const HUES=4, LEVELS=10, bins=Array.from({length:HUES*LEVELS},()=>[]), stamps={};
+    const tone=(hue,light)=>{
+      const k=light ? [[5,158,122],[0,69,56]] : hue<.5 ? [[5,140,107],[82,242,194]] : [[82,242,194],[237,255,247]];
+      const t=light ? hue : (hue*2)%1.0001;
+      return k[0].map((v,i)=>Math.round(mix(v,k[1][i],t))).join(',');
+    };
+    function stamp(kind,hue,light) {
+      const key=kind+hue+light;
+      if(stamps[key]) return stamps[key];
+      const c=document.createElement('canvas'), size=kind==='mist'?160:64, q=c.getContext('2d'); c.width=c.height=size;
+      const g=q.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2), ink=tone(hue,light);
+      const stops=kind==='dot' ? [[0,1],[.3,1],[1,0]] : kind==='mist' ? [[0,1],[.35,.55],[.7,.14],[1,0]] : [[0,1],[.12,.68],[.35,.27],[.65,.04],[1,0]];
+      stops.forEach(([at,a])=>g.addColorStop(at,`rgba(${ink},${a})`));
+      q.fillStyle=g; q.fillRect(0,0,size,size);
+      return stamps[key]=c;
+    }
+    function drawFlat(s,strength) {
+      const light=!!s.light;
+      flat.globalCompositeOperation='source-over'; flat.globalAlpha=1;
+      flat.clearRect(0,0,w,h);
+      flat.globalCompositeOperation=light?'source-over':'lighter';
+      const fog=stamp('mist',.2,light);
+      for(let i=0;i<5;i++) {
+        const R=min(w,h)*(.75+.3*sin(i*2.2)), a=i*1.7+s.t*.05*(i%2?1:-1);
+        const x=s.cx+cos(a)*w*.27, y=s.cy+sin(a*1.3)*h*.24;
+        flat.globalAlpha=strength*(light?.05:.06)*(.7+.3*sin(s.t*.4+i*2));
+        flat.drawImage(fog,x-R,y-R*.7,R*2,R*1.4);
+      }
+      bins.forEach(b=>{ b.length=0; });
+      for(let k=0;k<count*STRIDE;k+=STRIDE) {
+        const size=data[k+2], alpha=data[k+3], hue=min(HUES-1,floor(data[k+4]*HUES));
+        if(size>3.2) {
+          flat.globalAlpha=min(1,alpha);
+          flat.drawImage(stamp(size>9?'glow':'dot',(hue+.5)/HUES,light),data[k]-size/2,data[k+1]-size/2,size,size);
+        } else bins[hue*LEVELS+min(LEVELS-1,floor(alpha*LEVELS))].push(k);
+      }
+      bins.forEach((bin,b)=>{
+        if(!bin.length) return;
+        flat.globalAlpha=min(1,(b%LEVELS+.6)/LEVELS*1.15);
+        flat.fillStyle=`rgb(${tone((floor(b/LEVELS)+.5)/HUES,light)})`;
+        for(const k of bin) { const d=max(1,data[k+2]*.82); flat.fillRect(data[k]-d/2,data[k+1]-d/2,d,d); }
+      });
     }
 
     function frame(s) {
@@ -347,6 +402,7 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
       if(s.hero>.002) { drift(s,s.hero*.6); strands(s,s.hero); lettersAndFigures(s,s.hero); }
       else if(seeded && s.hero===0) seeded=false;
       const strength=max(s.intro,s.hero*.8), light=s.light?1:0;
+      if(flat) return drawFlat(s,strength);
       gl.disable(gl.BLEND);
       gl.useProgram(kit.mist);
       gl.bindFramebuffer(gl.FRAMEBUFFER,kit.fb); gl.viewport(0,0,kit.mw,kit.mh);
@@ -372,7 +428,7 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
       gl.enableVertexAttribArray(kit.aHue); gl.vertexAttribPointer(kit.aHue,1,gl.FLOAT,false,STRIDE*4,16);
       gl.drawArrays(gl.POINTS,0,count);
     }
-    function clear() { if(lost) return; gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); seeded=false; }
+    function clear() { if(flat) { flat.clearRect(0,0,w,h); seeded=false; return; } if(lost) return; gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); seeded=false; }
     return {resize,frame,clear,heads};
   };
 })();
