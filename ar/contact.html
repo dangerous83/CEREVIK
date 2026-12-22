@@ -46,7 +46,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">
-<link rel="stylesheet" href="../assets/css/main.css?v=7613e6360e99">
+<link rel="stylesheet" href="../assets/css/main.css?v=a27eeb77e862">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="../assets/css/arabic.css?v=d31391c0384c">
 <link rel="stylesheet" href="../assets/css/language.css?v=5a68cfc5744d">
@@ -368,28 +368,22 @@
 </div>
 <main id="main" tabindex="-1">
 
-<section class="page-hero page-hero--art is-dark">
+<section class="page-hero page-hero--art is-dark contact-hero">
   <img class="page-hero__backdrop" src="../assets/img/editorial/strategy.webp?v=2c4f871b" alt="" width="1680" height="945" fetchpriority="high" decoding="async">
-  <canvas class="silk silk--page" data-silk="page" aria-hidden="true"></canvas>
-  <div class="container page-hero__inner">
-    <div class="page-hero__content">
-      <nav class="crumbs" aria-label="مسار التصفح"><ol>
-        <li><a href="../ar/index.html">الرئيسية</a></li>
-        <li><span aria-current="page">تواصل معنا</span></li>
-      </ol></nav>
+  <div class="container contact-hero__grid">
+    <div class="contact-hero__copy">
+      <nav class="crumbs" aria-label="مسار التصفح"><ol><li><a href="../ar/index.html">الرئيسية</a></li><li><span aria-current="page">تواصل معنا</span></li></ol></nav>
       <p class="label"><span>تواصل معنا</span></p>
       <h1 class="display display--page" data-reveal="words">لنبتكر شيئاً معاً.</h1>
       <p class="page-hero__lead" data-reveal>أربع خطوات بسيطة تستغرق نحو دقيقتين. سيرد عليك أحد أعضاء الفريق خلال يوم عمل واحد.</p>
-      
+      <div class="contact-hero__direct" data-reveal>
+        <p>أو راسلنا الآن</p>
+        <a href="https://wa.me/639678798809" target="_blank" rel="noopener noreferrer"><img src="../assets/img/flags/ph.svg?v=2b4a1b8a" alt="" width="24" height="18"><span><b>واتساب الفلبين</b><small dir="ltr">+63 967 879 8809</small></span></a>
+        <a href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer"><img src="../assets/img/flags/ae.svg?v=43c0aa96" alt="" width="24" height="18"><span><b>واتساب الإمارات</b><small dir="ltr">+971 56 164 3886</small></span></a>
+        <a href="mailto:info@cerevik.com"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span><b>البريد الإلكتروني</b><small dir="ltr">info@cerevik.com</small></span></a>
+      </div>
     </div>
-
-
-  </div>
-</section>
-
-<section class="section section--flush-top contact">
-  <div class="container contact__grid">
-    <form class="brief-form" data-lead-form data-endpoint="/api/forms" data-email="info@cerevik.com" novalidate data-reveal>
+    <form class="brief-form" data-lead-form data-endpoint="/api/forms" data-email="info@cerevik.com" novalidate>
       <div class="wl-selection" data-wl-selection hidden><p class="label">تصميم الموقع الذي اخترته</p><p data-wl-selection-label></p><p class="fine">سنرفق هذا التصميم بطلب مشروعك.</p></div>
   <select data-wl-options hidden aria-label="Website design reference" tabindex="-1"><option value="">لم يتم اختيار تصميم</option><option value="WL-ACCOUNTING">المحاسبة · WL-ACCOUNTING</option><option value="WL-AGRICULTURE">الزراعة · WL-AGRICULTURE</option><option value="WL-AI">الذكاء الاصطناعي والابتكار · WL-AI</option><option value="WL-AIRLINE">الطيران · WL-AIRLINE</option><option value="WL-ARCHITECTURE">الهندسة المعمارية · WL-ARCHITECTURE</option><option value="WL-AUCTION">المزادات · WL-AUCTION</option><option value="WL-AUTOMOTIVE">السيارات · WL-AUTOMOTIVE</option><option value="WL-BAKERY">المخابز · WL-BAKERY</option><option value="WL-BARBER">الحلاقة · WL-BARBER</option><option value="WL-BEAUTY">التجميل · WL-BEAUTY</option><option value="WL-BLOCKCHAIN">سلاسل الكتل · WL-BLOCKCHAIN</option><option value="WL-BOOKSTORE">متجر كتب · WL-BOOKSTORE</option><option value="WL-CAMPING">التخييم · WL-CAMPING</option><option value="WL-CINEMA">السينما · WL-CINEMA</option><option value="WL-CLEANING">التنظيف · WL-CLEANING</option><option value="WL-COFFEE">قهوة · WL-COFFEE</option><option value="WL-CONSTRUCTION">الإنشاءات · WL-CONSTRUCTION</option><option value="WL-CONSULTING">الاستشارات · WL-CONSULTING</option><option value="WL-COSMETICS">مستحضرات التجميل · WL-COSMETICS</option><option value="WL-COWORKING">مساحات العمل المشتركة · WL-COWORKING</option><option value="WL-CRM">إدارة العملاء والمبيعات · WL-CRM</option><option value="WL-CROWDFUNDING">التمويل الجماعي · WL-CROWDFUNDING</option><option value="WL-CRYPTO">العملات الرقمية · WL-CRYPTO</option><option value="WL-CYBERSECURITY">الأمن السيبراني · WL-CYBERSECURITY</option><option value="WL-DANCE">الرقص · WL-DANCE</option><option value="WL-DAYCARE">رعاية الأطفال · WL-DAYCARE</option><option value="WL-DENTIST">طب الأسنان · WL-DENTIST</option><option value="WL-DRIVING">تعليم القيادة · WL-DRIVING</option><option value="WL-EDUCATION">التعليم · WL-EDUCATION</option><option value="WL-ELECTRICIAN">الخدمات الكهربائية · WL-ELECTRICIAN</option><option value="WL-EVENTS">الفعاليات · WL-EVENTS</option><option value="WL-FASHION">الأزياء · WL-FASHION</option><option value="WL-FINTECH">التقنية المالية · WL-FINTECH</option><option value="WL-FISHING">صيد الأسماك · WL-FISHING</option><option value="WL-FITNESS">اللياقة · WL-FITNESS</option><option value="WL-FLORIST">الزهور · WL-FLORIST</option><option value="WL-FOODDELIVERY">توصيل الطعام · WL-FOODDELIVERY</option><option value="WL-FREELANCER">العمل الحر · WL-FREELANCER</option><option value="WL-FURNITURE">الأثاث · WL-FURNITURE</option><option value="WL-GADGETS">الأجهزة · WL-GADGETS</option><option value="WL-GAMING">الألعاب · WL-GAMING</option><option value="WL-GARDEN">الحديقة · WL-GARDEN</option><option value="WL-GROCERY">البقالة · WL-GROCERY</option><option value="WL-HIKING">المشي الجبلي · WL-HIKING</option><option value="WL-HOTEL">الفنادق · WL-HOTEL</option><option value="WL-HR">الموارد البشرية · WL-HR</option><option value="WL-HVAC">التكييف والتهوية · WL-HVAC</option><option value="WL-INSURANCE">التأمين · WL-INSURANCE</option><option value="WL-INTERIORS">التصميم الداخلي · WL-INTERIORS</option><option value="WL-ISP">مزود إنترنت · WL-ISP</option><option value="WL-JEWELRY">المجوهرات · WL-JEWELRY</option><option value="WL-LANGUAGE">اللغة · WL-LANGUAGE</option><option value="WL-LAUNDRY">غسيل الملابس · WL-LAUNDRY</option><option value="WL-LAW">المحاماة · WL-LAW</option><option value="WL-LIBRARY">المكتبة · WL-LIBRARY</option><option value="WL-LOAN">القروض · WL-LOAN</option><option value="WL-LOGISTICS">الخدمات اللوجستية · WL-LOGISTICS</option><option value="WL-MARKETING">التسويق · WL-MARKETING</option><option value="WL-MARKETPLACE">السوق الإلكتروني · WL-MARKETPLACE</option><option value="WL-MARTIALARTS">الفنون القتالية · WL-MARTIALARTS</option><option value="WL-MEALKIT">وجبات جاهزة للتحضير · WL-MEALKIT</option><option value="WL-MEDICAL">الخدمات الطبية · WL-MEDICAL</option><option value="WL-MUSEUM">المتحف · WL-MUSEUM</option><option value="WL-MUSIC">الموسيقى · WL-MUSIC</option><option value="WL-NFT">المقتنيات الرقمية · WL-NFT</option><option value="WL-NONPROFIT">المنظمات غير الربحية · WL-NONPROFIT</option><option value="WL-PERFUME">العطور · WL-PERFUME</option><option value="WL-PESTCONTROL">مكافحة الآفات · WL-PESTCONTROL</option><option value="WL-PETSTORE">متجر الحيوانات الأليفة · WL-PETSTORE</option><option value="WL-PHARMACY">الصيدلية · WL-PHARMACY</option><option value="WL-PHOTOGRAPHY">التصوير الفوتوغرافي · WL-PHOTOGRAPHY</option><option value="WL-PLUMBING">السباكة · WL-PLUMBING</option><option value="WL-PODCAST">البودكاست · WL-PODCAST</option><option value="WL-POOL">المسبح · WL-POOL</option><option value="WL-PRINTING">الطباعة · WL-PRINTING</option><option value="WL-PROJECTMGMT">إدارة المشاريع · WL-PROJECTMGMT</option><option value="WL-REALESTATE">العقارات · WL-REALESTATE</option><option value="WL-RECRUITMENT">التوظيف · WL-RECRUITMENT</option><option value="WL-RESTAURANT">مطعم · WL-RESTAURANT</option><option value="WL-SAAS">البرمجيات والخدمات السحابية · WL-SAAS</option><option value="WL-SECURITY">الأمن · WL-SECURITY</option><option value="WL-SHOES">الأحذية · WL-SHOES</option><option value="WL-SMARTHOME">المنزل الذكي · WL-SMARTHOME</option><option value="WL-SOLAR">الطاقة الشمسية · WL-SOLAR</option><option value="WL-SPORTS">الرياضة · WL-SPORTS</option><option value="WL-SUBSCRIPTION">الاشتراكات · WL-SUBSCRIPTION</option><option value="WL-SWIMMING">السباحة · WL-SWIMMING</option><option value="WL-TATTOO">الوشم · WL-TATTOO</option><option value="WL-TAX">الضرائب · WL-TAX</option><option value="WL-TELECOM">الاتصالات · WL-TELECOM</option><option value="WL-TRAVEL">السفر · WL-TRAVEL</option><option value="WL-TUTORING">الدروس الخصوصية · WL-TUTORING</option><option value="WL-VR">الواقع الافتراضي · WL-VR</option><option value="WL-WATCHES">الساعات · WL-WATCHES</option><option value="WL-WEDDING">الزفاف · WL-WEDDING</option><option value="WL-WINE">النبيذ · WL-WINE</option><option value="WL-YOGA">اليوغا · WL-YOGA</option></select>
       <div class="brief-form__head">
@@ -538,7 +532,11 @@
       </div>
     </form>
 
-    <aside class="contact__aside">
+  </div>
+</section>
+
+<section class="section section--flush-top contact">
+  <div class="container contact__more">
       <div class="contact-card is-dark" data-reveal>
         <canvas class="silk" data-silk="band" aria-hidden="true"></canvas>
         <p class="label"><span>تواصل معنا</span></p>
@@ -560,7 +558,6 @@
         </ol>
       </div>
       <p class="privacy-note" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>نستخدم تفاصيل استفسارك للرد عليك. راجع إشعار الخصوصية لمعرفة تحليلات الموقع وخياراتك.</span></p>
-    </aside>
   </div>
 </section>
 
@@ -749,10 +746,10 @@
     </div>
   </div>
 </dialog>
-<script src="../assets/js/arabic-copy.js?v=39dfa5be7f58" defer></script>
+<script src="../assets/js/arabic-copy.js?v=d3257f33aaea" defer></script>
 <script src="../assets/js/language.js?v=39928055e8b9" defer></script>
 <script src="../assets/js/smooth.js?v=165da896bb00" defer></script>
-<script src="../assets/js/main.js?v=1173245bc0ad" defer></script>
+<script src="../assets/js/main.js?v=80ad9689a74a" defer></script>
 <script src="../assets/js/silk.js?v=993268e49f61" defer></script>
 <script src="../assets/js/audio.js?v=7cbbaa264241" defer></script>
 <script src="../assets/js/assistant.js?v=f632da77d276" defer></script>

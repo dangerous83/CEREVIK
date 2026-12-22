@@ -51,10 +51,11 @@
       'M61 -34 A9 9 0 1 1 60 -34Z']
   };
   const process=['pen','frames','lens','reel','send'];
+  // In the order of the page: the light travels from one to the next.
   const stations=[
-    ['.intro__top','infinity'], ['.story__art','symbol'], ['.capabilities .section-head','bloom'],
-    ['.showreel .section-head','reel'], ['.hpin__head','process'], ['.work-home .section-head','frames'],
-    ['.platform-home__text','cube'], ['.craft .section-head','pen'], ['.clients-home .section-head','world'],
+    ['.capabilities .section-head','bloom'], ['.work-home .section-head','frames'], ['.intro__top','infinity'],
+    ['.story__art','symbol'], ['.showreel .section-head','reel'], ['.hpin__head','process'],
+    ['.platform-home__text','cube'], ['.clients-home .section-head','world'],
     ['.brief__text','send'], ['.faq-section__grid .section-head__meta','ask'],
     ['.footer-cta','heart'], ['.footer__logo img','return']
   ];
@@ -69,7 +70,6 @@
     process:['Write the brief.', 'Plan the shots.', 'Build the scene.', 'Find the cut.', 'Launch the film.'],
     frames:['One story, many formats.'],
     cube:['Your work travels with you.'],
-    pen:['Every curve starts by hand.'],
     world:['Built here. Open everywhere.'],
     send:['Send us the first thought.'],
     ask:['What’s on your mind?'],

@@ -191,7 +191,7 @@
 }
 
 /* ---------- The developing frame ------------------------------------------ */
-.develop { --bg: #010908; position: relative; height: 480svh; background: var(--bg); }
+.develop { --bg: #010908; position: relative; height: 370svh; background: var(--bg); }
 .develop__grid { position: relative; z-index: 2; height: 100%; display: grid; grid-template-columns: clamp(300px, 27vw, 430px) minmax(0, 1fr); gap: clamp(28px, 4vw, 80px); padding-block: calc(var(--nav-h) + 20px) clamp(38px, 6svh, 70px); }
 .develop__text { align-self: center; }
 .develop__text .h2 { font-size: clamp(32px, 3.3vw, 56px); margin-bottom: 14px; }

@@ -45,6 +45,15 @@ const DOORS = [
   ['contact.html', 'Start a project', 'plane', 'Send a short brief. We reply within one business day.']
 ];
 
+// Pages that visitors rarely find on their own.
+const MORE = [
+  ['where-we-work.html', 'Where we work', 'Five countries, and what we do for each of them.', 'pin'],
+  ['platforms/brand-hub.html', 'Brand Hub', 'Every approved asset, in one controlled location.', 'folder'],
+  ['platforms/insights.html', 'Campaign Intelligence', 'See which version of an ad works, and why.', 'chart'],
+  ['platforms/creative-lab.html', 'AI Creative Lab', 'Our generative pipeline for imagery, video and voice.', 'cpu'],
+  ['about.html', 'About us', 'What our name and symbol mean, and how we work.', 'users']
+];
+
 function studioHero(r) {
   return `<section class="studio" data-hero aria-label="CEREVIK creative studio">
   <div class="studio__stage" data-stage>
@@ -73,7 +82,7 @@ function studioHero(r) {
       <button class="studio__audio" type="button" data-mood-quick aria-pressed="false" aria-label="Play or pause ambient sound" aria-keyshortcuts="M">
         <span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span>
       </button>
-      <a class="studio__scroll" href="#foundation" data-next>
+      <a class="studio__scroll" href="#services" data-next>
         <span class="studio__dial">${icon('arrowUp')}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1" data-progress-ring/></svg></span>
         <span data-cue>Scroll to explore</span>
       </a>
@@ -98,10 +107,60 @@ export default {
   body: r => `
 ${studioHero(r)}
 
+<section class="section capabilities ws-band is-dark" id="services">
+  <div class="container">
+    ${sectionHead({ index: '01', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Fifteen services, and each one has a world you can step into and try for yourself.' })}
+  </div>
+  ${worldsWall(r)}
+  <div class="container"><div class="center-actions" data-reveal>${btn({ href: `${r}services.html`, text: 'Explore all services', variant: 'ghost', cls: 'btn--magnetic' })}</div></div>
+</section>
+
+<section class="villa is-dark" aria-labelledby="villa-title">
+  <div class="villa__stage" data-compare="follow">
+    ${[['d', 'villa__day', 'A modern villa on a floating island, built in 3D: night on one side, daylight on the other'], ['n', 'villa__night', '']].map(([k, cls, alt]) => `<picture class="${cls}"><source media="(max-width: 700px)" srcset="${r}assets/img/house/sm/${k}-24.webp" width="784" height="560"><img src="${r}assets/img/house/${k}-24.webp" alt="${alt}" width="1600" height="800" loading="lazy" decoding="async"></picture>`).join('\n    ')}
+    <div class="compare__handle villa__handle" aria-hidden="true"><span>${icon('moon')}${icon('sun')}</span></div>
+    <label class="sr-only" for="villa-range">Night and day</label>
+    <input class="compare__range" id="villa-range" type="range" min="0" max="100" value="68" data-compare-range>
+    <div class="container villa__copy">
+      <div data-reveal>${label('3D Animation', '02')}</div>
+      <h2 class="h2" id="villa-title" data-reveal="words">Turn night into day.</h2>
+      <p class="lead" data-reveal>This villa does not exist yet. We built it in 3D, and you can walk around it, change the hour and lift off the roof.</p>
+      <div data-reveal>${btn({ href: `${r}services/3d-animation.html`, text: 'Step inside the villa', cls: 'btn--magnetic' })}</div>
+    </div>
+  </div>
+  <nav class="container villa__more" aria-labelledby="more-title">
+    <h3 id="more-title" data-reveal>Easy to miss. <br>Worth a look.</h3>
+    <ul data-stagger>
+      ${MORE.map(([href, title, text, ic]) => `<li data-reveal><a href="${r}${href}">${icon(ic)}<b>${esc(title)}</b><span>${esc(text)}</span></a></li>`).join('\n      ')}
+    </ul>
+  </nav>
+</section>
+
+<section class="section work-home" aria-labelledby="work-title">
+  <div class="container">
+    <header class="section-head">
+      <div class="section-head__meta">
+        <div data-reveal>${label('Selected work', '03')}</div>
+        <h2 class="h2" id="work-title" data-reveal="words">Work that earns attention.</h2>
+      </div>
+      <div class="section-head__side" data-reveal>
+        <p class="lead">AI films, identities, campaigns and digital builds. Explore concept studies across our creative disciplines.</p>
+        <div class="rail-nav"><button class="icon-btn" type="button" data-rail-prev="work" aria-label="Previous projects">${icon('arrowRight')}</button><button class="icon-btn" type="button" data-rail-next="work" aria-label="Next projects">${icon('arrowRight')}</button></div>
+      </div>
+    </header>
+  </div>
+  <div class="rail" data-rail="work" data-cursor="Drag">
+    <div class="rail__track">
+      ${WORK.slice(0, 8).map((w, i) => workCard(w, i, r)).join('\n      ')}
+    </div>
+  </div>
+  <div class="container center-actions" data-reveal>${btn({ href: `${r}work.html`, text: 'View all work', variant: 'ghost', cls: 'btn--magnetic' })}</div>
+</section>
+
 <section class="section intro" id="foundation">
   <div class="container">
     <div class="intro__top">
-      <div data-reveal>${label('Foundation', '01')}</div>
+      <div data-reveal>${label('Foundation', '04')}</div>
       <p class="statement" data-scroll-words>Creativity with a sharper edge. CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.</p>
     </div>
     <div class="intro__grid">
@@ -130,7 +189,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
     <canvas class="silk silk--story" data-silk="page" aria-hidden="true"></canvas>
     <div class="container story__grid">
       <div class="story__text">
-        ${label('The symbol', '02')}
+        ${label('The symbol', '05')}
         <h2 class="h2" id="story-title">Separate possibilities.<br>A shared direction.</h2>
         <p class="lead">Three expressions move toward one point of focus, the way an idea, intelligence and craft come together in our work.</p>
         <ol class="story__steps">
@@ -150,19 +209,11 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   </div>
 </section>
 
-<section class="section capabilities ws-band is-dark" id="services">
-  <div class="container">
-    ${sectionHead({ index: '03', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Fifteen services, and each one has a world you can step into and try for yourself.' })}
-  </div>
-  ${worldsWall(r)}
-  <div class="container"><div class="center-actions" data-reveal>${btn({ href: `${r}services.html`, text: 'Explore all services', variant: 'ghost', cls: 'btn--magnetic' })}</div></div>
-</section>
-
 <section class="section showreel is-tinted" aria-labelledby="reel-title">
   <div class="container">
     <header class="section-head">
       <div class="section-head__meta">
-        <div data-reveal>${label('Showreel 2026', '04')}</div>
+        <div data-reveal>${label('Showreel 2026', '06')}</div>
         <h2 class="h2" id="reel-title" data-reveal="words">Directed by an idea. Refined by judgement.</h2>
       </div>
       <p class="lead" data-reveal>AI is part of how we produce. The quality of the idea and the experience it creates remain the measure of the work.</p>
@@ -190,7 +241,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   <div class="hpin__sticky">
     <canvas class="silk silk--hpin" data-silk="band" aria-hidden="true"></canvas>
     <div class="container hpin__head">
-      <div>${label('How we work', '05')}<h2 class="h2" id="process-title">From a first idea to a finished film.</h2></div>
+      <div>${label('How we work', '07')}<h2 class="h2" id="process-title">From a first idea to a finished film.</h2></div>
       <p class="lead">Generative tools with human direction at every step. Scroll to follow a production from brief to launch.</p>
     </div>
     <div class="hpin__viewport">
@@ -212,31 +263,10 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   </div>
 </section>
 
-<section class="section work-home" aria-labelledby="work-title">
-  <div class="container">
-    <header class="section-head">
-      <div class="section-head__meta">
-        <div data-reveal>${label('Selected work', '06')}</div>
-        <h2 class="h2" id="work-title" data-reveal="words">Work that earns attention.</h2>
-      </div>
-      <div class="section-head__side" data-reveal>
-        <p class="lead">AI films, identities, campaigns and digital builds. Explore concept studies across our creative disciplines.</p>
-        <div class="rail-nav"><button class="icon-btn" type="button" data-rail-prev="work" aria-label="Previous projects">${icon('arrowRight')}</button><button class="icon-btn" type="button" data-rail-next="work" aria-label="Next projects">${icon('arrowRight')}</button></div>
-      </div>
-    </header>
-  </div>
-  <div class="rail" data-rail="work" data-cursor="Drag">
-    <div class="rail__track">
-      ${WORK.slice(0, 8).map((w, i) => workCard(w, i, r)).join('\n      ')}
-    </div>
-  </div>
-  <div class="container center-actions" data-reveal>${btn({ href: `${r}work.html`, text: 'View all work', variant: 'ghost', cls: 'btn--magnetic' })}</div>
-</section>
-
 <section class="section platform-home is-tinted">
   <div class="container platform-home__grid">
     <div class="platform-home__text">
-      <div data-reveal>${label('Digital Platform', '07')}</div>
+      <div data-reveal>${label('Digital Platform', '08')}</div>
       <h2 class="h2" data-reveal="words">A studio in your pocket.</h2>
       <p class="lead" data-reveal>Our platforms keep creative work moving, from the first review to the approved master and every asset after it.</p>
       <ul class="platform-list" data-stagger>
@@ -248,19 +278,6 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
       </ul>
     </div>
     <div class="platform-home__device" data-reveal="zoom">${phoneMock(r)}</div>
-  </div>
-</section>
-
-<section class="section craft">
-  <div class="container">
-    ${sectionHead({ index: '08', label: 'Craft', title: 'From a gesture to a recognisable form.', lead: 'Drag the handle to compare the first sketch with the finished, AI-assisted and hand-refined result.' })}
-    <div class="compare" data-compare data-reveal="zoom">
-      <div class="compare__layer compare__layer--after">${ph({ r, artwork: 'sculpture', label: 'After: final render', ratio: '21x9', size: '2520 × 1080' })}<span class="compare__tag compare__tag--r">Final</span></div>
-      <div class="compare__layer compare__layer--before" data-compare-before>${ph({ r, artwork: 'sketch', label: 'Before: concept sketch', ratio: '21x9', size: '2520 × 1080', cls: 'ph--sketch' })}<span class="compare__tag">Sketch</span></div>
-      <div class="compare__handle" data-compare-handle aria-hidden="true"><span>${icon('arrowRight')}${icon('arrowRight')}</span></div>
-      <label class="sr-only" for="compare-range">Comparison position</label>
-      <input class="compare__range" id="compare-range" type="range" min="0" max="100" value="50" data-compare-range>
-    </div>
   </div>
 </section>
 

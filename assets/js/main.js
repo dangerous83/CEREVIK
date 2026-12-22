@@ -383,19 +383,20 @@
   $$('[data-hpin]').forEach(sec => {
     const track = $('[data-hpin-track]', sec), bar = $('[data-hpin-bar]', sec), vp = track.parentElement;
     const b = box(sec);
-    let dist = 0, active = false, was = -1;
+    let dist = 0, run = 0, active = false, was = -1;
     const measure = () => {
       active = !reduce && innerWidth >= 900; was = -1;
       sec.classList.toggle('is-pinned', active);
       if (!active) { sec.style.height = ''; track.style.transform = ''; return; }
       dist = Math.max(0, track.scrollWidth - vp.clientWidth);
-      const height = `${innerHeight + dist}px`;
+      run = dist * .62; // the row travels faster than the page, so the scene stays short
+      const height = `${Math.round(innerHeight + run)}px`;
       if (sec.style.height !== height) sec.style.height = height;
     };
     measures.push(measure);
     scrollFns.push(y => {
       if (!active) return;
-      const p = clamp((y - b.top) / Math.max(1, dist));
+      const p = clamp((y - b.top) / Math.max(1, run));
       if (p === was) return; was = p;
       track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
       if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
@@ -478,19 +479,27 @@
 
   /* ---------- Compare slider ------------------------------------------- */
   $$('[data-compare]').forEach(c => {
-    const range = $('[data-compare-range]', c);
-    const set = v => c.style.setProperty('--pos', `${v}%`);
-    range.addEventListener('input', () => set(range.value));
-    set(range.value);
-    if (!reduce) {
-      const cio = new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting) return; cio.disconnect();
-        const t0 = performance.now();
-        const f = now => { const p = clamp((now - t0) / 1800); const v = 50 + Math.sin(p * Math.PI * 2) * 22 * (1 - p); set(v); range.value = v; if (p < 1) requestAnimationFrame(f); };
-        requestAnimationFrame(f);
-      }, { threshold: .5 });
-      cio.observe(c);
-    }
+    const range = $('[data-compare-range]', c), start = +range.value, follow = c.dataset.compare === 'follow' && fine && !reduce;
+    let at = start, goal = start, raf = 0, touched = false;
+    const show = v => { at = v; c.style.setProperty('--pos', `${v.toFixed(2)}%`); };
+    const glide = () => { const d = goal - at; show(Math.abs(d) < .06 ? goal : at + d * .16); raf = at === goal ? 0 : requestAnimationFrame(glide); };
+    const go = v => { goal = v; if (reduce) show(v); else if (!raf) raf = requestAnimationFrame(glide); };
+    show(start);
+    range.addEventListener('input', () => { touched = true; go(+range.value); });
+    // With a mouse the line follows the hand; nobody has to press anything.
+    if (follow) c.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const b = c.getBoundingClientRect(), x = clamp((e.clientX - b.left) / b.width) * 100;
+      touched = true; range.value = getComputedStyle(range).direction === 'rtl' ? 100 - x : x; go(+range.value);
+    });
+    if (reduce) return;
+    const cio = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return; cio.disconnect();
+      const t0 = performance.now();
+      const f = now => { if (touched) return; const p = clamp((now - t0) / 2200); show(goal = start + Math.sin(p * Math.PI * 2) * 20 * (1 - p)); if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }, { threshold: .5 });
+    cio.observe(c);
   });
 
   /* ---------- Hover preview (service rows) ----------------------------- */

@@ -242,7 +242,7 @@
 
   // Pressing the symbol plays the whole transformation, from petal to name.
   const reveal = () => C.scroll.to(heroTop + distance * .9, { ms: 6400 * (1 - goal * .6), ease: t => .5 - .5 * Math.cos(Math.PI * t) });
-  $('[data-enter]').addEventListener('click', () => { if (distance) reveal(); else document.querySelector('#foundation').scrollIntoView(); });
+  $('[data-enter]').addEventListener('click', () => { if (distance) reveal(); else document.querySelector('#services').scrollIntoView(); });
   next.addEventListener('click', e => {
     if (!distance || goal === 1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); reveal();

@@ -1,7 +1,7 @@
 import { SITE, SERVICES } from '../site.mjs';
 import { whiteLabelSelection } from '../white-label.mjs';
 import { icon, esc, sectionHead, faqList, label, petalMark } from '../helpers.mjs';
-import { pageHero } from '../components.mjs';
+import { imagePath } from '../media.mjs';
 
 const field = ({ id, label, type = 'text', req = false, auto = '', max = 120, ph = '', mode = '', hint = '' }) => `<div class="field">
   <label for="${id}">${label}${req ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="opt">optional</span>'}</label>
@@ -25,15 +25,21 @@ export default {
   scripts: ['lead-form.js'],
   styles: ['white-label.css'],
   body: r => `
-${pageHero({
-  r, artwork: 'strategy', crumbs: [['', 'Contact']], label: 'Contact',
-  title: 'Let’s create something together.',
-  lead: 'Four short steps, about two minutes. A strategist, not a bot, replies within one business day.'
-})}
-
-<section class="section section--flush-top contact">
-  <div class="container contact__grid">
-    <form class="brief-form" data-lead-form data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" novalidate data-reveal>
+<section class="page-hero page-hero--art is-dark contact-hero">
+  <img class="page-hero__backdrop" src="${imagePath('strategy', r)}" alt="" width="1680" height="945" fetchpriority="high" decoding="async">
+  <div class="container contact-hero__grid">
+    <div class="contact-hero__copy">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><span aria-current="page">Contact</span></li></ol></nav>
+      ${label('Contact')}
+      <h1 class="display display--page" data-reveal="words">Let’s create something together.</h1>
+      <p class="page-hero__lead" data-reveal>Four short steps, about two minutes. A strategist, not a bot, replies within one business day.</p>
+      <div class="contact-hero__direct" data-reveal>
+        <p>Or write to us now</p>
+        ${SITE.phones.map(p => `<a href="https://wa.me/${p.href.replace('+', '')}" target="_blank" rel="noopener noreferrer"><img src="${r}assets/img/flags/${p.label === 'PH' ? 'ph' : 'ae'}.svg" alt="" width="24" height="18"><span><b>WhatsApp ${p.label}</b><small dir="ltr">${esc(p.number)}</small></span></a>`).join('\n        ')}
+        <a href="mailto:${SITE.email}">${icon('mail')}<span><b>Email</b><small dir="ltr">${esc(SITE.email)}</small></span></a>
+      </div>
+    </div>
+    <form class="brief-form" data-lead-form data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" novalidate>
       ${whiteLabelSelection()}
       <div class="brief-form__head">
         <ol class="stepper" aria-label="Form progress">
@@ -123,7 +129,11 @@ ${pageHero({
       </div>
     </form>
 
-    <aside class="contact__aside">
+  </div>
+</section>
+
+<section class="section section--flush-top contact">
+  <div class="container contact__more">
       <div class="contact-card is-dark" data-reveal>
         <canvas class="silk" data-silk="band" aria-hidden="true"></canvas>
         ${label('Say hello')}
@@ -144,7 +154,6 @@ ${pageHero({
         </ol>
       </div>
       <p class="privacy-note" data-reveal>${icon('eye')}<span>Your enquiry details are used to reply to you. See our privacy notice for website analytics and your choices.</span></p>
-    </aside>
   </div>
 </section>
 
