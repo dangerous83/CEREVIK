@@ -1,20 +1,24 @@
+import { existsSync } from 'node:fs';
 import { icon, label } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
 
-/* 3D Animation: a villa that does not exist yet, rendered live in the browser (assets/js/villa.js). */
-const VIEWS = [['street', 'Garden'], ['pool', 'Pool'], ['above', 'From above'], ['room', 'Living room']];
-
+/* 3D Animation: a villa on a floating island that does not exist yet. All pictures are rendered in advance (assets/img/house). */
+// The villa is seen from 67 sides, 1.5 degrees apart. Until the odd ones are rendered, the script uses every second side.
+const STEP = existsSync(new URL('../../assets/img/house/n-01.webp', import.meta.url)) ? 1 : 2;
 export function hero(s, group, r) {
   return `<section class="craft is-dark th" data-th aria-labelledby="craft-title">
-  <div class="th-stage" data-th-home><canvas class="th-canvas" data-th-canvas role="img" aria-label="A modern villa with a pool, rendered live in 3D"></canvas><img class="th-still" data-th-still src="${r}assets/img/villa/golden.webp" alt="A modern villa with a pool at golden hour" width="1440" height="900" hidden><i class="th-shade" aria-hidden="true"></i>
-    <p class="k-hint th-hint" data-th-hint>${icon('cube')}<span>Drag to walk around it.</span></p>
-    <p class="th-state" data-th-state aria-hidden="true"><i></i><span data-th-count>0%</span></p></div>
+  <div class="th-stage" data-th-stage data-step="${STEP}">
+    <picture><source media="(max-width: 900px)" srcset="${r}assets/img/house/sm/n-24.webp" width="784" height="560"><img class="th-still" data-th-still src="${r}assets/img/house/n-24.webp" width="1600" height="800" alt="A modern villa with a glowing pool on a floating island above still water, at night, in front of a ring of light" fetchpriority="high" decoding="async"></picture>
+    <canvas class="th-canvas" data-th-canvas aria-hidden="true"></canvas><canvas class="th-canvas th-air" data-th-air aria-hidden="true"></canvas>
+    <i class="th-shade" aria-hidden="true"></i>
+    <label class="th-turn"><span class="sr-only">Turn the villa</span><input type="range" min="0" max="66" step="${STEP}" value="24" data-th-turn></label>
+    <p class="k-hint th-hint" data-th-hint>${icon('cube')}<span>Drag the villa to turn it.</span></p>
+  </div>
   <div class="container th__grid">
-    ${serviceCopy(s, group, r, { lead: 'This villa has never been built. Choose the hour, look from above, then step into the living room.' })}
+    ${serviceCopy(s, group, r, { lead: 'This villa has never been built. Turn it, change the hour and lift the roof off.' })}
     <form class="k-desk th-desk" data-th-desk aria-label="Explore the villa">
-      <label class="k-range th-time"><span>Time of day<output data-th-clock>18:10</output></span><input type="range" min="330" max="1380" step="5" value="1090" data-th-time></label>
-      <label class="k-range th-cut"><span>Slice it open<output data-th-floor>Whole house</output></span><input type="range" min="0" max="100" value="0" data-th-cut></label>
-      <fieldset class="k-pick th-views"><legend>Stand here</legend><div>${VIEWS.map(([v, t], i) => `<label><input type="radio" name="th-view" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div></fieldset>
+      <label class="k-range th-time"><span>Time of day<output data-th-clock>21:30</output></span><input type="range" min="0" max="100" value="0" data-th-hour></label>
+      <label class="k-range th-open"><span>Lift the roof</span><input type="range" min="0" max="100" value="0" data-th-open></label>
       <a class="k-act k-act--main" href="${r}contact.html?interest=3d-animation" data-idea-link>${icon('arrowRight')}<span>Show my project in 3D</span></a>
     </form>
   </div>
@@ -24,8 +28,7 @@ export function hero(s, group, r) {
 export function story(s, r) {
   return `<section class="tv is-dark" data-tv aria-labelledby="tv-title">
   <div class="tv__stage" data-tv-stage>
-    <div class="tv__scene" data-tv-home><img class="th-still" data-tv-still src="${r}assets/img/villa/room.webp" alt="" width="1440" height="900" loading="lazy" hidden></div>
-    <canvas class="tv__marks" data-tv-marks aria-hidden="true"></canvas>
+    <canvas class="tv__art" data-tv-art role="img" aria-label="The villa as a line drawing, as a model, with its lights on, and as a film"></canvas>
     <div class="container tv__copy"><div class="tv__text">
       ${label('How it is made')}
       <h2 class="h2" id="tv-title">From a drawing to a film.</h2>

@@ -51,7 +51,7 @@ ${shelf(r)}
     top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.passes(s)}`
   },
   '3d-animation': {
-    styles: ['craft.css', 'animation-3d.css'], scripts: ['kit.js', 'villa.js', 'animation-3d.js'],
+    styles: ['craft.css', 'animation-3d.css'], scripts: ['kit.js', 'animation-3d.js'],
     top: (s, group, r) => `${animation3d.hero(s, group, r)}\n\n${animation3d.story(s, r)}`
   },
   'social-media': {
@@ -63,7 +63,7 @@ ${shelf(r)}
     top: (s, group, r) => `${videography.hero(s, group, r)}\n\n${videography.day(s)}`
   },
   'photography': {
-    styles: ['craft.css', 'photo-studio.css', 'photography.css'], scripts: ['kit.js', 'still.js', 'photo-studio.js', 'photography.js'],
+    styles: ['craft.css', 'photo-studio.css', 'photography.css'], scripts: ['kit.js', 'photo-studio.js', 'photography.js'],
     top: (s, group, r) => `${studio.hero(s, group, r)}\n\n${studio.sheet(s, r)}\n\n${photographyGallery(r)}`
   },
   'video-editing': {

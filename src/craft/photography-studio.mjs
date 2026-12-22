@@ -1,7 +1,7 @@
 import { icon, label } from '../helpers.mjs';
 import { serviceCopy, pick, range, stepList } from '../craft.mjs';
 
-/* Photography: a still life the visitor lights and photographs (assets/js/still.js, photo-studio.js),
+/* Photography: a still life the visitor lights and photographs (assets/js/photo-studio.js, pictures in assets/img/still),
    then a contact sheet of real CEREVIK frames that ends in one finished picture. */
 export function hero(s, group, r) {
   return `<section class="craft is-dark lx" data-lx data-lx-stills="${r}assets/img/still/" aria-labelledby="craft-title">

@@ -418,34 +418,6 @@ Object.assign(AR,{
  'Pick our next design':'اختر تصميمنا القادم',
  'Restocked today':'متوفر من جديد اليوم',
 });
-// 3D Animation page
-Object.assign(AR,{
- 'A modern villa with a pool, rendered live in 3D':'فيلا حديثة مع مسبح، تُعرض مباشرة بتقنية ثلاثية الأبعاد',
- 'A modern villa with a pool at golden hour':'فيلا حديثة مع مسبح وقت الغروب',
- 'This villa has never been built. Choose the hour, look from above, then step into the living room.':'هذه الفيلا لم تُبنَ قط. اختر الساعة، وانظر إليها من أعلى، ثم ادخل إلى غرفة المعيشة.',
- 'Drag to walk around it.':'اسحب لتدور حولها.',
- 'Explore the villa':'استكشف الفيلا',
- 'Time of day':'وقت اليوم',
- 'Slice it open':'افتحها بشريحة',
- 'Whole house':'البيت كاملاً',
- 'Upper floor':'الطابق العلوي',
- 'Ground floor':'الطابق الأرضي',
- 'Stand here':'قف هنا',
- 'Garden':'الحديقة',
- 'Pool':'المسبح',
- 'From above':'من الأعلى',
- 'Living room':'غرفة المعيشة',
- 'Show my project in 3D':'اعرضوا مشروعي ثلاثي الأبعاد',
- 'Rendering':'جارٍ العرض',
- 'light samples':'عينة ضوء',
- 'From a drawing to a film.':'من الرسم إلى الفيلم.',
- 'Dining':'الطعام',
- 'Kitchen':'المطبخ',
- 'Stairs':'الدرج',
- 'Terrace':'الشرفة',
- 'm':'م',
- 'Final frame':'اللقطة النهائية',
-});
 // Interactive Screens page
 Object.assign(AR,{
  'People walk past a giant screen that reacts to them':'يمر الناس أمام شاشة عملاقة تتفاعل معهم',
@@ -745,4 +717,26 @@ Object.assign(AR,{
  'Read at 60 km/h.':'يُقرأ بسرعة 60 كم/س.',
  'Rooftop':'سطح مبنى',
  'Seen from a plane.':'يُرى من الطائرة.',
+});
+// 3D Animation page
+Object.assign(AR,{
+ 'A modern villa with a glowing pool on a floating island above still water, at night, in front of a ring of light':'فيلا حديثة بمسبح مضيء على جزيرة عائمة فوق ماء ساكن، ليلاً، أمام حلقة من الضوء',
+ 'This villa has never been built. Turn it, change the hour and lift the roof off.':'هذه الفيلا لم تُبنَ قط. أدرها، وغيّر الساعة، وارفع عنها السقف.',
+ 'Drag the villa to turn it.':'اسحب الفيلا لتدور.',
+ 'Turn the villa':'أدر الفيلا',
+ 'Explore the villa':'استكشف الفيلا',
+ 'Time of day':'وقت اليوم',
+ 'Lift the roof':'ارفع السقف',
+ 'Show my project in 3D':'اعرضوا مشروعي ثلاثي الأبعاد',
+ 'From a drawing to a film.':'من الرسم إلى الفيلم.',
+ 'The villa as a line drawing, as a model, with its lights on, and as a film':'الفيلا رسماً بالخطوط، ثم مجسماً، ثم بأضوائها، ثم فيلماً',
+ 'Garden':'الحديقة',
+ 'Rooms':'الغرف',
+ 'Pool':'المسبح',
+ 'Shot':'اللقطة',
+ 'Social':'التواصل',
+ 'Print':'الطباعة',
+ '27 m':'27 م',
+ '18.6 m':'18.6 م',
+ 'm':'م',
 });

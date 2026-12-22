@@ -17,6 +17,7 @@ It is a fast static site in plain HTML, CSS and JavaScript, with no framework an
 | **Admin panel** | `admin.html`: audience by hour and by day, visitors on the site now, strongest and weakest pages, notifications, leads and access log |
 | **Lead form** | A friendly 4-step project brief with live validation, spam protection (a hidden honeypot field, a time-trap and a rate limit) and a reference number on the thank-you screen. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
 | **AI assistant widget** | A floating chat assistant that answers questions about services, pricing, the process and platforms, and links to the right pages. It runs locally, and nothing typed is stored or sent |
+| **WhatsApp widget** | A button above the assistant on every page. The panel offers ready messages, an editable message and both numbers with their flags; the message travels inside the `wa.me` link and nothing is stored. Numbers come from `SITE.phones`, messages from `WA_IDEAS` in `src/layout.mjs` |
 | **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Uplift), volume control and a visualiser. The homepage starts music on the first intro gesture the browser allows. Tap the mark to begin with sound or press M to toggle it during the intro. The player remembers an explicit mute. |
 | **Interactive details** | A custom cursor ring with hover labels, magnetic buttons, cards that tilt toward the pointer, depth parallax, a marquee that speeds up with your scroll, and calm reveal animations. All of it respects `prefers-reduced-motion`, and the pointer effects switch off on touch screens |
 | **NEXO TV film room** | Ten AI films on the AI Video page, made for and owned by NEXO TV. A click always opens an ownership notice first (owner, CEO, maker), and the film starts after it. The home button "Realistic AI" leads there. See `docs/private-films.md` |
@@ -37,19 +38,21 @@ It is a fast static site in plain HTML, CSS and JavaScript, with no framework an
 | Web UI/UX Design | (src/web-design.mjs) | `web-design.js` | Take a website apart, design one yourself |
 | Graphic Design | `graphic-design.mjs` | `poster.js`, `graphic-design.js` | Write a headline and pull a four-ink print |
 | White Label | `white-label.mjs` | `white-label-wall.js` | One name on 97 designs |
-| Logo Branding | `logo-branding.mjs` | `materials.js`, `logo-branding.js` | Press a logo into six materials and move the lamp |
+| Logo Branding | `logo-branding.mjs` | `logo-branding.js` | Light the mark as a sculpture in six materials |
 | Motion Design | `motion-design.mjs` | `motion-design.js` | Draw a line; the speed of the hand becomes the timing |
 | 2D Animation | `animation-2d.mjs` | `bo.js`, `animation-2d.js` | Change the mood of a character and his whole world |
-| 3D Animation | `animation-3d.mjs` | `villa.js`, `animation-3d.js` | Turn, slice and light a villa that renders by path tracing |
+| 3D Animation | `animation-3d.mjs` | `animation-3d.js` | Turn a villa, change the hour and lift its roof |
 | AI Video | (src/ai-video.mjs) | `shot.js`, `ai-video.js` | Direct a shot, then see it develop |
 | Social Media | `social-media.mjs` | `social-media.js` | A phone that measures how long each post holds the thumb |
 | Interactive Screens | `interactive-screens.mjs` | `people.js`, `screen-wall.js` | A LED wall that answers visitors |
 | Videography | `videography.mjs` | `people.js`, `videography.js` | Pull focus through a night city made of light |
-| Photography | `photography-studio.mjs` | `still.js`, `photo-studio.js` | Hold the light over a still life and take the picture |
+| Photography | `photography-studio.mjs` | `photo-studio.js` | Hold the light over a still life and take the picture |
 | Video Editing | `video-editing.mjs` | `runner.js`, `video-editing.js` | Cut an eight-shot film to the beat |
 | Weekend Tutorials | `weekend-tutorials.mjs` | `poster.js`, `weekend.js` | A one-minute class with four drills and a score |
 
 - `assets/js/kit.js` holds the shared tools: drawing loops that stop off screen, dragging, scroll progress, WebGL set-up and small sounds.
+- **One brand:** every scene uses the palette from the brand guide: evergreen night, emerald, mint. Only client work, website templates and food keep their own colours. Do not give a page its own colour.
+- Logo Branding, 3D Animation and Photography show pictures that were rendered in advance (`assets/img/mark/`, `assets/img/house/`, `assets/img/still/`). A page never renders heavy 3D live, because some graphics cards give up and then show an empty page.
 - Every scene has a version without a graphics card, one for reduced motion, one for phones and one that reads right to left.
 - The wall of services on the home and Services pages comes from `src/craft/worlds.mjs`. Its pictures in `assets/img/scenes/` are captures of the scenes and also serve as the sharing cards.
 - The names Tamarind and Murmur, the character Bo and the example week on Social Media are invented.
@@ -80,7 +83,7 @@ This needs Node.js 18 or newer, and no `npm install`.
 | `src/pages/markets.mjs` | The Where we work page. Countries come from `MARKETS` in `src/site.mjs`, which also feeds the home page list and `areaServed` in the structured data. |
 | `assets/js/journey.js` | The `stations` list pairs homepage headings with three paths each. Each shape morphs in response to its position in the viewport or progress through the pinned section. The final shape returns to the original logo at the bottom of the footer. |
 | `assets/js/showcase.js`, `assets/books/` | The in-page brand book viewer and brand film player. Each brand book or logo presentation is a folder of page images (`assets/books/<slug>/01.webp…`, thumbnails in `t/`); no PDF is published, so visitors page through it on the site without a file to download. List them in `BRAND_BOOKS`, `LOGO_DECKS` and `BRAND_FILMS` in `src/site.mjs`. To add one, render the PDF pages (for example `pdftoppm -scale-to 1600 -png guide.pdf p`), save them as WebP, add a cover to `assets/img/`, then rebuild. |
-| `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `audio.js` (mood engine), `assistant.js` (chat), `lead-form.js` (project brief) |
+| `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `audio.js` (mood engine), `assistant.js` (chat), `whatsapp.js` (WhatsApp), `lead-form.js` (project brief) |
 
 ### Placeholders to replace
 

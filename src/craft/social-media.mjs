@@ -2,7 +2,6 @@ import { esc, icon, label } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
 
 /* Social Media: a feed that measures which post holds the visitor's thumb, then a plan made of what worked. */
-const photo = n => `assets/img/photography/food/${n}`;
 export const POSTS = [
   ['film', 'Film', 'One idea. Ten seconds.'],
   ['words', 'Big words', 'Say it once. Say it loud.'],
@@ -18,8 +17,8 @@ const art = (k, r, small) => ({
   film: `<img src="${r}assets/img/shots/desert-emerald${small ? '-sm' : ''}.webp" alt="" width="900" height="506" decoding="async"><b class="a-film">Follow<br>the light.</b>`,
   words: '<b class="a-words"><i>Stop</i><i>right</i><i>here.</i></b>',
   bo: '<canvas data-art="bo"></canvas>',
-  change: `<img src="${r}assets/img/villa/noon.webp" alt="" width="1440" height="900" decoding="async"><img class="a-over" src="${r}assets/img/villa/dusk.webp" alt="" width="1440" height="900" decoding="async"><i class="a-line"></i>`,
-  food: `<img src="${r}${photo('food-14-Grilled-Perfection.jpg')}" alt="" width="800" height="800" decoding="async"><b class="a-food">Hungry?</b>`,
+  change: `<img src="${r}assets/img/house/sm/d-24.webp" alt="" width="784" height="560" decoding="async"><img class="a-over" src="${r}assets/img/house/sm/n-24.webp" alt="" width="784" height="560" decoding="async"><i class="a-line"></i>`,
+  food: `<img src="${r}assets/img/shots/pancakes.webp" alt="" width="640" height="640" decoding="async"><b class="a-food">Hungry?</b>`,
   ask: small ? '<b class="a-half"><i>Coffee</i><i>Tea</i></b>' : '<span class="a-half"><button type="button" data-vote="0">Coffee</button><button type="button" data-vote="1">Tea</button></span>',
   motion: '<canvas data-art="motion"></canvas>',
   product: `<img src="${r}assets/img/shots/product-emerald${small ? '-sm' : ''}.webp" alt="" width="900" height="506" decoding="async"><b class="a-new">New</b>`
