@@ -951,7 +951,7 @@ Object.assign(AR,{
 // New projects: Malath Connect, Alvin Jampazar, HFGC kiosk, sample proposal
 Object.assign(AR,{
  'Investment projects, Abu Dhabi':'مشاريع استثمارية، أبوظبي',
- 'Designer portfolio, Dubai':'معرض أعمال مصمم، دبي',
+ 'Designer & AI specialist':'مصمم واختصاصي ذكاء اصطناعي',
  'Welcome kiosk':'شاشة استقبال',
  'Touch kiosk':'شاشة لمس قائمة',
  'A welcome desk you can touch. Visitors find the team that suits them, meet the guest artists and ask the assistant.':'مكتب استقبال يعمل باللمس. يجد الزوار الفريق المناسب لهم، ويتعرفون إلى الفنانين الضيوف، ويسألون المساعد.',

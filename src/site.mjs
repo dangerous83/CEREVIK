@@ -610,7 +610,7 @@ export const CLIENT_SITES = [
   { name: 'ITSEC', shot: 'itsec', icon: 'shield', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity, Dubai'] },
   { name: 'SecureVisa', shot: 'securevisa', icon: 'check', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['UAE licensing & compliance'] },
   { name: 'Arcane', shot: 'arcane', icon: 'cube', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'creative', tags: ['Sculptural GRG interiors'] },
-  { name: 'Alvin Jampazar', shot: 'alvin-jampazar', icon: 'pen', url: 'https://www.alvinjampazar.com/', domain: 'alvinjampazar.com', category: 'creative', tags: ['Designer portfolio, Dubai'] },
+  { name: 'Alvin Jampazar', shot: 'alvin-jampazar', icon: 'pen', url: 'https://www.alvinjampazar.com/', domain: 'alvinjampazar.com', category: 'creative', tags: ['Designer & AI specialist'] },
   { name: 'FPH Ice Plant', shot: 'fph', phone: true, icon: 'layers', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Tube ice, Philippines'] },
   { name: 'Koll', shot: 'koll', icon: 'target', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['Regulatory advisory, UAE'] },
   { name: 'ILS', shot: 'ils', icon: 'send', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['Freight forwarding, Dubai'] },
