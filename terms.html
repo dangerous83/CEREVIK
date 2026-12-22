@@ -46,7 +46,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">
-<link rel="stylesheet" href="assets/css/main.css?v=fccc97fa92cf">
+<link rel="stylesheet" href="assets/css/main.css?v=40b19bdefc71">
 
 <link rel="stylesheet" href="assets/css/language.css?v=2e1541cdb694">
 
@@ -476,28 +476,12 @@
 </footer>
 <div class="cursor" data-cursor-ui aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label" data-cursor-label></span></span></div>
 
-<section class="mood" data-mood aria-label="AI mood audio">
-  <button class="mood__fab" type="button" data-mood-toggle aria-expanded="false" aria-controls="mood-panel" aria-label="Open AI mood audio">
-    <span class="mood__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="mood__fab-text"><b>AI Mood</b><span data-mood-name>Calm · off</span></span>
-  </button>
-  <div class="mood__panel" id="mood-panel" data-mood-panel hidden>
-    <div class="mood__head">
-      <div><p class="label">Generative audio</p><p class="mood__title">AI Mood</p></div>
-      <button class="icon-btn icon-btn--sm" type="button" data-mood-close aria-label="Close mood panel"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </div>
-    <canvas class="mood__viz" data-mood-viz width="560" height="120" aria-hidden="true"></canvas>
-    <p class="mood__desc">A gentle loop composed live in your browser, so it never plays exactly the same way twice. Pick a mood and enjoy the site.</p>
-    <div class="mood__moods" role="radiogroup" aria-label="Choose a mood">
-      <button type="button" role="radio" aria-checked="true" data-mood-set="calm"><b>Calm</b><span>Floating pads</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="focus"><b>Focus</b><span>Deep work pulse</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="cinematic"><b>Cinematic</b><span>Film-score swell</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="uplift"><b>Uplift</b><span>Bright arpeggio</span></button>
-    </div>
-    <div class="mood__controls">
-      <button class="mood__play" type="button" data-mood-play aria-pressed="false"><span class="mood__play-ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="mood__play-ico mood__play-ico--pause"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/></svg></span><span data-mood-play-label>Play</span></button>
-      <label class="mood__vol"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sr-only">Volume</span><input type="range" min="0" max="100" value="55" data-mood-vol></label>
-    </div>
+<section class="song" data-song="assets/audio/cerevik-theme.mp3?v=f423066d8436" aria-label="CEREVIK theme song">
+  <button class="song__btn" type="button" data-song-toggle aria-pressed="false" aria-label="Play the CEREVIK theme song"><span class="song__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="song__ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/></svg></span></button>
+  <div class="song__more">
+    <p class="song__name"><b>CEREVIK theme song</b><span data-song-state>Off</span></p>
+    <span class="song__wave" data-song-wave><svg class="song__line" viewBox="0 0 287 36" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 10.5V25.5M5.5 12.2V23.8M9.5 9.0V27.0M13.5 9.0V27.0M17.5 9.0V27.0M21.5 11.0V25.0M25.5 9.4V26.6M29.5 12.6V23.4M33.5 15.1V20.9M37.5 15.4V20.6M41.5 15.4V20.6M45.5 15.1V20.9M49.5 11.6V24.4M53.5 3.6V32.4M57.5 2.0V34.0M61.5 5.8V30.2M65.5 6.6V29.4M69.5 6.6V29.4M73.5 9.7V26.3M77.5 9.7V26.3M81.5 10.6V25.4M85.5 6.8V29.2M89.5 3.8V32.2M93.5 2.0V34.0M97.5 5.0V31.0M101.5 5.4V30.6M105.5 4.9V31.1M109.5 4.9V31.1M113.5 9.0V27.0M117.5 9.4V26.6M121.5 5.2V30.8M125.5 9.5V26.5M129.5 5.5V30.5M133.5 5.0V31.0M137.5 4.6V31.4M141.5 3.6V32.4M145.5 3.0V33.0M149.5 5.8V30.2M153.5 5.0V31.0M157.5 5.2V30.8M161.5 8.1V27.9M165.5 8.4V27.6M169.5 3.4V32.6M173.5 4.1V31.9M177.5 7.0V29.0M181.5 10.0V26.0M185.5 13.4V22.6M189.5 11.0V25.0M193.5 11.0V25.0M197.5 8.9V27.1M201.5 4.2V31.8M205.5 2.2V33.8M209.5 3.1V32.9M213.5 4.2V31.8M217.5 7.3V28.7M221.5 9.5V26.5M225.5 3.1V32.9M229.5 3.3V32.7M233.5 3.9V32.1M237.5 4.4V31.6M241.5 4.6V31.4M245.5 6.8V29.2M249.5 3.0V33.0M253.5 3.3V32.7M257.5 3.0V33.0M261.5 4.6V31.4M265.5 5.0V31.0M269.5 8.7V27.3M273.5 8.2V27.8M277.5 5.0V31.0M281.5 4.7V31.3M285.5 15.4V20.6"/></svg><svg class="song__line song__line--on" viewBox="0 0 287 36" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 10.5V25.5M5.5 12.2V23.8M9.5 9.0V27.0M13.5 9.0V27.0M17.5 9.0V27.0M21.5 11.0V25.0M25.5 9.4V26.6M29.5 12.6V23.4M33.5 15.1V20.9M37.5 15.4V20.6M41.5 15.4V20.6M45.5 15.1V20.9M49.5 11.6V24.4M53.5 3.6V32.4M57.5 2.0V34.0M61.5 5.8V30.2M65.5 6.6V29.4M69.5 6.6V29.4M73.5 9.7V26.3M77.5 9.7V26.3M81.5 10.6V25.4M85.5 6.8V29.2M89.5 3.8V32.2M93.5 2.0V34.0M97.5 5.0V31.0M101.5 5.4V30.6M105.5 4.9V31.1M109.5 4.9V31.1M113.5 9.0V27.0M117.5 9.4V26.6M121.5 5.2V30.8M125.5 9.5V26.5M129.5 5.5V30.5M133.5 5.0V31.0M137.5 4.6V31.4M141.5 3.6V32.4M145.5 3.0V33.0M149.5 5.8V30.2M153.5 5.0V31.0M157.5 5.2V30.8M161.5 8.1V27.9M165.5 8.4V27.6M169.5 3.4V32.6M173.5 4.1V31.9M177.5 7.0V29.0M181.5 10.0V26.0M185.5 13.4V22.6M189.5 11.0V25.0M193.5 11.0V25.0M197.5 8.9V27.1M201.5 4.2V31.8M205.5 2.2V33.8M209.5 3.1V32.9M213.5 4.2V31.8M217.5 7.3V28.7M221.5 9.5V26.5M225.5 3.1V32.9M229.5 3.3V32.7M233.5 3.9V32.1M237.5 4.4V31.6M241.5 4.6V31.4M245.5 6.8V29.2M249.5 3.0V33.0M253.5 3.3V32.7M257.5 3.0V33.0M261.5 4.6V31.4M265.5 5.0V31.0M269.5 8.7V27.3M273.5 8.2V27.8M277.5 5.0V31.0M281.5 4.7V31.3M285.5 15.4V20.6"/></svg><input type="range" min="0" max="116" step="1" value="0" data-song-at aria-label="Place in the song"></span>
+    <label class="song__vol"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sr-only">Volume</span><input type="range" min="0" max="100" value="60" data-song-vol></label>
   </div>
 </section>
 
@@ -570,7 +554,7 @@
 <script src="assets/js/smooth.js?v=165da896bb00" defer></script>
 <script src="assets/js/main.js?v=aa89bbc54878" defer></script>
 <script src="assets/js/silk.js?v=993268e49f61" defer></script>
-<script src="assets/js/audio.js?v=7cbbaa264241" defer></script>
+<script src="assets/js/theme-song.js?v=3e54459452b7" defer></script>
 <script src="assets/js/assistant.js?v=65e372ea0eb7" defer></script>
 <script src="assets/js/whatsapp.js?v=38ab597aef59" defer></script>
 <script src="assets/js/analytics.js?v=31d9d8e6e37c" defer></script>

@@ -17,7 +17,7 @@
 .page-home .nav__actions { gap: 18px; }
 .page-home .nav__logo img { height: clamp(36px,3vw,50px); }
 
-.in-studio .to-top, .in-studio .mood:not(:focus-within):not(:has([aria-expanded="true"])) { opacity: 0; visibility: hidden; pointer-events: none; }
+.in-studio .to-top, .in-studio .song:not(:focus-within) { opacity: 0; visibility: hidden; pointer-events: none; }
 .in-studio .assistant__fab { width: 52px; height: 52px; }
 .in-studio .wa:not(.is-open) { bottom: 84px; right: 18px; }
 .in-studio .assistant__fab-symbol { width: 27px; }
@@ -114,10 +114,10 @@
   transform: rotate(-90deg);
 }
 .studio__audio { justify-self: start; }
-.studio__audio .mood__eq { background: transparent; width: 23px; gap: 2.5px; }
-.studio__audio .mood__eq i { background: var(--accent-ink); }
-.studio__audio .mood__eq i:nth-child(2n) { height: 11px; }
-.studio__audio .mood__eq i:nth-child(3) { height: 18px; }
+.studio__audio .song__eq { background: transparent; width: 23px; gap: 2.5px; }
+.studio__audio .song__eq i { background: var(--accent-ink); }
+.studio__audio .song__eq i:nth-child(2n) { height: 11px; }
+.studio__audio .song__eq i:nth-child(3) { height: 18px; }
 @media (prefers-reduced-motion: no-preference) {
   .studio__dial .ico { animation: unfoldHint 2.2s ease-in-out infinite; }
 }
@@ -141,7 +141,7 @@
   .studio__signature p { max-width: 25em; font-size: 14px; }
   .studio__bar { padding-inline: 14px; bottom: max(18px,env(safe-area-inset-bottom)); }
   .studio__bar button { width: 38px; justify-content: center; }
-  .studio__audio [data-mood-quick-label], .studio__reel span { display: none; }
+  .studio__audio [data-song-label], .studio__reel span { display: none; }
   .studio__actions { margin-right: 0; gap: 0; }
   .studio__scroll { flex-direction: column; gap: 8px; font-size: 9px; letter-spacing: .14em; }
   .studio__dial { width: 36px; height: 36px; }
@@ -171,7 +171,7 @@
 :is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__stage { background: var(--field); }
 :is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__signature { opacity: 0; }
 :is(.js.at-top:not(.studio-ready),.in-prologue) .page-home
-  :is(.site-header:not(.is-open),.studio__bar,.studio__dock,.assistant,.wa,.mood,.to-top,.cursor,.scroll-progress):not(:has(:focus-visible)) {
+  :is(.site-header:not(.is-open),.studio__bar,.studio__dock,.assistant,.wa,.song,.to-top,.cursor,.scroll-progress):not(:has(:focus-visible)) {
   opacity: 0; pointer-events: none; transition: none;
 }
 .page-home .assistant__teaser { display: none; }

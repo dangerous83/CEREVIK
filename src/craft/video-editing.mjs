@@ -1,13 +1,15 @@
 import { icon, label } from '../helpers.mjs';
+import { readFileSync } from 'node:fs';
 import { serviceCopy, stepList } from '../craft.mjs';
 
-/* Video editing: the first screen is the film. One runner, eight camera positions (assets/js/runner.js), and the visitor cuts it to the beat. */
+/* Video editing: the first screen is the film. One runner, eight camera positions (assets/js/runner.js), and the visitor cuts it to four bars of the CEREVIK theme song. */
+const SONG = JSON.parse(readFileSync(new URL('../theme-song.json', import.meta.url), 'utf8'));
 const SCISSORS = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.500" r="2.700"/><circle cx="6" cy="17.500" r="2.700"/><path d="M8.300 8.100 20 17M8.300 15.900 20 7"/></svg>';
 const PETALS = '<svg viewBox="-150 -150 300 300" aria-hidden="true"><path d="M74 19C-15 -2 -86 -18 -111 -25C-132 -31 -137 -46 -115 -68C-91 -89 -76 -98 -55 -88C-31 -75 12 -48 52 -30C59 -27 60 -11 74 19Z"/><path d="M74 19C94 26 112 -23 123 -67C131 -106 135 -133 113 -133C98 -134 77 -108 54 -85C29 -55 54 -31 74 19Z"/><path d="M74 19C38 5 4 22 -45 34C-85 45 -103 113 -78 123C-57 134 -31 137 -14 120C11 94 39 58 74 19Z"/></svg>';
 const OPT = [['snap', 'On the beat'], ['grade', 'Colour'], ['sound', 'Sound']];
 
 export function hero(s, group, r) {
-  return `<section class="craft is-dark ve" data-ve aria-labelledby="craft-title">
+  return `<section class="craft is-dark ve" data-ve data-cut="${SONG.cut}" data-beat="${SONG.beat}" data-hits="${SONG.hits.join(' ')}" aria-labelledby="craft-title">
   <div class="ve-stage" data-ve-stage><canvas data-ve-film role="img" aria-label="A short film: one runner, seen from eight camera positions"></canvas><div class="ve-end" data-ve-end aria-hidden="true">${PETALS}<span>Cut by you.</span></div></div>
   <div class="container ve__grid">
     ${serviceCopy(s, group, r, { lead: 'One runner, eight cameras. Cut whenever you feel it, and her stride carries across every cut.' })}

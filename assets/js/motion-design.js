@@ -121,7 +121,7 @@
   if (calm) { commit(line('swirl')); frame(0); } else { demo = { from: line('swirl'), pts: [], t: -.5 }; K.loop(root, (t, dt) => { clock += dt; if (demo) { demo.t += dt; const now = demo.from.filter(q => q.t <= demo.t); demo.pts = now; if (demo.t > 1.62) { const raw = demo.from; demo = null; commit(raw); } } frame(clock); }); }
 
   // ── Our own logo sting, taken apart ──
-  const section = $('[data-st]'), stage = $('[data-st-stage]'), art = $('[data-st-art]'), steps = $$('[data-st-step]'), panel = $('[data-st-switch]'), PETALS = K.SYMBOL.map(d => new Path2D(d)), TIPS = [[-122, -58], [124, -128], [-72, 128]], logo = new Image(); let on = -1, last = 0, beat = 0, noise = null, heard = 1;
+  const section = $('[data-st]'), stage = $('[data-st-stage]'), art = $('[data-st-art]'), steps = $$('[data-st-step]'), panel = $('[data-st-switch]'), PETALS = K.SYMBOL.map(d => new Path2D(d)), TIPS = [[-122, -58], [124, -128], [-72, 128]], logo = new Image(); let on = -1, last = 0, beat = 0;
   const craft = { ease: true, lap: true, ant: true, over: true, blur: true }, LETTERS = [[275, 112], [399, 219], [625, 234], [864, 28], [906, 121]];
   const run = (t, a, b, curve) => { const u = clamp((t - a) / (b - a)); return craft.ease ? curve(u) : u; }, outBack = u => craft.over ? 1 + 2.1 * (u - 1) ** 3 + 1.1 * (u - 1) ** 2 : 1 - (1 - u) ** 3, outQuint = u => 1 - (1 - u) ** 5, inCubic = u => u ** 3;
   /** Where everything is at one moment of the sting (t from 0 to 1). */
@@ -165,11 +165,10 @@
     if (toEnd > 0) { const t = calm ? .97 : Math.min(1, now % 3.7 / 2.6), unit = Math.min(aw * .98, ah * (phone ? 1.62 : 1.18)), L = cx - unit / 2 * dir, H = unit * .62, top = cy - H / 2, box = (x, y, W, HH, bg, q) => { const X = rtl ? L - x * unit - W * unit : L + x * unit; g.globalAlpha = q; const s = mix(.8, 1, q); draw(g, t, X + W * unit * (1 - s) / 2, top + y * unit + HH * unit * (1 - s) / 2, W * unit * s, HH * unit * s, { bg }); g.globalAlpha = 1; }; box(0, 0, .69, .388, '#04130E', toEnd); box(.71, 0, .29, .5156, '#03221A', ease(.79, .88, p)); box(0, .408, .212, .212, '#05916F', ease(.81, .9, p)); box(.232, .408, .458, .212, '#0A3D30', ease(.83, .92, p)); }
     const n = p < .21 ? 0 : p < .47 ? 1 : p < .78 ? 2 : 3; if (n !== on) { on = n; steps.forEach((li, i) => li.classList.toggle('is-on', i === n || calm)); panel.classList.toggle('is-on', n === 3 || calm); }
   }
-  // The sound follows the picture: a drop, three petals, one bright note.
-  const button = $('[data-st-sound]'); button.addEventListener('click', () => { if (noise) { noise = null; button.setAttribute('aria-pressed', 'false'); return; } noise = K.sound(); if (!noise.on()) { noise = null; button.hidden = true; return; } heard = 1; beat = 0; button.setAttribute('aria-pressed', 'true'); });
-  function play(t) { if (!noise || t < heard) { heard = t; return; } const cue = (at, f) => { if (heard < at && t >= at) f(); }; cue(.03, () => noise.tone(1500, { long: .32, slide: 300, gain: .08, type: 'sine' })); cue(.2, () => { noise.tone(150, { long: .3, slide: 46, gain: .5 }); noise.noise({ long: .09, gain: .16, low: 2600 }); }); [0, 1, 2].forEach(i => cue(.21 + i * .055 * (craft.lap ? 1 : 0), () => { noise.tone([392, 523, 659][i], { long: .5, gain: .13, type: 'triangle' }); noise.noise({ long: .24, gain: .05, high: 1800, attack: .08 }); })); cue(.44, () => noise.noise({ long: .36, gain: .07, high: 900, attack: .16 })); cue(.76, () => { [784, 1175, 1568].forEach((f, i) => noise.tone(f, { at: i * .02, long: 1.5, gain: .09 / (i + 1), type: 'sine' })); }); heard = t; }
+  // One song for the whole website: this switch is the theme song too.
+  const button = $('[data-st-sound]'), song = window.CEREVIK.song; button.hidden = !song; button.addEventListener('click', () => song.toggle()); song?.listen(on => button.setAttribute('aria-pressed', String(on)));
   panel.addEventListener('change', e => { if (e.target.value in craft) { craft[e.target.value] = e.target.checked; beat = 0; if (calm) scene(1); } });
   const paint = () => { if (calm) scene(1); else scene(last, beat); }; logo.onload = paint; logo.src = art.dataset.logo; K.font('Caveat', 'caveat-latin-wght-normal.woff2', '400 700').then(paint);
-  if (calm) scene(1); else { K.scrub(section, stage, v => scene(v, beat)); K.loop(section, (t, dt) => { if (last < .75) { beat = 0; heard = 1; return; } beat += dt; play(Math.min(1, beat % 3.7 / 2.6)); scene(last, beat); }); }
+  if (calm) scene(1); else { K.scrub(section, stage, v => scene(v, beat)); K.loop(section, (t, dt) => { if (last < .75) { beat = 0; return; } beat += dt; scene(last, beat); }); }
   K.quiet(root, section);
 })();

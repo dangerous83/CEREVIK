@@ -418,34 +418,26 @@ function whatsApp(r) {
 </section>`;
 }
 
-// ── Global widgets: AI mood audio, assistant, back-to-top, showreel dialog ───
+// ── The theme song: one button, and a drawer with its real waveform (assets/js/theme-song.js) ───
+const SONG = JSON.parse(readFileSync(new URL('./theme-song.json', import.meta.url), 'utf8'));
+const WAVE = SONG.wave.map((v, i) => `M${i * 4 + 1.5} ${(18 - v * 16).toFixed(1)}V${(18 + v * 16).toFixed(1)}`).join('');
+function themeSong(r) {
+  const wave = cls => `<svg class="${cls}" viewBox="0 0 ${SONG.wave.length * 4 - 1} 36" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVE}"/></svg>`;
+  return `<section class="song" data-song="${r}assets/audio/cerevik-theme.mp3?v=${version('audio/cerevik-theme.mp3')}" aria-label="CEREVIK theme song">
+  <button class="song__btn" type="button" data-song-toggle aria-pressed="false" aria-label="Play the CEREVIK theme song"><span class="song__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="song__ico" aria-hidden="true">${icon('play')}${icon('pause')}</span></button>
+  <div class="song__more">
+    <p class="song__name"><b>CEREVIK theme song</b><span data-song-state>Off</span></p>
+    <span class="song__wave" data-song-wave>${wave('song__line')}${wave('song__line song__line--on')}<input type="range" min="0" max="${Math.floor(SONG.seconds)}" step="1" value="0" data-song-at aria-label="Place in the song"></span>
+    <label class="song__vol">${icon('volume')}<span class="sr-only">Volume</span><input type="range" min="0" max="100" value="60" data-song-vol></label>
+  </div>
+</section>`;
+}
+
+// ── Global widgets: theme song, assistant, back-to-top, showreel dialog ───
 function widgets(r) {
   return `<div class="cursor" data-cursor-ui aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label" data-cursor-label></span></span></div>
 
-<section class="mood" data-mood aria-label="AI mood audio">
-  <button class="mood__fab" type="button" data-mood-toggle aria-expanded="false" aria-controls="mood-panel" aria-label="Open AI mood audio">
-    <span class="mood__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="mood__fab-text"><b>AI Mood</b><span data-mood-name>Calm · off</span></span>
-  </button>
-  <div class="mood__panel" id="mood-panel" data-mood-panel hidden>
-    <div class="mood__head">
-      <div><p class="label">Generative audio</p><p class="mood__title">AI Mood</p></div>
-      <button class="icon-btn icon-btn--sm" type="button" data-mood-close aria-label="Close mood panel">${icon('close')}</button>
-    </div>
-    <canvas class="mood__viz" data-mood-viz width="560" height="120" aria-hidden="true"></canvas>
-    <p class="mood__desc">A gentle loop composed live in your browser, so it never plays exactly the same way twice. Pick a mood and enjoy the site.</p>
-    <div class="mood__moods" role="radiogroup" aria-label="Choose a mood">
-      <button type="button" role="radio" aria-checked="true" data-mood-set="calm"><b>Calm</b><span>Floating pads</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="focus"><b>Focus</b><span>Deep work pulse</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="cinematic"><b>Cinematic</b><span>Film-score swell</span></button>
-      <button type="button" role="radio" aria-checked="false" data-mood-set="uplift"><b>Uplift</b><span>Bright arpeggio</span></button>
-    </div>
-    <div class="mood__controls">
-      <button class="mood__play" type="button" data-mood-play aria-pressed="false"><span class="mood__play-ico">${icon('play')}</span><span class="mood__play-ico mood__play-ico--pause">${icon('pause')}</span><span data-mood-play-label>Play</span></button>
-      <label class="mood__vol">${icon('volume')}<span class="sr-only">Volume</span><input type="range" min="0" max="100" value="55" data-mood-vol></label>
-    </div>
-  </div>
-</section>
+${themeSong(r)}
 
 <section class="assistant" data-assistant data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" aria-label="CEREVIK assistant">
   <div class="assistant__teaser" data-assistant-teaser hidden>
@@ -496,7 +488,7 @@ export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');
-  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'audio.js', 'assistant.js', 'whatsapp.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
+  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'theme-song.js', 'assistant.js', 'whatsapp.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
   return localizeHTML(`<!DOCTYPE html>
 <!-- Generated by tools/build.mjs from /src — edit the source files, then rebuild. -->
 <html lang="${page.lang || 'en'}" dir="${page.lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="dark" data-root="${r}">

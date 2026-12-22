@@ -83,7 +83,7 @@ This needs Node.js 18 or newer, and no `npm install`.
 | `src/pages/markets.mjs` | The Where we work page. Countries come from `MARKETS` in `src/site.mjs`, which also feeds the home page list and `areaServed` in the structured data. |
 | `assets/js/journey.js` | The `stations` list pairs homepage headings with three paths each. Each shape morphs in response to its position in the viewport or progress through the pinned section. The final shape returns to the original logo at the bottom of the footer. |
 | `assets/js/showcase.js`, `assets/books/` | The in-page brand book viewer and brand film player. Each brand book or logo presentation is a folder of page images (`assets/books/<slug>/01.webp…`, thumbnails in `t/`); no PDF is published, so visitors page through it on the site without a file to download. List them in `BRAND_BOOKS`, `LOGO_DECKS` and `BRAND_FILMS` in `src/site.mjs`. To add one, render the PDF pages (for example `pdftoppm -scale-to 1600 -png guide.pdf p`), save them as WebP, add a cover to `assets/img/`, then rebuild. |
-| `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `audio.js` (mood engine), `assistant.js` (chat), `whatsapp.js` (WhatsApp), `lead-form.js` (project brief) |
+| `assets/js/*.js` | Behaviour: `main.js` (UI, scroll and pointer effects), `silk.js` (the animated silk ribbons), `theme-song.js` (the one song of the website, one endless loop; `python3 tools/theme-song.py song.mp3` makes a new one), `assistant.js` (chat), `whatsapp.js` (WhatsApp), `lead-form.js` (project brief) |
 
 ### Placeholders to replace
 

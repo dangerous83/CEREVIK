@@ -81,8 +81,8 @@ function studioHero(r) {
       ${DOORS.map(([href, name, figure, line]) => `<a href="${r}${href}" data-figure="${figure}" data-title="${esc(name)}" data-line="${esc(line)}"><span>${esc(name)}</span>${icon('arrowUpRight')}</a>`).join('\n      ')}
     </nav>
     <div class="container studio__bar">
-      <button class="studio__audio" type="button" data-mood-quick aria-pressed="false" aria-label="Play or pause ambient sound" aria-keyshortcuts="M">
-        <span class="mood__eq mood__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-mood-quick-label>Play the mood</span>
+      <button class="studio__audio" type="button" data-song-quick aria-pressed="false" aria-label="Play or pause the CEREVIK theme song" aria-keyshortcuts="M">
+        <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-song-label>Play our theme song</span>
       </button>
       <a class="studio__scroll" href="#services" data-next>
         <span class="studio__dial">${icon('arrowUp')}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1" data-progress-ring/></svg></span>

@@ -251,25 +251,21 @@
     if (e.key === 'Escape' && distance && root.classList.contains('in-prologue') && !document.querySelector('dialog[open]')) { C.scroll.to(heroTop + distance * .9, { ms: 0 }); P = goal; birth = 1; compose(); }
   });
 
-  // ── Music: the existing mood player, including its volume and off choice ──
-  // Wheel gestures can leave Web Audio suspended. Retry on a real activation.
-  const sound = $('[data-mood-quick]');
-  const on = () => sound.getAttribute('aria-pressed') === 'true';
+  // ── Music: the theme song starts with the journey, unless the visitor has switched it off ──
+  const sound = $('[data-song-quick]');
   let startMusic = true;
   try { startMusic = JSON.parse(localStorage.getItem('cerevik-audio') || 'null')?.on !== false; } catch { /* blocked */ }
-  if (startMusic && (window.AudioContext || window.webkitAudioContext)) {
-    const events = ['wheel', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'keydown', 'click'];
+  if (startMusic) {
+    const events = ['wheel', 'touchend', 'pointerdown', 'keydown', 'click'];
     const stop = () => events.forEach(type => document.removeEventListener(type, begin, true));
     function begin(e) {
       if (!e.isTrusted) return;
-      if (on() || e.target.closest?.('[data-mood],[data-mood-quick]')) return stop();
+      if (C.song?.on || e.target.closest?.('[data-song],[data-song-quick]')) return stop();
       if (!root.classList.contains('in-prologue') || e.key?.toLowerCase() === 'm') return stop();
       if (e.type === 'keydown' && !['PageDown', 'ArrowDown', 'Enter', ' '].includes(e.key)) return;
       if (e.type === 'wheel' && (e.deltaY <= 0 || e.ctrlKey)) return;
       if (e.type === 'pointerdown' && e.pointerType === 'touch') return;
-      sound.click();
-      if (on()) stop();
-      else if (e.type === 'wheel') document.removeEventListener('wheel', begin, true);
+      C.song?.begin(); stop(); // when the browser wants a press first, the song waits for the next one by itself
     }
     events.forEach(type => document.addEventListener(type, begin, { capture: true, passive: true }));
   }
