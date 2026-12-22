@@ -73,7 +73,7 @@
     setState('gate'); message.textContent = text; form.elements.password.value = ''; $('[data-gate-world]').append(canvas); globe?.data([]); if (!still) world(false); tip.hidden = true; data = null;
     if (matchMedia('(hover: hover)').matches) form.elements.password.focus({ preventScroll: true });
   }
-  function showRoom() { if (ops.dataset.state === 'open') return; roomWorld.prepend(canvas); setState('open'); scrollTo(0, 0); ops.classList.add('is-booting'); setTimeout(() => ops.classList.remove('is-booting'), 1900); }
+  function showRoom() { if (ops.dataset.state === 'open') return; roomWorld.prepend(canvas); setState('open'); scrollTo(0, 0); ops.classList.add('is-booting'); setTimeout(() => ops.classList.remove('is-booting'), 1900); document.dispatchEvent(new CustomEvent('cerevik:panel')); }
   $('[data-password-show]').addEventListener('click', event => { const b = event.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); form.elements.password.type = on ? 'text' : 'password'; });
   form.addEventListener('submit', async event => {
     event.preventDefault(); const button = $('.ops-gate__go'); button.disabled = true; gate.classList.remove('is-refused'); gate.classList.add('is-working'); message.textContent = 'Checking…';
@@ -153,6 +153,7 @@
     const { today, yesterday, total } = data.headline;
     number($('[data-today]'), today.audience || 0); $('[data-today-unit]').textContent = today.audience === 1 ? 'person' : 'people';
     delta($('[data-today-delta]'), today.audience || 0, yesterday ? yesterday.audience || 0 : null, { words: 'yesterday by this time', none: 'Yesterday was not measured yet' });
+    $('[data-skipped-note]').textContent = data.skipped ? `${one(data.skipped, 'visit')} by robots or your own devices left out` : '';
     number($('[data-total]'), total.audience); $('[data-total-note]').textContent = `Since ${dateYear(noon(data.since))}`;
     renderOnline();
   }
@@ -319,22 +320,30 @@
   $('[data-chart="days"]').addEventListener('keydown', event => { const by = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -7, ArrowUp: 7, Home: -999, End: 999 }[event.key]; if (!by) return; event.preventDefault(); const next = by === -999 ? data.range.from : by === 999 ? data.today : shift(day, by); if (next >= data.range.from && next <= data.today) pickDay(next); });
 
   // ── Inbox ──
-  const MAIL = { queued: ['Sending email', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'] };
+  const MAIL = { queued: ['Email on its way', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'] };
   const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', ref: 'Reference', message: 'Message' };
   function renderInbox() {
     const box = $('[data-admin-enquiries]'), seen = store.get('cerevik-ops-inbox', now() - 3 * DAY), badge = $('[data-inbox-badge]');
     const fresh = inboxView === 'inbox' ? inbox.filter(e => e.created > seen).length : 0; badge.hidden = !fresh; badge.textContent = fresh;
     $$('[data-inbox-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.inboxView === inboxView)));
     if (!inbox.length) { fill(box, el('p', { class: 'ops-empty', text: inboxView === 'trash' ? 'Trash is empty.' : 'No enquiries yet. When someone writes to you, the message lands here first.' })); return; }
+    const open = new Set($$('details[open]', box).map(d => d.dataset.id));
     fill(box, inbox.map(item => {
       const p = item.payload, news = item.kind === 'newsletter', [mail, tone] = MAIL[item.delivery] || [item.delivery, 'wait'];
-      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { await api('enquiry', { id: item.id, action: name }); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? 'Email retry requested. Refresh in a moment.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
-      return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}` },
+      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const answer = await api('enquiry', { id: item.id, action: name }), sent = name === 'retry' && answer.ticket ? await sendFromHere(item, answer.ticket) : null; await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
+      return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
         el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
         el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && k !== 'type').map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
           item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),
           el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action('Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
     }));
+  }
+  /* The mail service refuses the shared address of our server, so this computer sends the email itself. */
+  async function sendFromHere(item, ticket) {
+    let status = 0, result = {};
+    try { const { type, ...fields } = item.payload, r = await fetch('https://formsubmit.co/ajax/7d4ed1d15b323d91cdf65005d1ab49a0', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...fields, _replyto: fields.email, _subject: item.kind === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${fields.name}`, _template: 'table', _url: 'https://www.cerevik.com/' }) }); status = r.status; result = await r.json().catch(() => ({})); } catch { /* reported below as 0 */ }
+    await fetch('/api/forms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'relay', id: item.id, ticket, status, success: result.success, message: result.message || '' }) });
+    return status === 200 && String(result.success) === 'true' && !/activat|check your email/i.test(result.message || '');
   }
   async function loadInbox() { inbox = (await api(`enquiries?view=${inboxView}`)).enquiries; renderInbox(); }
   $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));

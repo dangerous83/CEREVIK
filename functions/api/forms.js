@@ -1,4 +1,6 @@
-import { ensureEnquiries, deliverEnquiry } from '../../server/enquiries.mjs';
+import { ensureEnquiries, deliverEnquiry, relayReport, relayTicket } from '../../server/enquiries.mjs';
+import { enquiryAlert } from '../../server/alerts.mjs';
+import { initialise } from '../../server/analytics.mjs';
 // First-party form endpoint: one activated recipient and one canonical origin.
 // Never let a visitor choose the recipient, forwarding URL or mail headers.
 const CANONICAL = 'https://www.cerevik.com/';
@@ -10,6 +12,10 @@ export async function onRequestPost({request,env,waitUntil}) {
   if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) return reply({success:false,error:'Invalid form format.'},415);
   let data;
   try {const raw=await request.text();if(raw.length>12000)throw new Error();data=JSON.parse(raw);} catch {return reply({success:false,error:'Invalid form data.'},400);}
+  // The visitor's browser says what the mail service answered.
+  if (data.type==='relay') {
+    try {return reply({success:await relayReport(env,data)});} catch {return reply({success:false},503);}
+  }
   const email=clean(data.email,120),type=data.type;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !['project-enquiry','newsletter'].includes(type)) return reply({success:false,error:'Please enter a valid email address.'},400);
   if (data.website || data.company_website) return reply({success:true});
@@ -17,7 +23,7 @@ export async function onRequestPost({request,env,waitUntil}) {
   if(type==='project-enquiry'&&(!name||message.length<20||data.consent!==true))return reply({success:false,error:'Please complete the project details and consent checkbox.'},400);
   try {
     if(!env.ANALYTICS_DB)throw new Error('Storage unavailable');
-    await env.ANALYTICS_DB.prepare('CREATE TABLE IF NOT EXISTS analytics_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)').run();
+    await initialise(env.ANALYTICS_DB);
     const now=Date.now(),bucket=Math.floor(now/600000);
     const key=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${request.headers.get('CF-Connecting-IP')||'unknown'}:${bucket}`)))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const row=await env.ANALYTICS_DB.prepare('INSERT INTO analytics_limits (key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(`forms:${key}`,now+600000).first();
@@ -30,7 +36,8 @@ export async function onRequestPost({request,env,waitUntil}) {
     const id=clean(data.requestId,50)||crypto.randomUUID();
     if(!/^[a-f0-9-]{36}$/.test(id))return reply({success:false,error:'Invalid request reference.'},400);
     const inserted=await env.ANALYTICS_DB.prepare('INSERT OR IGNORE INTO enquiries (id,created,kind,payload,delivery) VALUES (?,?,?,?,?)').bind(id,now,type,JSON.stringify(stored),'queued').run();
-    if(inserted.meta?.changes!==0)waitUntil(deliverEnquiry(env,id));
-    return reply({success:true,reference:id,delivery:'queued'});
+    const ticket=await relayTicket(env,id);
+    if(inserted.meta?.changes!==0)waitUntil(Promise.allSettled([enquiryAlert(env,now,id,type,stored),ticket?null:deliverEnquiry(env,id)]));
+    return reply({success:true,reference:id,delivery:'queued',...(ticket?{ticket}:{})});
   } catch {return reply({success:false,error:'We could not save your enquiry. Your details are still here; please try again or email info@cerevik.com.'},503);}
 }

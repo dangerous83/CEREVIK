@@ -3,8 +3,8 @@
    · Real-time validation with friendly, accessible messages
    · Input sanitisation + length limits
    · Spam protection: honeypot field, time-trap and client-side rate limit
-   · Sends JSON to the endpoint in data-endpoint (e.g. Formspree), or falls
-     back to the visitor's email app so no lead is ever silently lost.
+   · Sends through CEREVIK.deliver (main.js): our server, then the mail service.
+     If both fail, WhatsApp and the visitor's email app open with the brief.
    Note: client-side checks improve quality, but your form endpoint must still
    validate and rate-limit on the server.
    ========================================================================== */
@@ -255,27 +255,26 @@
     busy(true); err.textContent = '';
     const d = collect();
     const stamp = new Date();
-    d.requestId = form.dataset.requestId || (form.dataset.requestId = crypto.randomUUID());
+    d.requestId = form.dataset.requestId || (form.dataset.requestId = window.CEREVIK.uuid());
     d.page = location.pathname; d.submitted_at = stamp.toISOString(); d.ref = reference(stamp);
 
     let mode = 'sent';
     try {
       if (honeypot) { await wait(700); } // bots get a quiet "success" and nothing is sent
       else if (endpoint) {
-        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...d, services: d.services.join(', '), _subject: `Project brief — ${d.name}`, _replyto: d.email, _template: 'table', _url: location.href, type: 'project-enquiry', consent: form.elements.namedItem('consent').checked }), signal: AbortSignal.timeout(35000) });
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.error || `HTTP ${res.status}`);
-        if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error(result.error || 'Submission was not confirmed');
+        await window.CEREVIK.deliver(endpoint, { ...d, services: d.services.join(', '), type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
       } else {
         await wait(700);
         mode = 'mail';
         window.location.href = mailtoFor(d);
       }
     } catch (ex) {
-      document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: 'lead' } }));
+      document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: `lead:${ex.reason || 'error'}` } }));
       err.textContent = '';
-      err.append(ex.message && !/^HTTP/.test(ex.message) && !/abort|timeout|fetch/i.test(ex.message) ? ex.message + ' You can also ' : 'Your brief could not be sent. Please try again, or ');
-      const a = document.createElement('a'); a.href = mailtoFor(d); a.textContent = 'send it by email'; err.append(a, '.');
+      err.append(ex.shown ? ex.message + ' You can also ' : 'Your brief could not be sent. Please try again, or ');
+      const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text }), wa = document.querySelector('a[href*="wa.me/"]')?.href.split('?')[0];
+      if (wa) { const chat = link(`${wa}?text=${encodeURIComponent(decodeURIComponent(mailtoFor(d).split('&body=')[1]))}`, 'send it on WhatsApp'); chat.target = '_blank'; chat.rel = 'noopener noreferrer'; err.append(chat, ' or '); }
+      err.append(link(mailtoFor(d), 'by email'), '.');
       busy(false);
       return;
     }

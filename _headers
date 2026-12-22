@@ -15,3 +15,8 @@
 /admin*
   Cache-Control: no-store, private
   X-Robots-Tag: noindex, nofollow
+
+# The pop-up worker of the panel must always be the newest one.
+/sw.js
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

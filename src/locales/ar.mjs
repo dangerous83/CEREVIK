@@ -744,3 +744,11 @@ Object.assign(AR,{
 Object.assign(AR,{
  'See them live':'شاهدها مباشرة',
 });
+// Forms and visits
+Object.assign(AR,{
+ 'Enquiries and newsletter requests are saved in a private Cloudflare-hosted inbox for up to 90 days, accessible only to authorised administrators. Email notification delivery is tracked separately. We use our configured email delivery service (FormSubmit or Resend) to notify info@cerevik.com about project enquiries and newsletter signup requests. Your browser may send the details to that service directly. The submitted details are processed by that service for email delivery. The studio also receives an encrypted notification about new enquiries on its own devices. Trashed enquiries can be restored for up to 30 days, within the overall 90-day retention period. You can also email us directly at':'تحفظ الاستفسارات وطلبات النشرة في صندوق خاص مستضاف على Cloudflare لمدة تصل إلى 90 يوماً، ولا يمكن الوصول إليه إلا للإداريين المصرح لهم. تتابع حالة إشعارات البريد بصورة منفصلة. نستخدم خدمة البريد المعدة لدينا، FormSubmit أو Resend، لإشعار info@cerevik.com بالطلبات، وقد يرسل متصفحك البيانات إلى هذه الخدمة مباشرة، وتعالجها الخدمة لإرسال البريد. كما يصل إلى أجهزة الاستوديو إشعار مشفر عند وصول استفسار جديد. يمكن استعادة الطلبات المحذوفة مؤقتاً خلال 30 يوماً ضمن مدة الاحتفاظ الإجمالية البالغة 90 يوماً. يمكنك أيضاً مراسلتنا مباشرة عبر',
+ 'We only count visits in which somebody uses the page, and we never record what you type. Analytics is processed on Cloudflare. Detailed records are kept for up to 90 days. After that only daily totals remain, and they say nothing about individual visitors. We respect supported Do Not Track and Global Privacy Control signals. You can also change your analytics preference below.':'لا نحتسب إلا الزيارات التي يستخدم فيها شخص الصفحة، ولا نسجل أبداً ما تكتبه. تُعالَج التحليلات على Cloudflare. وتُحفظ السجلات التفصيلية لمدة تصل إلى 90 يوماً، ثم لا يبقى سوى المجاميع اليومية التي لا تكشف شيئاً عن أي زائر. ونحترم إشارات عدم التتبع والتحكم العالمي بالخصوصية المدعومة. ويمكنك أيضاً تغيير تفضيل التحليلات أدناه.',
+ 'send it on WhatsApp':'أرسله عبر واتساب',
+ 'by email':'بالبريد الإلكتروني',
+ 'or':'أو',
+});

@@ -1,12 +1,14 @@
-import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry } from './enquiries.mjs';
-import { DAY, dayOf, dayReport, live, rollup, summary } from './audience.mjs';
+import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayTicket } from './enquiries.mjs';
+import { ALERTS_SCHEMA, alertsAction, alertsState, noticed, runDue } from './alerts.mjs';
+import { PUSH_SCHEMA } from './push.mjs';
+import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
-const COOKIE = '__Host-cerevik_admin';
-const SCHEMA_VERSION = '3';
+const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays on a device that has opened the panel: its visits never count.
+const SCHEMA_VERSION = '4';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -16,10 +18,17 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS admin_access (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, result TEXT NOT NULL, country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS analytics_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS analytics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  PUSH_SCHEMA, ALERTS_SCHEMA,
   `INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('installed_at', datetime('now'))`
 ];
-// Added after the first release: who (a daily code), time on the page, how far down, and the last check-in.
-const COLUMNS = { visitor: "TEXT NOT NULL DEFAULT ''", seconds: 'INTEGER NOT NULL DEFAULT 0', depth: 'INTEGER NOT NULL DEFAULT 0', seen: 'INTEGER NOT NULL DEFAULT 0' };
+// Added after the first release: who (a daily code), time on the page, how far down, the last check-in, whether a person
+// touched the page, and how many of its parts were reached.
+const COLUMNS = { visitor: "TEXT NOT NULL DEFAULT ''", seconds: 'INTEGER NOT NULL DEFAULT 0', depth: 'INTEGER NOT NULL DEFAULT 0', seen: 'INTEGER NOT NULL DEFAULT 0', human: 'INTEGER NOT NULL DEFAULT 1', parts: 'INTEGER NOT NULL DEFAULT 0' };
+const PEOPLE = 'CREATE VIEW IF NOT EXISTS analytics_people AS SELECT * FROM analytics_events WHERE human = 1';
+/* The first two days also held robots (one page from a data centre), the owner's own computer and the tests of the form.
+   Nothing is deleted; those visits are only marked, and the daily totals are counted again. */
+const FIRST_DAYS = [`UPDATE analytics_events SET human = 0 WHERE session IN (SELECT session FROM analytics_events GROUP BY session HAVING
+    (COUNT(*) = 1 AND MAX(country) IN ('US', 'IE')) OR (MAX(country) = 'PH' AND MAX(device) = 'Desktop') OR SUM(event IN ('form_start', 'form_step', 'form_submit', 'form_error')) > 0)`, 'DELETE FROM analytics_daily'];
 const schemaReady = new WeakMap();
 const encoder = new TextEncoder();
 const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -33,14 +42,16 @@ async function prepare(db) {
   if (version === SCHEMA_VERSION) return;
   await db.batch(SCHEMA.map(sql => db.prepare(sql)));
   const existing = (await db.prepare('PRAGMA table_info(analytics_events)').all()).results.map(c => c.name);
+  const cleaning = existing.includes('visitor') && !existing.includes('human');
   for (const [name, definition] of Object.entries(COLUMNS)) {
     if (existing.includes(name)) continue;
     try { await db.prepare(`ALTER TABLE analytics_events ADD COLUMN ${name} ${definition}`).run(); }
     catch (error) { if (!/duplicate column/i.test(error.message)) throw error; }
   }
+  await db.batch([PEOPLE, ...(cleaning ? FIRST_DAYS : [])].map(sql => db.prepare(sql)));
   await db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('schema', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(SCHEMA_VERSION).run();
 }
-async function initialise(db) {
+export async function initialise(db) {
   if (!schemaReady.has(db)) {
     const ready = prepare(db).then(() => renew(db)).catch(error => { schemaReady.delete(db); throw error; });
     schemaReady.set(db, ready);
@@ -48,9 +59,12 @@ async function initialise(db) {
   await schemaReady.get(db);
 }
 
-function cookieValue(request) {
-  return (request.headers.get('Cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1) || '';
+function cookieValue(request, name = COOKIE) {
+  return (request.headers.get('Cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith(name + '='))?.slice(name.length + 1) || '';
 }
+const ownDevice = `${OWN}=1; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=34560000`;
+/** What this device looked at today, before it signed in, is no audience either. */
+const forgetOwn = async (request, db, now) => db.prepare('UPDATE analytics_events SET human = 0 WHERE visitor = ? AND ts >= ? AND human = 1').bind(await visitorCode(request, db, now), dayStart(dayOf(now))).run();
 /** The time the sign-in ends, or 0 when nobody is signed in. */
 async function authenticated(request, db, now) {
   const token = cookieValue(request);
@@ -100,9 +114,9 @@ async function visitorCode(request, db, now) {
 const uuid = value => /^[a-f0-9-]{36}$/.test(value || '');
 const whole = (value, maximum) => Math.max(0, Math.min(maximum, Math.round(Number(value) || 0)));
 
-async function collect(request, db, now) {
+async function collect({ request, env, waitUntil }, db, now) {
   // Staff visits and automated browser agents do not contribute to visitor totals.
-  if (cookieValue(request) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
+  if (cookieValue(request) || cookieValue(request, OWN) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
   const data = await bodyJSON(request), checkIn = CHECK_INS.has(data.event);
   if (!checkIn && !EVENTS.has(data.event) || !validPath(data.path) || !uuid(data.session) || !uuid(data.id)) return json({ error: 'Invalid event' }, 400);
   const minute = Math.floor(now / 60000);
@@ -110,16 +124,24 @@ async function collect(request, db, now) {
   if (!await limit(db, `collect:${addressKey}`, 120, now + 120000)) return json({ error: 'Too many events' }, 429);
   if (checkIn) {
     // The time can never be longer than the page has really been open.
-    await db.prepare(`UPDATE analytics_events SET seconds = MAX(seconds, MIN(?1, CAST((?2 - ts) / 1000 AS INTEGER) + 3)), depth = MAX(depth, ?3), seen = ?4
-      WHERE id = ?5 AND session = ?6 AND event = 'page_view' AND ts > ?7`).bind(whole(data.seconds, 3600), now, whole(data.depth, 100), data.event === 'page_ping' ? now : 0, data.id, data.session, now - DAY).run();
+    await db.prepare(`UPDATE analytics_events SET seconds = MAX(seconds, MIN(?1, CAST((?2 - ts) / 1000 AS INTEGER) + 3)), depth = MAX(depth, ?3), seen = ?4, parts = MAX(parts, ?8)
+      WHERE id = ?5 AND session = ?6 AND event = 'page_view' AND ts > ?7`).bind(whole(data.seconds, 3600), now, whole(data.depth, 100), data.event === 'page_ping' ? now : 0, data.id, data.session, now - DAY, whole(data.parts, 100)).run();
+    const awake = data.human === 1 && await wake(db, data.session, now);
+    if (data.human === 1) waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, awake }).catch(() => {}));
     return json({ ok: true });
   }
   const target = typeof data.target === 'string' && /^[a-z0-9_./:-]{0,100}$/i.test(data.target) ? data.target : '';
   const referrer = typeof data.referrer === 'string' && /^[a-z0-9.-]{0,150}$/i.test(data.referrer) ? data.referrer.toLowerCase() : '';
-  await db.prepare('INSERT OR IGNORE INTO analytics_events (id, ts, event, session, path, target, referrer, country, device, visitor, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(data.id, now, data.event, data.session, data.path, target, referrer, countryOf(request), deviceOf(request), await visitorCode(request, db, now), data.event === 'page_view' ? now : 0).run();
+  // A page counts once somebody touches it: moves, scrolls, taps or types. Anything else a visitor does is a touch in itself.
+  const view = data.event === 'page_view', known = view && await db.prepare('SELECT 1 AS yes FROM analytics_events WHERE session = ? AND human = 1 AND ts > ? LIMIT 1').bind(data.session, now - DAY).first();
+  await db.prepare('INSERT OR IGNORE INTO analytics_events (id, ts, event, session, path, target, referrer, country, device, visitor, seen, human) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(data.id, now, data.event, data.session, data.path, target, referrer, countryOf(request), deviceOf(request), await visitorCode(request, db, now), view ? now : 0, view && !known ? 0 : 1).run();
+  if (!view) { await wake(db, data.session, now); waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, target }).catch(() => {})); }
   return json({ ok: true });
 }
+
+/** The first touch turns the whole visit into a person. True when it was the first one. */
+const wake = async (db, session, now) => Number((await db.prepare('UPDATE analytics_events SET human = 1 WHERE session = ? AND human = 0 AND ts > ?').bind(session, now - DAY).run()).meta?.changes || 0) > 0;
 
 async function login(request, env, db, now) {
   const lock = await adminLock(env, db);
@@ -137,8 +159,10 @@ async function login(request, env, db, now) {
   if (!await lock.fits(data.password.trim())) { await count(db, dayKey, now + DAY); await log('refused'); return json({ error: 'Incorrect password.' }, 401); }
   const token = random();
   await db.prepare('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)').bind(await digest(token), now + 8 * 3600000).run();
-  await log('opened');
-  return json({ ok: true, expires: now + 8 * 3600000 }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` });
+  await log('opened'); await forgetOwn(request, db, now);
+  const answer = json({ ok: true, expires: now + 8 * 3600000 }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` });
+  answer.headers.append('Set-Cookie', ownDevice);
+  return answer;
 }
 
 async function access(db, now, expires) {
@@ -152,7 +176,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -173,10 +197,19 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
       ])));
     }
-    if (route === '/api/collect' && request.method === 'POST') return await collect(request, db, now);
+    // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
+    context.waitUntil(runDue(env, db, now).catch(() => {}));
+    if (route === '/api/pulse' && request.method === 'GET') return json({ ok: true });
+    if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now);
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires }); }
+    if (route === '/api/admin/alerts') {
+      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      if (request.method === 'GET') return json(await alertsState(env, db));
+      const done = await alertsAction(env, db, now, await bodyJSON(request));
+      return json(done, done.error ? 400 : 200);
+    }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
       const trash=url.searchParams.get('view')==='trash';
@@ -192,6 +225,8 @@ export async function handleAnalytics(context) {
       if(data.action==='retry'){
         if(exists.trashed)return json({error:'Restore this enquiry before retrying email.'},400);
         if(!await limit(db,'email-retry:'+await digest(cookieValue(request))+':'+Math.floor(now/600000),10,now+600000))return json({error:'Please wait before retrying more emails.'},429);
+        const ticket=await relayTicket(env,data.id);
+        if(ticket)return json({ok:true,ticket});
         context.waitUntil(deliverEnquiry(env,data.id));
       }else await db.prepare('UPDATE enquiries SET trashed=? WHERE id=?').bind(data.action==='trash'?now:0,data.id).run();
       return json({ok:true});
@@ -201,8 +236,11 @@ export async function handleAnalytics(context) {
       if (!expires) return json({ error: 'Please sign in.' }, 401);
       if (route.endsWith('/live')) return json(await live(db, now, url.searchParams.get('after')));
       if (route.endsWith('/day')) { const report = await dayReport(db, now, url.searchParams.get('date')); return report ? json(report) : json({ error: 'That day is not available.' }, 400); }
+      if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);
       await rollup(db, now);
-      return json({ ...await summary(db, now, Number(url.searchParams.get('days'))), access: await access(db, now, expires) });
+      const answer = json({ ...await summary(db, now, Number(url.searchParams.get('days'))), access: await access(db, now, expires) });
+      if (!cookieValue(request, OWN)) answer.headers.append('Set-Cookie', ownDevice);
+      return answer;
     }
     if (route === '/api/admin/logout' && request.method === 'POST') {
       const token = cookieValue(request), everywhere = (await bodyJSON(request)).everywhere === true && await authenticated(request, db, now);

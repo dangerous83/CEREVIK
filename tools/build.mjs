@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seoFor, socialImageFor } from '../src/seo.mjs';
-import { SITE, SERVICES, PLATFORMS } from '../src/site.mjs';
+import { SITE, SERVICES, PLATFORMS, MARKETS } from '../src/site.mjs';
 import { arabicPage } from '../src/arabic.mjs';
 import { setLocalizedPaths, pageURL, translations } from '../src/i18n.mjs';
 import { renderPage } from '../src/layout.mjs';
@@ -35,6 +35,8 @@ const localized = englishPages.filter(p => !p.noindex && !['404.html', 'admin.ht
 setLocalizedPaths(localized.map(p => p.path));
 const pages = [...englishPages, ...localized.map(arabicPage)];
 admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html'].includes(p.path)).map(catalogueEntry);
+// The morning report on the server uses the same page names and target countries as the panel.
+writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n`);
 
 // Share the same copy catalog with dynamic UI (form errors, gallery controls, screening status).
 writeFileSync(join(ROOT, 'assets/js/arabic-copy.js'), `window.CEREVIK_AR = ${JSON.stringify(translations).replace(/</g, '\\u003c')};\n`);

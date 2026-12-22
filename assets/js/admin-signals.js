@@ -1,8 +1,8 @@
 /* Which pages are strong, which need work, and why. Plain rules, no hidden score.
-   Used by the admin panel; no page elements in here, so it can be tested by itself. */
+   Used by the admin panel and by the morning report on the server; no page elements in here. */
 (() => {
   'use strict';
-  const CEREVIK = window.CEREVIK = window.CEREVIK || {};
+  const CEREVIK = globalThis.CEREVIK = globalThis.CEREVIK || {};
   const share = (a, b) => b ? a / b : 0, sum = (list, key) => list.reduce((t, r) => t + (r[key] || 0), 0);
   const percent = v => `${Math.round(v * 100)}%`;
   const people = n => `${n.toLocaleString('en')} ${n === 1 ? 'person' : 'people'}`;
@@ -22,7 +22,7 @@
     const rows = catalogue.map(entry => {
       const s = stats.get(entry.path) || {}, views = s.views || 0, timed = s.timed || 0;
       return { ...entry, views, audience: s.audience || 0, timed, arabic: s.arabic || 0, exits: s.exits || 0, seconds: s.seconds || 0,
-        time: timed ? s.seconds / timed : null, depth: timed ? s.depth / timed : null, leave: views ? s.exits / views : null,
+        time: timed ? s.seconds / timed : null, read: s.read || 0, depth: s.read ? s.depth / s.read : null, leave: views ? s.exits / views : null,
         change: earlier ? (s.audience || 0) - (earlier.get(entry.path) || 0) : null, status: '', issues: [] };
     });
     const known = new Set(catalogue.map(p => p.path)), missing = pages.filter(p => !known.has(p.page));
@@ -33,7 +33,7 @@
     ranked.forEach((r, i) => {
       if (r.views >= 8 && r.leave >= .62 && r.leave >= usual.leave + .1) r.issues.push({ id: 'leave', weight: r.leave * r.audience, text: `${Math.round(r.leave * 10)} out of 10 visits end on this page.`, tip: 'Add a clear next step near the end: a button to a related service or to Contact.' });
       if (r.timed >= 5 && r.time < 12 && r.time < usual.time * .6) r.issues.push({ id: 'quick', weight: r.audience, text: `People stay only ${length(r.time)}.`, tip: 'Start with the strongest picture or film, and say in one line what the visitor gets.' });
-      if (r.timed >= 5 && r.depth < 32) r.issues.push({ id: 'top', weight: r.audience * .8, text: `Most people stop near the top. They see about ${percent(r.depth / 100)} of the page.`, tip: 'Move the best part higher, or make the first screen shorter.' });
+      if (r.read >= 5 && r.depth < 32) r.issues.push({ id: 'top', weight: r.audience * .8, text: `Most people stop near the top. They reach about ${percent(r.depth / 100)} of its parts.`, tip: 'Move the best part higher, or make the first screen shorter.' });
       const reach = share(r.audience, audience);
       if (!r.audience) r.status = enough ? 'unseen' : 'new';
       else if (i < 3 && r.audience >= 3 && (i === 0 || reach >= .05)) r.status = 'strong';

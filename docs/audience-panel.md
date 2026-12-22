@@ -19,6 +19,22 @@ A private panel that shows who is on the website, how many people came on each d
 - Detailed events are deleted after 90 days. `analytics_daily` keeps the anonymous daily totals, so "Total audience" stays correct for ever.
 - Visits from a browser that is signed in to the panel, and from bots, are not counted. Do Not Track, Global Privacy Control and the opt-out button on the privacy page are respected.
 
+- Only real people count. A page counts once somebody moves, scrolls, taps or types on it (`human` in `analytics_events`). Robots, and every device that has opened the panel, are left out. The view `analytics_people` holds the visits that count; nothing is deleted.
+- "How far down" is the share of the page's parts (the direct children of `main`) that came into view, so a long scroll scene counts as one part.
+
+## Enquiries and email
+
+1. `functions/api/forms.js` saves the enquiry and raises a pop-up.
+2. Without a mail key, the visitor's browser sends the email through FormSubmit and reports back (`relay`). FormSubmit answers 429 to the shared address of our server, so the server only tries when no report came within three minutes (`retryEnquiries`).
+3. With a Resend key (saved in the panel under Alerts, or as the secret `RESEND_API_KEY`), the server sends every email itself.
+4. If our server cannot be reached, the browser sends the email alone. If both fail, the page offers WhatsApp and the visitor's email app.
+
+## Alerts
+
+`server/alerts.mjs` decides what is worth a pop-up: enquiries, form problems, a tap on WhatsApp, phone or email, a started form, the first visitor from a target country, and a visitor who stays four minutes. The report goes out after 8:00 Philippine time, every morning or every Monday. `server/push.mjs` encrypts pop-ups (Web Push, no outside account); `sw.js` shows them. On an iPhone the panel must be added to the Home Screen first.
+
+Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waiting; visitors, the open panel and the GitHub workflow `pulse.yml` (twice an hour) all call it.
+
 ## Strong and weak pages
 
 The panel starts to judge pages once 20 people have visited in the chosen period (`ENOUGH` in `admin-signals.js`).

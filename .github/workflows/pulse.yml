@@ -1,0 +1,14 @@
+# Knocks on the website twice an hour, so the morning report goes out and unsent emails are tried again even when nobody visits.
+# The address needs no password and gives nothing away. It only starts what is waiting.
+name: Website clock
+on:
+  schedule:
+    - cron: '4,34 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  knock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl --fail --silent --show-error --max-time 40 --retry 2 https://www.cerevik.com/api/pulse

@@ -569,6 +569,35 @@
   const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
   const clean = (v, max = 2000) => String(v || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
   window.CEREVIK.validate = { EMAIL, clean };
+
+  /* ---------- Sending a form -------------------------------------------
+     1. Our own server keeps the enquiry and tells the studio by pop-up.
+     2. The email to the studio leaves from the visitor's browser, because the mail service refuses shared server addresses.
+     3. If our server cannot be reached, the mail service alone is the second way. */
+  const MAIL = 'https://formsubmit.co/ajax/7d4ed1d15b323d91cdf65005d1ab49a0';
+  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+  const within = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const stop = new AbortController(); setTimeout(() => stop.abort(), ms); return stop.signal; };
+  const postJSON = (url, data, ms) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), keepalive: true, signal: within(ms) });
+  async function mail(data) {
+    const { requestId, type, consent, website, page, submitted_at, ...fields } = data, r = await postJSON(MAIL, { ...fields, _replyto: data.email, _subject: type === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${data.name}`, _template: 'table', _url: 'https://www.cerevik.com/' }, 25000), result = await r.json().catch(() => ({}));
+    return { status: r.status, success: result.success, message: result.message || '', ok: r.ok && String(result.success) === 'true' && !/activat|check your email/i.test(result.message || '') };
+  }
+  /** Resolves when the enquiry is safe. Throws an error with a short `reason` when it is not. */
+  window.CEREVIK.deliver = async (endpoint, data) => {
+    let r, result = {}, reason = 'offline';
+    try { r = await postJSON(endpoint, data, 20000); result = await r.json().catch(() => ({})); } catch (e) { reason = /abort|timeout/i.test(e.name + e.message) ? 'timeout' : 'offline'; }
+    if (r?.ok && result.success) {
+      if (result.ticket) mail(data).catch(() => ({ status: 0 })).then(({ status, success, message }) => postJSON(endpoint, { type: 'relay', id: result.reference, ticket: result.ticket, status, success, message }, 15000)).catch(() => {});
+      return result;
+    }
+    // The details need a correction: only the visitor can do that.
+    if (r && r.status >= 400 && r.status < 500 && r.status !== 404 && r.status !== 403) throw Object.assign(new Error(result.error || 'Please check your details.'), { reason: String(r.status), shown: true });
+    if (r) reason = String(r.status);
+    const sent = await mail(data).catch(() => null);
+    if (sent?.ok) return { success: true, reference: data.requestId, direct: true };
+    throw Object.assign(new Error('Not sent'), { reason });
+  };
+  window.CEREVIK.uuid = uuid;
   const T0 = Date.now();
 
   /* Newsletter (footer) */
@@ -587,10 +616,7 @@
         submit.disabled = true;
         msg.textContent = 'Sending your signup…';
         try {
-          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ requestId: crypto.randomUUID(), email, _subject: 'Newsletter signup — CEREVIK', type: 'newsletter', _replyto: email, _template: 'table', _url: location.href }), signal: AbortSignal.timeout(35000) });
-          if (!r.ok) throw new Error();
-          const result = await r.json();
-          if (result.success === false || result.success === 'false' || result.error || /activat|confirm.*email/i.test(result.message || '')) throw new Error('Signup was not confirmed');
+          await window.CEREVIK.deliver(endpoint, { requestId: uuid(), email, type: 'newsletter', message: 'Please add this email address to the CEREVIK newsletter.' });
           msg.textContent = 'Your signup request has been sent. Thank you!'; form.reset();
           document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'newsletter_submit', target: 'newsletter' } }));
         } catch (err) {

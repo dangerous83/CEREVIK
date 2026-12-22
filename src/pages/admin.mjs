@@ -11,9 +11,12 @@ const panel = ({ id = '', cls = '', title, note = '', tools = '', body }) => `<s
       ${body}
     </section>`;
 
+/* The bell of the panel. */
+const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2zM10 21h4"/></svg>';
+
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js'],
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -45,7 +48,7 @@ export const admin = {
   <div class="ops-room" data-admin-dashboard hidden>
     <header class="ops-bar">
       <a class="ops-bar__brand" href="index.html" aria-label="CEREVIK, back to the website">${symbol}<span><b>CEREVIK</b><i>Audience command</i></span></a>
-      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : ''}</a>`).join('')}</nav>
+      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['alerts', 'Alerts'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : ''}</a>`).join('')}</nav>
       <div class="ops-bar__side">
         <div class="ops-seg" role="group" aria-label="Period">${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
         <p class="ops-clock"><span class="ops-live" data-live aria-hidden="true"></span><time data-clock>--:--:--</time><i>Philippines</i></p>
@@ -55,6 +58,7 @@ export const admin = {
       </div>
     </header>
     <p class="ops-error" role="alert" data-admin-error hidden></p>
+    <p class="ops-call" data-notify-call hidden>${BELL}<span><b>Alerts are off on this device.</b> Switch them on and your phone or computer tells you when somebody writes to you.</span><a class="ops-button ops-button--main" href="#alerts">Switch on alerts</a></p>
 
     <section class="ops-hero" id="overview" aria-label="Overview">
       <div class="ops-hero__world" data-room-world>
@@ -72,7 +76,7 @@ export const admin = {
         </div>
         <div class="ops-pair">
           <div class="ops-now"><p class="ops-label"><span class="ops-live" aria-hidden="true"></span>On the site now</p><strong data-now>0</strong><p class="ops-small" data-now-note>Nobody right now</p></div>
-          <div><p class="ops-label">Total audience</p><strong data-total>0</strong><p class="ops-small" data-total-note></p></div>
+          <div><p class="ops-label">Total audience</p><strong data-total>0</strong><p class="ops-small" data-total-note></p><p class="ops-small" data-skipped-note></p></div>
         </div>
       </div>
       <aside class="ops-countries" aria-label="Countries">
@@ -91,6 +95,14 @@ export const admin = {
         <div class="ops-signals__col" data-tone="news"><h3>${icon('bolt')}Good to know</h3><ul data-signals="news"></ul></div>
       </div>
     </section>
+
+    ${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this panel', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
+        <section class="ops-notify__device"><h3>${BELL}<span data-notify-state>Checking this device</span></h3><p data-notify-note></p><button type="button" class="ops-button ops-button--main" data-notify-on hidden>Switch on alerts</button><ul class="ops-notify__devices" data-notify-devices></ul></section>
+        <section><h3>${icon('clock')}<span>Report about your visitors</span></h3><div class="ops-seg" role="group" aria-label="Report"><button type="button" data-notify-report="daily" aria-pressed="false">Every morning</button><button type="button" data-notify-report="weekly" aria-pressed="false">Every Monday</button><button type="button" data-notify-report="off" aria-pressed="false">Off</button></div><p>Comes shortly after 8:00, Philippine time: how many people, from where, what they opened, and what to fix first.</p>
+          <h3>${icon('mail')}<span>Email</span></h3><p data-notify-mail></p><form class="ops-notify__key" data-notify-key hidden><label for="ops-mail-key">Resend key</label><span><input id="ops-mail-key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" maxlength="130" required><button type="submit" class="ops-button">Connect</button></span><a class="ops-link" href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">Get the key at resend.com${icon('arrowUpRight')}</a></form><button type="button" class="ops-link" data-notify-unlink hidden>Disconnect Resend</button></section>
+        <section class="ops-notify__sent"><h3>${icon('bolt')}<span>Sent lately</span></h3><ol data-notify-log></ol></section>
+        <p class="ops-notify__say" role="status" aria-live="polite" data-notify-say></p>
+      </div>` })}
 
     <div class="ops-row ops-row--audience" id="audience">
       ${panel({ cls: 'ops-days', title: 'Audience by day', note: '<span data-days-note></span>', tools: '<button type="button" class="ops-link" data-table="days" aria-expanded="false">Show as table</button>', body: `<p class="ops-sum"><strong data-period-total>0</strong> <span data-period-sum></span></p><div class="ops-chart" data-chart="days" tabindex="0" role="group" aria-label="Audience by day. Use the left and right arrow keys to choose a day."></div><div class="ops-table-wrap" data-table-for="days" hidden></div>
@@ -127,7 +139,7 @@ export const admin = {
     </div>
 
     <footer class="ops-foot">
-      <p>${icon('shield')}People are counted without cookies and never by name. The same person on the same day counts once; on another day they count again. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p>
+      <p>${icon('shield')}Only people who touch a page are counted: no robots, and never your own devices. They are counted without cookies and never by name. The same person on the same day counts once; on another day they count again. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p>
       <p><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="index.html">Website</a></p>
     </footer>
 

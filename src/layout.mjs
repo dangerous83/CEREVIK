@@ -89,7 +89,7 @@ ${hasArabic(page) ? `<meta property="og:locale:alternate" content="${page.lang =
 <link rel="icon" type="image/png" sizes="32x32" href="${r}favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="${r}favicon-16x16.png">
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
-<link rel="manifest" href="${r}site.webmanifest">
+<link rel="manifest" href="${r}${page.manifest || 'site.webmanifest'}">
 <script src="${r}assets/js/theme-init.js?v=${version('js/theme-init.js')}"></script>
 ${page.nav === 'home' || page.localFonts ? `<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
