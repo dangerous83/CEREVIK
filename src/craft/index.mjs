@@ -10,6 +10,7 @@ import * as socialMedia from './social-media.mjs';
 import * as videography from './videography.mjs';
 import * as studio from './photography-studio.mjs';
 import * as videoEditing from './video-editing.mjs';
+import * as weekend from './weekend-tutorials.mjs';
 import { photographyGallery } from '../photography.mjs';
 import { sectionHead, btn } from '../helpers.mjs';
 import { BRANDING_PROJECTS } from '../site.mjs';
@@ -68,5 +69,9 @@ ${shelf(r)}
   'video-editing': {
     styles: ['craft.css', 'video-editing.css'], scripts: ['kit.js', 'runner.js', 'video-editing.js'],
     top: (s, group, r) => `${videoEditing.hero(s, group, r)}\n\n${videoEditing.timeline(s)}`
+  },
+  'weekend-tutorials': {
+    styles: ['craft.css', 'weekend.css'], scripts: ['kit.js', 'poster.js', 'weekend.js'],
+    top: (s, group, r) => `${weekend.hero(s, group, r)}\n\n${weekend.live(s)}`
   }
 };
