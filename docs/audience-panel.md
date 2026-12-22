@@ -25,7 +25,7 @@ A private panel that shows who is on the website, how many people came on each d
 ## Enquiries and email
 
 1. `functions/api/forms.js` saves the enquiry and raises a pop-up.
-2. Without a mail key, the visitor's browser sends the email through FormSubmit and reports back (`relay`). FormSubmit answers 429 to the shared address of our server, so the server only tries when no report came within three minutes (`retryEnquiries`).
+2. Without a mail key, the visitor's browser sends the email through FormSubmit and reports back (`relay`). FormSubmit answers 429 to the shared address of our server, so the server only tries when no report came within three minutes (`retryEnquiries`). On 22 December 2026 it answered 429 to a normal browser too: treat FormSubmit as a spare way and connect Resend. The thank-you screen of the form also offers WhatsApp with the brief already written.
 3. With a Resend key (saved in the panel under Alerts, or as the secret `RESEND_API_KEY`), the server sends every email itself.
 4. If our server cannot be reached, the browser sends the email alone. If both fail, the page offers WhatsApp and the visitor's email app.
 
