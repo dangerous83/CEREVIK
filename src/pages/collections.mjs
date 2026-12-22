@@ -2,6 +2,7 @@ import { BRANDING_PROJECTS, INTERACTIVE_PROJECTS, LOGO_DECKS, BRAND_FILMS } from
 import { icon, esc, sectionHead, btn } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 import * as logoScenes from '../craft/logo-branding.mjs';
+import * as screenScenes from '../craft/interactive-screens.mjs';
 import { shelf, bookAttrs } from '../craft/shelf.mjs';
 
 export function collectionCards(projects, { headingTag = 'h2', ico = 'fingerprint', action = 'Open presentation' } = {}) {
@@ -65,12 +66,12 @@ function collectionPage({ path, title, description, artwork, projects, ico, acti
     body: r => `
 ${hero ? hero(r) : pageHero({ r, artwork, crumbs: [[`${r}work.html`, 'Work'], ['', title]], label: title, title, lead, actions: heroActions ? heroActions(r) : btn({ href: `${r}contact.html`, text: 'Start a project' }) })}
 ${before(r)}
-<section class="section section--flush-top">
+${projectsHead ? `<section class="section section--flush-top">
   <div class="container">
     ${sectionHead(projectsHead)}
     ${collectionCards(projects, { ico, action })}
   </div>
-</section>
+</section>` : ''}
 ${ctaBand(r, { interest })}
 `
   };
@@ -92,5 +93,7 @@ export const interactiveScreens = collectionPage({
   path: 'interactive-screens.html', title: 'Interactive Screens',
   description: 'Explore the ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.',
   artwork: 'touchscreen-kiosk', projects: INTERACTIVE_PROJECTS, ico: 'monitor', action: 'Open interactive experience',
-  lead: 'Interactive experiences for events, brands and specialist content. Open each project to explore.'
+  lead: 'Interactive experiences for events, brands and specialist content. Open each project to explore.',
+  scenes: { styles: ['craft.css', 'interactive-screens.css'], scripts: ['kit.js', 'screen-wall.js'] },
+  hero: r => `${screenScenes.hero(r)}\n\n${screenScenes.hall(r)}`, projectsHead: null
 });
