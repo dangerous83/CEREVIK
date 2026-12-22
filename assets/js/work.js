@@ -239,7 +239,7 @@
   let planned = 0; const redraw = () => { if (!calm || planned || !live) return; planned = requestAnimationFrame(() => { planned = 0; step(1); step(1); draw(); }); };
   // Cards move under a resting hand as well, so the hand is asked again on every frame.
   const feel = () => { if (!pointer.mouse || !pointer.on || dragging || held >= 0) return; hot = T - changed > 1.2 ? under(pointer.x, pointer.y) : -1; put(canvas, 'cursor', hot >= 0 ? 'pointer' : 'grab'); };
-  const loop = calm ? null : K.loop(stage, (t, dt) => { if (!live || document.querySelector('dialog[open]')) return; T += dt; step(dt); feel(); draw(); });
+  const loop = calm ? null : K.loop(stage, (t, dt) => { if (!live || document.querySelector('dialog[open]')) return; T += dt; step(dt); feel(); view.pace(); draw(); });
   K.quiet(root);
   function begin() {
     if (live) return; live = true; measure(); T = 0; born = 0; changed = 0;

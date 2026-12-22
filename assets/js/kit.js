@@ -31,7 +31,16 @@
     },
     /** A 2D canvas in CSS pixels, sharp on every screen. */
     canvas(canvas, onsize, { max = 2 } = {}) {
-      const c = canvas.getContext('2d'), me = { c, w: 0, h: 0, d: 1, fit(quiet) { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; const k = Math.min(max, devicePixelRatio || 1); if (w === me.w && h === me.h && k === me.d) return false; me.w = w; me.h = h; me.d = k; canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); c.setTransform(k, 0, 0, k, 0, 0); if (quiet !== true) onsize?.(w, h); return true; } };
+      let quality = 1, kept = 1, before = 0, slow = 0, frames = 0, spent = 0, last = 0, settled = false;
+      const c = canvas.getContext('2d'), me = { c, w: 0, h: 0, d: 1, fit(quiet) { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; const k = Math.min(max, devicePixelRatio || 1) * quality; if (w === me.w && h === me.h && k === me.d) return false; me.w = w; me.h = h; me.d = k; canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); c.setTransform(k, 0, 0, k, 0, 0); if (quiet !== true) onsize?.(w, h); return true; },
+        /** Once per drawn frame. A slow computer gets a softer picture instead of a slow one; where that does not help (30 pictures a second to save power), the sharp one comes back. */
+        pace() {
+          const now = performance.now(), dt = now - last; last = now; if (settled || dt > 250) { frames = spent = 0; return; }
+          frames++; spent += dt; if (frames < 40) return; const avg = spent / frames; frames = spent = 0;
+          if (before) { const helped = avg < before * .88; before = slow = 0; if (!helped) { quality = kept; settled = true; me.fit(true); return; } }
+          if (avg < 27) { slow = 0; return; } if (++slow < 2 || quality <= .7) return;
+          before = avg; kept = quality; quality = Math.max(.7, quality * (avg > 40 ? .7 : .84)); me.fit(true);
+        } };
       new ResizeObserver(() => me.fit()).observe(canvas); if (me.fit(true)) queueMicrotask(() => onsize?.(me.w, me.h)); return me;
     },
     /** Pointer dragging for mouse, pen and touch. Handlers get {x, y, dx, dy, event} in pixels inside the element. */
