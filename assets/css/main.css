@@ -1761,7 +1761,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 @media (prefers-reduced-motion: reduce) {
   .ph--filled > img { transition: none; }
 }
-.site-header.is-dark { color: var(--ink); }
+.site-header.is-dark { background: none; color: var(--ink); }
 /* keep the Services mega (with the brand books row) inside short laptop screens */
 @media (max-height: 820px) and (min-width: 1141px) {
   .mega__inner--services { padding-block: 22px; row-gap: 16px; }

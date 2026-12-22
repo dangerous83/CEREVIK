@@ -1,5 +1,4 @@
-import { aiProjects } from '../ai-projects.mjs';
-import { privateFilmSelection } from '../private-films.mjs';
+import { directorStage, screeningRoom, filmWall, developing } from '../ai-video.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
 import { photographyGallery, PHOTOGRAPHY_COUNT } from '../photography.mjs';
 import { collectionCards, brandBookSection } from './collections.mjs';
@@ -70,20 +69,27 @@ export function servicePage(s) {
     title: s.title,
     description: `${s.title} by CEREVIK — ${s.intro}`.slice(0, 158),
     nav: 'services',
-    bodyClass: 'page-service',
-    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css'], scripts: ['ai-projects.js', 'private-films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    bodyClass: `page-service page-${s.slug}`,
+    ...(s.slug === 'ai-video' ? { card: 'assets/img/shots/desert-emerald.webp' } : {}),
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
     ...(s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
-${pageHero({
+${s.slug === 'ai-video' ? `${directorStage(s, group, r)}
+
+${screeningRoom(r)}
+
+${filmWall(r)}
+
+${developing(s, r)}` : pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
-  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'ai-video' ? '#private-ai-films' : s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'ai-video' ? 'Explore private films' : s.slug === 'photography' ? `Explore ${PHOTOGRAPHY_COUNT} images` : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
+  actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'photography' ? `Explore ${PHOTOGRAPHY_COUNT} images` : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
 })}
 
 ${s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'photography' ? photographyGallery(r) : ''}
-${s.slug === 'ai-video' ? privateFilmSelection(r) + '\n\n' + aiProjects(r) + '\n\n' : ''}${s.slug === 'brand-identity' ? `${brandBookSection(r)}
+${s.slug === 'brand-identity' ? `${brandBookSection(r)}
 
 <section class="section section--flush-top">
   <div class="container">
@@ -95,7 +101,7 @@ ${s.slug === 'ai-video' ? privateFilmSelection(r) + '\n\n' + aiProjects(r) + '\n
 
 <section class="section">
   <div class="container">
-    ${sectionHead({ index: '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(s.title.toLowerCase())} service, scoped to your goals.` })}
+    ${sectionHead({ index: s.slug === 'ai-video' ? '02' : '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(s.title.toLowerCase())} service, scoped to your goals.` })}
     <div class="deliv-grid" data-stagger>
       ${s.deliverables.map(([t, d], i) => `<article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">${String(i + 1).padStart(2, '0')}</span>
@@ -107,14 +113,14 @@ ${s.slug === 'ai-video' ? privateFilmSelection(r) + '\n\n' + aiProjects(r) + '\n
   </div>
 </section>
 
-<section class="section is-dark process-band">
+${s.slug === 'ai-video' ? '' : `<section class="section is-dark process-band">
   <div class="container">
     ${sectionHead({ index: '02', label: 'Process', title: 'Directed by an idea. Refined by judgement.' })}
     <ol class="timeline" data-timeline data-stagger>
       ${s.process.map(([t, d], i) => `<li class="timeline__item" data-reveal><span class="timeline__dot">${String(i + 1).padStart(2, '0')}</span><h3 class="h3">${esc(t)}</h3><p>${esc(d)}</p></li>`).join('\n      ')}
     </ol>
   </div>
-</section>
+</section>`}
 
 <section class="section">
   <div class="container formats">

@@ -50,7 +50,7 @@ for (const page of pages) {
   const social = socialImageFor(page);
   const hero = html.match(/class="(?:page-hero__backdrop|lost__backdrop)" src="[^"]*?(assets\/img\/editorial\/[^"]+)"/);
   socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : seoFor(page).title,
-    description: seoFor(page).description, background: hero ? hero[1] : 'assets/img/editorial/brand.webp' });
+    description: seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp') });
   console.log(`  ✓ ${page.path}`);
 }
 

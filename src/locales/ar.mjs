@@ -142,4 +142,20 @@ Object.assign(AR, {
 });
 Object.assign(AR, {
  'Play the opening scene with music':'شغّل المشهد الافتتاحي مع الموسيقى',
+ // AI Video page
+ 'Direct a shot':'أخرج لقطتك','Watch our films':'شاهد أفلامنا','Not a video. This scene is drawn live in your browser.':'ليس مقطع فيديو. هذا المشهد يُرسم مباشرة في متصفحك.',
+ 'You are the director.':'أنت المخرج.','Change one thing and the shot rebuilds itself out of noise, the way AI video is made.':'غيّر عنصراً واحداً فتتشكل اللقطة من جديد من الضجيج، كما يُصنع الفيديو بالذكاء الاصطناعي.',
+ 'World':'العالم','Light':'الإضاءة','Lens':'العدسة','Camera':'الكاميرا','Format':'المقاس','Prompt':'وصف اللقطة','Denoising':'إزالة الضجيج',
+ 'Desert':'صحراء','City':'مدينة','Product':'منتج','Deep sea':'أعماق البحر','Emerald':'زمردي','Golden hour':'الساعة الذهبية','Blue hour':'الساعة الزرقاء','Neon':'نيون',
+ '24 mm':'24 مم','50 mm':'50 مم','85 mm':'85 مم','Push in':'اقتراب','Orbit':'دوران','Crane up':'صعود','Handheld':'محمولة باليد',
+ 'A lone traveller walks a dune crest towards a buried ring.':'مسافر وحيد يمشي على حافة كثيب نحو حلقة مدفونة.','A stranger walks home through a rain-soaked avenue.':'غريب يعود إلى بيته في شارع يغمره المطر.',
+ 'A perfume bottle stands in dark water, wrapped in silk.':'زجاجة عطر تقف في ماء داكن ويلتف حولها الحرير.','A giant jellyfish drifts through shafts of light.':'قنديل بحر عملاق ينساب بين أعمدة الضوء.',
+ 'Emerald night, calm and dreamlike.':'ليل زمردي هادئ كالحلم.','Golden hour, warm and slow.':'ساعة ذهبية دافئة وبطيئة.','Blue hour, cold and quiet.':'ساعة زرقاء باردة وساكنة.','Neon night, magenta and cyan.':'ليل نيون بالأرجواني والسماوي.',
+ 'Shot on a 24 mm lens, wide and deep.':'بعدسة 24 مم، واسعة وعميقة.','Shot on a 50 mm lens, close to the human eye.':'بعدسة 50 مم، قريبة من عين الإنسان.','Shot on an 85 mm lens, the background melts away.':'بعدسة 85 مم، تذوب معها الخلفية.',
+ 'The camera pushes in slowly.':'تقترب الكاميرا ببطء.','The camera circles the subject.':'تدور الكاميرا حول المشهد.','The camera rises to reveal the scale.':'ترتفع الكاميرا لتكشف حجم المكان.','Handheld, close and alive.':'كاميرا محمولة، قريبة ونابضة بالحياة.',
+ 'Widescreen, 16:9.':'عرض سينمائي 16:9.','Vertical, 9:16.':'عمودي 9:16.','Square, 1:1.':'مربع 1:1.',
+ 'Surprise me':'فاجئني','Make this shot with us':'اصنع هذه اللقطة معنا','Previous film':'الفيلم السابق','Next film':'الفيلم التالي','Password-protected screenings.':'عروض محمية بكلمة مرور.','Request access':'اطلب الدخول',
+ 'Every cover below starts as noise and develops into a frame. Choose one to watch the film.':'كل غلاف هنا يبدأ ضجيجاً ثم يتحول إلى صورة. اختر غلافاً لمشاهدة الفيلم.',
+ 'Filter films':'تصفية الأفلام','All films':'كل الأفلام','Stories':'قصص','Brand films':'أفلام العلامات','Motion & reels':'حركة ومقاطع مختارة','Show all films':'اعرض كل الأفلام',
+ 'Your shot, from words to screen.':'لقطتك، من الكلمات إلى الشاشة.','Keep scrolling to develop the frame you directed.':'واصل التمرير لترى كيف تتكوّن اللقطة التي أخرجتها.',
 });

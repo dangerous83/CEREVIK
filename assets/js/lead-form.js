@@ -125,6 +125,17 @@
       if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
     }
   }
+  // A shot directed on the AI Video page arrives as world.light.lens.move.format.
+  const SHOT = [
+    { desert: 'Desert', city: 'City', product: 'Product', ocean: 'Deep sea' }, { emerald: 'Emerald', golden: 'Golden hour', blue: 'Blue hour', neon: 'Neon' },
+    { wide: '24 mm', normal: '50 mm', close: '85 mm' }, { push: 'Push in', orbit: 'Orbit', crane: 'Crane up', hand: 'Handheld' }, { '16x9': '16:9', '9x16': '9:16', '1x1': '1:1' }
+  ];
+  const picked = String(params.get('shot') || '').split('.').map((v, i) => SHOT[i] && Object.hasOwn(SHOT[i], v) ? SHOT[i][v] : '');
+  if (picked.length === 5 && picked.every(Boolean) && msgEl && !msgEl.value) {
+    const arabic = document.documentElement.lang === 'ar', names = picked.map(name => arabic ? window.CEREVIK_AR?.[name] || name : name);
+    msgEl.value = arabic ? `اللقطة التي أخرجتها على موقعكم: ${names.join('، ')}.\n\nأريد فيلماً عن: ` : `The shot I directed on your site: ${names.join(', ')}.\n\nI want a film about: `;
+    if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
+  }
   function checkInterest(v) {
     const val = String(v).startsWith('platform') ? 'platform' : String(v);
     const box = $$('input[name="services"]').find(b => b.value === val);
