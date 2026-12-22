@@ -33,7 +33,7 @@ export const admin = {
         <p class="ops-gate__lead">See who is on your website, which pages work, and which ones need you.</p>
         <form data-admin-form>
           <label for="admin-password">Password</label>
-          <span class="ops-gate__field">${icon('fingerprint')}<input id="admin-password" name="password" type="password" autocomplete="current-password" required maxlength="256"><button type="button" data-password-show aria-pressed="false" aria-label="Show password">${icon('eye')}</button></span>
+          <span class="ops-gate__field">${icon('fingerprint')}<input id="admin-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"><button type="button" data-password-show aria-pressed="false" aria-label="Show password">${icon('eye')}</button></span>
           <button class="ops-gate__go" type="submit"><span>Open the panel</span>${icon('arrowRight')}</button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-admin-message></p>
         </form>

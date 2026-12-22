@@ -134,7 +134,7 @@ async function login(request, env, db, now) {
   // Twenty wrong passwords in one day close the door for that address until the next day.
   const wrong = await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(dayKey).first();
   if (Number(wrong?.count || 0) >= 20) return json({ error: 'Too many wrong passwords today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' });
-  if (!await lock.fits(data.password)) { await count(db, dayKey, now + DAY); await log('refused'); return json({ error: 'Incorrect password.' }, 401); }
+  if (!await lock.fits(data.password.trim())) { await count(db, dayKey, now + DAY); await log('refused'); return json({ error: 'Incorrect password.' }, 401); }
   const token = random();
   await db.prepare('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)').bind(await digest(token), now + 8 * 3600000).run();
   await log('opened');
