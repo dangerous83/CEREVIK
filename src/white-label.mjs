@@ -36,7 +36,7 @@ export function whiteLabelGallery(r) {
 </section>
 <dialog class="wl-dialog" data-wl-dialog aria-labelledby="wl-preview-title" aria-describedby="wl-preview-note">
   <div class="wl-dialog__head"><div><p class="wl-card__category" data-wl-dialog-category></p><h2 id="wl-preview-title"></h2></div><button class="icon-btn" type="button" data-wl-close aria-label="Close design preview">${icon('close')}</button></div>
-  <img class="wl-dialog__image" data-wl-dialog-image alt="" width="800" height="600">
+  <div class="wl-dialog__frame"><img class="wl-dialog__image" data-wl-dialog-image alt="" width="800" height="600"><em class="wl-tag" data-wl-tag hidden><i>This website belongs to</i><b data-wl-tag-name></b></em></div>
   <div class="wl-dialog__foot"><p id="wl-preview-note">A starting point for your brand.<br><span data-wl-dialog-id></span></p><a class="btn btn--primary" data-wl-dialog-choose><span class="btn__text">Choose this design</span><span class="btn__ico">${icon('arrowRight')}</span></a></div>
 </dialog>`;
 }

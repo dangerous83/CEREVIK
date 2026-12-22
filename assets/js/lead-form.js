@@ -125,6 +125,10 @@
       if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
     }
   }
+  // An idea made on a service page waits in this tab until the form opens. It never travels in the link.
+  let idea = ''; try { idea = sessionStorage.getItem('cerevik-idea') || ''; sessionStorage.removeItem('cerevik-idea'); } catch { /* Start with an empty message. */ }
+  if (idea && msgEl) msgEl.value = msgEl.value ? `${idea.slice(0, 900)}\n${msgEl.value}` : idea.slice(0, 900);
+
   // A shot directed on the AI Video page arrives as world.light.lens.move.format.
   const SHOT = [
     { desert: 'Desert', city: 'City', product: 'Product', ocean: 'Deep sea' }, { emerald: 'Emerald', golden: 'Golden hour', blue: 'Blue hour', neon: 'Neon' },

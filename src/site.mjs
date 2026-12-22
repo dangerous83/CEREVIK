@@ -175,7 +175,7 @@ export const SERVICES = [
     group: 'design',
     icon: 'layers',
     menu: 'Browse 97 rebrandable website designs',
-    h1: 'Ready-made websites,<br><em>made yours.</em>',
+    h1: 'Ready‑made websites,<br><em>made yours.</em>',
     intro: 'Professionally built website templates that we rebrand with your name, colours and content, so you launch quickly under your own brand.',
     deliverables: [
       ['Rebrandable website', 'A complete, tested site you can launch under your own name.'],

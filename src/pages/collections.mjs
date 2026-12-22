@@ -1,6 +1,8 @@
-import { BRANDING_PROJECTS, INTERACTIVE_PROJECTS, BRAND_BOOKS, LOGO_DECKS, BRAND_FILMS } from '../site.mjs';
+import { BRANDING_PROJECTS, INTERACTIVE_PROJECTS, LOGO_DECKS, BRAND_FILMS } from '../site.mjs';
 import { icon, esc, sectionHead, btn } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
+import * as logoScenes from '../craft/logo-branding.mjs';
+import { shelf, bookAttrs } from '../craft/shelf.mjs';
 
 export function collectionCards(projects, { headingTag = 'h2', ico = 'fingerprint', action = 'Open presentation' } = {}) {
   return `<div class="live-grid" data-stagger>
@@ -13,34 +15,6 @@ export function collectionCards(projects, { headingTag = 'h2', ico = 'fingerprin
       </a>
     </article>`).join('\n')}
   </div>`;
-}
-
-// Data attributes that open a brand book in the in-page viewer (assets/js/showcase.js)
-export const bookAttrs = (r, b, kind) => `data-book="${r}assets/books/${b.slug}/" data-book-pages="${b.pages}" data-book-title="${esc(b.name)}" data-book-kind="${esc(kind)}" data-book-ratio="${b.ratio || 0.7075}" aria-haspopup="dialog"`;
-
-export function brandBookGrid(r, { headingTag = 'h3' } = {}) {
-  return `<div class="book-grid" data-stagger>
-    ${BRAND_BOOKS.map(b => `<article class="book-card" data-reveal>
-      <button class="book-card__link" type="button" ${bookAttrs(r, b, 'Brand identity guidelines')} aria-label="View the ${esc(b.name)} brand identity guidelines">
-        <figure class="book-card__cover"><img src="${r}assets/img/brand-books/${b.slug}.webp" width="720" height="1018" alt="Cover of the ${esc(b.name)} brand identity guidelines" loading="lazy" decoding="async" draggable="false"><span class="book-card__pages">${b.pages} pages</span><span class="show-card__view" aria-hidden="true">${icon('eye')} View guide</span></figure>
-        <span class="book-card__body">
-          <span class="book-card__meta">${esc(b.sector)}</span>
-          <${headingTag} class="book-card__title">${esc(b.name)}</${headingTag}>
-          <span class="book-card__line">${esc(b.line)}</span>
-          <span class="book-card__visit">View brand book ${icon('arrowRight')}</span>
-        </span>
-      </button>
-    </article>`).join('\n    ')}
-  </div>`;
-}
-
-export function brandBookSection(r, { headingTag = 'h3', flushTop = true } = {}) {
-  return `<section class="section${flushTop ? ' section--flush-top' : ''}" id="brand-books">
-  <div class="container">
-    ${sectionHead({ label: 'Brand identity clients', title: 'Brand books we\'ve built.', lead: 'Complete identity guidelines for our clients, from the first sketch of the symbol to packaging, signage and digital. Choose a guide to page through it here.' })}
-    ${brandBookGrid(r, { headingTag })}
-  </div>
-</section>`;
 }
 
 export function logoDeckSection(r, { headingTag = 'h3' } = {}) {
@@ -85,11 +59,11 @@ export function brandFilmSection(r, { headingTag = 'h3' } = {}) {
 </section>`;
 }
 
-function collectionPage({ path, title, description, artwork, projects, ico, action, lead, interest = '', before = () => '', heroActions, projectsHead = { label: 'Selected projects', title: 'Explore the work.', lead: 'Open a project to explore the full experience in a new tab.' } }) {
+function collectionPage({ path, title, description, artwork, projects, ico, action, lead, interest = '', scenes = {}, hero, before = () => '', heroActions, projectsHead = { label: 'Selected projects', title: 'Explore the work.', lead: 'Open a project to explore the full experience in a new tab.' } }) {
   return {
-    path, title, description, nav: 'work', bodyClass: 'page-collection',
+    path, title, description, nav: 'work', bodyClass: `page-collection page-${path.replace('.html', '')}`, ...scenes,
     body: r => `
-${pageHero({ r, artwork, crumbs: [[`${r}work.html`, 'Work'], ['', title]], label: title, title, lead, actions: heroActions ? heroActions(r) : btn({ href: `${r}contact.html`, text: 'Start a project' }) })}
+${hero ? hero(r) : pageHero({ r, artwork, crumbs: [[`${r}work.html`, 'Work'], ['', title]], label: title, title, lead, actions: heroActions ? heroActions(r) : btn({ href: `${r}contact.html`, text: 'Start a project' }) })}
 ${before(r)}
 <section class="section section--flush-top">
   <div class="container">
@@ -107,8 +81,10 @@ export const logoBranding = collectionPage({
   description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.',
   artwork: 'naming-system', projects: BRANDING_PROJECTS, ico: 'fingerprint', action: 'Open brand presentation',
   lead: 'Logos, identity systems and brand books for restaurants, schools, food companies, care organisations and creative studios. Every presentation opens right here.', interest: 'brand-identity',
+  scenes: { styles: ['craft.css', 'logo-branding.css'], scripts: ['kit.js', 'materials.js', 'logo-branding.js'] },
+  hero: r => `${logoScenes.hero(r)}\n\n${logoScenes.zoom(r)}\n\n${logoScenes.actions(r)}`,
   heroActions: r => `${btn({ href: '#logo-presentations', text: 'View presentations', ico: 'eye' })}${btn({ href: `${r}contact.html?interest=brand-identity`, text: 'Start a project', variant: 'ghost' })}`,
-  before: r => `${logoDeckSection(r, { headingTag: 'h2' })}\n${brandFilmSection(r, { headingTag: 'h2' })}\n${brandBookSection(r, { headingTag: 'h2' })}`,
+  before: r => `${logoDeckSection(r, { headingTag: 'h2' })}\n${brandFilmSection(r, { headingTag: 'h2' })}\n${shelf(r)}`,
   projectsHead: { label: 'Web presentations', title: 'Dar Albahja brand directions.', lead: 'Two interactive logo presentations. Each opens in a new tab.' }
 });
 

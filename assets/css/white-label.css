@@ -36,7 +36,7 @@
 .wl-empty p { color: var(--ink-2); margin: 18px auto 24px; max-width: 50ch; }
 .wl-more { display: flex; justify-content: center; margin-top: 40px; }
 .wl-note { color: var(--ink-3); font-size: 12px; text-align: center; max-width: 70ch; margin: 28px auto 0; line-height: 1.7; }
-.wl-dialog { width: min(900px, 94vw); max-width: none; max-height: 92dvh; padding: 0; border: 1px solid var(--line-2); border-radius: 20px; color: var(--ink); background: var(--bg); overflow: auto; }
+.wl-dialog { width: min(900px, 94vw, max(300px, calc((92dvh - 196px) * 1.333))); max-width: none; max-height: 92dvh; padding: 0; border: 1px solid var(--line-2); border-radius: 20px; color: var(--ink); background: var(--bg); overflow: auto; }
 .wl-dialog::backdrop { background: rgba(0,10,7,.88); backdrop-filter: blur(8px); }
 .wl-dialog__head, .wl-dialog__foot { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; }
 .wl-dialog__head h2 { font-size: 22px; line-height: 1.3; }
