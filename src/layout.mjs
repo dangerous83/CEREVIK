@@ -91,7 +91,7 @@ ${hasArabic(page) ? `<meta property="og:locale:alternate" content="${page.lang =
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="manifest" href="${r}site.webmanifest">
 <script src="${r}assets/js/theme-init.js?v=${version('js/theme-init.js')}"></script>
-${page.nav === 'home' ? `<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.googleapis.com">
+${page.nav === 'home' || page.localFonts ? `<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">`}
 <link rel="stylesheet" href="${r}assets/css/main.css?v=${version('css/main.css')}">

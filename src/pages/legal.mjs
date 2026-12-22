@@ -10,19 +10,19 @@ export const privacy = {
   nav: '',
   bodyClass: 'page-legal',
   body: r => `
-${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: `Last updated ${SITE.year}. Plain language, no surprises.` })}
+${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: 'Last updated 22 December 2026. Plain language, no surprises.' })}
 <section class="section section--flush-top">
   <div class="container prose" data-reveal>
-    <p class="note">${icon('sparkles')} This is a starting template. Please have it reviewed for the laws that apply to your business before launch.</p>
     <h2>What we collect</h2>
     <p>When you send a brief or subscribe to updates, we receive the details you choose to share, such as your name, email address, company, phone number and project information.</p>
     <h2>How we use it</h2>
     <p>We use these details only to respond to your enquiry, prepare proposals and, if you subscribed, send occasional updates. We do not sell or rent your information.</p>
     <h2>Cookies and storage</h2>
-    <p>This website stores preferences such as light or dark mode and audio settings in your browser. For first-party analytics, a random anonymous identifier is stored in your tab’s session storage and renewed after 30 minutes of inactivity. It is not used to track you across other websites. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
+    <p>This website stores preferences such as light or dark mode and audio settings in your browser. For our own analytics, a random identifier is stored in your tab’s session storage and renewed after 30 minutes without activity. It ends with the tab and is not used to follow you across other websites. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
     <h2>Website analytics</h2>
-    <p>We record page paths, referring website domains, approximate country, device category and activity such as clicks on contact links, project-brief starts and submission requests. Analytics never includes the names, email addresses, phone numbers or messages entered in forms, or page query strings. We use these counts to understand which pages and services interest visitors. Counts are browser estimates, not identified people.</p>
-    <p>Analytics is processed on Cloudflare and retained for up to 90 days. Short-lived hashed request identifiers are used to limit abuse; raw IP addresses are not stored in our analytics database. We respect supported Do Not Track and Global Privacy Control signals. You may also change analytics preferences below.</p>
+    <p>We record which pages are opened, how long they are in view and how far down they are read. We also record the referring website, approximate country, device category and activity such as clicks on contact links, project-brief starts and submission requests. Analytics never includes the names, email addresses, phone numbers or messages entered in forms, or page query strings.</p>
+    <p>To count people without cookies, our server turns your network address and browser type into a code, using a random key that changes every midnight. Once the old key is deleted, the code can no longer be traced back to you or linked to another day. Raw IP addresses are not stored in our analytics database.</p>
+    <p>Analytics is processed on Cloudflare. Detailed records are kept for up to 90 days. After that only daily totals remain, and they say nothing about individual visitors. We respect supported Do Not Track and Global Privacy Control signals. You can also change your analytics preference below.</p>
     <p><button class="link-btn" type="button" data-analytics-preference>Turn off site analytics</button> <span class="fine" role="status" data-analytics-preference-status></span></p>
     <h2>Google Analytics</h2>
     <p>We use Google Analytics through Google Tag Manager (GTM-TCFV9DXW) to understand visits and website usage. Google Analytics may use cookies and process device, browser, page and usage information on Google's systems. Our installation removes query strings and fragments from the page and referrer URLs supplied to the Google tag. Advertising storage, advertising personalisation and advertising user-data consent are disabled by default. Google tags are not loaded when you turn off site analytics or send a supported Do Not Track or Global Privacy Control signal. Use the analytics preference above to change this setting.</p>

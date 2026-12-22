@@ -15,13 +15,57 @@
   const root = document.documentElement.dataset.root || '';
   let referrer = '';
   try { const ref = new URL(document.referrer); if (ref.hostname !== location.hostname) referrer = ref.hostname; } catch { /* direct visit */ }
+  function send(payload, leaving = false) {
+    const body = JSON.stringify(payload);
+    // A beacon still arrives when the page is already closing.
+    if (leaving && navigator.sendBeacon?.(`${root}api/collect`, new Blob([body], { type: 'application/json' }))) return;
+    fetch(`${root}api/collect`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true, body }).catch(() => {});
+  }
   function track(event, target = '') {
-    if (optedOut()) return;
-    const payload = { id: crypto.randomUUID(), event, session: session(), path: location.pathname, target, referrer };
-    fetch(`${root}api/collect`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true, body: JSON.stringify(payload) }).catch(() => {});
+    if (optedOut()) return '';
+    const id = crypto.randomUUID();
+    send({ id, event, session: session(), path: location.pathname, target, referrer });
+    return id;
   }
   window.CEREVIK = window.CEREVIK || {};
   window.CEREVIK.track = track;
+
+  /* How long people really look at a page, and how far down they go. Time only counts while the page
+     is in view and somebody is using it; it stops after a minute without any movement. */
+  const IDLE = 60000, EVERY = 45000;
+  let view = '', visit = '', seconds = 0, depth = 0, ticked = 0, active = 0, checked = 0, told = '', shown = !document.hidden;
+  const measure = () => { depth = Math.max(depth, Math.min(100, Math.round((scrollY + innerHeight) / Math.max(1, document.documentElement.scrollHeight) * 100))); };
+  const tick = () => {
+    const now = Date.now();
+    if (shown && now - active < IDLE) seconds += Math.min(5, (now - ticked) / 1000);
+    ticked = now;
+  };
+  function checkIn(leaving = false) {
+    if (!view || optedOut()) return;
+    tick(); measure();
+    const state = `${leaving}:${Math.round(seconds)}:${depth}`;
+    if (state === told) return;
+    told = state; checked = Date.now();
+    send({ id: view, event: leaving ? 'page_leave' : 'page_ping', session: visit, path: location.pathname, seconds: Math.round(seconds), depth }, leaving);
+  }
+  function begin() {
+    view = track('page_view'); visit = view ? session() : '';
+    seconds = 0; depth = 0; told = ''; ticked = active = checked = Date.now();
+  }
+  const awake = () => {
+    const now = Date.now(), returned = now - active > IDLE;
+    active = now;
+    if (returned) { ticked = now; checkIn(); }
+  };
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchmove', 'wheel']) addEventListener(type, awake, { passive: true });
+  setInterval(() => { if (!shown) return; tick(); measure(); if (Date.now() - checked >= EVERY && Date.now() - active < IDLE) checkIn(); }, 3000);
+  document.addEventListener('visibilitychange', () => {
+    tick(); shown = !document.hidden;
+    if (!shown) checkIn(true); else { ticked = active = Date.now(); checkIn(); }
+  });
+  addEventListener('pagehide', () => checkIn(true));
+  // The Back button can bring a page back without loading it again. That is a new view.
+  addEventListener('pageshow', event => { if (event.persisted) { shown = true; begin(); } });
   const preference = document.querySelector('[data-analytics-preference]');
   if (preference) {
     const status = document.querySelector('[data-analytics-preference-status]');
@@ -31,7 +75,7 @@
     });
     update();
   }
-  track('page_view');
+  begin();
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]'); if (!link) return;
     const href = link.getAttribute('href');

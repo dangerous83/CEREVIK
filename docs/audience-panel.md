@@ -1,0 +1,34 @@
+# Audience command centre (`/admin`)
+
+A private panel that shows who is on the website, how many people came on each day, which pages are strong and which need work, plus the enquiry inbox.
+
+| Part | File |
+|---|---|
+| Collecting visits, sign-in, inbox actions | `server/analytics.mjs` |
+| Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
+| Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
+| Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
+| Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
+| Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
+
+## How people are counted
+
+- **Audience** is people, counted once a day, without cookies. The server turns the network address and browser type into a code with a random key. The key changes every midnight (Philippine time, UTC+8) and the old one is deleted.
+- **Visits** are browser sessions with a 30-minute limit. **On the site now** are visitors whose page checked in during the last 80 seconds.
+- Detailed events are deleted after 90 days. `analytics_daily` keeps the anonymous daily totals, so "Total audience" stays correct for ever.
+- Visits from a browser that is signed in to the panel, and from bots, are not counted. Do Not Track, Global Privacy Control and the opt-out button on the privacy page are respected.
+
+## Strong and weak pages
+
+The panel starts to judge pages once 20 people have visited in the chosen period (`ENOUGH` in `admin-signals.js`).
+
+- **Strong:** the three most visited pages (at least 5% of the audience).
+- **Holds attention:** few visitors, but they stay much longer than usual.
+- **Needs work:** most visits end there, people stay under 12 seconds, or they stop near the top.
+- **Almost unseen / No visitors:** under 1.5% of the audience, or nobody.
+
+Contact, the legal pages and private pages are listed but not judged.
+
+## Settings
+
+`ADMIN_PASSWORD` is an encrypted secret in Cloudflare Pages. The database binding is `ANALYTICS_DB` (see `wrangler.jsonc`). New tables and columns are created by the first request after a deployment.

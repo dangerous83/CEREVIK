@@ -1,75 +1,411 @@
+/* CEREVIK audience command centre. Everything shown here comes from the private admin API.
+   Text from the database is always written as text, never as HTML. */
 (() => {
   'use strict';
-  const login = document.querySelector('[data-admin-login]'), dashboard = document.querySelector('[data-admin-dashboard]');
-  const form = document.querySelector('[data-admin-form]'), message = document.querySelector('[data-admin-message]');
-  const error = document.querySelector('[data-admin-error]'), days = document.querySelector('#admin-days');
-  const count = n => new Intl.NumberFormat().format(Number(n || 0));
-  const labels = { lead_click: 'Lead-form click', form_start: 'Form started', form_step: 'Form step', form_submit: 'Enquiry request sent', form_error: 'Enquiry error', newsletter_submit: 'Newsletter request', newsletter_error: 'Newsletter error', design_select: 'White Label choice', contact_click: 'Contact link click' };
-  const node = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
+  const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const ops = $('[data-ops]'); if (!ops) return;
+  const { assess, signals, people, length, percent } = window.CEREVIK.signals;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gate = $('[data-admin-login]'), room = $('[data-admin-dashboard]'), form = $('[data-admin-form]'), message = $('[data-admin-message]'), errorBox = $('[data-admin-error]');
+  const catalogue = JSON.parse($('[data-admin-catalogue]').textContent), markets = JSON.parse($('[data-admin-markets]').textContent);
+  const pageNames = new Map(catalogue.map(p => [p.path, p.name]));
+  const HOME = 'Asia/Manila', DAY = 86400000;
+
+  // ── Small helpers ──
+  const SVG = 'http://www.w3.org/2000/svg';
+  function el(tag, props = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k === 'style') n.style.cssText = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+    }
+    n.append(...kids.flat().filter(k => k !== undefined && k !== null && k !== false)); return n;
+  }
+  const svg = (tag, props = {}, text) => { const n = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); if (text !== undefined) n.textContent = text; return n; };
+  const ICONS = { up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', flat: 'M5 12h14', star: 'M12 4l2.3 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.8 2.7 1.1-5.4-4-3.7 5.4-.6z', dot: 'M12 8v5M12 16.5h.01M12 3.5 21 19H3z', eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.4a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z', off: 'M4 4l16 16M9.5 5.9A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.3 7.7A15.5 15.5 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.4 4-1', go: 'M5 12h14M13 6l6 6-6 6', out: 'M7 17 17 7M9 7h8v8', mail: 'M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5', bolt: 'M13 3 5 13.5h6L10.5 21 19 10.5h-6z', clock: 'M12 7v5l3.5 2M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', check: 'M5 12.5 10 17.5 19.5 7', plus: 'M12 5v14M5 12h14' };
+  const icon = name => { const s = svg('svg', { class: 'ico', viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s.append(svg('path', { d: ICONS[name] })); return s; };
+  const fill = (node, ...kids) => { node.replaceChildren(...kids.flat().filter(k => k !== undefined && k !== null && k !== false)); return node; };
+  const count = n => Number(n || 0).toLocaleString('en');
+  const one = (n, single, many = `${single}s`) => `${count(n)} ${Number(n) === 1 ? single : many}`;
+  const brief = s => s === null || s === undefined || Number.isNaN(s) ? '–' : s < 60 ? `${Math.round(s)}s` : `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s`;
+  const zoned = (options, zone = HOME) => { const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, ...options }); return ts => f.format(new Date(ts)); };
+  const clockFull = zoned({ hour: '2-digit', minute: '2-digit', second: '2-digit' }), clockShort = zoned({ hour: '2-digit', minute: '2-digit' });
+  const dateLong = zoned({ weekday: 'long', day: 'numeric', month: 'long' }), dateShort = zoned({ day: 'numeric', month: 'short' }), dateWeek = zoned({ weekday: 'short', day: 'numeric', month: 'short' }), dateYear = zoned({ day: 'numeric', month: 'short', year: 'numeric' }), stamp = zoned({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const noon = day => Date.parse(`${day}T04:00:00Z`), shift = (day, by) => new Date(Date.parse(`${day}T00:00:00Z`) + by * DAY).toISOString().slice(0, 10);
+  const regions = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+  const country = code => { if (!/^[A-Z]{2}$/.test(code || '') || code === 'XX') return 'Unknown'; try { return regions?.of(code) || code; } catch { return code; } };
+  const pageName = path => pageNames.get(path) || path;
+  // Specific names first: mail.google.com is email, not search.
+  const SOURCES = [[/^mail\.|(^|\.)outlook\./, 'Email'], [/^gemini\.google/, 'Gemini'], [/^copilot\./, 'Copilot'], [/(^|\.)google\./, 'Google'], [/(^|\.)bing\.com$/, 'Bing'], [/duckduckgo/, 'DuckDuckGo'], [/(^|\.)yahoo\./, 'Yahoo'],
+    [/(^|\.)facebook\.com$|^fb\.(com|me)$|(^|\.)messenger\.com$/, 'Facebook'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)linkedin\.com$|^lnkd\.in$/, 'LinkedIn'], [/^t\.co$|(^|\.)(twitter|x)\.com$/, 'X'], [/(^|\.)youtube\.com$|^youtu\.be$/, 'YouTube'],
+    [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)behance\.net$/, 'Behance'], [/(^|\.)pinterest\./, 'Pinterest'], [/(^|\.)whatsapp\.com$|^wa\.me$/, 'WhatsApp'], [/(^|\.)(chatgpt|openai)\.com$/, 'ChatGPT'], [/(^|\.)perplexity\.ai$/, 'Perplexity'], [/(^|\.)claude\.ai$/, 'Claude']];
+  const source = host => !host ? 'Direct or unknown' : SOURCES.find(([pattern]) => pattern.test(host))?.[1] || host.replace(/^www\./, '');
+  const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* Private browsing: nothing is remembered. */ } } };
+
   async function api(path, payload) {
     const response = await fetch(`api/admin/${path}`, { method: payload === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store', headers: payload === undefined ? {} : { 'Content-Type': 'application/json' }, ...(payload === undefined ? {} : { body: JSON.stringify(payload) }) });
-    let body; try { body = await response.json(); } catch { throw new Error('Admin service is unavailable on this host. Use cerevik.com and try again.'); }
-    if (!response.ok) { const e = new Error(body.error || 'The request failed.'); e.status = response.status; throw e; } return body;
+    let body; try { body = await response.json(); } catch { throw new Error('The admin service does not answer here. Open www.cerevik.com/admin and try again.'); }
+    if (!response.ok) { const e = new Error(body.error || 'The request failed.'); e.status = response.status; throw e; }
+    return body;
   }
-  function showLogin() { login.hidden = false; dashboard.hidden = true; document.querySelector('#admin-password').value = ''; }
-  function list(key, rows) {
-    const container = document.querySelector(`[data-admin-list="${key}"]`); container.replaceChildren();
-    if (!rows.length) { container.append(node('p', 'No activity recorded in this period.', 'admin-empty')); return; }
-    const regions = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
-    rows.forEach(row => { const line = node('div', undefined, 'admin-list-row'); const label = key === 'countries' && /^[A-Z]{2}$/.test(row.label) && regions ? regions.of(row.label) : row.label; line.append(node('span', label), node('strong', count(row.count))); container.append(line); });
+
+  // ── State ──
+  let data = null, inbox = [], report = null, notes = null, days = 30, day = '', dayData = null, inboxView = 'inbox', filter = 'all', sort = 'audience', openPage = '', allPages = false, offset = 0, newest = 0, loadedAt = 0, first = true, known = new Set();
+  const cache = new Map(), now = () => Date.now() + offset;
+
+  // ── Globe ──
+  const canvas = $('[data-globe]'), tip = $('[data-globe-tip]'), roomWorld = $('[data-room-world]');
+  const globe = window.CEREVIK.globe?.(canvas, { still, start: 96, tilt: 17,
+    onHover(at) {
+      tip.hidden = !at || !data; if (tip.hidden) return;
+      fill(tip, el('b', { text: at.studio && !at.count ? 'CEREVIK studio' : people(at.count) }), el('span', { text: at.studio ? 'Philippines, your studio' : country(at.code) }));
+      tip.style.transform = `translate(${Math.round(Math.max(70, Math.min(roomWorld.clientWidth - 70, at.x)))}px, ${Math.round(at.y - 16)}px) translate(-50%, -100%)`;
+    }, onPick: code => pickCountry(code) }) || null;
+  function world(flat) { globe?.flat(flat); $$('[data-world]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.world === 'map') === flat))); }
+  $$('[data-world]').forEach(b => b.addEventListener('click', () => world(b.dataset.world === 'map')));
+  if (still) world(true);
+  function pickCountry(code) { globe?.focus(code); $$('[data-country]').forEach(b => b.classList.toggle('is-picked', b.dataset.country === code)); }
+
+  // ── Gate ──
+  function setState(state) { ops.dataset.state = state; gate.hidden = state === 'open'; room.hidden = state !== 'open'; }
+  function showGate(text = '') {
+    setState('gate'); message.textContent = text; form.elements.password.value = ''; $('[data-gate-world]').append(canvas); globe?.data([]); if (!still) world(false); tip.hidden = true; data = null;
+    if (matchMedia('(hover: hover)').matches) form.elements.password.focus({ preventScroll: true });
   }
-  function chart(data) {
-    const container = document.querySelector('[data-admin-chart]'); container.replaceChildren();
-    const points = Array.from({ length: data.days }, (_,i) => { const date = new Date(data.since + i * 86400000).toISOString().slice(0,10); return { date, visits: Number(data.daily.find(r => r.date === date)?.visits || 0) }; });
-    if (!points.some(p => p.visits)) { container.append(node('p', 'No visits recorded yet. Activity will appear here after visitors browse the site.', 'admin-empty')); return; }
-    const maximum = Math.max(1, ...points.map(p => p.visits));
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 1000 220'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${data.days}-day visits chart. Peak: ${maximum} visits in one day.`);
-    const line = document.createElementNS(svg.namespaceURI, 'polyline'); line.setAttribute('points', points.map((p,i) => `${10+i*980/(points.length-1)},${200-p.visits*180/maximum}`).join(' ')); line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','3');line.setAttribute('stroke-linejoin','round');svg.append(line);container.append(svg);
-    const ticks=node('div',undefined,'admin-chart-labels');ticks.append(node('span',points[0].date),node('span',`Peak: ${count(maximum)} visits / day`),node('span',points.at(-1).date));container.append(ticks);
-  }
-  let inboxView='inbox';
-  const deliveryLabels={queued:'Email queued',sending:'Sending email',deferred:'Email not sent',accepted:'Email service accepted', 'activation-required':'Email activation required'};
-  function renderInbox(inbox){
-    const el=document.querySelector('[data-admin-enquiries]');el.replaceChildren();
-    if(!inbox.enquiries.length)el.append(node('p',inboxView==='trash'?'Trash is empty.':'No enquiries saved yet.','admin-empty'));
-    for(const item of inbox.enquiries){
-      const entry=node('details',undefined,'admin-enquiry'),p=item.payload;
-      entry.append(node('summary',`${p.name||'Newsletter'} · ${p.email} · ${deliveryLabels[item.delivery]||item.delivery} · ${new Date(item.created).toLocaleString()}`));
-      for(const [key,value] of Object.entries(p))if(value)entry.append(node('p',`${key}: ${value}`));
-      if(item.delivery_detail)entry.append(node('p',`Email status: ${item.delivery_detail}`));
-      if(item.attempts)entry.append(node('p',`Delivery attempts: ${item.attempts}`));
-      const actions=node('div',undefined,'admin-inbox-controls');
-      function action(label,name){const button=node('button',label,'admin-control');button.type='button';button.addEventListener('click',async()=>{button.disabled=true;try{await api('enquiry',{id:item.id,action:name});await load();document.querySelector('[data-inbox-status]').textContent=name==='retry'?'Email retry requested. Refresh shortly to see the result.':name==='trash'?'Moved to Trash. You can restore it.':'Enquiry restored.';}catch(e){error.textContent=e.message;error.hidden=false;button.disabled=false;}});actions.append(button);}
-      if(inboxView==='trash')action('Restore','restore');else{action('Move to Trash','trash');if(!['accepted','sending'].includes(item.delivery))action('Retry email','retry');}
-      entry.append(actions);el.append(entry);
-    }
-    document.querySelectorAll('[data-inbox-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.inboxView===inboxView)));
-  }
-  document.querySelectorAll('[data-inbox-view]').forEach(button=>button.addEventListener('click',()=>{inboxView=button.dataset.inboxView;load().catch(()=>{});}));
-  async function load() {
-    error.hidden = true; document.querySelector('[data-admin-refresh]').disabled = true;
-    try {
-      const [data,inbox] = await Promise.all([api(`summary?days=${days.value}`),api(`enquiries?view=${inboxView}`)]);
-      renderInbox(inbox);
-      login.hidden = true; dashboard.hidden = false;
-      document.querySelectorAll('[data-metric]').forEach(el => { el.textContent = count(data.totals[el.dataset.metric]); });
-      document.querySelector('[data-admin-updated]').textContent = `Updated ${new Date(data.updatedAt).toLocaleString()} · Last ${data.days} days`;
-      for (const key of ['pages','sources','countries','devices']) list(key,data[key]);
-      chart(data);
-      const tbody = document.querySelector('[data-admin-actions]'); tbody.replaceChildren();
-      if (!data.actions.length) { const row=node('tr'),cell=node('td','No clicks or form activity recorded in this period.');cell.colSpan=4;row.append(cell);tbody.append(row); }
-      data.actions.forEach(action => { const row=node('tr');[labels[action.event]||action.event,action.path,action.target||'—',count(action.count)].forEach(text=>row.append(node('td',text)));tbody.append(row); });
-      document.querySelector('[data-admin-coverage]').textContent = `Tracking began ${data.installedAt || 'with this installation'} UTC. Earlier visits are not available. Submission counts indicate saved enquiries. Email delivery status is shown in the private inbox.`;
-    } catch(e) { if(e.status===401){showLogin();message.textContent='Your session expired. Please sign in again.';}else{error.textContent=e.message;error.hidden=false;throw e;} }
-    finally { document.querySelector('[data-admin-refresh]').disabled = false; }
-  }
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();const button=form.querySelector('button');button.disabled=true;message.textContent='Signing in…';
-    try { await api('login',{password:form.elements.password.value});form.elements.password.value='';await load();message.textContent=''; }
-    catch(e){message.textContent=e.message;}finally{button.disabled=false;}
+  function showRoom() { if (ops.dataset.state === 'open') return; roomWorld.prepend(canvas); setState('open'); scrollTo(0, 0); ops.classList.add('is-booting'); setTimeout(() => ops.classList.remove('is-booting'), 1900); }
+  $('[data-password-show]').addEventListener('click', event => { const b = event.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); form.elements.password.type = on ? 'text' : 'password'; });
+  form.addEventListener('submit', async event => {
+    event.preventDefault(); const button = $('.ops-gate__go'); button.disabled = true; gate.classList.remove('is-refused'); gate.classList.add('is-working'); message.textContent = 'Checking…';
+    try { await api('login', { password: form.elements.password.value }); message.textContent = 'Access granted. Reading your numbers…'; gate.classList.add('is-granted'); first = true; await load(); message.textContent = ''; }
+    catch (e) { message.textContent = e.message; gate.classList.add('is-refused'); form.elements.password.select(); }
+    finally { button.disabled = false; gate.classList.remove('is-working', 'is-granted'); }
   });
-  document.querySelector('[data-admin-refresh]').addEventListener('click',()=>load().catch(()=>{}));
-  days.addEventListener('change',()=>load().catch(()=>{}));
-  document.querySelector('[data-admin-logout]').addEventListener('click',async()=>{try{await api('logout',{});showLogin();message.textContent='Signed out.';}catch(e){error.textContent=e.message;error.hidden=false;}});
-  api('session').then(data=>{if(data.authenticated)return load();}).catch(e=>{message.textContent=e.message;});
+  async function signOut(everywhere) { try { await api('logout', { everywhere }); showGate(everywhere ? 'Signed out on every device.' : 'Signed out.'); } catch (e) { fail(e); } }
+  $('[data-admin-logout]').addEventListener('click', () => signOut(false));
+  const allOut = $('[data-logout-all]');
+  allOut.addEventListener('click', () => { if (allOut.dataset.sure) { signOut(true); return; } allOut.dataset.sure = '1'; allOut.textContent = 'Press again to sign out everywhere'; setTimeout(() => { delete allOut.dataset.sure; allOut.textContent = 'Sign out on every device'; }, 5000); });
+  function fail(e) { if (e.status === 401) { showGate('Your session ended. Please sign in again.'); return; } errorBox.textContent = e.message; errorBox.hidden = false; }
+
+  // ── Numbers that count up once ──
+  function number(node, value) {
+    const from = Number(node.dataset.value || 0); node.dataset.value = value;
+    if (still || document.hidden || from === value) { node.textContent = count(value); return; }
+    const t0 = performance.now(), span = Math.min(1100, 420 + Math.abs(value - from) * 14);
+    (function tick(t) { if (Number(node.dataset.value) !== value) return; const k = Math.min(1, Math.max(0, (t - t0) / span)), e = 1 - (1 - k) ** 4; node.textContent = count(Math.round(from + (value - from) * e)); if (k < 1) requestAnimationFrame(tick); })(t0);
+  }
+  /** "12 more than yesterday" with an arrow; the words carry the meaning, not only the color. */
+  function delta(node, value, before, against) {
+    if (before === null || before === undefined) { fill(node, el('span', { text: against.none })); node.dataset.way = 'none'; return; }
+    const change = value - before; node.dataset.way = change > 0 ? 'up' : change < 0 ? 'down' : 'same';
+    fill(node, icon(change > 0 ? 'up' : change < 0 ? 'down' : 'flat'), el('span', {}, el('b', { text: change ? `${count(Math.abs(change))} ${change > 0 ? 'more' : 'fewer'}` : 'The same' }), ` ${change ? 'than' : 'as'} ${against.words}`));
+  }
+
+  // ── Charts ──
+  const nice = max => { if (max <= 4) return { top: Math.max(2, max), step: max <= 2 ? 1 : 2, }; const raw = max / 3, unit = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(k => k * unit).find(k => k >= raw && Number.isInteger(k)) || Math.ceil(raw); return { step, top: Math.ceil(max / step) * step }; };
+  const cap = (x, y, w, h, r) => { const k = Math.min(r, w / 2, h); return `M${x} ${y + h}V${y + k}Q${x} ${y} ${x + k} ${y}H${x + w - k}Q${x + w} ${y} ${x + w} ${y + k}V${y + h}Z`; };
+  const bubble = el('div', { class: 'ops-bubble', hidden: true, 'aria-hidden': 'true' }); ops.append(bubble);
+  function showBubble(rows, rect) {
+    fill(bubble, rows.map(([value, name, key]) => el('p', {}, key && el('i', { class: key }), el('b', { text: value }), name && el('span', { text: name })))); bubble.hidden = false;
+    const w = bubble.offsetWidth, h = bubble.offsetHeight, x = Math.max(8, Math.min(innerWidth - w - 8, rect.left + rect.width / 2 - w / 2)), y = rect.top - h - 10;
+    bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y < 70 ? rect.bottom + 10 : y)}px)`;
+  }
+  const hideBubble = () => { bubble.hidden = true; };
+  addEventListener('scroll', hideBubble, { passive: true });
+
+  /** One series of columns; an optional second set (the day before) as short grey marks. */
+  function columns(box, { items, height, selected = -1, average = 0, onPick, rows, every }) {
+    const W = Math.round(box.clientWidth); if (!W) return; box.replaceChildren(); hideBubble();
+    const left = 34, bottom = 24, top = average ? 16 : 10, H = height, plotW = W - left - 2, plotH = H - bottom - top, slot = plotW / items.length;
+    const scale = nice(Math.max(1, average, ...items.map(i => Math.max(i.value || 0, i.before || 0)))), y = v => top + plotH - v / scale.top * plotH;
+    const pic = svg('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+    for (let v = 0; v <= scale.top + .001; v += scale.step) { pic.append(svg('line', { x1: left, x2: W, y1: Math.round(y(v)) + .5, y2: Math.round(y(v)) + .5, class: v ? 'grid' : 'grid grid--base' }), svg('text', { x: left - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, count(v))); }
+    const band = svg('rect', { y: top - 4, width: slot, height: plotH + 4, class: 'band', visibility: 'hidden' }); pic.append(band);
+    const bar = Math.max(1.5, Math.min(24, slot > 6 ? slot - Math.max(2, slot * .3) : slot - 1));
+    items.forEach((item, i) => {
+      const x = left + i * slot + (slot - bar) / 2;
+      if (item.value) { const h = Math.max(2, plotH - (y(item.value) - top)); pic.append(svg('path', { d: cap(x, top + plotH - h, bar, h, 4), class: `bar${i === selected ? ' is-on' : ''}${item.soft ? ' is-soft' : ''}`, 'data-i': i, style: still ? '' : `--i:${i}` })); }
+      if (item.before) pic.append(svg('rect', { x: left + i * slot + Math.max(0, slot * .08), y: y(item.before) - 1, width: Math.max(2, slot * .84), height: 2, rx: 1, class: 'before' }));
+      if (item.tick) pic.append(svg('text', { x: i === items.length - 1 && every ? Math.min(W - 2, x + bar / 2 + 14) : x + bar / 2, y: H - 6, 'text-anchor': i === items.length - 1 && every ? 'end' : i === 0 ? 'start' : 'middle', class: `tick${i === selected ? ' is-on' : ''}` }, item.tick));
+    });
+    if (average) { const ay = Math.round(y(average)) + .5; pic.append(svg('line', { x1: left, x2: W, y1: ay, y2: ay, class: 'average' }), svg('rect', { x: W - 86, y: ay - 19, width: 86, height: 16, rx: 3, class: 'plate' }), svg('text', { x: W - 4, y: ay - 7, 'text-anchor': 'end', class: 'tick tick--average' }, `Average ${average < 10 ? Math.round(average * 10) / 10 : Math.round(average)}`)); }
+    box.append(pic);
+    const at = event => { const rect = pic.getBoundingClientRect(), i = Math.floor((event.clientX - rect.left - left) / slot); return i >= 0 && i < items.length ? i : -1; };
+    const point = i => { if (i < 0) { hideBubble(); band.setAttribute('visibility', 'hidden'); return; } band.setAttribute('x', left + i * slot); band.setAttribute('visibility', 'visible'); const rect = pic.getBoundingClientRect(); showBubble(rows(items[i], i), { left: rect.left + left + i * slot, width: slot, top: rect.top + y(Math.max(items[i].value || 0, items[i].before || 0)), bottom: rect.bottom }); };
+    pic.addEventListener('pointermove', event => point(at(event))); pic.addEventListener('pointerleave', () => point(-1));
+    if (onPick) { pic.classList.add('can-pick'); pic.addEventListener('click', event => { const i = at(event); if (i >= 0) onPick(i); }); }
+  }
+  function table(name, heads, rows) { fill($(`[data-table-for="${name}"]`), el('table', { class: 'ops-table' }, el('thead', {}, el('tr', {}, heads.map(h => el('th', { scope: 'col', text: h })))), el('tbody', {}, rows.map(r => el('tr', {}, r.map((v, i) => el(i ? 'td' : 'th', i ? { text: v } : { scope: 'row', text: v }))))))); }
+  $$('[data-table]').forEach(b => b.addEventListener('click', () => { const on = b.getAttribute('aria-expanded') !== 'true', name = b.dataset.table; b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Show as chart' : 'Show as table'; $(`[data-table-for="${name}"]`).hidden = !on; $(`[data-chart="${name}"]`).hidden = on; if (!on) draw(); }));
+
+  // ── Rendering ──
+  const dayRows = () => { const got = new Map(data.daily.map(d => [d.day, d])); return Array.from({ length: data.range.days }, (_, i) => { const d = shift(data.range.from, i); return { audience: 0, visits: 0, views: 0, enquiries: 0, ...got.get(d), day: d, measured: d >= data.since }; }); };
+  function bars(node, rows, { empty, name = r => r.label, note, onPick, max = 6 } = {}) {
+    if (!rows.length) { fill(node, el('li', { class: 'ops-empty', text: empty })); return; }
+    const most = Math.max(...rows.map(r => r.count)), all = rows.reduce((t, r) => t + r.count, 0);
+    const item = r => { const inside = [el('span', { class: 'ops-bars__name', text: name(r) }), el('span', { class: 'ops-bars__count' }, el('b', { text: count(r.count) }), note && el('i', { text: note(r, all) })), el('span', { class: 'ops-bars__track' }, el('i', { style: `--v:${(r.count / most).toFixed(4)}` }))]; return el('li', {}, onPick ? el('button', { type: 'button', 'data-country': r.label, onclick: () => onPick(r.label) }, inside) : inside); };
+    const shown = rows.slice(0, max), rest = rows.slice(max); fill(node, shown.map(item));
+    if (rest.length) node.append(el('li', { class: 'ops-bars__more' }, el('button', { type: 'button', class: 'ops-link', text: `Show ${rest.length} more`, onclick: event => { event.target.closest('li').replaceWith(...rest.map(item)); } })));
+  }
+  const part = (r, all) => percent(all ? r.count / all : 0);
+
+  function renderHeadline() {
+    const { today, yesterday, total } = data.headline;
+    number($('[data-today]'), today.audience || 0); $('[data-today-unit]').textContent = today.audience === 1 ? 'person' : 'people';
+    delta($('[data-today-delta]'), today.audience || 0, yesterday ? yesterday.audience || 0 : null, { words: 'yesterday by this time', none: 'Yesterday was not measured yet' });
+    number($('[data-total]'), total.audience); $('[data-total-note]').textContent = `Since ${dateYear(noon(data.since))}`;
+    renderOnline();
+  }
+  function renderOnline() {
+    const list = data.online || []; number($('[data-now]'), list.length); ops.classList.toggle('has-visitors', list.length > 0);
+    const where = [...new Set(list.map(v => v.page))]; $('[data-now-note]').textContent = !list.length ? 'Nobody right now' : where.length === 1 ? `Looking at ${pageName(where[0])}` : `On ${where.slice(0, 2).map(pageName).join(', ')}${where.length > 2 ? ` and ${where.length - 2} more` : ''}`;
+    renderPlaces();
+  }
+  function renderPlaces() { const live = new Set((data.online || []).map(v => v.country)), codes = new Set(data.countries.map(c => c.label)); globe?.data([...data.countries.filter(c => c.label).map(c => ({ code: c.label, count: c.count, live: live.has(c.label) })), ...[...live].filter(c => c && !codes.has(c)).map(code => ({ code, count: 1, live: true }))]); }
+  function renderSpark() {
+    const box = $('[data-today-spark]'), hours = cache.get(data.today)?.hours; if (!hours) { box.replaceChildren(); return; }
+    const most = Math.max(1, ...hours), hour = cache.get(data.today).hour; fill(box, hours.map((v, i) => el('i', { class: i > hour ? 'is-ahead' : i === hour ? 'is-now' : '', style: `--v:${(v / most).toFixed(3)}` })));
+  }
+  function renderCountries() {
+    const got = new Map(data.countries.map(c => [c.label, c.count])), most = Math.max(1, ...markets.map(m => got.get(m.code) || 0));
+    fill($('[data-markets]'), markets.map(m => { const n = got.get(m.code) || 0; return el('li', {}, el('button', { type: 'button', 'data-country': m.code, class: n ? '' : 'is-empty', onclick: () => pickCountry(m.code) }, el('b', { class: 'ops-code', text: m.code }), el('span', { class: 'ops-markets__name', text: m.short }), el('time', { 'data-zone': m.zone, text: zoned({ hour: '2-digit', minute: '2-digit' }, m.zone)(now()) }), el('strong', { text: count(n) }), el('span', { class: 'ops-bars__track' }, el('i', { style: `--v:${(n / most).toFixed(4)}` })))); }));
+    bars($('[data-list="countries"]'), data.countries, { name: r => country(r.label), note: part, empty: 'No visitors in this period yet.', onPick: pickCountry, max: 5 });
+    $('[data-period-note]').textContent = `Last ${data.range.days} days`;
+  }
+
+  const TONES = { strong: 'up', gem: 'star', weak: 'down', quiet: 'off', good: 'check', notice: 'dot', wait: 'clock' };
+  function act(signal) {
+    if (signal.page) { filter = 'all'; openPage = signal.page; renderPages(); const row = $(`[data-page="${CSS.escape(signal.page)}"]`); row?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); row?.classList.add('is-flash'); setTimeout(() => row?.classList.remove('is-flash'), 1800); }
+    else if (signal.filter) { filter = signal.filter; renderPages(); jump('pages'); } else if (signal.jump) jump(signal.jump);
+    closeAlerts();
+  }
+  const jump = id => { const target = document.getElementById(id); if (!target) return; target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); };
+  const signalCard = (s, compact) => el('li', { class: 'ops-signal', 'data-tone': s.tone }, el('span', { class: 'ops-signal__icon' }, icon(TONES[s.tone] || 'dot')), el('div', {}, el('h4', { text: s.title }), el('p', { text: s.text }), !compact && s.tip && el('p', { class: 'ops-signal__tip', text: s.tip }), (s.page || s.filter || s.jump) && el('button', { type: 'button', class: 'ops-link', onclick: () => act(s) }, s.page ? 'See the numbers' : s.filter ? 'Show these pages' : 'Show me', icon('go'))));
+  function renderSignals() {
+    report = assess({ pages: data.pages, before: data.pagesBefore, catalogue, audience: data.totals.audience });
+    notes = signals(report, { days: data.range.days, total: data.totals, before: data.before, inbox: inboxView === 'inbox' ? inbox : [], seenInbox: store.get('cerevik-ops-inbox', now() - 3 * DAY), countries: data.countries, markets, formErrors: data.totals.formErrors });
+    for (const key of ['strong', 'weak', 'news']) fill($(`[data-signals="${key}"]`), notes[key].map(s => signalCard(s)));
+    $('[data-signals-note]').textContent = `Last ${data.range.days} days`; renderBell();
+  }
+
+  const STATES = { strong: ['Strong', 'up'], gem: ['Holds attention', 'star'], steady: ['Steady', 'check'], weak: ['Needs work', 'down'], quiet: ['Almost unseen', 'off'], unseen: ['No visitors', 'off'], new: ['Too early', 'clock'], none: ['Not judged', 'flat'] };
+  const matches = { all: () => true, strong: r => ['strong', 'gem'].includes(r.status), weak: r => r.issues.some(i => !['quiet', 'unseen'].includes(i.id)), quiet: r => r.status === 'quiet', unseen: r => r.kind === 'page' && !r.audience };
+  function renderPages() {
+    const box = $('[data-pages]'), most = Math.max(1, ...report.rows.map(r => r.audience)), key = { audience: r => r.audience, time: r => r.time ?? -1, depth: r => r.depth ?? -1, leave: r => r.leave ?? -1, change: r => r.change ?? -Infinity }[sort];
+    let rows = report.rows.filter(matches[filter]).sort((a, b) => key(b) - key(a) || b.audience - a.audience || b.views - a.views || a.name.localeCompare(b.name));
+    const more = $('[data-pages-all]'), short = innerWidth < 720 ? 6 : 12; if (rows.findIndex(r => r.path === openPage) >= short) allPages = true;
+    more.hidden = rows.length <= short + 1; more.textContent = allPages ? 'Show fewer pages' : `Show all ${rows.length} pages`; if (!allPages && !more.hidden) rows = rows.slice(0, short);
+    $$('[data-filter]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.filter === filter)); b.lastElementChild.textContent = report.rows.filter(matches[b.dataset.filter]).length; });
+    $$('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sort)));
+    $('[data-pages-note]').textContent = `${catalogue.length} pages, last ${data.range.days} days`;
+    if (!rows.length) { fill(box, el('p', { class: 'ops-empty', text: filter === 'strong' ? 'No strong pages to show yet.' : 'No pages in this group. That is good news.' })); return; }
+    const cell = (label, value, extra = '') => el('span', { role: 'cell', class: `ops-page__cell${extra}`, 'data-label': label }, typeof value === 'string' ? el('b', { text: value }) : value);
+    fill(box, rows.map((r, i) => {
+      const open = openPage === r.path, [word, mark] = STATES[r.status || 'none'], id = `page-${i}`;
+      const share = data.totals.audience ? r.audience / data.totals.audience : 0;
+      const main = el('div', { role: 'row', class: 'ops-page__row' },
+        el('span', { role: 'cell', class: 'ops-page__name' }, el('button', { type: 'button', 'aria-expanded': String(open), 'aria-controls': id, onclick: () => { openPage = open ? '' : r.path; renderPages(); $(`[data-page="${CSS.escape(r.path)}"] button`)?.focus({ preventScroll: true }); } }, el('b', { text: r.name }), el('i', { text: r.path }), icon('plus'))),
+        el('span', { role: 'cell', class: 'ops-page__state' }, el('span', { class: 'ops-state', 'data-state': r.status || 'none' }, icon(mark), word), r.status === 'strong' && r.issues.length ? el('span', { class: 'ops-state', 'data-state': 'weak', title: r.issues[0].text }, icon('dot'), 'One thing to fix') : null),
+        el('span', { role: 'cell', class: 'ops-page__people', 'data-label': 'People' }, el('b', { text: count(r.audience) }), el('span', { class: 'ops-bars__track' }, el('i', { style: `--v:${(r.audience / most).toFixed(4)}` }))),
+        cell('Time', brief(r.time)), cell('Down', r.depth === null ? '–' : percent(r.depth / 100)), cell('Left here', r.leave === null ? '–' : percent(r.leave), r.issues.some(x => x.id === 'leave') ? ' is-weak' : ''),
+        cell('Change', r.change === null ? '–' : r.change > 0 ? `+${count(r.change)}` : r.change < 0 ? `−${count(-r.change)}` : '0', r.change > 0 ? ' is-up' : r.change < 0 ? ' is-down' : ''));
+      const details = open && el('div', { class: 'ops-page__more', id },
+        r.issues.length ? el('ul', {}, r.issues.map(x => el('li', {}, el('b', { text: x.text }), el('span', { text: x.tip })))) : el('p', { text: r.status === 'strong' ? 'This page works. Link from here to a page that needs visitors.' : r.kind !== 'page' ? 'This page is listed but not judged.' : r.status === 'new' ? `The panel judges pages once ${window.CEREVIK.signals.ENOUGH} people have visited in this period.` : 'Nothing to fix here.' }),
+        el('dl', { class: 'ops-facts' }, [['Share of your audience', percent(share)], ['Times opened', count(r.views)], ['Visits that ended here', count(r.exits)], ['Opened in Arabic', count(r.arabic)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v })))),
+        el('a', { class: 'ops-link', href: r.path === '/' ? 'index.html' : `${r.path.slice(1)}.html`, target: '_blank', rel: 'noopener' }, 'Open this page', icon('out')));
+      return el('article', { class: `ops-page${open ? ' is-open' : ''}`, 'data-page': r.path, 'data-state': r.status || 'none' }, main, details);
+    }));
+  }
+  $$('[data-filter]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter; openPage = ''; renderPages(); }));
+  $$('[data-sort]').forEach(b => b.addEventListener('click', () => { sort = b.dataset.sort; renderPages(); }));
+  $('[data-pages-all]').addEventListener('click', () => { allPages = !allPages; openPage = ''; renderPages(); if (!allPages) jump('pages'); });
+
+  const DETAIL = { email: 'the email address', phone: 'the phone number', whatsapp: 'WhatsApp' };
+  function sentence(e) {
+    const on = pageName(e.page);
+    switch (e.event) {
+      case 'page_view': return ['opened ', on];
+      case 'lead_click': return ['went to Contact from ', on];
+      case 'contact_click': return [`tapped ${DETAIL[e.target] || 'a contact link'} on `, on];
+      case 'form_start': return ['started the project form on ', on];
+      case 'form_step': return ['moved on in the project form on ', on];
+      case 'form_submit': return ['sent an enquiry from ', on];
+      case 'form_error': return ['could not send the form on ', on];
+      case 'newsletter_submit': return ['joined the newsletter on ', on];
+      case 'newsletter_error': return ['could not join the newsletter on ', on];
+      case 'design_select': return [`chose design ${e.target || ''} on `, on];
+      default: return [`${e.event} on `, on];
+    }
+  }
+  const GOOD = new Set(['form_submit', 'newsletter_submit', 'contact_click', 'lead_click', 'form_start', 'design_select']), BAD = new Set(['form_error', 'newsletter_error']);
+  const feedLine = (e, fresh) => { const [verb, page] = sentence(e); return el('li', { class: `${fresh ? 'is-fresh ' : ''}${GOOD.has(e.event) ? 'is-good' : BAD.has(e.event) ? 'is-bad' : ''}` }, el('time', { text: clockFull(e.ts), title: stamp(e.ts) }), el('b', { class: 'ops-code', text: e.country || '··', title: country(e.country) }), el('span', {}, verb, el('em', { text: page })), el('i', { text: `${e.device} ${e.tag || ''}` })); };
+  function renderFeed() {
+    const box = $('[data-feed]'); if (!data.feed.length) { fill(box, el('li', { class: 'ops-empty', text: 'Waiting for the first visitor. New activity appears here by itself.' })); return; }
+    let last = ''; const lines = []; for (const e of data.feed) { const d = dateWeek(e.ts); if (d !== last) { lines.push(el('li', { class: 'ops-feed__day', text: d === dateWeek(now()) ? 'Today' : d })); last = d; } lines.push(feedLine(e)); } fill(box, lines);
+    $('[data-feed-note]').textContent = 'Philippine time';
+  }
+  function renderFunnel() {
+    const t = data.totals, steps = [['Visits', t.visits, 'came to the website'], ['Interested', t.interested, 'opened Contact or tapped a contact link'], ['Started the form', t.formStarts, 'began to write to you'], ['Sent an enquiry', t.sent, 'reached your inbox']];
+    fill($('[data-funnel]'), steps.map(([name, value, note], i) => el('li', {}, el('span', { class: 'ops-funnel__bar', style: `--v:${(t.visits ? value / t.visits : 0).toFixed(4)}` }), el('b', { text: count(value) }), el('div', {}, el('strong', { text: name }), el('span', { text: note })), i ? el('i', { text: t.visits ? percent(value / t.visits) : '–' }) : el('i'))));
+  }
+  const ACTIONS = { lead_click: 'Went to Contact', form_start: 'Started the form', form_step: 'Next step in the form', form_submit: 'Sent an enquiry', form_error: 'Form failed', newsletter_submit: 'Joined the newsletter', newsletter_error: 'Newsletter failed', design_select: 'Chose a White Label design', contact_click: 'Tapped a contact link' };
+  function renderLists() {
+    const merged = new Map(); for (const s of data.sources) { const name = source(s.label); merged.set(name, (merged.get(name) || 0) + s.count); }
+    bars($('[data-list="sources"]'), [...merged].map(([label, n]) => ({ label, count: n })).sort((a, b) => b.count - a.count), { note: part, empty: 'No visits in this period yet.' });
+    bars($('[data-list="devices"]'), data.devices, { note: part, empty: 'No visits in this period yet.' });
+    fill($('[data-admin-actions]'), data.actions.length ? data.actions.map(a => el('tr', {}, [ACTIONS[a.event] || a.event, pageName(a.page), DETAIL[a.target] || (a.target === 'contact' ? '' : a.target) || '–', count(a.count)].map(v => el('td', { text: v })))) : el('tr', {}, el('td', { colspan: 4, text: 'No clicks or form activity in this period yet.' })));
+  }
+  function renderAccess() {
+    const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], locked: ['Locked for 15 minutes', 'off'] };
+    fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+    fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: words[e.result]?.[0] || e.result }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
+  }
+
+  function drawDays() {
+    const rows = dayRows(), box = $('[data-chart="days"]'), total = data.totals.audience, n = rows.length, full = rows.filter(r => r.measured && r.day !== data.today), average = full.length >= 5 ? full.reduce((t, r) => t + r.audience, 0) / full.length : 0, narrow = box.clientWidth < 520;
+    const every = n <= 7 ? 1 : n <= 30 ? (narrow ? 7 : 5) : (narrow ? 30 : 14);
+    if (!box.hidden) columns(box, { height: narrow ? 210 : 268, selected: rows.findIndex(r => r.day === day), average, every: n > 7, items: rows.map((r, i) => ({ ...r, value: r.audience, tick: i === n - 1 ? 'Today' : (n - 1 - i) % every === 0 && (n - 1 - i) >= every * (n > 7 ? .6 : 0) ? (n <= 7 ? zoned({ weekday: 'short' })(noon(r.day)) : dateShort(noon(r.day))) : '' })),
+      rows: r => [[people(r.audience), r.day === data.today ? 'today so far' : dateWeek(noon(r.day))], ...(r.measured ? [[one(r.visits, 'visit'), one(r.views, 'page') + ' opened'], ...(r.enquiries ? [[one(r.enquiries, 'enquiry', 'enquiries'), '']] : [])] : [['', 'not measured yet']])], onPick: i => pickDay(rows[i].day) });
+    if (!total && !box.hidden) box.append(el('p', { class: 'ops-chart__empty', text: 'Your first visitors will appear here.' }));
+    table('days', ['Day', 'People', 'Visits', 'Pages opened', 'Enquiries'], [...rows].reverse().map(r => [dateWeek(noon(r.day)), count(r.audience), count(r.visits), count(r.views), count(r.enquiries)]));
+    number($('[data-period-total]'), total);
+    fill($('[data-period-sum]'), `${total === 1 ? 'person' : 'people'} in the last ${n} days`, data.before && data.before.audience ? el('em', { class: total >= data.before.audience ? 'is-up' : 'is-down', text: `${total >= data.before.audience ? '+' : '−'}${percent(Math.abs(total - data.before.audience) / data.before.audience)} against the ${n} days before` }) : null);
+    $('[data-days-note]').textContent = `${dateShort(noon(data.range.from))} to ${dateShort(noon(data.today))}`;
+  }
+  /** Seven days by the hours of the day. The brighter, the more visits. */
+  const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  function drawHeat() {
+    const box = $('[data-heat]'), wide = box.clientWidth > 560, size = wide ? 1 : 3, cols = 24 / size, grid = WEEK.map(() => Array(cols).fill(0)), clock = Array(24).fill(0);
+    for (const h of data.hours) { grid[(h.weekday + 6) % 7][Math.floor(h.hour / size)] += h.visits; clock[h.hour] += h.visits; }
+    const most = Math.max(1, ...grid.flat()), all = clock.reduce((a, b) => a + b, 0), pair = clock.map((v, i) => v + (clock[i + 1] || 0)), best = pair.indexOf(Math.max(...pair)), two = n => `${String(n % 24).padStart(2, '0')}:00`;
+    box.style.setProperty('--cols', cols);
+    fill(box, grid.flatMap((row, d) => [el('i', { text: WEEK[d] }), ...row.map((v, i) => { const cell = el('span', { style: `--v:${(v / most).toFixed(3)}` }); cell.addEventListener('pointerenter', () => showBubble([[one(v, 'visit'), `${WEEK[d]}, ${two(i * size)} to ${two((i + 1) * size)}`]], cell.getBoundingClientRect())); cell.addEventListener('pointerleave', hideBubble); return cell; })]),
+      el('i'), Array.from({ length: cols }, (_, i) => el('time', { text: (i * size) % 6 === 0 ? String(i * size).padStart(2, '0') : '' })));
+    const note = $('[data-hours-note]');
+    if (all < 20) { note.textContent = 'After about 20 visits you can see here when people come.'; box.setAttribute('aria-label', 'Not enough visits yet.'); return; }
+    fill(note, 'Most visits arrive between ', el('b', { text: `${two(best)} and ${two(best + 2)}` }), ' in the Philippines. A good time to post.');
+    box.setAttribute('aria-label', `Visits by weekday and hour. Busiest between ${two(best)} and ${two(best + 2)}, Philippine time.`);
+  }
+  function drawHours() {
+    if (!dayData) return; const box = $('[data-chart="hours"]'), d = dayData;
+    if (!box.hidden) columns(box, { height: 168, items: d.hours.map((v, i) => ({ value: i > d.hour ? 0 : v, before: d.before ? d.hoursBefore[i] : 0, tick: i % 6 === 0 ? `${String(i).padStart(2, '0')}:00` : '', i })),
+      rows: r => [[r.i > d.hour ? 'Still to come' : people(r.value), `${String(r.i).padStart(2, '0')}:00 to ${String((r.i + 1) % 24).padStart(2, '0')}:00`, r.i > d.hour ? '' : 'is-day'], ...(d.before ? [[count(d.hoursBefore[r.i]), 'the day before', 'is-before']] : [])] });
+    table('hours', ['Hour', 'People', 'The day before'], d.hours.map((v, i) => [`${String(i).padStart(2, '0')}:00`, i > d.hour ? '–' : count(v), d.before ? count(d.hoursBefore[i]) : '–']));
+  }
+  function draw() { if (data && ops.dataset.state === 'open') { drawDays(); drawHours(); drawHeat(); } }
+
+  function renderDay() {
+    const d = dayData, t = d.totals, title = d.current ? `Today, ${dateLong(noon(d.day)).replace(/^\w+,? /, '')}` : dateLong(noon(d.day));
+    $('[data-day-title]').textContent = title; number($('[data-day-audience]'), t.audience || 0); $('[data-day-unit]').textContent = t.audience === 1 ? 'person' : 'people';
+    delta($('[data-day-delta]'), t.audience || 0, d.before ? d.before.audience || 0 : null, { words: d.current ? 'yesterday by this time' : 'the day before', none: 'The day before was not measured' });
+    fill($('[data-day-facts]'), [['Visits', count(t.visits)], ['Pages opened', count(t.views)], ['Time per visit', t.timed ? brief(t.seconds / t.timed) : '–'], ['Enquiries', count(t.submissions)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+    bars($('[data-day-pages]'), d.pages.map(p => ({ label: p.page, count: p.audience })), { name: r => pageName(r.label), empty: 'No pages opened.', max: 5 });
+    bars($('[data-day-countries]'), d.countries, { name: r => country(r.label), empty: 'No visitors.', max: 5 });
+    $('[data-day-key]').textContent = d.current ? 'Today' : 'This day'; $('.ops-legend .is-before').hidden = !d.before;
+    const input = $('[data-day-input]'); input.value = d.day; input.max = data.today; input.min = shift(data.today, -89);
+    $('[data-day-step="1"]').disabled = d.day >= data.today; $('[data-day-step="-1"]').disabled = d.day <= shift(data.today, -89);
+    drawHours();
+  }
+  let asked = 0;
+  async function pickDay(next, quiet = false) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(next) || next > data.today || next < shift(data.today, -89)) return;
+    day = next; if (!quiet) drawDays(); const ticket = ++asked, box = $('[data-day]');
+    if (cache.has(day) && day !== data.today) { dayData = cache.get(day); renderDay(); return; }
+    box.classList.add('is-loading');
+    try { const result = await api(`day?date=${day}`); cache.set(result.day, result); if (result.day === data?.today) renderSpark(); if (ticket !== asked || !data) return; dayData = result; renderDay(); } catch (e) { if (ticket === asked) fail(e); } finally { if (ticket === asked) box.classList.remove('is-loading'); }
+  }
+  $('[data-day-input]').addEventListener('change', event => pickDay(event.target.value));
+  $$('[data-day-step]').forEach(b => b.addEventListener('click', () => pickDay(shift(day, Number(b.dataset.dayStep)))));
+  $('[data-chart="days"]').addEventListener('keydown', event => { const by = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -7, ArrowUp: 7, Home: -999, End: 999 }[event.key]; if (!by) return; event.preventDefault(); const next = by === -999 ? data.range.from : by === 999 ? data.today : shift(day, by); if (next >= data.range.from && next <= data.today) pickDay(next); });
+
+  // ── Inbox ──
+  const MAIL = { queued: ['Sending email', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'] };
+  const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', ref: 'Reference', message: 'Message' };
+  function renderInbox() {
+    const box = $('[data-admin-enquiries]'), seen = store.get('cerevik-ops-inbox', now() - 3 * DAY), badge = $('[data-inbox-badge]');
+    const fresh = inboxView === 'inbox' ? inbox.filter(e => e.created > seen).length : 0; badge.hidden = !fresh; badge.textContent = fresh;
+    $$('[data-inbox-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.inboxView === inboxView)));
+    if (!inbox.length) { fill(box, el('p', { class: 'ops-empty', text: inboxView === 'trash' ? 'Trash is empty.' : 'No enquiries yet. When someone writes to you, the message lands here first.' })); return; }
+    fill(box, inbox.map(item => {
+      const p = item.payload, news = item.kind === 'newsletter', [mail, tone] = MAIL[item.delivery] || [item.delivery, 'wait'];
+      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { await api('enquiry', { id: item.id, action: name }); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? 'Email retry requested. Refresh in a moment.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
+      return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}` },
+        el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
+        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && k !== 'type').map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
+          item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),
+          el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action('Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
+    }));
+  }
+  async function loadInbox() { inbox = (await api(`enquiries?view=${inboxView}`)).enquiries; renderInbox(); }
+  $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));
+  // Looking at the inbox for two seconds marks everything in it as seen.
+  let looking = 0;
+  new IntersectionObserver(([entry]) => { clearTimeout(looking); if (!entry.isIntersecting || !inbox.length || inboxView !== 'inbox') return; looking = setTimeout(() => { store.set('cerevik-ops-inbox', Math.max(...inbox.map(e => e.created))); $('[data-inbox-badge]').hidden = true; }, 2000); }, { threshold: .35 }).observe($('#inbox'));
+
+  // ── Notifications ──
+  const bell = $('[data-bell]'), alerts = $('[data-alerts]');
+  function renderBell() {
+    const ids = new Set(notes.all.map(s => s.id)), seen = store.get('cerevik-ops-seen', []).filter(id => ids.has(id)); store.set('cerevik-ops-seen', seen);
+    const fresh = notes.all.filter(s => !seen.includes(s.id)); $('[data-bell-count]').hidden = !fresh.length; $('[data-bell-count]').textContent = fresh.length; bell.setAttribute('aria-label', fresh.length ? `Notifications, ${fresh.length} new` : 'Notifications');
+    fill($('[data-alerts-list]'), notes.all.length ? notes.all.map(s => { const card = signalCard(s, true); if (!seen.includes(s.id)) card.classList.add('is-new'); return card; }) : el('li', { class: 'ops-empty', text: 'Nothing to report yet. Strong and weak pages appear here as people visit.' }));
+    return fresh;
+  }
+  function openAlerts() { $('[data-toasts]').replaceChildren(); alerts.hidden = false; bell.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => alerts.classList.add('is-open')); alerts.focus({ preventScroll: true }); store.set('cerevik-ops-seen', notes.all.map(s => s.id)); $('[data-bell-count]').hidden = true; bell.setAttribute('aria-label', 'Notifications'); }
+  function closeAlerts(back) { if (alerts.hidden) return; alerts.classList.remove('is-open'); bell.setAttribute('aria-expanded', 'false'); setTimeout(() => { alerts.hidden = true; }, still ? 0 : 260); if (back) bell.focus(); }
+  bell.addEventListener('click', () => { if (alerts.hidden) openAlerts(); else closeAlerts(true); }); $('[data-alerts-close]').addEventListener('click', () => closeAlerts(true));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeAlerts(true); }); document.addEventListener('pointerdown', event => { if (!alerts.hidden && !alerts.contains(event.target) && !bell.contains(event.target)) closeAlerts(); });
+  function toast(s, ms = 8000) {
+    const box = $('[data-toasts]'), card = el('div', { class: 'ops-toast', 'data-tone': s.tone }, el('span', { class: 'ops-signal__icon' }, icon(TONES[s.tone] || 'bolt')), el('div', {}, el('b', { text: s.title }), s.text && el('p', { text: s.text })), el('button', { type: 'button', 'aria-label': 'Dismiss', onclick: () => leave() }, icon('plus')));
+    let timer; const leave = () => { clearTimeout(timer); card.classList.add('is-leaving'); setTimeout(() => card.remove(), still ? 0 : 320); }, wait = () => { timer = setTimeout(leave, ms); };
+    card.addEventListener('pointerenter', () => clearTimeout(timer)); card.addEventListener('pointerleave', wait); if (s.page || s.jump || s.filter) card.querySelector('div').addEventListener('click', () => { act(s); leave(); });
+    while (box.children.length > 2) box.firstElementChild.remove(); box.append(card); wait();
+  }
+
+  // ── Loading ──
+  async function load() {
+    errorBox.hidden = true; ops.classList.add('is-loading');
+    try {
+      const [summary, mail] = await Promise.all([api(`summary?days=${days}`), api(`enquiries?view=${inboxView}`)]);
+      data = summary; inbox = mail.enquiries; offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
+      showRoom(); renderHeadline(); renderCountries(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); drawDays(); drawHeat(); tick();
+      $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
+      if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
+      pickDay(day, true);
+      if (first) { first = false; const fresh = renderBell(), pick = [fresh.find(s => s.jump === 'inbox'), fresh.find(s => s.tone === 'strong'), fresh.find(s => s.tone === 'weak' && s.page)].filter(Boolean).slice(0, 2); pick.forEach((s, i) => setTimeout(() => { if (data) toast(s, 9000); }, 1500 + i * 900)); }
+    } catch (e) { fail(e); if (ops.dataset.state !== 'open') throw e; } finally { ops.classList.remove('is-loading'); }
+  }
+  $$('[data-days]').forEach(b => b.addEventListener('click', () => { days = Number(b.dataset.days); $$('[data-days]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); load().catch(() => {}); }));
+  $('[data-refresh]').addEventListener('click', () => { cache.clear(); load().catch(() => {}); });
+
+  // ── Live: a small question every 15 seconds while the panel is open and in view ──
+  let busy = false;
+  async function poll() {
+    if (busy || !data || document.hidden || ops.dataset.state !== 'open') return; busy = true;
+    try {
+      const r = await api(`live?after=${newest}`); if (!data) return;
+      if (r.today !== data.today || Date.now() - loadedAt > 600000) { cache.clear(); if (day === data.today) day = r.today; await load(); return; }
+      offset = r.now - Date.now(); data.online = r.online; const t = data.headline.today, grown = (r.totals.audience || 0) - (t.audience || 0);
+      if (grown > 0) { data.headline.total.audience += grown; } Object.assign(t, r.totals); renderHeadline();
+      if (r.feed.length) {
+        newest = r.feed[0].ts; const box = $('[data-feed]'); box.querySelector('.ops-empty')?.remove(); if (!box.querySelector('.ops-feed__day') || box.querySelector('.ops-feed__day').textContent !== 'Today') box.prepend(el('li', { class: 'ops-feed__day', text: 'Today' }));
+        const head = box.querySelector('.ops-feed__day'); head.after(...r.feed.map(e => feedLine(e, true))); data.feed.unshift(...r.feed); data.feed.length = Math.min(data.feed.length, 80); while (box.children.length > 90) box.lastElementChild.remove();
+        r.feed.filter(e => e.country && e.event === 'page_view').slice(0, 5).forEach((e, i) => setTimeout(() => globe?.burst(e.country), i * 380));
+        const newcomer = r.feed.find(e => e.event === 'page_view' && !known.has(e.tag)); r.feed.forEach(e => known.add(e.tag)); if (newcomer) toast({ tone: 'good', title: `New visitor${newcomer.country ? ` from ${country(newcomer.country)}` : ''}`, text: `Looking at ${pageName(newcomer.page)}` }, 6000);
+        if (day === data.today) pickDay(day, true);
+      }
+      if (r.enquiries) { if (inboxView === 'inbox') await loadInbox(); renderSignals(); toast({ tone: 'good', jump: 'inbox', title: r.enquiries === 1 ? 'New enquiry' : `${r.enquiries} new enquiries`, text: 'Open the inbox to reply.' }, 12000); }
+    } catch (e) { if (e.status === 401) fail(e); } finally { busy = false; }
+  }
+  setInterval(poll, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  const clock = $('[data-clock]'); let minute = '';
+  function tick() { const t = now(); clock.textContent = clockFull(t); const m = clockShort(t); if (m !== minute) { minute = m; $$('[data-zone]').forEach(n => { n.textContent = zoned({ hour: '2-digit', minute: '2-digit' }, n.dataset.zone)(t); }); } }
+  setInterval(() => { if (!document.hidden && data) tick(); }, 1000);
+
+  // ── Page furniture ──
+  let width = 0; new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; draw(); } }).observe(room);
+  const links = new Map($$('.ops-bar__nav a').map(a => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(entries => { for (const e of entries) if (e.isIntersecting) { links.forEach((a, id) => { if (id === e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const a = links.get(e.target.id), nav = a.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: still ? 'auto' : 'smooth' }); } }, { rootMargin: '-30% 0px -60%' });
+  links.forEach((a, id) => { const target = document.getElementById(id); if (target) spy.observe(target); a.addEventListener('click', event => { event.preventDefault(); jump(id); history.replaceState(null, '', `#${id}`); }); });
+
+  api('session').then(s => s.authenticated ? load() : showGate()).catch(e => showGate(e.status ? '' : e.message));
 })();
