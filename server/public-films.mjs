@@ -3,21 +3,11 @@ import { byteRange } from './films.mjs';
 /* The films with a page of their own (/films/...). The files live in the film bucket under public/ and stream in parts,
    which iPhones and search engines need. The NEXO TV films are not here: they keep their notice and their own route. */
 const NAME = /^[a-z0-9-]{3,60}\.mp4$/;
-const IMPORT = 'd7302380c5af36c468775aabbfddc1d55504114a4e3c9d5c0ebe1dc1216959ad'; // The one-time key for filling the bucket. Only its fingerprint is written here.
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const no = (status, text) => new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 
 export async function handlePublicFilm({ request, env, params }) {
   const name = [].concat(params.path || []).join('/');
   if (!env.FILM_BUCKET) return no(503, 'This film is being prepared.');
-  if (name === 'import' && request.method === 'POST') {
-    if (hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(request.headers.get('X-Import-Key') || ''))) !== IMPORT) return no(404, 'Not found.');
-    const { file, from } = await request.json();
-    if (!NAME.test(file || '')) return no(400, 'Name?');
-    const source = await fetch(from); if (!source.ok || !source.body) return no(502, `Source ${source.status}`);
-    const put = await env.FILM_BUCKET.put(`public/${file}`, source.body, { httpMetadata: { contentType: 'video/mp4' } });
-    return Response.json({ file, size: put.size, etag: put.httpEtag });
-  }
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   if (!NAME.test(name)) return no(404, 'Not found.');
   const key = `public/${name}`, meta = await env.FILM_BUCKET.head(key);

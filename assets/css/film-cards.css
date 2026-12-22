@@ -24,7 +24,7 @@
 .fc--door .fc__text b { font-size: clamp(22px, 2.1vw, 32px); font-weight: 300; letter-spacing: -.025em; } .fc--door .fc__text { padding-inline-end: 74px; } .fc__go { position: absolute; z-index: 2; inset-inline-end: 20px; bottom: 20px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); color: var(--evergreen); transition: transform .4s var(--ease-out); } .fc__go .ico { width: 18px; height: 18px; } .fc:hover .fc__go { transform: scale(1.1); } [dir="rtl"] .fc__go .ico { scale: -1 1; }
 .doors__title { margin-bottom: clamp(24px, 2.8vw, 40px); font-size: clamp(28px, 3.2vw, 46px); }
 .films-home { padding-bottom: clamp(56px, 7vw, 104px); } .films-home .section-head { margin-bottom: clamp(30px, 3.6vw, 52px); } .films-home__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; margin-top: clamp(24px, 2.8vw, 40px); } .films-home__foot .fp-links { padding: 0; }
-.fp-links { display: flex; flex-wrap: wrap; gap: 12px 30px; padding-top: 30px; }
+.fp-links { display: flex; flex-wrap: wrap; gap: 4px 30px; padding-top: 26px; } .fp-links .link-arrow { min-height: 32px; }
 .fs { display: grid; gap: 18px; color: var(--ink); border-radius: var(--radius-md); }
 .fs__pics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(8px, .8vw, 12px); }
 .fs__pics span { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: var(--radius-sm); background: #05150f; isolation: isolate; }
