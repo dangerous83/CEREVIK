@@ -1,0 +1,44 @@
+import { esc, icon, label } from '../helpers.mjs';
+import { serviceCopy, range, text, act, stepList } from '../craft.mjs';
+
+/* Motion Design: one line drawn by the visitor becomes an animation, and the speed of their hand becomes its timing. */
+const SHAPES = [
+  ['ribbon', 'Ribbon', '<path d="M4 25C9 7 15 7 18 16s8 10 14-6" stroke-width="6"/>'],
+  ['leaves', 'Leaves', '<path d="M5 26C12 25 24 20 31 7"/><path d="M13 23c-5-2-6-7-4-11 4 2 6 6 4 11ZM20 18c0-6 3-9 8-10 0 5-3 9-8 10ZM17 21c5 0 8 2 9 5-4 1-8-1-9-5Z" fill="currentColor"/>'],
+  ['balls', 'Balls', '<circle cx="8" cy="24" r="3" fill="currentColor"/><circle cx="15" cy="16" r="4.500" fill="currentColor"/><circle cx="27" cy="11" r="6" fill="currentColor"/>'],
+  ['words', 'Words', '<path d="M8 27 14 9l6 18M10 21h8M24 27V9h4a4.500 4.500 0 0 1 0 9h-4"/>']
+];
+const TIMES = [['hand', 'Your hand'], ['smooth', 'Smooth'], ['spring', 'Spring'], ['bounce', 'Bounce']];
+const COLOURS = [['cobalt', 'Cobalt', ['#2130F0', '#FF5D73', '#FFD23F']], ['chili', 'Chili', ['#D22A0E', '#FFC93C', '#FF9BB5']], ['lagoon', 'Lagoon', ['#00695C', '#FF7A59', '#FFCB45']], ['night', 'Night', ['#12101E', '#51D9B8', '#9B7BFF']]];
+
+export function hero(s, group, r) {
+  return `<section class="craft is-dark mo" data-mo aria-labelledby="craft-title">
+  <div class="container mo__grid">
+    ${serviceCopy(s, group, r, { lead: 'Draw one line. The speed of your hand becomes the timing of the animation.' })}
+    <div class="mo-stage"><canvas data-mo-canvas role="img" aria-label="An animation made from the line you draw"></canvas><i class="mo-shade" aria-hidden="true"></i><p class="k-hint mo-hint" data-mo-hint>${icon('pen')}<span>Draw anywhere here.</span></p></div>
+    <form class="k-desk mo-desk" data-mo-desk aria-label="Animate your line">
+      <fieldset class="k-pick mo-shapes"><legend>Shape</legend><div>${SHAPES.map(([v, t, d], i) => `<label><input type="radio" name="mo-shape" value="${v}"${i ? '' : ' checked'}><span><svg viewBox="0 0 36 34" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${t}</span></label>`).join('')}</div></fieldset>
+      <fieldset class="k-pick mo-times"><legend>Timing</legend><div>${TIMES.map(([v, t], i) => `<label><input type="radio" name="mo-time" value="${v}"${i ? '' : ' checked'}><span><svg viewBox="-4 -12 68 56" aria-hidden="true"><path data-curve="${v}"/><circle r="4.500" cx="0" cy="40" data-dot="${v}"/></svg>${t}</span></label>`).join('')}</div></fieldset>
+      <div class="mo-desk__mix">${range('copies', 'Repeat', 1, 9, 5, { out: true })}
+        <fieldset class="k-pick mo-colours"><legend>Colours</legend><div>${COLOURS.map(([v, t, c], i) => `<label title="${esc(t)}"><input type="radio" name="mo-colour" value="${v}"${i ? '' : ' checked'} aria-label="${esc(t)}"><span style="background:${c[0]}"><i style="background:${c[1]}"></i><i style="background:${c[2]}"></i></span></label>`).join('')}</div></fieldset></div>
+      <div class="mo-desk__word" data-mo-word hidden>${text('word', 'Your word', 'motion', { max: 14, attrs: 'data-mo-text' })}</div>
+      <div class="mo-desk__acts">${act('surprise', 'Surprise me', 'sparkles')}${act('save', 'Save the clip', 'video')}<a class="k-act k-act--main" href="${r}contact.html?interest=motion-design" data-idea-link>${icon('arrowRight')}<span>Animate my brand</span></a></div>
+    </form>
+  </div>
+</section>`;
+}
+
+const PRINCIPLES = [['ease', 'Easing'], ['lap', 'Overlap'], ['ant', 'Anticipation'], ['over', 'Overshoot'], ['blur', 'Motion blur']];
+export function sting(s, r) {
+  return `<section class="st is-dark" data-st aria-labelledby="st-title">
+  <div class="st__stage" data-st-stage>
+    <canvas class="st__art" data-st-art data-logo="${r}assets/brand/cerevik-logo-horizontal-dark.webp" aria-hidden="true"></canvas>
+    <div class="container st__copy"><div class="st__text">
+      ${label('How it is made')}
+      <h2 class="h2" id="st-title">Our own logo sting, taken apart.</h2>
+      ${stepList(s, 'data-st-step')}
+      <fieldset class="st-switch" data-st-switch><legend>Switch the craft off and see what is missing.</legend><div>${PRINCIPLES.map(([v, t]) => `<label><input type="checkbox" value="${v}" checked><span>${t}</span></label>`).join('')}<button type="button" class="k-act" data-st-sound aria-pressed="false">${icon('volume')}<span>Sound</span></button></div></fieldset>
+    </div></div>
+  </div>
+</section>`;
+}

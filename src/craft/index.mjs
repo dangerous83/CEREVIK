@@ -3,9 +3,13 @@ import { shelf } from './shelf.mjs';
 import * as graphicDesign from './graphic-design.mjs';
 import * as whiteLabel from './white-label.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
+import * as motionDesign from './motion-design.mjs';
+import * as animation2d from './animation-2d.mjs';
+import * as animation3d from './animation-3d.mjs';
+import * as socialMedia from './social-media.mjs';
 import { sectionHead, btn } from '../helpers.mjs';
 import { BRANDING_PROJECTS } from '../site.mjs';
-import { collectionCards } from '../pages/collections.mjs';
+import { collectionCards, brandFilmSection } from '../pages/collections.mjs';
 
 /* Every service with its own interactive page. `top` is everything above "What we deliver". */
 export const CRAFT = {
@@ -32,5 +36,21 @@ ${shelf(r)}
   'white-label': {
     styles: ['craft.css', 'white-label.css', 'white-label-wall.css'], scripts: ['kit.js', 'white-label.js', 'white-label-wall.js'],
     top: (s, group, r) => `${whiteLabel.hero(s, group, r)}\n\n${whiteLabelGallery(r)}\n\n${whiteLabel.yours(s, r)}`
+  },
+  'motion-design': {
+    styles: ['craft.css', 'motion-design.css'], scripts: ['kit.js', 'motion-design.js'],
+    top: (s, group, r) => `${motionDesign.hero(s, group, r)}\n\n${motionDesign.sting(s, r)}\n\n${brandFilmSection(r).replace('section section--flush-top', 'section')}`
+  },
+  '2d-animation': {
+    styles: ['craft.css', 'animation-2d.css'], scripts: ['kit.js', 'bo.js', 'animation-2d.js'],
+    top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.passes(s)}`
+  },
+  '3d-animation': {
+    styles: ['craft.css', 'animation-3d.css'], scripts: ['kit.js', 'villa.js', 'animation-3d.js'], card: 'assets/img/villa/golden.webp',
+    top: (s, group, r) => `${animation3d.hero(s, group, r)}\n\n${animation3d.story(s, r)}`
+  },
+  'social-media': {
+    styles: ['craft.css', 'social-media.css'], scripts: ['kit.js', 'bo.js', 'social-media.js'],
+    top: (s, group, r) => `${socialMedia.hero(s, group, r)}\n\n${socialMedia.planner(s)}`
   }
 };

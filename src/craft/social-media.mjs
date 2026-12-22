@@ -1,0 +1,78 @@
+import { esc, icon, label } from '../helpers.mjs';
+import { serviceCopy, stepList } from '../craft.mjs';
+
+/* Social Media: a feed that measures which post holds the visitor's thumb, then a plan made of what worked. */
+const photo = n => `assets/img/photography/food/${n}`;
+export const POSTS = [
+  ['film', 'Film', 'One idea. Ten seconds.'],
+  ['words', 'Big words', 'Say it once. Say it loud.'],
+  ['bo', 'Character', 'A face people remember.'],
+  ['change', 'Before and after', 'Same house, different hour.'],
+  ['food', 'Food', 'Photographed to be tasted.'],
+  ['ask', 'Question', 'Ask, and people answer.'],
+  ['motion', 'Motion', 'It moves, so you look.'],
+  ['product', 'Product', 'Light does the selling.']
+];
+const symbol = r => `<img src="${r}assets/brand/cerevik-symbol.webp" alt="" width="64" height="64">`;
+const art = (k, r, small) => ({
+  film: `<img src="${r}assets/img/shots/desert-golden${small ? '-sm' : ''}.webp" alt="" width="900" height="506" decoding="async"><b class="a-film">Follow<br>the light.</b>`,
+  words: '<b class="a-words"><i>Stop</i><i>right</i><i>here.</i></b>',
+  bo: '<canvas data-art="bo"></canvas>',
+  change: `<img src="${r}assets/img/villa/noon.webp" alt="" width="1440" height="900" decoding="async"><img class="a-over" src="${r}assets/img/villa/dusk.webp" alt="" width="1440" height="900" decoding="async"><i class="a-line"></i>`,
+  food: `<img src="${r}${photo('food-14-Grilled-Perfection.jpg')}" alt="" width="800" height="800" decoding="async"><b class="a-food">Hungry?</b>`,
+  ask: small ? '<b class="a-half"><i>Coffee</i><i>Tea</i></b>' : '<span class="a-half"><button type="button" data-vote="0">Coffee</button><button type="button" data-vote="1">Tea</button></span>',
+  motion: '<canvas data-art="motion"></canvas>',
+  product: `<img src="${r}assets/img/shots/product-neon${small ? '-sm' : ''}.webp" alt="" width="900" height="506" decoding="async"><b class="a-new">New</b>`
+})[k];
+
+export function hero(s, group, r) {
+  return `<section class="craft is-dark sm" data-sm aria-labelledby="craft-title">
+  <div class="sm-field" data-sm-field aria-hidden="true">${POSTS.map(([k]) => `<span class="sm-bub" data-bub="${k}"><span class="sm-art sm-art--${k}">${art(k, r, true)}</span></span>`).join('')}</div>
+  <div class="container sm__grid">
+    <div class="sm__side">
+      ${serviceCopy(s, group, r, { lead: 'Scroll the phone. It measures how long every post holds your thumb, and the posts that hold you grow.' })}
+      <ol class="sm-list" data-sm-list aria-label="How long each post held you">${POSTS.map(([k, t]) => `<li data-row="${k}"><span>${esc(t)}</span><i></i><output>0.0 s</output></li>`).join('')}</ol>
+      <p class="sm-verdict" data-sm-verdict aria-live="polite"></p>
+      <div class="sm-acts"><a class="k-act k-act--main" href="${r}contact.html?interest=social-media" data-idea-link>${icon('arrowRight')}<span>Plan my content</span></a><button type="button" class="k-act" data-act="again">${icon('users')}<span>Next thumb</span></button></div>
+    </div>
+    <div class="sm-hand">
+      <div class="sm-phone" data-sm-phone>
+        <div class="sm-feed" data-sm-feed tabindex="0" role="region" aria-label="A sample feed. Scroll it.">
+          ${POSTS.map(([k, t, line]) => `<article class="sm-post" data-post="${k}"><header><span class="sm-who">${symbol(r)}</span><b>cerevik.art</b><small>${esc(t)}</small></header><div class="sm-art sm-art--${k}">${art(k, r)}</div><footer><p>${esc(line)}</p><button type="button" class="sm-like" aria-pressed="false" aria-label="Like this post">${icon('heart')}</button></footer></article>`).join('\n          ')}
+          <div class="sm-end"><b>That is one thumb.</b><p>Now imagine knowing this about all your followers.</p></div>
+        </div>
+        <span class="sm-timer" data-sm-timer aria-hidden="true">0.0 s</span><i class="sm-thumb" data-sm-thumb aria-hidden="true"></i>
+      </div>
+      <p class="k-hint sm-hint">${icon('phone')}<span>Scroll inside the phone. Nothing is saved.</span></p>
+    </div>
+  </div>
+</section>`;
+}
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+// kind, theme, icon, time
+export const WEEK = [['Reel', 'show', 'play', '18:30'], ['Photo', 'show', 'image', '12:00'], ['Question', 'ask', 'message', '19:15'], ['Carousel', 'teach', 'copy', '08:45'], ['Offer', 'offer', 'tag', '17:00'], ['Story', 'ask', 'phone', '20:30'], ['Post', 'teach', 'bolt', '10:00']];
+export const BUSINESS = [
+  ['restaurant', 'Restaurant', ['Tonight’s dish in ten seconds', 'Meet the chef', 'Red sauce or white?', 'How we make our bread', 'A table for the weekend', 'You choose the special', 'Next week’s menu']],
+  ['clinic', 'Clinic', ['What a first visit looks like', 'Meet your doctor', 'What should we explain next?', 'Three small habits', 'Book your check-up', 'Myth or fact?', 'Our week in one picture']],
+  ['property', 'Property', ['A home tour in ten seconds', 'The view at 6 pm', 'Balcony or garden?', 'Five things to check first', 'Open house on Friday', 'Guess the price', 'New homes this week']],
+  ['shop', 'Shop', ['Unboxed in ten seconds', 'Made by these hands', 'Which colour stays?', 'Three ways to wear it', 'Two days only', 'Pick our next design', 'Restocked today']]
+];
+export function planner(s) {
+  return `<section class="pl is-dark" data-pl aria-labelledby="pl-title">
+  <div class="pl__stage" data-pl-stage>
+    <div class="container pl__copy"><div class="pl__text">
+      ${label('How it is made')}
+      <h2 class="h2" id="pl-title">Next week, already planned.</h2>
+      ${stepList(s, 'data-pl-step')}
+      <fieldset class="k-pick pl-who"><legend>Plan it for a</legend><div>${BUSINESS.map(([v, t], i) => `<label><input type="radio" name="pl-business" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div></fieldset>
+    </div></div>
+    <p class="pl-note">Example week</p>
+    <div class="pl-board" data-pl-board aria-hidden="true">
+      <div class="pl-days" data-pl-days>${DAYS.map(d => `<span>${d}</span>`).join('')}</div>
+      ${[0, 1].map(w => WEEK.map(([k, theme, ico, time], i) => `<div class="pl-card pl-card--${theme}${w ? ' pl-card--next' : ''}" data-pl-card="${w * 7 + i}"><div class="pl-card__in"><span class="pl-card__old"></span><span class="pl-card__face"><small>${esc(k)}</small><span class="pl-card__art">${icon(ico)}</span><b data-pl-title="${i}">${esc(BUSINESS[0][2][i])}</b><em>${icon('clock')}<span dir="ltr">${time}</span></em></span></div><i class="pl-card__bar"><output></output></i></div>`).join('')).join('')}
+    </div>
+  </div>
+  <script type="application/json" data-pl-data>${JSON.stringify(Object.fromEntries(BUSINESS.map(([k, , t]) => [k, t])))}</script>
+</section>`;
+}
