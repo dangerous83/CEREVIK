@@ -41,7 +41,7 @@
         player.controls = true;
         player.playsInline = true;
         player.preload = 'metadata';
-        player.poster = link.querySelector('img').src;
+        player.poster = link.dataset.poster || link.querySelector('img').src;
         player.addEventListener('error', () => {
           status.textContent = 'This video could not load here. Please open the original video.';
         }, { once: true });

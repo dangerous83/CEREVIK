@@ -16,7 +16,7 @@
   function open(button) {
     trigger = button; clear(); notice.hidden = false;
     dialog.querySelectorAll('[data-screening-film]').forEach(e => { e.textContent = button.dataset.filmTitle; });
-    poster.src = button.querySelector('img').currentSrc || button.querySelector('img').src;
+    poster.src = button.dataset.poster || button.querySelector('img').currentSrc || button.querySelector('img').src;
     dialog.showModal(); document.documentElement.classList.add('screening-open'); start.focus({ preventScroll: true });
   }
   function play() {

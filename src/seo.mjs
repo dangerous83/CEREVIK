@@ -5,7 +5,8 @@ import { translate, pageURL } from './i18n.mjs';
 //  CEREVIK — SEO: titles, descriptions, keywords and schema.org structured data
 //  Everything here is rendered into each page's <head> by layout.mjs.
 // ─────────────────────────────────────────────────────────────────────────────
-import { SITE, MARKETS, WORK, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
+import { PIECES, COLLECTIONS } from './work-data.mjs';
+import { SITE, MARKETS, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 
 const AREA_SERVED = [{ '@type': 'City', name: 'Dubai' }, ...[...MARKETS.map(m => m.name), 'Philippines'].map(name => ({ '@type': 'Country', name })), 'Worldwide'];
 
@@ -271,8 +272,7 @@ export function schemaFor(page, seo) {
     graph.push(itemList('Interactive screens by CEREVIK', INTERACTIVE_PROJECTS.map(p => ({ '@type': 'CreativeWork', name: p.name, description: p.summary, url: p.url, creator: { '@id': ORG } }))));
   }
   if (page.path === 'work.html') {
-    // Only named pieces. Entries still waiting for a real title stay out of search data.
-    graph.push(itemList('Selected work by CEREVIK', WORK.filter(w => w.title !== 'Project title').map(w => ({ '@type': 'CreativeWork', name: w.title, genre: w.type, creator: { '@id': ORG }, url }))));
+    graph.push(itemList('Work by CEREVIK', [...PIECES.filter(p => p.kind !== 'photo'), ...COLLECTIONS].map(p => ({ '@type': p.open === 'link' && p.kind === 'site' ? 'WebSite' : p.kind === 'photo' ? 'ImageGallery' : 'CreativeWork', name: p.title, genre: p.what, ...(p.who ? { about: p.who } : {}), image: `${SITE.url}/assets/img/work/${p.id}.webp`, creator: { '@id': ORG }, url: p.open === 'link' ? p.url : p.open === 'page' ? `${SITE.url}/${p.url.replace('.html', '')}` : `${url}#${p.id}` }))));
   }
   if (page.path === 'where-we-work.html') {
     const id = `${url}#remote-studio`;

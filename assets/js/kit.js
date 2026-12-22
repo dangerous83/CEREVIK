@@ -74,8 +74,19 @@
       return me.use(main);
     },
 
+    /** Any picture in the CEREVIK greens: dark parts turn evergreen, light parts turn mint. */
+    greens: (() => {
+      let ramp = null; const make = () => { const stops = [[0, 1, 15, 11], [.3, 3, 62, 48], [.58, 5, 145, 111], [.84, 81, 217, 184], [1, 226, 255, 246]]; ramp = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let k = 0; while (k < 3 && v > stops[k + 1][0]) k++; const a = stops[k], b = stops[k + 1], m = (v - a[0]) / (b[0] - a[0]); for (let q = 0; q < 3; q++) ramp[i * 3 + q] = mix(a[q + 1], b[q + 1], m); } };
+      return (source, w, h) => {
+        if (!ramp) make(); const out = d.createElement('canvas'); out.width = w; out.height = h; const x = out.getContext('2d', { willReadFrequently: true }); x.drawImage(source, 0, 0, w, h); const data = x.getImageData(0, 0, w, h), px = data.data, n = w * h, light = new Uint8Array(n), bins = new Uint32Array(256);
+        for (let i = 0; i < n; i++) { const v = (px[i * 4] * 77 + px[i * 4 + 1] * 150 + px[i * 4 + 2] * 29) >> 8; light[i] = v; bins[v]++; }
+        let lo = 0, hi = 255, a = 0; while (lo < 254 && (a += bins[lo]) < n * .01) lo++; a = 0; while (hi > lo + 1 && (a += bins[hi]) < n * .01) hi--; let sum = 0; for (let v = 0; v < 256; v++) sum += bins[v] * clamp((v - lo) / (hi - lo));
+        const mean = sum / n, gamma = mean > .4 ? Math.log(.4) / Math.log(Math.min(.86, mean)) : Math.max(.62, Math.log(.34) / Math.log(Math.max(.06, mean))), tone = new Uint8Array(256); for (let v = 0; v < 256; v++) tone[v] = Math.round(Math.pow(clamp((v - lo) / (hi - lo)), gamma) * .94 * 255);
+        for (let i = 0; i < n; i++) { const k = tone[light[i]] * 3; px[i * 4] = ramp[k]; px[i * 4 + 1] = ramp[k + 1]; px[i * 4 + 2] = ramp[k + 2]; } x.putImageData(data, 0, 0); return out;
+      };
+    })(),
     /** The chat bubble and the arrow keep out of the way while these sections are on screen. */
-    quiet(...els) { const on = new Set(), io = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) on.add(e.target); else on.delete(e.target); d.documentElement.classList.toggle('on-craft', on.size > 0); }, { rootMargin: '-45% 0px -45%' }); els.filter(Boolean).forEach(el => io.observe(el)); },
+    quiet: (() => { const on = new Set(), io = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) on.add(e.target); else on.delete(e.target); d.documentElement.classList.toggle('on-craft', on.size > 0); }, { rootMargin: '-45% 0px -45%' }); return (...els) => els.filter(Boolean).forEach(el => io.observe(el)); })(),
     /** Hands an idea over to the contact form. It stays in this tab and never goes into a link. */
     idea(text) { try { sessionStorage.setItem('cerevik-idea', text); } catch { /* The form simply starts empty. */ } },
     /** Loads a font from assets/fonts only when a page needs it. */

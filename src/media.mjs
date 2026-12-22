@@ -84,5 +84,4 @@ export const serviceGalleryArt = (slug, index) => ({
   'video-editing': ['editing-timeline', 'storyboard', 'cinema-screen'],
   'weekend-tutorials': ['script-development', 'wireframe-design', 'agency-team']
 }[slug] || ['brand', 'web', 'production'])[index - 1];
-export const workArt = type => ({ 'Identity system': 'identity-system', 'Integrated campaign': 'social', 'Key visual': 'key-visual', Website: 'web-experience', Packaging: 'packaging', 'Social campaign': 'social-campaign', 'Naming & identity': 'naming-system', Platform: 'technology', Editorial: 'illustration' }[type] || 'sculpture');
 export const processArt = title => ({ Brief: 'strategy', 'Script & prompts': 'script-development', Storyboard: 'storyboard', Create: 'image-generation', 'Human refinement': 'editing', Delivery: 'delivery-formats' }[title] || 'studio');

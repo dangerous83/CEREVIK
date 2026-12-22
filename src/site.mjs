@@ -657,27 +657,3 @@ export const INTERACTIVE_PROJECTS = [
   { name: 'ITSEC & SVG', url: 'https://dangerous83.github.io/SVG-Interactive-Screen/', label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' },
   { name: 'Orthopedic', url: 'https://dangerous83.github.io/orthopedic/', label: 'Specialist experience', summary: 'Explore the Orthopedic interactive screen project.' }
 ];
-
-// ── Portfolio items (shown on /work.html) ────────────────────────────────────
-export const WORK_CATEGORIES = [
-  { id: 'film', title: 'AI Film' },
-  { id: 'design', title: 'Design' },
-  { id: 'brand', title: 'Identity' },
-  { id: 'campaign', title: 'Campaigns' },
-  { id: 'web', title: 'Web' }
-];
-
-export const WORK = [
-  { title: 'Run on water', client: 'CEREVIK concept study', cat: 'film', type: 'AI commercial', size: 'wide', cover: 'ai-commercial-cover' },
-  { title: 'Emerald identity', client: 'CEREVIK concept study', cat: 'brand', type: 'Identity system', size: 'tall' },
-  { title: 'A coordinated campaign', client: 'CEREVIK concept study', cat: 'campaign', type: 'Integrated campaign', size: '' },
-  { title: 'One point of focus', client: 'CEREVIK concept study', cat: 'design', type: 'Key visual', size: '' },
-  { title: 'A responsive brand world', client: 'CEREVIK concept study', cat: 'web', type: 'Website', size: '' },
-  { title: 'Into the light', client: 'CEREVIK concept study', cat: 'film', type: 'Brand film', size: 'wide', cover: 'brand-film-cover' },
-  { title: 'Form & fragrance', client: 'CEREVIK concept study', cat: 'design', type: 'Packaging', size: 'tall' },
-  { title: 'A social content system', client: 'CEREVIK concept study', cat: 'campaign', type: 'Social campaign', size: '' },
-  { title: 'A shape in motion', client: 'CEREVIK concept study', cat: 'film', type: 'Motion & 3D', size: '', cover: 'animation-capability' },
-  { title: 'A name with intention', client: 'CEREVIK concept study', cat: 'brand', type: 'Naming & identity', size: '' },
-  { title: 'Connected experiences', client: 'CEREVIK concept study', cat: 'web', type: 'Platform', size: 'wide' },
-  { title: 'A layered landscape', client: 'CEREVIK concept study', cat: 'design', type: 'Editorial', size: 'tall' }
-];

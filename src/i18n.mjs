@@ -15,8 +15,15 @@ export function translate(value) {
     [/^Explore (CEREVIK .+|AI Creative Lab|Brand Hub|Campaign Intelligence)$/, 'استكشف $1'],
     [/^Get access to (.+)\.$/, 'اطلب الدخول إلى $1.'], [/^Option (\d+)$/, 'خيار $1'], [/^Step (\d) of 4$/, 'الخطوة $1 من 4'], [/^(\d+) designs to explore$/, '$1 تصميماً للاستكشاف'],
     [/^Homepage of the (.+) website$/, 'الصفحة الرئيسية لموقع $1'], [/^Visit (.+) \(opens in a new tab\)$/, 'زيارة $1 (يفتح في تبويب جديد)'],
-    [/^Watch (.+)$/, 'شاهد $1'], [/^(.+) — video cover$/, '$1 — غلاف الفيديو'], [/^(.+) — scene from the film$/, '$1 — مشهد من الفيلم'], [/^View the (.+) brand identity guidelines$/, 'عرض دليل الهوية: $1'], [/^Unlock (.+)$/, 'افتح عرض $1']
+    [/^The CEREVIK symbol, made of (\d+) pictures from our real work$/, 'رمز CEREVIK مؤلّف من $1 صورة من أعمالنا الحقيقية'], [/^Watch (.+)$/, 'شاهد $1'], [/^(.+) — video cover$/, '$1 — غلاف الفيديو'], [/^(.+) — scene from the film$/, '$1 — مشهد من الفيلم'], [/^View the (.+) brand identity guidelines$/, 'عرض دليل الهوية: $1'], [/^Unlock (.+)$/, 'افتح عرض $1']
   ];
+  // The Work page: "Play Koll, Website, Regulatory advisory, UAE", "Koll: Website", "Show 26 more".
+  const KIND = 'AI film|AI short film|Website|Brand book|Logo & identity|Logo & 3D brand film|Interactive screen|Photography|Arabic Menu|Brand', word = x => AR[x] || (/^\d+ photographs$/.test(x) ? x.replace(/^(\d+) photographs$/, '$1 صورة') : x.includes(' · ') ? x.split(' · ').map(y => AR[y] || y).join(' · ') : x);
+  let piece = text.match(new RegExp(`^(Play|Watch|Page through|Open|See) (.+?), (${KIND})(?:, (.+))?$`));
+  if (piece) return `${{ Play: 'شغّل', Watch: 'شاهد', 'Page through': 'تصفّح', Open: 'افتح', See: 'استعرض' }[piece[1]]} ${word(piece[2])}، ${word(piece[3])}${piece[4] ? `، ${word(piece[4])}` : ''}`;
+  piece = text.match(new RegExp(`^(.+): (${KIND})$`)) || text.match(new RegExp(`^(${KIND}): (.+)$`));
+  if (piece) return `${word(piece[1])}: ${word(piece[2])}`;
+  piece = text.match(/^Show (\d+) more$/); if (piece) return +piece[1] > 10 ? `عرض ${piece[1]} عملاً إضافياً` : `عرض ${piece[1]} أعمال إضافية`;
   for (const [pattern, replacement] of patterns) if (pattern.test(text)) return text.replace(pattern, replacement);
   if (text.includes(' · ')) { const parts=text.split(' · '); const values=parts.map(x=>AR[x]||x); if(values.some((x,i)=>x!==parts[i])) return values.join(' · '); }
   if (text.includes(' · WL-')) { const [name,code]=text.split(' · '); if (AR[name]) return `${AR[name]} · ${code}`; }

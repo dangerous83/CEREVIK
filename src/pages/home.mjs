@@ -1,6 +1,7 @@
 import { worldsWall, WORLD_FILES } from '../craft/worlds.mjs';
-import { workArt, processArt } from '../media.mjs';
-import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES, WORK } from '../site.mjs';
+import { processArt } from '../media.mjs';
+import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES } from '../site.mjs';
+import { RAIL } from '../work-data.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
 
@@ -30,9 +31,10 @@ const HOME_FAQ = [
 // Real client names from the live websites and logo projects, leaving out our own products.
 const CLIENT_NAMES = ['INOW', 'CREAIVA', 'ITSEC', 'SecureVisa', 'Malath', 'Global Harvest', 'UHUD', 'ILS', 'Koll', 'MTS GmbH', 'Arcane', 'Habit Mahshi', 'Bake Point', 'Al Masar'];
 
-const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}work.html#${w.cat}" data-cursor="View">
-  ${ph({ r, artwork: w.cover || workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')} cover`, ratio: '4x5', kind: w.cat === 'film' && !w.cover ? 'video' : 'image', size: '1200 × 1500' })}
-  <span class="work-card__meta"><span class="work-card__cat">${esc(w.type)}</span><span class="work-card__title">${esc(w.title)}</span><span class="work-card__client">${esc(w.client)}</span></span>
+// Real work. A piece opens in the hand on the Work page; a photo collection opens on its own page.
+const workCard = (p, r) => `<a class="work-card work-card--rail" href="${r}${p.open === 'page' ? p.url : `work.html#${p.id}`}" data-cursor="View">
+  <figure class="ph ph--4x5 work-card__pic"><img src="${r}assets/img/work/rail-${p.id}.webp" alt="${esc(p.alt || `${p.title}: ${p.what}`)}" width="640" height="800" loading="lazy" decoding="async"></figure>
+  <span class="work-card__meta"><span class="work-card__cat">${esc(p.what)}</span><span class="work-card__title">${esc(p.title)}</span><span class="work-card__client">${esc(p.who || '')}</span></span>
 </a>`;
 
 // Each destination has a particle figure, drawn in assets/js/field.js.
@@ -144,14 +146,14 @@ ${studioHero(r)}
         <h2 class="h2" id="work-title" data-reveal="words">Work that earns attention.</h2>
       </div>
       <div class="section-head__side" data-reveal>
-        <p class="lead">AI films, identities, campaigns and digital builds. Explore concept studies across our creative disciplines.</p>
+        <p class="lead">AI films, websites, brands, screens and photography. All of it is real, and all of it opens.</p>
         <div class="rail-nav"><button class="icon-btn" type="button" data-rail-prev="work" aria-label="Previous projects">${icon('arrowRight')}</button><button class="icon-btn" type="button" data-rail-next="work" aria-label="Next projects">${icon('arrowRight')}</button></div>
       </div>
     </header>
   </div>
   <div class="rail" data-rail="work" data-cursor="Drag">
     <div class="rail__track">
-      ${WORK.slice(0, 8).map((w, i) => workCard(w, i, r)).join('\n      ')}
+      ${RAIL.map(p => workCard(p, r)).join('\n      ')}
     </div>
   </div>
   <div class="container center-actions" data-reveal>${btn({ href: `${r}work.html`, text: 'View all work', variant: 'ghost', cls: 'btn--magnetic' })}</div>

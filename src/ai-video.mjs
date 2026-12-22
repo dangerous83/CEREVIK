@@ -1,4 +1,4 @@
-import { AI_PROJECTS } from './ai-projects.mjs';
+import { AI_PROJECTS, playerDialog } from './ai-projects.mjs';
 import { PRIVATE_FILMS, screeningDialog } from './private-films.mjs';
 import { esc, icon, btn, label, plain, sectionHead } from './helpers.mjs';
 
@@ -152,17 +152,7 @@ export function filmWall(r) {
     <div class="center-actions"><button type="button" class="btn btn--ghost" data-wall-more><span class="btn__text">Show all films</span><span class="btn__ico">${icon('plus')}</span></button></div>
   </div>
 </section>
-<dialog class="ai-player" data-ai-player aria-labelledby="ai-player-title">
-  <div class="ai-player__header">
-    <h2 id="ai-player-title" data-ai-player-title>AI video</h2>
-    <button class="icon-btn" type="button" data-ai-player-close aria-label="Close video">${icon('close')}</button>
-  </div>
-  <div class="ai-player__media" data-ai-player-media></div>
-  <div class="ai-player__footer">
-    <p data-ai-player-status role="status">If the player cannot load, open the original video.</p>
-    <a data-ai-player-original target="_blank" rel="noopener noreferrer">Open original video ${icon('arrowUpRight')}</a>
-  </div>
-</dialog>`;
+${playerDialog()}`;
 }
 
 export function developing(s, r) {
