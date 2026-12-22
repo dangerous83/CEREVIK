@@ -86,10 +86,3 @@ export const serviceGalleryArt = (slug, index) => ({
 }[slug] || ['brand', 'web', 'production'])[index - 1];
 export const workArt = type => ({ 'Identity system': 'identity-system', 'Integrated campaign': 'social', 'Key visual': 'key-visual', Website: 'web-experience', Packaging: 'packaging', 'Social campaign': 'social-campaign', 'Naming & identity': 'naming-system', Platform: 'technology', Editorial: 'illustration' }[type] || 'sculpture');
 export const processArt = title => ({ Brief: 'strategy', 'Script & prompts': 'script-development', Storyboard: 'storyboard', Create: 'image-generation', 'Human refinement': 'editing', Delivery: 'delivery-formats' }[title] || 'studio');
-export const clientArt = site => ({
-  INOW: 'architecture', CREAIVA: 'studio', ITSEC: 'technology', SecureVisa: 'client-consultancy',
-  'Malath Investment': 'client-investment', 'Global Harvest': 'agriculture', 'Tina Port': 'client-portfolio',
-  UHUD: 'client-residences', Alcon: 'client-vision', 'Kangen Water 4 Life': 'wellness', ILS: 'logistics',
-  Koll: 'client-business', 'MTS GmbH': 'client-shipping', Arcane: 'client-interior', FPH: 'client-ice',
-  'Alvin Workspace': 'web'
-}[site.name] || 'web-showcase');

@@ -136,6 +136,14 @@
     msgEl.value = arabic ? `اللقطة التي أخرجتها على موقعكم: ${names.join('، ')}.\n\nأريد فيلماً عن: ` : `The shot I directed on your site: ${names.join(', ')}.\n\nI want a film about: `;
     if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
   }
+  // A style made in the design playground arrives as hue.corners.size.space.face.theme.
+  const style = String(params.get('style') || '').match(/^(\d{1,3})\.(\d{1,2})\.(\d{2,3})\.(\d{2,3})\.(sans|serif|mono)\.(dark|light)$/);
+  if (style && msgEl && !msgEl.value) {
+    const arabic = document.documentElement.lang === 'ar', [, hue, corners, size, space, face, theme] = style;
+    const look = { sans: ['Sans', 'Sans'], serif: ['Serif', 'Serif'], mono: ['Mono', 'Mono'], dark: ['dark', 'داكن'], light: ['light', 'فاتح'] };
+    msgEl.value = arabic ? `الأسلوب الذي صممته على موقعكم: لون ${hue}°، زوايا ${corners} px، نص ${size}%، مسافات ${space}%، خط ${look[face][1]}، مظهر ${look[theme][1]}.\n\nموقعي عن: ` : `The style I made on your site: colour ${hue}°, corners ${corners} px, text ${size}%, space ${space}%, ${look[face][0]} type, ${look[theme][0]} theme.\n\nMy website is about: `;
+    if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
+  }
   function checkInterest(v) {
     const val = String(v).startsWith('platform') ? 'platform' : String(v);
     const box = $$('input[name="services"]').find(b => b.value === val);

@@ -34,7 +34,7 @@ const HOME_FAQ = [
 ];
 
 // Real client names from the live websites and logo projects, leaving out our own products.
-const CLIENT_NAMES = ['INOW', 'CREAIVA', 'ITSEC', 'SecureVisa', 'Malath Investment', 'Global Harvest', 'UHUD', 'ILS', 'Koll', 'MTS GmbH', 'Arcane', 'Habit Mahshi', 'Bake Point', 'Al Masar'];
+const CLIENT_NAMES = ['INOW', 'CREAIVA', 'ITSEC', 'SecureVisa', 'Malath', 'Global Harvest', 'UHUD', 'ILS', 'Koll', 'MTS GmbH', 'Arcane', 'Habit Mahshi', 'Bake Point', 'Al Masar'];
 
 const workCard = (w, i, r) => `<a class="work-card work-card--rail" href="${r}work.html#${w.cat}" data-cursor="View">
   ${ph({ r, artwork: w.cover || workArt(w.type), caption: 'CEREVIK concept study', label: `Project ${String(i + 1).padStart(2, '0')} cover`, ratio: '4x5', kind: w.cat === 'film' && !w.cover ? 'video' : 'image', size: '1200 × 1500' })}

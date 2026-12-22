@@ -1,4 +1,5 @@
 import { directorStage, screeningRoom, filmWall, developing } from '../ai-video.mjs';
+import { explodedHero, playground, siteWall, smallMoments } from '../web-design.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
 import { photographyGallery, PHOTOGRAPHY_COUNT } from '../photography.mjs';
 import { collectionCards, brandBookSection } from './collections.mjs';
@@ -70,8 +71,9 @@ export function servicePage(s) {
     description: `${s.title} by CEREVIK — ${s.intro}`.slice(0, 158),
     nav: 'services',
     bodyClass: `page-service page-${s.slug}`,
-    ...(s.slug === 'ai-video' ? { card: 'assets/img/shots/desert-emerald.webp' } : {}),
+    ...(s.slug === 'ai-video' ? { card: 'assets/img/shots/desert-emerald.webp' } : s.slug === 'web-ui-ux-design' ? { card: 'assets/img/editorial/web.webp' } : {}),
     ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css'], scripts: ['web-design.js'] } : {}),
     ...(s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
     ...(s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
@@ -81,7 +83,7 @@ ${screeningRoom(r)}
 
 ${filmWall(r)}
 
-${developing(s, r)}` : pageHero({
+${developing(s, r)}` : s.slug === 'web-ui-ux-design' ? `${explodedHero(s, group, r)}\n\n${playground(r)}\n\n${siteWall(r)}\n\n${smallMoments()}` : pageHero({
   r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
@@ -101,7 +103,7 @@ ${s.slug === 'brand-identity' ? `${brandBookSection(r)}
 
 <section class="section">
   <div class="container">
-    ${sectionHead({ index: s.slug === 'ai-video' ? '02' : '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(s.title.toLowerCase())} service, scoped to your goals.` })}
+    ${sectionHead({ index: ['ai-video', 'web-ui-ux-design'].includes(s.slug) ? '02' : '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(s.title.toLowerCase())} service, scoped to your goals.` })}
     <div class="deliv-grid" data-stagger>
       ${s.deliverables.map(([t, d], i) => `<article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">${String(i + 1).padStart(2, '0')}</span>
@@ -113,7 +115,7 @@ ${s.slug === 'brand-identity' ? `${brandBookSection(r)}
   </div>
 </section>
 
-${s.slug === 'ai-video' ? '' : `<section class="section is-dark process-band">
+${['ai-video', 'web-ui-ux-design'].includes(s.slug) ? '' : `<section class="section is-dark process-band">
   <div class="container">
     ${sectionHead({ index: '02', label: 'Process', title: 'Directed by an idea. Refined by judgement.' })}
     <ol class="timeline" data-timeline data-stagger>
@@ -132,7 +134,7 @@ ${s.slug === 'ai-video' ? '' : `<section class="section is-dark process-band">
   </div>
 </section>
 
-${!['ai-video', 'white-label', 'photography'].includes(s.slug) ? `<section class="section section--flush-top">
+${!['ai-video', 'web-ui-ux-design', 'white-label', 'photography'].includes(s.slug) ? `<section class="section section--flush-top">
   <div class="container">
     <div class="showcase" data-stagger>
       ${[1, 2, 3].map(i => `<div class="showcase__item${i === 1 ? ' showcase__item--lg' : ''}" data-reveal>${ph({ r, artwork: serviceGalleryArt(s.slug, i), label: `${s.title} showcase ${i}`, ratio: i === 1 ? '16x10' : '4x5', kind: i === 1 && s.group === 'video' ? 'video' : 'image', size: i === 1 ? '1600 × 1000' : '1200 × 1500' })}</div>`).join('')}

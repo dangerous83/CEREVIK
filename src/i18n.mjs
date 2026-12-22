@@ -14,7 +14,8 @@ export function translate(value) {
     [/^Ready for (.+)\?$/, 'هل أنت مستعد لبدء مشروعك؟'], [/^(.+), answered\.$/, 'إجابات عن أسئلتك.'],
     [/^Explore (CEREVIK .+|AI Creative Lab|Brand Hub|Campaign Intelligence)$/, 'استكشف $1'],
     [/^Get access to (.+)\.$/, 'اطلب الدخول إلى $1.'], [/^Option (\d+)$/, 'خيار $1'], [/^Step (\d) of 4$/, 'الخطوة $1 من 4'], [/^(\d+) designs to explore$/, '$1 تصميماً للاستكشاف'],
-    [/^View the (.+) brand identity guidelines$/, 'عرض دليل الهوية: $1'], [/^Unlock (.+)$/, 'افتح عرض $1']
+    [/^Homepage of the (.+) website$/, 'الصفحة الرئيسية لموقع $1'], [/^Visit (.+) \(opens in a new tab\)$/, 'زيارة $1 (يفتح في تبويب جديد)'],
+    [/^Watch (.+)$/, 'شاهد $1'], [/^(.+) — video cover$/, '$1 — غلاف الفيديو'], [/^(.+) — scene from the film$/, '$1 — مشهد من الفيلم'], [/^View the (.+) brand identity guidelines$/, 'عرض دليل الهوية: $1'], [/^Unlock (.+)$/, 'افتح عرض $1']
   ];
   for (const [pattern, replacement] of patterns) if (pattern.test(text)) return text.replace(pattern, replacement);
   if (text.includes(' · ')) { const parts=text.split(' · '); const values=parts.map(x=>AR[x]||x); if(values.some((x,i)=>x!==parts[i])) return values.join(' · '); }

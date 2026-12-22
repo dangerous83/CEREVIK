@@ -1,4 +1,4 @@
-import { imagePath, clientArt } from './media.mjs';
+import { imagePath } from './media.mjs';
 import { icon, esc, ph, btn, label } from './helpers.mjs';
 import { SITE } from './site.mjs';
 
@@ -118,7 +118,8 @@ export function browserCard(site, r, { headingTag = 'h3' } = {}) {
   <a class="site-card__link" href="${site.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(site.name)} (opens in a new tab)" data-cursor="Visit">
     <div class="browser">
       <div class="browser__bar"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">${esc(site.domain)}</span></div>
-      ${ph({ r, artwork: clientArt(site), caption: 'Industry visual · View live website ↗', label: `${site.name} — industry visual`, ratio: '16x10', size: '1600 × 1000' })}
+      ${site.shot ? `<figure class="ph ph--16x10 ph--filled browser__shot"><img src="${r}assets/img/sites/${site.shot}-sm.webp" srcset="${r}assets/img/sites/${site.shot}-sm.webp 640w, ${r}assets/img/sites/${site.shot}.webp 1372w" sizes="(max-width: 760px) 92vw, 470px" alt="Homepage of the ${esc(site.name)} website" width="1372" height="857" loading="lazy" decoding="async"></figure>`
+        : ph({ r, artwork: 'web', label: `${site.name} website`, ratio: '16x10', size: '1600 × 1000' })}
     </div>
     <div class="site-card__meta">
       <div><${headingTag} class="site-card__title">${esc(site.name)}</${headingTag}><p class="site-card__tags">${site.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p></div>

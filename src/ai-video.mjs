@@ -14,7 +14,7 @@ export const SHOT = {
     ['product', 'Product', 'A perfume bottle stands in dark water, wrapped in silk.'],
     ['ocean', 'Deep sea', 'A giant jellyfish drifts through shafts of light.']
   ]],
-  light: ['Light', [
+  light: ['Lighting', [
     ['emerald', 'Emerald', 'Emerald night, calm and dreamlike.'],
     ['golden', 'Golden hour', 'Golden hour, warm and slow.'],
     ['blue', 'Blue hour', 'Blue hour, cold and quiet.'],

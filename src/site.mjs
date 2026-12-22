@@ -585,37 +585,37 @@ export const LIVE_PLATFORMS = [
   { name: 'WorshipPlatform', url: 'https://www.vineyardchrist.com/', domain: 'vineyardchrist.com', icon: 'users', tagline: 'Digital Church & Community Hub', description: 'A full-featured digital platform for churches and worship communities. Stream services, manage events, share resources, and connect congregations, all in one beautiful, purpose-built application.', features: ['Live Streaming', 'Event Management', 'Community Hub', 'Resource Library'], impact: 'Connecting communities through technology' },
   { name: 'BuildFlow', url: 'https://www.buildflow-tech.com', domain: 'buildflow-tech.com', icon: 'layers', tagline: 'Project Management & Dev Workflow', description: 'A modern project management platform designed for development teams. BuildFlow combines task tracking, sprint planning, and real-time collaboration into a seamless experience that keeps teams shipping faster.', features: ['Task Boards', 'Sprint Planning', 'Team Collaboration', 'Analytics'], impact: 'Empowering teams to build smarter' },
   { name: 'Pixela', url: 'https://www.pixela-ai.com', domain: 'pixela-ai.com', icon: 'pen', tagline: 'AI Vector & Animation Icon Generator', description: 'An AI-powered platform that generates stunning vector graphics and animated icons on demand. Pixela lets creators produce scalable SVG assets and embed-ready animated icons, perfect for websites, apps, and presentations.', features: ['AI Vector Generation', 'Animated Icons', 'SVG Export', 'Embed Code'], impact: 'Making vector design instant and accessible' },
-  { name: 'Global Harvest', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', icon: 'globe', tagline: 'Global Agriculture & Harvest Platform', description: 'A digital platform connecting agricultural communities worldwide. Global Harvest provides tools for farm management, crop tracking, and marketplace connectivity, empowering farmers and stakeholders with modern technology.', features: ['Farm Management', 'Crop Tracking', 'Marketplace', 'Community Hub'], impact: 'Empowering global agriculture through technology' },
+  { name: 'Global Harvest', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', icon: 'globe', tagline: 'Church & Ministry Platform', description: 'The online home of Global Harvest Christian Fellowship. Visitors read the daily Bible verse, follow messages and join the ministry’s global platform.', features: ['Bible Verse', 'Messages', 'Global Platform', 'Community Hub'], impact: 'One home for a worldwide ministry' },
   { name: 'ForgeSuite', url: 'https://www.forgesuite.online', domain: 'forgesuite.online', icon: 'folder', tagline: 'All-in-One Business Management Suite', description: 'A comprehensive business management platform that unifies project management, client relations, invoicing, and team collaboration into one powerful suite. Built for agencies and freelancers who need an all-in-one solution to run their business efficiently.', features: ['Project Management', 'Client Portal', 'Invoicing', 'Team Collaboration'], impact: 'Streamlining business operations in one platform' },
   { name: 'ForgeCrypto', url: 'https://forge-crypto-omega.vercel.app', domain: 'forge-crypto-omega.vercel.app', icon: 'chart', tagline: 'Crypto & Web3 Platform', description: 'A modern cryptocurrency and Web3 platform designed for traders and investors. ForgeCrypto combines real-time market data, portfolio management, and wallet integration into a powerful trading experience that keeps you ahead of market trends.', features: ['Real-Time Trading', 'Portfolio Management', 'Wallet Integration', 'Market Analytics'], impact: 'Empowering crypto investors with advanced tools' },
   { name: 'SecureVisa Marketing', url: 'https://marketing.securevisanow.com/', domain: 'marketing.securevisanow.com', icon: 'megaphone', tagline: 'Marketing & Growth Platform', description: 'A dedicated marketing platform built for SecureVisa to drive lead generation, brand storytelling, and campaign performance. Combines high-converting landing pages, service showcases, and clear CTAs to accelerate business growth.', features: ['Landing Pages', 'Lead Generation', 'Campaign Showcase', 'Conversion Focused'], impact: 'Turning visitors into qualified leads' }
 ];
 
 export const CLIENT_CATEGORIES = [
-  { id: 'corporate', title: 'Corporate & Consulting', icon: 'globe' },
-  { id: 'logistics', title: 'Logistics & Trade', icon: 'grid' },
+  { id: 'corporate', title: 'Business & Advisory', icon: 'globe' },
+  { id: 'creative', title: 'Creative & Interiors', icon: 'sparkles' },
   { id: 'tech', title: 'Technology & Security', icon: 'cpu' },
-  { id: 'realestate', title: 'Real Estate & Interiors', icon: 'layers' },
-  { id: 'healthcare', title: 'Health & Wellness', icon: 'users' },
-  { id: 'creative', title: 'Creative & Sustainability', icon: 'sparkles' }
+  { id: 'lifestyle', title: 'Lifestyle & Community', icon: 'users' },
+  { id: 'logistics', title: 'Logistics & Trade', icon: 'grid' }
 ];
 
+// shot: screenshot of the live website in /assets/img/sites (<shot>.webp and <shot>-sm.webp, plus <shot>-m.webp when phone is set)
 export const CLIENT_SITES = [
-  { name: 'INOW', icon: 'monitor', url: 'https://inowuae.com/', domain: 'inowuae.com', category: 'corporate', tags: ['Corporate website'] },
-  { name: 'CREAIVA', icon: 'pen', url: 'https://creaiva.online/', domain: 'creaiva.online', category: 'creative', tags: ['Creative agency website'] },
-  { name: 'ITSEC', icon: 'shield', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity brand'] },
-  { name: 'SecureVisa', icon: 'check', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['Business consultancy'] },
-  { name: 'Malath Investment', icon: 'chart', url: 'https://www.malathinvestment.com', domain: 'malathinvestment.com', category: 'corporate', tags: ['Investment platform'] },
-  { name: 'Global Harvest', icon: 'globe', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', category: 'creative', tags: ['Agriculture platform'] },
-  { name: 'Tina Port', icon: 'image', url: 'https://www.tinaramos.online/', domain: 'tinaramos.online', category: 'creative', tags: ['Creative portfolio'] },
-  { name: 'UHUD', icon: 'pin', url: 'https://www.uhud.online', domain: 'uhud.online', category: 'realestate', tags: ['Premium real estate'] },
-  { name: 'Alcon', icon: 'eye', url: 'https://www.alcon-online.site/', domain: 'alcon-online.site', category: 'healthcare', tags: ['Vision care technology'] },
-  { name: 'Kangen Water 4 Life', icon: 'wave', url: 'https://kangenwateralife4u.com/', domain: 'kangenwateralife4u.com', category: 'healthcare', tags: ['Alkaline water wellness'] },
-  { name: 'ILS', icon: 'send', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['International logistics'] },
-  { name: 'Koll', icon: 'target', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['UAE business platform'] },
-  { name: 'MTS GmbH', icon: 'scan', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
-  { name: 'Arcane', icon: 'cube', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'realestate', tags: ['Sculptural GRG interiors'] },
-  { name: 'FPH', icon: 'layers', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Fourth Pacific Holdings'] },
+  { name: 'INOW', shot: 'inow', icon: 'monitor', url: 'https://inowuae.com/', domain: 'inowuae.com', category: 'corporate', tags: ['Trading & ventures, Dubai'] },
+  { name: 'UHUD', shot: 'uhud', icon: 'tag', url: 'https://www.uhud.online', domain: 'uhud.online', category: 'lifestyle', tags: ['Desert streetwear'] },
+  { name: 'CREAIVA', shot: 'creaiva', phone: true, icon: 'pen', url: 'https://creaiva.online/', domain: 'creaiva.online', category: 'creative', tags: ['AI media agency'] },
+  { name: 'MTS GmbH', shot: 'mts', phone: true, icon: 'scan', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
+  { name: 'ITSEC', shot: 'itsec', icon: 'shield', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity, Dubai'] },
+  { name: 'SecureVisa', shot: 'securevisa', icon: 'check', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['UAE licensing & compliance'] },
+  { name: 'Arcane', shot: 'arcane', icon: 'cube', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'creative', tags: ['Sculptural GRG interiors'] },
+  { name: 'FPH Ice Plant', shot: 'fph', phone: true, icon: 'layers', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Tube ice, Philippines'] },
+  { name: 'Koll', shot: 'koll', icon: 'target', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['Regulatory advisory, UAE'] },
+  { name: 'ILS', shot: 'ils', icon: 'send', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['Freight forwarding, Dubai'] },
+  { name: 'Tina Ramos Photography', shot: 'tina-ramos', icon: 'image', url: 'https://www.tinaramos.online/', domain: 'tinaramos.online', category: 'creative', tags: ['Event photographer'] },
+  { name: 'Malath', shot: 'malath', icon: 'pin', url: 'https://www.malathinvestment.com', domain: 'malathinvestment.com', category: 'tech', tags: ['Smart kiosk destinations'] },
+  { name: 'Alcon', shot: 'alcon', icon: 'sparkles', url: 'https://www.alcon-online.site/', domain: 'alcon-online.site', category: 'creative', tags: ['AI marketing studio'] },
+  { name: 'Kangen Water 4 Life', shot: 'kangen', icon: 'wave', url: 'https://kangenwateralife4u.com/', domain: 'kangenwateralife4u.com', category: 'lifestyle', tags: ['Alkaline water wellness'] },
+  { name: 'Global Harvest', shot: 'global-harvest', icon: 'globe', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', category: 'lifestyle', tags: ['Church & ministry'] },
   { name: 'Alvin Workspace', icon: 'clock', url: 'https://alvin-workflow.online/', domain: 'alvin-workflow.online', category: 'tech', tags: ['Project report history'] }
 ];
 
@@ -667,15 +667,15 @@ export const WORK_CATEGORIES = [
 ];
 
 export const WORK = [
-  { title: 'Project title', client: 'Client name', cat: 'film', type: 'AI commercial', size: 'wide', cover: 'ai-commercial-cover' },
+  { title: 'Run on water', client: 'CEREVIK concept study', cat: 'film', type: 'AI commercial', size: 'wide', cover: 'ai-commercial-cover' },
   { title: 'Emerald identity', client: 'CEREVIK concept study', cat: 'brand', type: 'Identity system', size: 'tall' },
   { title: 'A coordinated campaign', client: 'CEREVIK concept study', cat: 'campaign', type: 'Integrated campaign', size: '' },
   { title: 'One point of focus', client: 'CEREVIK concept study', cat: 'design', type: 'Key visual', size: '' },
   { title: 'A responsive brand world', client: 'CEREVIK concept study', cat: 'web', type: 'Website', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'film', type: 'Brand film', size: 'wide', cover: 'brand-film-cover' },
+  { title: 'Into the light', client: 'CEREVIK concept study', cat: 'film', type: 'Brand film', size: 'wide', cover: 'brand-film-cover' },
   { title: 'Form & fragrance', client: 'CEREVIK concept study', cat: 'design', type: 'Packaging', size: 'tall' },
   { title: 'A social content system', client: 'CEREVIK concept study', cat: 'campaign', type: 'Social campaign', size: '' },
-  { title: 'Project title', client: 'Client name', cat: 'film', type: 'Motion & 3D', size: '' },
+  { title: 'A shape in motion', client: 'CEREVIK concept study', cat: 'film', type: 'Motion & 3D', size: '', cover: 'animation-capability' },
   { title: 'A name with intention', client: 'CEREVIK concept study', cat: 'brand', type: 'Naming & identity', size: '' },
   { title: 'Connected experiences', client: 'CEREVIK concept study', cat: 'web', type: 'Platform', size: 'wide' },
   { title: 'A layered landscape', client: 'CEREVIK concept study', cat: 'design', type: 'Editorial', size: 'tall' }

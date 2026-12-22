@@ -15,7 +15,7 @@ const INCLUDED = [
 export const clientWebsites = {
   path: 'client-websites.html',
   title: 'Client Websites | Launched Projects',
-  description: 'Client websites designed and built by CEREVIK for corporate, e-commerce, hospitality, real estate, healthcare and technology.',
+  description: 'Client websites designed and built by CEREVIK for trading, licensing, cybersecurity, logistics, fashion, interiors and community brands.',
   nav: 'clients',
   bodyClass: 'page-clients',
   body: r => `

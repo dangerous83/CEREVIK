@@ -142,10 +142,27 @@ Object.assign(AR, {
 });
 Object.assign(AR, {
  'Play the opening scene with music':'شغّل المشهد الافتتاحي مع الموسيقى',
+ // Client websites
+ 'Business & Advisory':'الأعمال والاستشارات','Creative & Interiors':'الإبداع والتصميم الداخلي','Lifestyle & Community':'أسلوب الحياة والمجتمع',
+ 'Trading & ventures, Dubai':'تجارة واستثمار، دبي','Desert streetwear':'أزياء الشارع من الصحراء','AI media agency':'وكالة إعلام بالذكاء الاصطناعي','Cybersecurity, Dubai':'الأمن السيبراني، دبي','UAE licensing & compliance':'التراخيص والامتثال في الإمارات',
+ 'Tube ice, Philippines':'ثلج أنبوبي، الفلبين','Regulatory advisory, UAE':'استشارات تنظيمية، الإمارات','Freight forwarding, Dubai':'الشحن والتخليص، دبي','Event photographer':'مصورة فعاليات','Smart kiosk destinations':'أكشاك ذكية','AI marketing studio':'استوديو تسويق بالذكاء الاصطناعي','Church & ministry':'كنيسة وخدمة',
+ 'Church & Ministry Platform':'منصة كنيسة وخدمة','The online home of Global Harvest Christian Fellowship. Visitors read the daily Bible verse, follow messages and join the ministry’s global platform.':'الموقع الرسمي لخدمة Global Harvest Christian Fellowship. يقرأ الزوار آية اليوم ويتابعون الرسائل وينضمون إلى المنصة العالمية.','Bible Verse':'آية اليوم','Messages':'الرسائل','Global Platform':'منصة عالمية','One home for a worldwide ministry':'بيت واحد لخدمة عالمية',
+ 'Run on water':'اركض على الماء','Into the light':'نحو الضوء','A shape in motion':'شكل في حركة',
+ // Web UI/UX Design page
+ 'Canvas':'الأساس','Grid':'الشبكة','Wireframe':'المخطط','Colour & image':'اللون والصورة','Words':'الكلمات','Motion':'الحركة',
+ 'Sound':'الصوت','Compare':'قارن','Bag':'الحقيبة','Hear less.':'اسمع أقل.','Feel more.':'اشعر أكثر.','Headphones that learn the room, then quietly take it away.':'سماعات تتعرف على المكان ثم تُسكت ضجيجه بهدوء.','Add to bag':'أضف إلى الحقيبة','Listen':'استمع','Adaptive quiet':'هدوء ذكي','Follows the noise around you.':'يتبع الضجيج من حولك.','40 hours':'40 ساعة','A working week on one charge.':'أسبوع عمل بشحنة واحدة.','Three finishes':'ثلاثة ألوان','Forest, sand and ink.':'غابي ورملي وحبري.',
+ 'Take it apart':'فكّك الصفحة','Design it yourself':'صمّمها بنفسك','What holds a good page together.':'ما الذي يجمع الصفحة الجيدة.','Move across the page to see the blueprint underneath.':'حرّك المؤشر فوق الصفحة لترى المخطط تحتها.',
+ 'Headline':'العنوان','Label':'التسمية','Text':'النص','Button':'الزر','Quiet button':'زر هادئ','Navigation':'القائمة','Picture':'الصورة','Card':'البطاقة',
+ 'Change anything. It still works.':'غيّر ما تشاء. يبقى كل شيء متناسقاً.','Good design is a system. Move a slider and every part of the page follows, while contrast and touch sizes are checked for you.':'التصميم الجيد نظام متكامل. حرّك أي مؤشر فتتبعه الصفحة كلها، مع فحص التباين ومساحة اللمس تلقائياً.',
+ 'Design controls':'أدوات التصميم','Colour':'اللون','Corners':'الزوايا','Text size':'حجم النص','Space':'المسافات','Typeface':'الخط','Theme':'المظهر','Dark':'داكن','Light':'فاتح','Language':'اللغة','Screen':'الشاشة','Desktop':'حاسوب','Tablet':'لوحي','Phone':'هاتف',
+ 'Button contrast':'تباين الزر','Text contrast':'تباين النص','Touch target':'مساحة اللمس','Copy the design tokens':'انسخ قيم التصميم','Build mine in this style':'صمّم موقعي بهذا الأسلوب','Murmur is an invented brand, made for this demo.':'Murmur علامة خيالية صُممت لهذا العرض فقط.','Design tokens copied':'تم نسخ قيم التصميم','Copying is blocked in this browser':'النسخ غير متاح في هذا المتصفح',
+ 'Real websites. Open any of them.':'مواقع حقيقية. افتح أي موقع منها.','15 of the sites we have designed and launched, live right now.':'15 موقعاً صممناها وأطلقناها، وكلها تعمل الآن.',
+ 'Small moments':'لحظات صغيرة','The details people feel.':'التفاصيل التي يشعر بها الناس.','Press, drag and hold. Each of these answers the way a good product should.':'اضغط واسحب واستمر بالضغط. كل عنصر هنا يستجيب كما ينبغي لمنتج جيد.',
+ 'Hold to confirm':'اضغط للتأكيد','Press and hold':'اضغط مع الاستمرار','Day and night':'النهار والليل','Tap the switch':'المس المفتاح','A line with tension':'خط مشدود','Drag the handle':'اسحب المقبض','Slide to pay':'اسحب للدفع','Slide to the end':'اسحب حتى النهاية','Paid':'تم الدفع','Say thanks':'قل شكراً','Tap as often as you like':'المس بقدر ما تشاء','Tabs that stretch':'ألسنة تتمدد','Pick a day':'اختر يوماً','Day':'اليوم','Amount':'المقدار','Mon':'الإثنين','Tue':'الثلاثاء','Wed':'الأربعاء','Thu':'الخميس',
  // AI Video page
  'Direct a shot':'أخرج لقطتك','Watch our films':'شاهد أفلامنا','Not a video. This scene is drawn live in your browser.':'ليس مقطع فيديو. هذا المشهد يُرسم مباشرة في متصفحك.',
  'You are the director.':'أنت المخرج.','Change one thing and the shot rebuilds itself out of noise, the way AI video is made.':'غيّر عنصراً واحداً فتتشكل اللقطة من جديد من الضجيج، كما يُصنع الفيديو بالذكاء الاصطناعي.',
- 'World':'العالم','Light':'الإضاءة','Lens':'العدسة','Camera':'الكاميرا','Format':'المقاس','Prompt':'وصف اللقطة','Denoising':'إزالة الضجيج',
+ 'World':'العالم','Lighting':'الإضاءة','Lens':'العدسة','Camera':'الكاميرا','Format':'المقاس','Prompt':'وصف اللقطة','Denoising':'إزالة الضجيج',
  'Desert':'صحراء','City':'مدينة','Product':'منتج','Deep sea':'أعماق البحر','Emerald':'زمردي','Golden hour':'الساعة الذهبية','Blue hour':'الساعة الزرقاء','Neon':'نيون',
  '24 mm':'24 مم','50 mm':'50 مم','85 mm':'85 مم','Push in':'اقتراب','Orbit':'دوران','Crane up':'صعود','Handheld':'محمولة باليد',
  'A lone traveller walks a dune crest towards a buried ring.':'مسافر وحيد يمشي على حافة كثيب نحو حلقة مدفونة.','A stranger walks home through a rain-soaked avenue.':'غريب يعود إلى بيته في شارع يغمره المطر.',

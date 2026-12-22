@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Render deterministic CEREVIK social sharing cards from the site build manifest.
 Run node tools/build.mjs first. Requires Pillow; only exported JPEGs are served.
+    python3 tools/og-cards.py              every card
+    python3 tools/og-cards.py ai-video     only cards whose file name contains the text
 """
 from pathlib import Path
-import json, re
+import json, re, sys
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,12 +13,19 @@ FONT_ROOT = Path('/usr/share/fonts/truetype/open-sans')
 # Optional portable local fonts; system Open Sans is used in the authoring environment.
 LOCAL_FONTS = ROOT / 'tools/fonts'
 
+VARIABLE = Path('/usr/share/fonts/truetype/google-fonts/ofl/opensans/OpenSans[wdth,wght].ttf')
+
 def font(name, size):
     for base in (LOCAL_FONTS, FONT_ROOT):
         path = base / name
         if path.exists():
             return ImageFont.truetype(str(path), size)
-    return ImageFont.truetype('DejaVuSans.ttf', size)
+    if VARIABLE.exists():
+        face = ImageFont.truetype(str(VARIABLE), size)
+        weight = 600 if 'Semibold' in name else 400
+        face.set_variation_by_axes([weight if b'eight' in axis['name'] else 100 for axis in face.get_variation_axes()])
+        return face
+    raise SystemExit('Open Sans is missing. Put OpenSans-Regular.ttf and OpenSans-Semibold.ttf in tools/fonts.')
 
 def wrap(draw, text, face, width):
     lines, current = [], ''
@@ -60,7 +69,7 @@ def render(card):
     target.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert('RGB').save(target, 'JPEG', quality=86, optimize=True, progressive=True)
 
-cards = json.loads((ROOT / 'assets/img/og/manifest.json').read_text())
+cards = [c for c in json.loads((ROOT / 'assets/img/og/manifest.json').read_text()) if not sys.argv[1:] or any(word in c['path'] for word in sys.argv[1:])]
 for card in cards:
     render(card)
 print(f'Generated {len(cards)} page-specific Open Graph cards (1200 × 630).')
