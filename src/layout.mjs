@@ -229,6 +229,7 @@ function aboutDrop(r) {
     ['about.html', 'About CEREVIK', 'Intelligence expressed through creativity.', 'sparkles'],
     ['about.html#approach', 'Our approach', 'Think clearly. Make distinctively. Deliver intelligently.', 'target'],
     ['about.html#symbol', 'The symbol', 'Three expressions. One point of focus.', 'layers'],
+    ['where-we-work.html', 'Where we work', 'UAE, Singapore, Australia, Canada and USA.', 'globe'],
     ['about.html#careers', 'Careers', 'Join an AI-native creative team.', 'users']
   ];
   return `<div class="drop" id="drop-about" data-mega role="region" aria-label="About">
@@ -301,7 +302,7 @@ function drawer(page, r) {
       ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
       ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
-      ${acc('a', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}about.html#careers`, 'Careers'))}
+      ${acc('a', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}where-we-work.html`, 'Where we work') + ln(`${r}about.html#careers`, 'Careers'))}
       <a class="drawer__link" href="${r}contact.html">Contact</a>
     </nav>
     <div class="drawer__foot">
@@ -333,7 +334,7 @@ function footer(r) {
     </nav>`;
   };
   return `<footer class="site-footer is-dark">
-  <p class="service-area container">Based in Pangasinan, Philippines. Serving clients in Dubai, the UAE and worldwide.</p>
+  <p class="service-area container">Based in Pangasinan, Philippines. Working with brands in the UAE, Singapore, Australia, Canada, the USA and worldwide.</p>
   <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
   <div class="container footer-cta">
     <div data-reveal>${label('Ready when you are')}</div>
@@ -352,7 +353,7 @@ function footer(r) {
     </div>
     ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
     ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']], { keep: 7 })}
-    ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy'], [`${r}terms.html`, 'Terms']])}
+    ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}where-we-work.html`, 'Where we work'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy'], [`${r}terms.html`, 'Terms']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>
       <p class="footer__news-copy">A short monthly note on AI, film and brand craft. No noise.</p>

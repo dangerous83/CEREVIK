@@ -33,6 +33,21 @@
     'M124 0H207L218 22H152V40H203L192 62H152V71H225V94H124Z M226 0H306C344 0 352 54 312 62L343 94H308L279 62H210L222 40H305C317 40 317 22 305 22H237Z',
     'M350 0H433L444 22H378V40H429L418 62H378V71H451V94H350Z M446 0H476L515 71L555 0H584L534 88Q531 94 525 94H506Q500 94 497 88Z M590 10L596 0H616V94H590Z M632 0H658V39L712 0H751L687 45L752 94H711L658 53V94H632Z'
   ].map(d => new Path2D(d));
+  window.CEREVIK.lettering=lettering;
+
+  // At rest the petals beat slowly like wings, hinged at the shared fold.
+  // The tip trails the root, so the movement bends instead of turning rigidly.
+  const HINGE=[74/130,19/130];
+  function beat(view,id,u) {
+    if (!view.sway) return null;
+    const t=view.time, phase=[0,1.15,2.3][id], reach=.22+.78*u;
+    const angle=view.sway*reach*([.105,-.09,.1][id]*sin(t*1.15+phase-u*.75)+.03*sin(t*.53+id*2));
+    return [cos(angle),sin(angle),1+view.sway*.028*sin(t*1.15+phase+.8)*u];
+  }
+  function hinge(x,y,b) {
+    const dx=(x-HINGE[0])*b[2], dy=(y-HINGE[1])*b[2];
+    return [HINGE[0]+dx*b[0]-dy*b[1],HINGE[1]+dx*b[1]+dy*b[0]];
+  }
 
   function makeSurface(steps,rows) {
     const mask = document.createElement('canvas');
@@ -112,10 +127,12 @@
         const loosen=sin(unfurl*PI);
         const stretch=ease(.35+.035*sin(PI*u),.67,p);
         const gather=ease(.635+.12*u,.835+.105*u,p);
+        const wing=beat(view,id,u);
         for (let j=0; j<rows; j++) {
           const v=j/(rows-1)*2-1;
           const k=(id*rows+j)*steps+i;
           let x=start[2*k], y=start[2*k+1];
+          if (wing) [x,y]=hinge(x,y,wing);
           const liftOff=loosen*(.11+v*.05)*neck;
           const x0=(x*rc-y*rs)*(1+liftOff)*r, y0=(y*rc+x*rs)*(1+liftOff)*r;
           const a=1+v*.54, b=2+v*.39*twist;
@@ -332,7 +349,12 @@
         const {rows,start,output}=surface;
         for (const row of [0,rows-1,rows,2*rows-1,2*rows,3*rows-1]) {
           const first=2*row*steps;
-          for (let i=first;i<first+steps*2;i++) output[i]=start[i]*view.r;
+          const id=Math.floor(row/rows);
+          for (let i=0;i<steps;i++) {
+            const k=first+i*2, wing=beat(view,id,i/(steps-1));
+            const [x,y]=wing ? hinge(start[k],start[k+1],wing) : [start[k],start[k+1]];
+            output[k]=x*view.r; output[k+1]=y*view.r;
+          }
         }
       } else if (p<.977) project(surface,view,p);
       strands(ctx,surface,view,p,light,particles);

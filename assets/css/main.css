@@ -280,8 +280,8 @@ main:focus { outline: none; }
 /* ---------- 6. Header & navigation -------------------------------------- */
 .scroll-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 120; pointer-events: none; }
 .scroll-progress span { display: block; height: 100%; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); }
-.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; transition: transform .55s var(--ease-out); }
-.site-header.is-hidden { transform: translateY(-110%); }
+/* Always in reach: the header stays fixed in both scroll directions. */
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; }
 .nav {
   position: relative; height: var(--nav-h);
   border-bottom: 1px solid transparent;
@@ -957,7 +957,7 @@ html.has-bookview { overflow: hidden; }
 .logos__label { text-align: center; }
 .logos__label .label { color: var(--ink-3); }
 .marquee--logos { border: 0; padding-block: 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.logo-slot { display: inline-flex; align-items: center; gap: 12px; margin-inline: 14px; padding: 18px 30px; border-radius: 999px; border: 1px dashed var(--line-2); font-size: 15px; font-weight: 600; color: var(--ink-3); white-space: nowrap; transition: color .3s, border-color .3s; }
+.logo-slot { display: inline-flex; align-items: center; gap: 12px; margin-inline: 14px; padding: 18px 30px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 15px; font-weight: 600; color: var(--ink-3); white-space: nowrap; transition: color .3s, border-color .3s; }
 .logo-slot:hover { color: var(--ink); border-color: var(--accent-line); }
 .logo-slot .petal-mark { width: 20px; height: 22px; stroke-width: 12; color: var(--accent); }
 
@@ -1769,4 +1769,31 @@ a:hover .ph--filled > img { transform: scale(1.035); }
   .mega__inner--services .mega__group + .mega__group { margin-top: 14px; }
   .mega__books { padding-top: 14px; }
   .mega__books-list a { padding-block: 6px; }
+}
+
+/* ---------- Markets: home list and the Where we work page ---------------- */
+.markets__head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px 5vw; align-items: end; margin-bottom: clamp(32px, 4vw, 60px); }
+.markets__list { border-top: 1px solid var(--line-2); }
+.markets__list a { display: grid; grid-template-columns: 1.1fr 1.5fr auto 20px; gap: 6px 3vw; align-items: baseline; padding: clamp(18px, 2vw, 28px) 0; border-bottom: 1px solid var(--line-2); color: var(--ink-2); transition: color .3s, padding .45s var(--ease-out); }
+.markets__list a:hover { color: var(--ink); padding-inline: 14px; }
+.markets__name { font-size: clamp(21px, 2vw, 32px); font-weight: 400; letter-spacing: -.02em; color: var(--ink); transition: color .3s; }
+.markets__list a:hover .markets__name { color: var(--accent-ink); }
+.markets__time { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent-ink); font-weight: 600; min-width: 9.5em; }
+.markets__time small { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.markets__list .ico { width: 18px; height: 18px; align-self: center; }
+[dir="rtl"] :is(.markets__list, .place__links) .ico { transform: scaleX(-1); }
+.place { display: grid; grid-template-columns: minmax(200px, .8fr) 2fr; gap: 20px 6vw; padding: clamp(36px, 4.6vw, 72px) 0; border-top: 1px solid var(--line-2); scroll-margin-top: 80px; }
+.place__name { font-size: clamp(22px, 2vw, 30px); font-weight: 400; letter-spacing: -.02em; margin-bottom: 8px; }
+.place__body { max-width: 44em; display: grid; gap: 18px; }
+.place__body > p { color: var(--ink-2); }
+.place__points { display: grid; gap: 8px; }
+.place__points li { display: flex; gap: 10px; align-items: baseline; }
+.place__points .ico { width: 16px; height: 16px; flex: none; color: var(--accent-ink); translate: 0 3px; }
+.place__links { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+@media (max-width: 760px) {
+  .markets__head, .place { grid-template-columns: 1fr; }
+  .markets__list a { grid-template-columns: 1fr auto; }
+  .markets__line { grid-column: 1 / -1; grid-row: 2; }
+  .markets__time { min-width: 0; }
+  .markets__list .ico { display: none; }
 }

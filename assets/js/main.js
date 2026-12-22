@@ -54,8 +54,6 @@
     if (dy) { velocity = dy; dir = dy > 0 ? 1 : -1; }
     if (header) {
       header.classList.toggle('is-scrolled', y > 30);
-      header.classList.toggle('is-hidden', y > 400 && dy > 4 && !header.classList.contains('is-open'));
-      if (dy < -4 || y < 400) header.classList.remove('is-hidden');
     }
     html.classList.toggle('at-top', y < 160);
     if (progress) progress.style.transform = `scaleX(${p})`;

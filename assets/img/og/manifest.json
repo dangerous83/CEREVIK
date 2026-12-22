@@ -5,7 +5,7 @@
     "height": 630,
     "alt": "Intelligent Brand Experiences | AI Film, Design & Digital Platforms — CEREVIK",
     "title": "Intelligent Brand Experiences",
-    "description": "AI video production, branding, web design, animation and photography for clients in Dubai, UAE and worldwide. Contact CEREVIK to discuss your project.",
+    "description": "AI video production, branding, web design and animation for brands in Dubai and the UAE, Singapore, Australia, Canada and the USA. Start your project.",
     "background": "assets/img/editorial/brand.webp"
   },
   {
@@ -22,7 +22,7 @@
     "width": 1200,
     "height": 630,
     "alt": "Brand Identity — CEREVIK",
-    "title": "Brand Identity & Logo Design Services | CEREVIK",
+    "title": "Brand Identity & Logo Design Agency | CEREVIK",
     "description": "Brand identity design: logo, colour, typography and brand guidelines that make your business recognisable. Branding and rebranding by CEREVIK.",
     "background": "assets/img/editorial/brand.webp"
   },
@@ -31,7 +31,7 @@
     "width": 1200,
     "height": 630,
     "alt": "Web UI/UX Design — CEREVIK",
-    "title": "Web UI/UX Design & Website Design | CEREVIK",
+    "title": "Website Design & Web UI/UX Design Agency | CEREVIK",
     "description": "Web UI/UX design for websites, web apps and mobile apps. Clear wireframes, modern interfaces and prototypes built around your customers.",
     "background": "assets/img/editorial/web.webp"
   },
@@ -85,8 +85,8 @@
     "width": 1200,
     "height": 630,
     "alt": "AI Video — CEREVIK",
-    "title": "AI Film & Video Production for Dubai & UAE | CEREVIK",
-    "description": "Realistic AI films, commercials and brand videos for Dubai and UAE clients. Human-directed AI production, editing, colour and voice-over by CEREVIK.",
+    "title": "AI Video Production: Films, Ads & Commercials | CEREVIK",
+    "description": "AI video production for brands in the UAE, Singapore, Australia, Canada and the USA: realistic AI films, commercials and ads, directed and edited by people.",
     "background": "assets/img/editorial/storyboard.webp"
   },
   {
@@ -214,6 +214,15 @@
     "title": "Interactive Screens: Selected Projects | CEREVIK",
     "description": "Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.",
     "background": "assets/img/editorial/touchscreen-kiosk.webp"
+  },
+  {
+    "path": "assets/img/og/where-we-work.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Where We Work — CEREVIK",
+    "title": "Creative Studio: UAE, Singapore, Australia, Canada & USA | CEREVIK",
+    "description": "A remote AI video, branding and web design studio for Dubai and the UAE, Singapore, Australia, Canada and the USA. See how we work in your time zone.",
+    "background": "assets/img/editorial/studio.webp"
   },
   {
     "path": "assets/img/og/about.jpg",

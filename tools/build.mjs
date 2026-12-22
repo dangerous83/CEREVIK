@@ -17,6 +17,7 @@ import { servicesOverview, servicePage } from '../src/pages/services.mjs';
 import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
 import { clientWebsites, work } from '../src/pages/clients.mjs';
 import { privacy, terms, notFound } from '../src/pages/legal.mjs';
+import { markets } from '../src/pages/markets.mjs';
 import { admin } from '../src/pages/admin.mjs';
 import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
 import { vaultPage } from '../src/pages/vault.mjs';
@@ -27,7 +28,7 @@ const englishPages = [
   home,
   servicesOverview, ...SERVICES.map(servicePage),
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, logoBranding, interactiveScreens, about, contact, privacy, terms, admin, vaultPage, notFound
+  clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, vaultPage, notFound
 ];
 
 const localized = englishPages.filter(p => !p.noindex && !['404.html', 'admin.html', 'realistic-ai.html'].includes(p.path));

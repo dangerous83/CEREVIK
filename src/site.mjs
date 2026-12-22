@@ -36,6 +36,40 @@ export const SITE = {
   year: 2026
 };
 
+// ── Markets we serve remotely. Used by the home page, where-we-work.html and structured data. ──
+export const MARKETS = [
+  { id: 'uae', code: 'AE', name: 'United Arab Emirates', city: 'Dubai', zone: 'Asia/Dubai',
+    line: 'AI films, branding and websites in English and Arabic.',
+    heading: 'AI video, branding and web design for Dubai and the UAE',
+    body: 'Much of our client work is here, from INOW and Koll to Arcane and Purely Freeze. This website runs in Arabic as well as English, and we can plan your films, layouts and websites for both reading directions from the first draft.',
+    points: ['Direct UAE phone line: +971 56 164 3886', 'Arabic and English layouts', 'Dubai is four hours behind our studio'],
+    links: [['services/ai-video.html', 'AI video production'], ['services/brand-identity.html', 'Brand identity design'], ['client-websites.html', 'UAE client websites']] },
+  { id: 'singapore', code: 'SG', name: 'Singapore', city: 'Singapore', zone: 'Asia/Singapore',
+    line: 'We share your clock, so feedback lands the same day.',
+    heading: 'A creative studio on Singapore time',
+    body: 'Singapore and the Philippines share a time zone. You can brief us in the morning and talk through the first routes without anyone staying up late, which suits product launches, app interfaces and short video that changes often.',
+    points: ['No time difference', 'Web, app and UI/UX design', 'Short-form video and motion graphics'],
+    links: [['services/web-ui-ux-design.html', 'Web UI/UX design'], ['services/motion-design.html', 'Motion design'], ['services/social-media.html', 'Social media content']] },
+  { id: 'australia', code: 'AU', name: 'Australia', city: 'Sydney', zone: 'Australia/Sydney',
+    line: 'Animation, film and web design with an overlapping workday.',
+    heading: 'Animation, AI film and web design for Australian brands',
+    body: 'Perth keeps the same time as our studio, and Sydney and Melbourne run two or three hours ahead. That leaves most of the working day for live reviews of storyboards, animation passes and website builds.',
+    points: ['Same time as Perth', 'Two to three hours behind Sydney and Melbourne', 'Copy set in Australian English'],
+    links: [['services/2d-animation.html', '2D explainer animation'], ['services/3d-animation.html', '3D and architectural animation'], ['services/video-editing.html', 'Video editing']] },
+  { id: 'canada', code: 'CA', name: 'Canada', city: 'Toronto', zone: 'America/Toronto',
+    line: 'Send notes at the end of your day. We work while you sleep.',
+    heading: 'Branding, video and white label websites for Canada',
+    body: 'Our day begins as yours ends. Notes sent from Toronto or Vancouver in the evening reach us in the morning. If you publish in English and French, say so in the brief so that every layout and edit leaves room for both.',
+    points: ['Toronto is 12 or 13 hours behind us, depending on the season', 'White label websites for agencies', 'Layouts planned for two languages'],
+    links: [['services/white-label.html', 'White label websites'], ['services/graphic-design.html', 'Graphic design'], ['services/brand-identity.html', 'Brand identity design']] },
+  { id: 'usa', code: 'US', name: 'United States', city: 'New York', zone: 'America/New_York',
+    line: 'AI commercials and product films for launches and campaigns.',
+    heading: 'AI commercials, product films and platforms for US brands',
+    body: 'For US teams we make AI commercials, product films and digital platforms. One idea is cut for every placement, from a widescreen master to vertical ads, and calls are booked for the early morning or evening on your side.',
+    points: ['Calls in the US morning or evening', 'Widescreen, square and vertical edits', 'Copy set in American English'],
+    links: [['services/ai-video.html', 'AI commercials'], ['platforms.html', 'Digital platforms'], ['services/3d-animation.html', '3D product animation']] }
+];
+
 // ── Services (each one becomes its own page under /services/) ────────────────
 export const SERVICE_GROUPS = [
   { id: 'design', title: 'Design' },

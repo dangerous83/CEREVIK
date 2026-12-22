@@ -34,7 +34,7 @@ export function localizeHTML(html, page) {
       const result = translate(token);
       return result === token ? token : token.replace(/\S[\s\S]*\S|\S/, escape(result));
     }
-    let tag = token.replace(/\b(aria-label|title|placeholder|alt|data-label|data-typer|data-photo-set-title)="([^"]*)"/g, (match, attr, text) => {
+    let tag = token.replace(/\b(aria-label|title|placeholder|alt|data-label|data-line|data-typer|data-photo-set-title)="([^"]*)"/g, (match, attr, text) => {
       const translated = translate(text);
       return translated === text ? match : `${attr}="${escape(translated)}"`;
     });
