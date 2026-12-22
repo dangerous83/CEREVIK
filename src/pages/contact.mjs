@@ -125,7 +125,8 @@ export default {
         <h2 class="h2" data-done-title>Thank you!</h2>
         <p class="lead" data-done-copy>A strategist will reply within one business day.</p>
         <p class="done-ref">Your reference <b data-ref>—</b></p>
-        <div class="done-actions"><a class="btn btn--ghost" href="${r}work.html"><span class="btn__text">Explore our work</span><span class="btn__ico">${icon('arrowRight')}</span></a><a class="btn btn--ghost" href="${r}index.html"><span class="btn__text">Back to home</span><span class="btn__ico">${icon('arrowRight')}</span></a></div>
+        <p class="done-sooner">Want an answer sooner? Your brief is already written for WhatsApp. You only press send.</p>
+        <div class="done-actions"><a class="btn btn--primary" data-done-chat href="https://wa.me/${SITE.phones[0].href.replace('+', '')}" target="_blank" rel="noopener noreferrer"><span class="btn__text">Send it on WhatsApp too</span><span class="btn__ico">${icon('arrowUpRight')}</span></a><a class="btn btn--ghost" href="${r}work.html"><span class="btn__text">Explore our work</span><span class="btn__ico">${icon('arrowRight')}</span></a><a class="btn btn--ghost" href="${r}index.html"><span class="btn__text">Back to home</span><span class="btn__ico">${icon('arrowRight')}</span></a></div>
       </div>
     </form>
 

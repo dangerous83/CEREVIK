@@ -221,7 +221,8 @@
   }
   function recordSend() { try { const l = JSON.parse(localStorage.getItem('cerevik-brief-log') || '[]'); l.push(Date.now()); localStorage.setItem('cerevik-brief-log', JSON.stringify(l)); } catch (e) { /* ignore */ } }
 
-  function mailtoFor(d) {
+  // The brief as plain lines, for an email or a WhatsApp message.
+  function briefLines(d) {
     const lines = [`Name: ${d.name}`, `Email: ${d.email}`];
     if (d.company) lines.push(`Company: ${d.company}`);
     if (d.phone) lines.push(`Phone: ${d.phone}`);
@@ -229,7 +230,14 @@
     if (d.links) lines.push(`Reference: ${d.links}`);
     if (d.source) lines.push(`Source: ${d.source}`);
     lines.push('', 'Project:', d.message.slice(0, 1200), '', `Reference: ${d.ref || ''}`);
-    return `mailto:${studioEmail}?subject=${encodeURIComponent(`Project brief — ${d.name}${d.company ? ' · ' + d.company : ''}`)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    return lines.join('\n');
+  }
+  const mailtoFor = d => `mailto:${studioEmail}?subject=${encodeURIComponent(`Project brief — ${d.name}${d.company ? ' · ' + d.company : ''}`)}&body=${encodeURIComponent(briefLines(d))}`;
+  // The number nearest to the visitor's own clock, as in the WhatsApp window.
+  function whatsappFor(d, hello = '') {
+    const ahead = -new Date().getTimezoneOffset() / 60, uae = ahead >= 0 && ahead < 6, all = Array.from(document.querySelectorAll('a[href*="wa.me/"]'), a => a.href.split('?')[0]);
+    const number = all.find(u => /wa\.me\/971/.test(u) === uae) || all[0];
+    return number && `${number}?text=${encodeURIComponent((hello ? hello + '\n\n' : '') + briefLines(d))}`;
   }
 
   const submitLabel = $('[data-submit-label]');
@@ -271,9 +279,9 @@
     } catch (ex) {
       document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: `lead:${ex.reason || 'error'}` } }));
       err.textContent = '';
-      err.append(ex.shown ? ex.message + ' You can also ' : 'Your brief could not be sent. Please try again, or ');
-      const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text }), wa = document.querySelector('a[href*="wa.me/"]')?.href.split('?')[0];
-      if (wa) { const chat = link(`${wa}?text=${encodeURIComponent(decodeURIComponent(mailtoFor(d).split('&body=')[1]))}`, 'send it on WhatsApp'); chat.target = '_blank'; chat.rel = 'noopener noreferrer'; err.append(chat, ' or '); }
+      if (ex.shown) err.append(ex.message, ' You can also '); else err.append('Your brief could not be sent. Please try again, or ');
+      const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text }), wa = whatsappFor(d);
+      if (wa) { const chat = link(wa, 'send it on WhatsApp'); chat.target = '_blank'; chat.rel = 'noopener noreferrer'; err.append(chat, ' or '); }
       err.append(link(mailtoFor(d), 'by email'), '.');
       busy(false);
       return;
@@ -291,6 +299,8 @@
       $('[data-done-title]').textContent = `Thank you, ${d.name.split(' ')[0]}!`;
       $('[data-done-copy]').textContent = `Your enquiry has been received. A strategist will reply to ${d.email} within one business day.`;
     }
+    const chat = $('[data-done-chat]'), chatLink = whatsappFor(d, (window.CEREVIK_AR || {})['Hello CEREVIK, I have just sent this brief on your website.'] || 'Hello CEREVIK, I have just sent this brief on your website.');
+    if (chat && chatLink) chat.href = chatLink;
     form.classList.add('is-done');
     const done = $('[data-form-done]'); done.hidden = false; done.focus({ preventScroll: true });
     done.scrollIntoView({ behavior: 'smooth', block: 'center' });
