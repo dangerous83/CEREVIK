@@ -246,6 +246,8 @@ function languageSwitch(page, r) {
 function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
+  // The title is a real link to its own page. The arrow beside it opens the panel for touch and keyboard; a mouse opens it by resting there.
+  const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
 <header class="site-header${page.path === 'index.html' ? '' : ' is-dark'}" data-header>
@@ -254,20 +256,20 @@ function header(page, r) {
       ${logo(r, 'nav__logo')}
       <ul class="nav__menu" data-nav-menu>
         <li class="nav__item has-mega${a('services')}">
-          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="mega-services">Services${icon('chevronDown', 'nav__chev')}</button>
+          ${title('services', 'services.html', 'Services', 'mega-services')}
           ${servicesMega(r)}
         </li>
         <li class="nav__item has-mega${a('platforms')}">
-          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="mega-platforms">Digital Platform${icon('chevronDown', 'nav__chev')}</button>
+          ${title('platforms', 'platforms.html', 'Digital Platform', 'mega-platforms')}
           ${platformsMega(r)}
         </li>
         <li class="nav__item has-mega${a('clients')}">
-          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="mega-clients">Client Websites${icon('chevronDown', 'nav__chev')}</button>
+          ${title('clients', 'client-websites.html', 'Client Websites', 'mega-clients')}
           ${clientsMega(r)}
         </li>
         <li class="nav__item${a('work')}"><a class="nav__link" href="${r}work.html"${cur('work')}>Work</a></li>
         <li class="nav__item has-drop${a('about')}">
-          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="drop-about">About${icon('chevronDown', 'nav__chev')}</button>
+          ${title('about', 'about.html', 'About', 'drop-about')}
           ${aboutDrop(r)}
         </li>
         <li class="nav__item${a('contact')}"><a class="nav__link" href="${r}contact.html"${cur('contact')}>Contact</a></li>
@@ -290,19 +292,20 @@ ${drawer(page, r)}`;
 }
 
 function drawer(page, r) {
-  const acc = (id, title, body) => `<details class="drawer__group" name="drawer">
-      <summary>${esc(title)}${icon('plus')}</summary>
+  // The title leads to its own page, the plus opens the list.
+  const acc = (href, title, body) => `<div class="drawer__item"><a class="drawer__title" href="${r}${href}">${esc(title)}</a><details class="drawer__group" name="drawer">
+      <summary><span class="sr-only">Open the ${esc(title)} menu</span>${icon('plus')}</summary>
       <div class="drawer__panel">${body}</div>
-    </details>`;
+    </details></div>`;
   const ln = (href, t, ext = false) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a>`;
   return `<div class="drawer" id="drawer" data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
-      ${acc('s', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
-      ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
-      ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
+      ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
+      ${acc('platforms.html', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
+      ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
-      ${acc('a', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}where-we-work.html`, 'Where we work') + ln(`${r}about.html#careers`, 'Careers'))}
+      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}where-we-work.html`, 'Where we work') + ln(`${r}about.html#careers`, 'Careers'))}
       <a class="drawer__link" href="${r}contact.html">Contact</a>
     </nav>
     <div class="drawer__foot">

@@ -87,7 +87,7 @@
     if (openItem) closeNav(openItem, true);
     openItem = item; pinned = pin;
     item.classList.add('is-open');
-    $('.nav__trigger', item).setAttribute('aria-expanded', 'true');
+    $('.nav__more', item).setAttribute('aria-expanded', 'true');
     const mega = item.classList.contains('has-mega');
     if (backdrop) backdrop.classList.toggle('is-on', mega);
     if (header) header.classList.toggle('is-open', mega);
@@ -96,7 +96,7 @@
     if (!item) return;
     clearTimeout(closeTimer); closeTimer = 0; pinned = false;
     item.classList.remove('is-open');
-    $('.nav__trigger', item).setAttribute('aria-expanded', 'false');
+    $('.nav__more', item).setAttribute('aria-expanded', 'false');
     if (openItem === item) openItem = null;
     if (!swapping) { backdrop && backdrop.classList.remove('is-on'); header && header.classList.remove('is-open'); }
   }
@@ -112,26 +112,27 @@
     return Boolean(from) && my - from.y > 5 && my - from.y > Math.abs(mx - from.x) * .08;
   }
   const leave = ms => { if (closeTimer || pinned || !openItem) return; closeTimer = setTimeout(() => { closeTimer = 0; closeNav(openItem); }, ms); };
+  // A click on the title goes to its page. Resting on it opens the panel, and so does the arrow beside it.
   navItems.forEach(item => {
-    const trigger = $('.nav__trigger', item);
+    const pair = $('.nav__pair', item), arrow = $('.nav__more', item);
     let touch = false;
-    trigger.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; });
-    trigger.addEventListener('click', () => {
+    arrow.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; });
+    arrow.addEventListener('click', () => {
       clearTimeout(openTimer);
       if (openItem === item && (pinned || touch)) closeNav(item); else openNav(item, true);
     });
     if (!fine) return;
-    trigger.addEventListener('mouseenter', () => {
+    pair.addEventListener('mouseenter', () => {
       clearTimeout(openTimer);
       if (openItem === item) return;
       const look = () => {
-        if (!trigger.matches(':hover')) return;
+        if (!pair.matches(':hover')) return;
         if (openItem && falling()) { openTimer = setTimeout(look, 130); return; }
         openNav(item);
       };
       openTimer = setTimeout(look, openItem ? WAIT.swap : WAIT.open);
     });
-    trigger.addEventListener('mouseleave', () => clearTimeout(openTimer));
+    pair.addEventListener('mouseleave', () => clearTimeout(openTimer));
   });
   if (fine) {
     d.addEventListener('pointermove', e => {
@@ -148,7 +149,7 @@
   d.addEventListener('pointerdown', e => { if (openItem && !openItem.contains(e.target)) closeNav(openItem); });
   d.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (openItem) { const t = $('.nav__trigger', openItem); closeNav(openItem); t.focus(); }
+    if (openItem) { const t = $('.nav__more', openItem); closeNav(openItem); t.focus(); }
     if (drawerOpen) setDrawer(false);
   });
 

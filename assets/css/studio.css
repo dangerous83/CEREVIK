@@ -9,7 +9,7 @@
 .page-home .site-header:not(.is-scrolled):not(.is-open) .nav__menu {
   background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.page-home .nav__trigger, .page-home .nav__link { color: var(--ink); padding-inline: clamp(10px, 1.03vw, 18px); }
+.page-home :is(.nav__trigger, .nav__link, .nav__more) { color: var(--ink); } .page-home .nav__link { padding-inline: clamp(10px, 1.03vw, 18px); } .page-home .nav__pair .nav__trigger { padding-inline-start: clamp(10px, 1.03vw, 18px); background-position-x: clamp(10px, 1.03vw, 18px); }
 .page-home .nav__cta .btn__ico { background: none; color: inherit; transform: rotate(-40deg); }
 .page-home .nav__cta { gap: 0; padding-right: 10px; }
 .page-home .nav__cta:hover .btn__ico .ico { animation: none; transform: translateX(3px); }

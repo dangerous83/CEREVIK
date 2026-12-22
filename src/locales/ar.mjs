@@ -806,3 +806,10 @@ Object.assign(AR,{
  'Please enter a valid email address.':'يرجى إدخال بريد إلكتروني صحيح.',
  'Please complete the project details and consent checkbox.':'يرجى إكمال تفاصيل المشروع ومربع الموافقة.',
 });
+// Menu titles
+Object.assign(AR,{
+ 'Open the Services menu':'افتح قائمة الخدمات',
+ 'Open the Digital Platform menu':'افتح قائمة المنصات الرقمية',
+ 'Open the Client Websites menu':'افتح قائمة مواقع العملاء',
+ 'Open the About menu':'افتح قائمة من نحن',
+});
