@@ -396,6 +396,12 @@ const WA_IDEAS = [
   ['Brand identity', 'Hi CEREVIK, I need a logo and a brand identity.'],
   ['Price', 'Hi CEREVIK, how much would my project cost?']
 ];
+// The flags are drawn inside the page itself, so they show on every page and address, with nothing to load.
+const waFlag = region => {
+  const svg = readFileSync(new URL(`../assets/img/flags/${region.toLowerCase()}.svg`, import.meta.url), 'utf8');
+  const inner = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1];
+  return `<svg class="wa__flag" viewBox="0 0 640 480" width="48" height="36" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${inner}</svg>`;
+};
 const WA_LINES = [['AE', 'United Arab Emirates', 'Asia/Dubai'], ['PH', 'Philippines', 'Asia/Manila']];
 function whatsApp(r) {
   const lines = WA_LINES.map(([region, country, zone]) => ({ ...SITE.phones.find(p => p.region === region), country, zone }));
@@ -413,7 +419,7 @@ function whatsApp(r) {
     </div>
     <p class="wa__pick">Choose where to send it</p>
     <ul class="wa__lines">${lines.map(p => `
-      <li><a data-wa-line="${p.href.replace('+', '')}" data-region="${p.region}" href="https://wa.me/${p.href.replace('+', '')}?text=${encodeURIComponent(WA_HELLO)}" target="_blank" rel="noopener noreferrer"><img src="${r}assets/img/flags/${p.region.toLowerCase()}.svg" alt="" width="48" height="36" loading="lazy" decoding="async"><span class="wa__who"><b>${esc(p.country)}</b><span class="wa__num" dir="ltr">${esc(p.number)}</span><small><span data-wa-time="${p.zone}"></span><em data-wa-near hidden>Nearest to you</em></small></span><span class="wa__go">${icon('send')}</span></a></li>`).join('')}
+      <li><a data-wa-line="${p.href.replace('+', '')}" data-region="${p.region}" href="https://wa.me/${p.href.replace('+', '')}?text=${encodeURIComponent(WA_HELLO)}" target="_blank" rel="noopener noreferrer">${waFlag(p.region)}<span class="wa__who"><b>${esc(p.country)}</b><span class="wa__num" dir="ltr">${esc(p.number)}</span><small><span data-wa-time="${p.zone}"></span><em data-wa-near hidden>Nearest to you</em></small></span><span class="wa__go">${icon('send')}</span></a></li>`).join('')}
     </ul>
     <p class="wa__note">WhatsApp opens with your message. You press send there.</p>
   </div>
