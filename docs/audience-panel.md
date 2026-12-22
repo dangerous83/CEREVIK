@@ -5,6 +5,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Part | File |
 |---|---|
 | Collecting visits, sign-in, inbox actions | `server/analytics.mjs` |
+| Password of the panel | `server/lock.mjs`, `server/admin-seal.mjs`, `tools/seal-admin.mjs` |
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
@@ -31,4 +32,14 @@ Contact, the legal pages and private pages are listed but not judged.
 
 ## Settings
 
-`ADMIN_PASSWORD` is an encrypted secret in Cloudflare Pages. The database binding is `ANALYTICS_DB` (see `wrangler.jsonc`). New tables and columns are created by the first request after a deployment.
+The panel always stays behind its password (`server/lock.mjs`). Do not remove it.
+
+This repository is public, so the password is not in it. The website keeps a key of its own in its database, and `server/admin-seal.mjs` holds the password check locked with that key: only the running website can open it. To change the password:
+
+1. Open `https://www.cerevik.com/api/admin/lock` and copy the text (it is a public key, not a secret).
+2. Run `node tools/seal-admin.mjs '<that text>'`, type the new password and press Enter.
+3. Commit `server/admin-seal.mjs` and publish. The old password stops working and every open session ends.
+
+`/api/admin/lock` answers `"sealed": true` when the password is in force. If the database is ever replaced, the seal no longer fits: the panel then uses the encrypted secret `ADMIN_PASSWORD` in Cloudflare Pages, or stays closed when there is none. Five tries are allowed in 15 minutes and 20 wrong passwords a day from one address.
+
+The database binding is `ANALYTICS_DB` (see `wrangler.jsonc`). New tables and columns are created by the first request after a deployment.

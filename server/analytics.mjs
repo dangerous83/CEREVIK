@@ -1,7 +1,7 @@
 import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry } from './enquiries.mjs';
 import { DAY, dayOf, dayReport, live, rollup, summary } from './audience.mjs';
-// All authentication and analytics reads run on Cloudflare, never in the browser.
-// ADMIN_PASSWORD is an encrypted deployment secret. It must never be committed.
+import { adminLock, lockStatus, renew } from './lock.mjs';
+// All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
@@ -42,7 +42,7 @@ async function prepare(db) {
 }
 async function initialise(db) {
   if (!schemaReady.has(db)) {
-    const ready = prepare(db).catch(error => { schemaReady.delete(db); throw error; });
+    const ready = prepare(db).then(() => renew(db)).catch(error => { schemaReady.delete(db); throw error; });
     schemaReady.set(db, ready);
   }
   await schemaReady.get(db);
@@ -122,18 +122,19 @@ async function collect(request, db, now) {
 }
 
 async function login(request, env, db, now) {
-  if (!env.ADMIN_PASSWORD) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
+  const lock = await adminLock(env, db);
+  if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
   const data = await bodyJSON(request);
   if (typeof data.password !== 'string' || data.password.length > 256) return json({ error: 'Invalid login' }, 400);
   const bucket = Math.floor(now / 900000);
-  const key = await digest(`${request.headers.get('CF-Connecting-IP') || 'unknown'}:${bucket}:${env.ADMIN_PASSWORD}`);
+  const address = request.headers.get('CF-Connecting-IP') || 'unknown', key = await digest(`${address}:${bucket}:${lock.salt}`), dayKey = `login-day:${await digest(`${address}:${dayOf(now)}:${lock.salt}`)}`;
   const log = result => db.prepare('INSERT INTO admin_access (ts, result, country, device) VALUES (?, ?, ?, ?)').bind(now, result, countryOf(request), deviceOf(request)).run();
   const tries = await count(db, `login:${key}`, now + 900000);
   if (tries > 5) { if (tries === 6) await log('locked'); return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' }); }
-  const supplied = await digest(data.password), expected = await digest(env.ADMIN_PASSWORD);
-  let different = 0;
-  for (let i = 0; i < expected.length; i++) different |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
-  if (different) { await log('refused'); return json({ error: 'Incorrect password.' }, 401); }
+  // Twenty wrong passwords in one day close the door for that address until the next day.
+  const wrong = await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(dayKey).first();
+  if (Number(wrong?.count || 0) >= 20) return json({ error: 'Too many wrong passwords today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' });
+  if (!await lock.fits(data.password)) { await count(db, dayKey, now + DAY); await log('refused'); return json({ error: 'Incorrect password.' }, 401); }
   const token = random();
   await db.prepare('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)').bind(await digest(token), now + 8 * 3600000).run();
   await log('opened');
@@ -151,7 +152,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -174,6 +175,7 @@ export async function handleAnalytics(context) {
     }
     if (route === '/api/collect' && request.method === 'POST') return await collect(request, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now);
+    if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires }); }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
