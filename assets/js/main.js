@@ -46,27 +46,32 @@
   const progress = $('[data-progress]');
   const toTop = $('[data-to-top]'), toTopRing = $('[data-to-top-ring]');
   const scrollFns = [];
-  let ticking = false, lastY = scrollY, velocity = 0, dir = 1;
+  let lastY = scrollY, velocity = 0, dir = 1, vh = innerHeight, max = 1;
+  // Positions are read once per layout and then followed by arithmetic, so
+  // scrolling never forces the browser to measure the page again.
+  const boxes = new Map(), measures = [];
+  const box = el => { if (!boxes.has(el)) boxes.set(el, { top: 0, height: 1 }); return boxes.get(el); };
+  function measureAll() {
+    vh = innerHeight; max = Math.max(1, html.scrollHeight - vh);
+    measures.forEach(f => f());
+    boxes.forEach((b, el) => { let top = 0; for (let n = el; n; n = n.offsetParent) top += n.offsetTop; b.top = top; b.height = el.offsetHeight; });
+  }
   function onScroll() {
-    const y = scrollY, max = html.scrollHeight - innerHeight;
-    const p = max > 0 ? clamp(y / max) : 0;
+    const y = scroller ? scroller.y : scrollY, p = clamp(y / max);
     const dy = y - lastY; lastY = y;
     if (dy) { velocity = dy; dir = dy > 0 ? 1 : -1; }
-    if (header) {
-      header.classList.toggle('is-scrolled', y > 30);
-    }
+    if (header) header.classList.toggle('is-scrolled', y > 30);
     html.classList.toggle('at-top', y < 160);
-    if (progress) progress.style.transform = `scaleX(${p})`;
+    if (progress) progress.style.transform = `scaleX(${p.toFixed(4)})`;
     if (toTop) {
       toTop.classList.toggle('is-on', y > 700);
-      if (toTopRing) toTopRing.style.strokeDashoffset = String(100 - p * 100);
+      if (toTopRing) toTopRing.style.strokeDashoffset = (100 - p * 100).toFixed(1);
     }
-    scrollFns.forEach(f => f());
-    ticking = false;
+    scrollFns.forEach(f => f(y));
   }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  addEventListener('resize', () => requestAnimationFrame(onScroll));
-  if (toTop) toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  const scroller = window.CEREVIK.scroll;
+  if (scroller) scroller.on(onScroll); else addEventListener('scroll', onScroll, { passive: true });
+  if (toTop) toTop.addEventListener('click', () => { if (scroller) scroller.to(0); else scrollTo(0, 0); });
 
   /* ---------- Mega navigation ------------------------------------------ */
   const backdrop = $('[data-mega-backdrop]');
@@ -185,11 +190,13 @@
     words.forEach((w, i) => { const s = d.createElement('span'); s.className = 'sw'; s.textContent = w; el.appendChild(s); if (i < words.length - 1) el.appendChild(d.createTextNode(' ')); });
     el._sw = $$('.sw', el);
   });
-  if (swEls.length) scrollFns.push(() => swEls.forEach(el => {
-    const r = el.getBoundingClientRect(), vh = innerHeight;
-    if (r.bottom < -50 || r.top > vh + 50) return;
-    const p = reduce ? 1 : clamp((vh * 0.85 - r.top) / (r.height + vh * 0.25));
-    const lit = Math.round(p * el._sw.length);
+  swEls.forEach(el => { box(el); el._lit = -1; });
+  if (swEls.length) scrollFns.push(y => swEls.forEach(el => {
+    const b = box(el), top = b.top - y;
+    if (top + b.height < -vh || top > vh * 2) return;
+    const lit = Math.round((reduce ? 1 : clamp((vh * 0.85 - top) / (b.height + vh * 0.25))) * el._sw.length);
+    if (lit === el._lit) return;
+    el._lit = lit;
     el._sw.forEach((s, i) => s.classList.toggle('is-lit', i < lit));
   }));
 
@@ -316,12 +323,12 @@
     const pinned = () => !reduce && innerWidth >= 760;
     if (reduce) render(1);
     else {
-      let auto = false;
-      scrollFns.push(() => {
+      let auto = false, was = -1;
+      const b = box(story);
+      scrollFns.push(y => {
         if (!pinned()) return;
-        const r = story.getBoundingClientRect(), span = r.height - innerHeight;
-        if (r.bottom < 0 || r.top > innerHeight) return;
-        render(clamp(-r.top / (span || 1)));
+        const p = clamp((y - b.top) / Math.max(1, b.height - vh));
+        if (p !== was) render(was = p);
       });
       new IntersectionObserver(([en]) => {
         if (!en.isIntersecting || pinned() || auto) return;
@@ -337,10 +344,10 @@
   /* ---------- Showreel frame grows on scroll ---------------------------- */
   $$('[data-reel-scale]').forEach(stage => {
     if (reduce) { stage.style.setProperty('--s', 1); return; }
-    scrollFns.push(() => {
-      const r = stage.getBoundingClientRect(), vh = innerHeight;
-      if (r.bottom < 0 || r.top > vh) return;
-      const p = ease(clamp((vh - r.top) / (vh * 0.85)));
+    const b = box(stage); let was = -1;
+    scrollFns.push(y => {
+      const p = ease(clamp((vh - b.top + y) / (vh * 0.85)));
+      if (p === was) return; was = p;
       stage.style.setProperty('--s', (0.82 + 0.18 * p).toFixed(4));
       stage.style.setProperty('--rad', `${(36 - 22 * p).toFixed(1)}px`);
     });
@@ -349,25 +356,21 @@
   /* ---------- Process: horizontal scroll while pinned ------------------- */
   $$('[data-hpin]').forEach(sec => {
     const track = $('[data-hpin-track]', sec), bar = $('[data-hpin-bar]', sec), vp = track.parentElement;
-    let dist = 0, active = false;
+    const b = box(sec);
+    let dist = 0, active = false, was = -1;
     const measure = () => {
-      active = !reduce && innerWidth >= 900;
+      active = !reduce && innerWidth >= 900; was = -1;
       sec.classList.toggle('is-pinned', active);
       if (!active) { sec.style.height = ''; track.style.transform = ''; return; }
       dist = Math.max(0, track.scrollWidth - vp.clientWidth);
-      sec.style.height = `${innerHeight + dist}px`;
+      const height = `${innerHeight + dist}px`;
+      if (sec.style.height !== height) sec.style.height = height;
     };
-    measure();
-    addEventListener('resize', measure);
-    addEventListener('load', measure);
-    scrollFns.push(() => {
-      if (!active) {
-        if (bar) bar.style.transform = `scaleX(${clamp(vp.scrollLeft / Math.max(1, vp.scrollWidth - vp.clientWidth)).toFixed(3)})`;
-        return;
-      }
-      const r = sec.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const p = clamp(-r.top / Math.max(1, dist));
+    measures.push(measure);
+    scrollFns.push(y => {
+      if (!active) return;
+      const p = clamp((y - b.top) / Math.max(1, dist));
+      if (p === was) return; was = p;
       track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
       if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
     });
@@ -441,7 +444,11 @@
     $$(`[data-rail-next="${rail.dataset.rail}"]`).forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' })));
   });
 
-  onScroll();
+  measureAll(); onScroll();
+  const relayout = () => { measureAll(); onScroll(); };
+  addEventListener('resize', relayout);
+  addEventListener('load', relayout);
+  if ('ResizeObserver' in window) { let queued = 0; new ResizeObserver(() => { cancelAnimationFrame(queued); queued = requestAnimationFrame(relayout); }).observe(body); }
 
   /* ---------- Compare slider ------------------------------------------- */
   $$('[data-compare]').forEach(c => {

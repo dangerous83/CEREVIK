@@ -94,7 +94,6 @@ AR['Site analytics is on.'] = 'تحليلات الموقع مفعلة.';
 
 // Homepage destinations, markets and the "Where we work" page.
 Object.assign(AR, {
- 'Skip':'تخطَّ',
  'AI video, branding & web design studio':'استوديو فيديو بالذكاء الاصطناعي وهوية ومواقع',
  'Explore CEREVIK':'استكشف CEREVIK',
  'AI films':'أفلام الذكاء الاصطناعي','Brand identity':'الهوية البصرية','Websites':'المواقع','Platforms':'المنصات','Our work':'أعمالنا',
@@ -140,4 +139,7 @@ Object.assign(AR, {
  'How do reviews work across time zones?':'كيف تتم المراجعات مع اختلاف التوقيت؟','We agree a regular call time at the start and send work for review between calls. You leave notes when it suits you, and we pick them up in our next working day.':'نتفق في البداية على موعد ثابت للمكالمات ونرسل العمل للمراجعة بينها. تترك ملاحظاتك في الوقت المناسب لك، ونتابعها في يوم عملنا التالي.',
  'How do we start?':'كيف نبدأ؟','Send a short brief with your goals, references and deadline. A strategist replies within one business day, then we share a proposal with scope, timeline and investment.':'أرسل موجزاً بأهدافك ومراجعك وموعدك. يرد عليك مختص خلال يوم عمل واحد، ثم نشارك عرضاً بالنطاق والجدول والتكلفة.',
  'Yes. We are a remote-first studio based in the Philippines, and we take on projects from the UAE, Singapore, Australia, Canada, the United States and other countries.':'نعم. نحن استوديو يعمل عن بُعد من الفلبين، ونستقبل مشاريع من الإمارات وسنغافورة وأستراليا وكندا والولايات المتحدة ودول أخرى.'
+});
+Object.assign(AR, {
+ 'Play the opening scene with music':'شغّل المشهد الافتتاحي مع الموسيقى',
 });

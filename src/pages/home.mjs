@@ -56,13 +56,11 @@ function studioHero(r) {
   <div class="studio__stage" data-stage>
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
-      <canvas data-morph></canvas>
-      <canvas class="studio__icon" data-icon></canvas>
-      <canvas data-field></canvas>
+      <canvas data-canvas></canvas>
       <img class="studio__still" src="${r}assets/brand/cerevik-symbol.png" width="267" height="273" alt="">
+      <canvas class="studio__word" data-word></canvas>
     </div>
-    <button type="button" class="studio__enter" data-enter aria-label="Enter CEREVIK studio with music"></button>
-    <button type="button" class="studio__skip" data-skip><span>Skip</span>${icon('arrowRight')}</button>
+    <button type="button" class="studio__enter" data-enter aria-label="Play the opening scene with music"></button>
     <div class="studio__lines" data-lines>
       <p>An idea <span>takes shape.</span></p>
       <p>Three strands <span>intertwine.</span></p>
@@ -97,7 +95,7 @@ function studioHero(r) {
 export default {
   path: 'index.html',
   styles: ['studio.css'],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'studio.js', 'clocks.js', 'vault-data.js', 'vault.js'],
+  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', 'vault-data.js', 'vault.js'],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',

@@ -1797,3 +1797,10 @@ a:hover .ph--filled > img { transform: scale(1.035); }
   .markets__time { min-width: 0; }
   .markets__list .ico { display: none; }
 }
+
+/* The mood button is a quiet disc that opens its label when it is needed. */
+.mood__fab { gap: 0; padding: 0 7px; }
+.mood__fab-text { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .55s var(--ease-out), opacity .3s, margin .55s var(--ease-out); }
+@media (hover: hover) {
+  .mood:is(:hover, :focus-within) .mood__fab-text { max-width: 170px; opacity: 1; margin-inline: 10px 14px; }
+}

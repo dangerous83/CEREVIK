@@ -34,6 +34,30 @@
     'M350 0H433L444 22H378V40H429L418 62H378V71H451V94H350Z M446 0H476L515 71L555 0H584L534 88Q531 94 525 94H506Q500 94 497 88Z M590 10L596 0H616V94H590Z M632 0H658V39L712 0H751L687 45L752 94H711L658 53V94H632Z'
   ].map(d => new Path2D(d));
   window.CEREVIK.lettering=lettering;
+  // Shared with the WebGL stage: both sides of petal id at u, in the units above.
+  window.CEREVIK.petalSides=(id,u)=>edges[id].map(path=>{ const [x,y]=cubic(path,u); return [(x-133)/130,(y-137)/130]; });
+
+  // Dust for the graphics stage: x and y inside the lettering plus one random
+  // number per grain, column by column so neighbours stay neighbours.
+  const sown={};
+  window.CEREVIK.grains=(cols,rows)=>{
+    const key=cols+'x'+rows;
+    if (sown[key]) return sown[key];
+    const mask=document.createElement('canvas'); mask.width=752; mask.height=94;
+    const m=mask.getContext('2d',{willReadFrequently:true}); lettering.forEach(path=>m.fill(path));
+    let px; try { px=m.getImageData(0,0,752,94).data; } catch { /* readback blocked */ }
+    const inside=[];
+    for (let x=0; x<752; x++) for (let y=0; y<94; y++) {
+      if (px ? px[(y*752+x)*4+3]>127 : lettering.some(path=>m.isPointInPath(path,x+.5,y+.5))) inside.push(x,y);
+    }
+    const count=cols*rows*3, places=inside.length/2, out=new Float32Array(count*3);
+    let seed=239; const random=()=>(seed=seed*16807%2147483647)/2147483647;
+    for (let id=0; id<3; id++) for (let i=0; i<cols; i++) for (let j=0; j<rows; j++) {
+      const at=Math.floor(((i*rows+j)*3+id)*places/count)*2, k=((id*rows+j)*cols+i)*3;
+      out[k]=(inside[at]+random())/752-.5; out[k+1]=(inside[at+1]+random()-47)/752; out[k+2]=random();
+    }
+    return sown[key]=out;
+  };
 
   // At rest the petals beat slowly like wings, hinged at the shared fold.
   // The tip trails the root, so the movement bends instead of turning rigidly.
@@ -267,6 +291,29 @@
     ctx.restore();
   }
 
+  // Leaf veins, lit by a pulse that leaves the hinge every few seconds.
+  const net=[];
+  function veins(ctx,view,id,light,power) {
+    net[id] ||= (()=>{
+      const at=(u,v)=>{ const a=cubic(edges[id][0],u), b=cubic(edges[id][1],u); return [(mix(a[0],b[0],v)-133)/130,(mix(a[1],b[1],v)-137)/130,u]; };
+      const set=[Array.from({length:25},(_,i)=>at(i/24*.97,.5))];
+      for (let k=0; k<11; k++) for (const side of [-.5,.5]) {
+        const from=.05+k*.078, to=Math.min(.985,from+.2+.02*k);
+        set.push(Array.from({length:9},(_,i)=>at(mix(from,to,(i/8)**.8),.5+side*(i/8)**1.15)));
+      }
+      return set;
+    })();
+    const front=(view.time/3.6%1)*1.7-.2;
+    ctx.strokeStyle=light?'#f2fffb':'#b9ffe9'; ctx.lineCap='round';
+    net[id].forEach((line,n)=>{
+      const gap=(line[0][2]+line[line.length-1][2])/2-front, near=Math.exp(-25*gap*gap);
+      ctx.globalAlpha=Math.min(1,power*((n?.24:.5)+.7*near)); ctx.lineWidth=n?.85:1.5;
+      ctx.beginPath();
+      for (const [x,y,u] of line) { const b=beat(view,id,u), at=b?hinge(x,y,b):[x,y]; ctx.lineTo(at[0]*view.r,at[1]*view.r); }
+      ctx.stroke();
+    });
+  }
+
   function strands(ctx,surface,view,p,light,particles) {
     const { steps,rows,output }=surface;
     const thread=ease(0,.165,p), resolve=ease(.89,.977,p);
@@ -281,7 +328,7 @@
         for (let i=base+rows*steps-1;i>=base+(rows-1)*steps;i--) ctx.lineTo(output[2*i],output[2*i+1]);
         ctx.closePath();
         ctx.fillStyle=palette(ctx,id,view.r);
-        ctx.globalAlpha=(1-thread)*(view.fill??1);
+        ctx.globalAlpha=(1-thread)*(view.fill??(light?1:.62));
         ctx.fill();
         // Short shadows at the two folds in the original mark.
         const r=view.r;
@@ -292,6 +339,7 @@
         crease.addColorStop(1,'#00433100');
         ctx.fillStyle=crease;
         ctx.fill();
+        if (view.fill===undefined) veins(ctx,view,id,light,1-thread);
       }
       if (thread<=0 || resolve>=1) continue;
       ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
@@ -311,20 +359,6 @@
     ctx.globalCompositeOperation='source-over';
     if (thread>0 && resolve<1) particles(ctx,surface,view,light,thread*(1-resolve),loosen);
     glints(ctx,surface,view,p,light);
-    if (resolve>0) {
-      ctx.save();
-      ctx.globalAlpha=resolve*(1-ease(.025,.14,view.exit));
-      ctx.translate(-view.word/2,-view.word*47/752-view.lift+view.drift);
-      ctx.scale(view.word/752,view.word/752);
-      const mint=ctx.createLinearGradient(125,94,299,8);
-      mint.addColorStop(0,light?'#038968':'#27c6a6');
-      mint.addColorStop(1,light?'#02b28c':'#bdfbe3');
-      lettering.forEach((path,i) => {
-        ctx.fillStyle=i===1 ? mint : light ? '#052720' : '#f5fffc';
-        ctx.fill(path);
-      });
-      ctx.restore();
-    }
     ctx.globalAlpha=1;
   }
 

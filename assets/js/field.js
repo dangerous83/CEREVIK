@@ -1,14 +1,15 @@
-/* The living light on the homepage stage, drawn with WebGL.
-   Intro: will-o'-wisps circle the symbol and shed sparks in a dim mist.
+/* The loose light on the homepage stage: a particle simulation without any drawing.
+   Intro: will-o'-wisps circle the symbol and shed sparks.
    Hero: the lettering is made of particles. Pointing at a destination
-   pulls them into a figure for that page, pointing at the letters stirs them. */
+   pulls them into a figure for that page, pointing at the letters stirs them.
+   stage-gl.js and stage-2d.js both draw the points this returns. */
 (() => {
   'use strict';
   const {sin,cos,PI,min,max,abs,sqrt,exp,floor,random}=Math, TAU=2*PI;
   const clamp=t=>min(1,max(0,t));
   const mix=(a,b,t)=>a+(b-a)*t;
   const ease=(a,b,x)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
-  const WISPS=9, TRAIL=120, SPARKS=26, MOTES=240, LINKS=6, STRAND=84;
+  const WISPS=9, TRAIL=120, SPARKS=26, MOTES=240, LINKS=6, STRAND=84, EMBERS=90, GUIDE=70;
   const STRIDE=5;
 
   // ── Figures ───────────────────────────────────────────────────────────────
@@ -131,95 +132,22 @@
     return out;
   }
 
-  // ── Shaders ───────────────────────────────────────────────────────────────
-  const POINT_V=`attribute vec4 a; attribute float hue; uniform vec2 view; uniform float dpr;
-varying float vA; varying float vH; varying float vS;
-void main(){ gl_Position=vec4(a.x/view.x*2.-1.,1.-a.y/view.y*2.,0.,1.); gl_PointSize=max(1.,a.z*dpr);
-vA=a.w*min(1.,a.z*dpr); vH=hue; vS=a.z; }`;
-  const POINT_F=`precision mediump float; varying float vA; varying float vH; varying float vS; uniform float light;
-void main(){ float d=length(gl_PointCoord-.5)*2.; float soft=max(0.,1.-d);
-float f=vS>9. ? soft*soft*soft : smoothstep(0.,.75,soft);
-vec3 dark=vH<.5 ? mix(vec3(.02,.55,.42),vec3(.32,.95,.76),vH*2.) : mix(vec3(.32,.95,.76),vec3(.93,1.,.97),vH*2.-1.);
-vec3 day=mix(vec3(.02,.62,.48),vec3(0.,.27,.22),vH);
-float A=f*vA; gl_FragColor=light>.5 ? vec4(day*A,A) : vec4(dark*A,A*.55); }`;
-  const QUAD_V=`attribute vec2 a; varying vec2 uv; void main(){ uv=a*.5+.5; gl_Position=vec4(a,0.,1.); }`;
-  const MIST_F=`precision highp float; varying vec2 uv; uniform float t; uniform float aspect; uniform vec2 core; uniform vec2 ptr;
-float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
-return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
-mat2 R=mat2(.8,.6,-.6,.8);
-float fbm(vec2 p){ float s=0.,k=.5; for(int i=0;i<4;i++){ s+=k*n(p); p=R*p*2.03+17.1; k*=.5; } return s; }
-void main(){ vec2 p=vec2(uv.x*aspect,uv.y); vec2 q=vec2(fbm(p*1.7+t*.035),fbm(p*1.7-t*.028+9.));
-float m=fbm(p*2.1+q*1.9+vec2(t*.03,-t*.02)); m=smoothstep(.36,.95,m);
-float c=exp(-dot(p-core*vec2(aspect,1.),p-core*vec2(aspect,1.))*4.2);
-float g=exp(-dot(p-ptr*vec2(aspect,1.),p-ptr*vec2(aspect,1.))*9.);
-gl_FragColor=vec4(m*(.12+.5*c+.4*g),0.,0.,1.); }`;
-  const SHOW_F=`precision mediump float; varying vec2 uv; uniform sampler2D map; uniform float power; uniform float light;
-float r(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
-void main(){ float m=texture2D(map,uv).r*power+(r(gl_FragCoord.xy)-.5)*.012; m=max(0.,m);
-gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.28)*m,m*.18); }`;
-
-  window.CEREVIK.field=canvas=>{
-    const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
+  window.CEREVIK.sparks=()=>{
     if(!window.CEREVIK.lettering) return null;
-    // Browsers without WebGL draw the same scene with fewer points in Canvas 2D.
-    const flat=gl ? null : canvas.getContext('2d');
-    if(!gl && !flat) return null;
-    const program=(v,f)=>{
-      const p=gl.createProgram();
-      for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]) {
-        const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); gl.attachShader(p,s);
-      }
-      gl.linkProgram(p);
-      return gl.getProgramParameter(p,gl.LINK_STATUS) ? p : null;
-    };
-    let kit, w=1,h=1,dpr=1, lost=false;
-    function build() {
-      const points=program(POINT_V,POINT_F), mist=program(QUAD_V,MIST_F), show=program(QUAD_V,SHOW_F);
-      if(!points || !mist || !show) return false;
-      const u=(p,...names)=>Object.fromEntries(names.map(n=>[n,gl.getUniformLocation(p,n)]));
-      const quad=gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER,quad);
-      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-      const tex=gl.createTexture(), fb=gl.createFramebuffer();
-      gl.bindTexture(gl.TEXTURE_2D,tex);
-      for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
-      gl.enable(gl.BLEND);
-      kit={points,mist,show,quad,tex,fb,buffer:gl.createBuffer(),up:u(points,'view','dpr','light'),um:u(mist,'t','aspect','core','ptr'),us:u(show,'map','power','light'),
-        aPoint:gl.getAttribLocation(points,'a'),aHue:gl.getAttribLocation(points,'hue'),aMist:gl.getAttribLocation(mist,'a'),aShow:gl.getAttribLocation(show,'a')};
-      return true;
-    }
-    if(gl && !build()) return null;
-    canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); lost=true; });
-    canvas.addEventListener('webglcontextrestored',()=>{ lost=!build(); if(!lost) resize(w,h); });
-
     // Particle state lives on the CPU so a change of mind mid-morph stays smooth.
     let N=0, home, X,Y,Z,VX,VY,VZ,R1,R2, data, shapes={}, seeded=false;
     function populate(n) {
       N=n; home=letters(n); shapes={}; seeded=false;
       [X,Y,Z,VX,VY,VZ,R1,R2]=Array.from({length:8},()=>new Float32Array(n));
       for(let i=0;i<n;i++) { R1[i]=random(); R2[i]=random(); }
-      data=new Float32Array((n+LINKS*STRAND+WISPS*(TRAIL+SPARKS+1)+MOTES)*STRIDE);
+      data=new Float32Array((n+LINKS*STRAND+WISPS*(TRAIL+SPARKS+2)+MOTES+EMBERS+GUIDE+2)*STRIDE);
     }
     const motes=Array.from({length:MOTES},()=>[random(),random(),random(),random()]);
-    const heads=Array.from({length:WISPS},()=>({x:0,y:0,z:0}));
-    function resize(width,height) {
+    const heads=Array.from({length:WISPS},()=>({x:0,y:0,z:0,power:0}));
+    const embers=Array.from({length:EMBERS},()=>[random(),random(),random(),floor(random()*3)]);
+    let w=1, h=1;
+    function resize(width,height,n) {
       w=width; h=height;
-      if(flat) {
-        canvas.width=w; canvas.height=h;
-        const few=w<740?2600:6200;
-        if(few!==N) populate(few);
-        return;
-      }
-      dpr=min(window.devicePixelRatio||1,w<740?1.75:1.5,2300/w);
-      canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
-      kit.mw=max(32,Math.round(w/9)); kit.mh=max(32,Math.round(h/9));
-      gl.bindTexture(gl.TEXTURE_2D,kit.tex);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,kit.mw,kit.mh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,kit.fb);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,kit.tex,0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-      const n=w<740?8000:19000;
       if(n!==N) populate(n);
     }
 
@@ -268,6 +196,28 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
         }
       }
     }
+    // Embers lift off the rims of the petals and burn out on the way up.
+    function rise(s,power) {
+      for(const [a,b,c,j] of embers) {
+        const life=(s.t*(.07+.08*b)+a)%1, turn=floor(s.t*(.07+.08*b)+a);
+        const [ex,ey]=window.CEREVIK.petal(j,(c+turn*.381)%1);
+        const x=s.cx+ex*s.r+sin(s.t*(.8+b)+a*30)*s.r*.05*(1+life*2)+(a-.5)*life*s.r*.5;
+        const y=s.cy+ey*s.r-life*s.r*(.35+.6*b);
+        put(x,y,1+2.1*b*(1-life),sin(min(1,life*5)*PI/2)*(1-life)**1.6*.85*power,.55+.45*a);
+      }
+    }
+    // Now and then one light falls from the core to the edge of the screen,
+    // an invitation to scroll without a word.
+    function guide(s,power) {
+      const beat=(s.t+4.2)%7.4;
+      for(let k=0;k<GUIDE;k++) {
+        const t=(beat-k*.012)/1.5; if(t<=0 || t>=1) continue;
+        const f=t*t*(3-2*t), q=k/GUIDE;
+        const x=s.cx+s.r*.57*(1-f)**2+sin(f*5+1)*s.r*.05*(1-f), y=s.cy+s.r*.15+(h*1.02-s.cy-s.r*.15)*f;
+        put(x,y,(1.2+3.4*(1-q)),(1-q)**1.6*.6*sin(t*PI)*power,.9-q*.6);
+        if(!k) put(x,y,64,.3*sin(t*PI)*power,.5);
+      }
+    }
     function drift(s,power) {
       for(const [a,b,c,d] of motes) {
         const x=((a+s.t*.004*(c-.5)+.02*sin(s.t*.2+d*9))%1+1)%1*w;
@@ -295,7 +245,6 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
       });
     }
 
-    const step={hole:0};
     function lettersAndFigures(s,power) {
       const f=s.figure, name=f.name, pts=name && (shapes[name] ||= deal(FIGURES[name](),N));
       const mo=name?MOTION[name]:{};
@@ -344,91 +293,22 @@ gl_FragColor=light>.5 ? vec4(vec3(.02,.55,.42)*m*.3,m*.3) : vec4(vec3(.01,.36,.2
         const flick=.72+.28*sin(t*(1.4+3*r2)+r1*TAU);
         let alpha=name ? (.2+.62*r2*r2)*far*flick : (r2>.84?.3*flick:.05);
         alpha=min(.95,alpha+bright+speed*(name?.2:.62))*(1-s.warp*.55);
-        put(X[i],Y[i],(1+1.5*r2*r2+speed*.7)*(name?.8+.55*far:1)*(flat?1.2:1),alpha*power*(flat&&name?1.35:1),mix(.35+.5*r1,1,speed*.6));
+        put(X[i],Y[i],(1+1.5*r2*r2+speed*.7)*(name?.8+.55*far:1)*s.grain,alpha*power*(name?s.gain:1),mix(.35+.5*r1,1,speed*.6));
       }
       seeded=true;
     }
 
-    // ── Canvas 2D version ────────────────────────────────────────────────────
-    // Small points are grouped by colour and strength, large ones are stamps.
-    const HUES=4, LEVELS=10, bins=Array.from({length:HUES*LEVELS},()=>[]), stamps={};
-    const tone=(hue,light)=>{
-      const k=light ? [[5,158,122],[0,69,56]] : hue<.5 ? [[5,140,107],[82,242,194]] : [[82,242,194],[237,255,247]];
-      const t=light ? hue : (hue*2)%1.0001;
-      return k[0].map((v,i)=>Math.round(mix(v,k[1][i],t))).join(',');
-    };
-    function stamp(kind,hue,light) {
-      const key=kind+hue+light;
-      if(stamps[key]) return stamps[key];
-      const c=document.createElement('canvas'), size=kind==='mist'?160:64, q=c.getContext('2d'); c.width=c.height=size;
-      const g=q.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2), ink=tone(hue,light);
-      const stops=kind==='dot' ? [[0,1],[.3,1],[1,0]] : kind==='mist' ? [[0,1],[.35,.55],[.7,.14],[1,0]] : [[0,1],[.12,.68],[.35,.27],[.65,.04],[1,0]];
-      stops.forEach(([at,a])=>g.addColorStop(at,`rgba(${ink},${a})`));
-      q.fillStyle=g; q.fillRect(0,0,size,size);
-      return stamps[key]=c;
-    }
-    function drawFlat(s,strength) {
-      const light=!!s.light;
-      flat.globalCompositeOperation='source-over'; flat.globalAlpha=1;
-      flat.clearRect(0,0,w,h);
-      flat.globalCompositeOperation=light?'source-over':'lighter';
-      const fog=stamp('mist',.2,light);
-      for(let i=0;i<5;i++) {
-        const R=min(w,h)*(.75+.3*sin(i*2.2)), a=i*1.7+s.t*.05*(i%2?1:-1);
-        const x=s.cx+cos(a)*w*.27, y=s.cy+sin(a*1.3)*h*.24;
-        flat.globalAlpha=strength*(light?.05:.06)*(.7+.3*sin(s.t*.4+i*2));
-        flat.drawImage(fog,x-R,y-R*.7,R*2,R*1.4);
-      }
-      bins.forEach(b=>{ b.length=0; });
-      for(let k=0;k<count*STRIDE;k+=STRIDE) {
-        const size=data[k+2], alpha=data[k+3], hue=min(HUES-1,floor(data[k+4]*HUES));
-        if(size>3.2) {
-          flat.globalAlpha=min(1,alpha);
-          flat.drawImage(stamp(size>9?'glow':'dot',(hue+.5)/HUES,light),data[k]-size/2,data[k+1]-size/2,size,size);
-        } else bins[hue*LEVELS+min(LEVELS-1,floor(alpha*LEVELS))].push(k);
-      }
-      bins.forEach((bin,b)=>{
-        if(!bin.length) return;
-        flat.globalAlpha=min(1,(b%LEVELS+.6)/LEVELS*1.15);
-        flat.fillStyle=`rgb(${tone((floor(b/LEVELS)+.5)/HUES,light)})`;
-        for(const k of bin) { const d=max(1,data[k+2]*.82); flat.fillRect(data[k]-d/2,data[k+1]-d/2,d,d); }
-      });
-    }
-
-    function frame(s) {
-      if(lost || !N) return;
+    // Everything visible in this moment, as x, y, size, strength and hue.
+    function step(s) {
       count=0;
-      if(s.intro>.002) { drift(s,s.intro*.9); intro(s,s.intro); }
+      if(!N) return {data,count};
+      s.grain??=1; s.gain??=1;
+      if(s.intro>.002) { drift(s,s.intro*.9); if(s.embers) { rise(s,s.intro*s.embers); guide(s,s.intro*s.embers); } intro(s,s.intro); }
+      else if(s.air>.002) drift(s,s.air);
       if(s.hero>.002) { drift(s,s.hero*.6); strands(s,s.hero); lettersAndFigures(s,s.hero); }
       else if(seeded && s.hero===0) seeded=false;
-      const strength=max(s.intro,s.hero*.8), light=s.light?1:0;
-      if(flat) return drawFlat(s,strength);
-      gl.disable(gl.BLEND);
-      gl.useProgram(kit.mist);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,kit.fb); gl.viewport(0,0,kit.mw,kit.mh);
-      gl.uniform1f(kit.um.t,s.t+40); gl.uniform1f(kit.um.aspect,w/h);
-      gl.uniform2f(kit.um.core,s.cx/w,1-s.cy/h);
-      gl.uniform2f(kit.um.ptr,s.lure>.02?s.px/w:-3,1-s.py/h);
-      gl.bindBuffer(gl.ARRAY_BUFFER,kit.quad);
-      gl.enableVertexAttribArray(kit.aMist); gl.vertexAttribPointer(kit.aMist,2,gl.FLOAT,false,0,0);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,canvas.width,canvas.height);
-      gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND);
-      if(light) gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE,gl.ONE);
-      gl.useProgram(kit.show); gl.uniform1i(kit.us.map,0); gl.uniform1f(kit.us.power,strength); gl.uniform1f(kit.us.light,light);
-      gl.bindTexture(gl.TEXTURE_2D,kit.tex);
-      gl.enableVertexAttribArray(kit.aShow); gl.vertexAttribPointer(kit.aShow,2,gl.FLOAT,false,0,0);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      gl.useProgram(kit.points);
-      gl.uniform2f(kit.up.view,w,h); gl.uniform1f(kit.up.dpr,dpr); gl.uniform1f(kit.up.light,light);
-      gl.bindBuffer(gl.ARRAY_BUFFER,kit.buffer);
-      gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,count*STRIDE),gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(kit.aPoint); gl.vertexAttribPointer(kit.aPoint,4,gl.FLOAT,false,STRIDE*4,0);
-      gl.enableVertexAttribArray(kit.aHue); gl.vertexAttribPointer(kit.aHue,1,gl.FLOAT,false,STRIDE*4,16);
-      gl.drawArrays(gl.POINTS,0,count);
+      return {data:data.subarray(0,count*STRIDE),count};
     }
-    function clear() { if(flat) { flat.clearRect(0,0,w,h); seeded=false; return; } if(lost) return; gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); seeded=false; }
-    return {resize,frame,clear,heads};
+    return {resize,step,heads,STRIDE};
   };
 })();

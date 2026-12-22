@@ -6,7 +6,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(resolve(dir,e.name)):e.name.endsWith('.html')?[resolve(dir,e.name)]:[]);
-const arabic=files(resolve(root,'ar'));assert.equal(arabic.length,28);
+const arabic=files(resolve(root,'ar'));assert.equal(arabic.length,29);
 for(const file of arabic){
  const html=readFileSync(file,'utf8');const path=file.slice(root.length+1);const source=path.slice(3);const en=readFileSync(resolve(root,source),'utf8');
  assert(html.includes('<html lang="ar" dir="rtl"'),path);
@@ -26,6 +26,6 @@ for(const file of arabic){
  if(source==='services/ai-video.html')assert.equal((html.match(/data-private-film=/g)||[]).length,10);
  if(source==='services/photography.html')assert.equal((html.match(/data-photo-preview /g)||[]).length,101);
 }
-const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,56);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
+const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,58);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
 assert(readFileSync(resolve(root,'robots.txt'),'utf8').includes('Sitemap: https://www.cerevik.com/sitemap.xml'));
 console.log(`PASS: ${arabic.length} language pairs, canonical/hreflang reciprocity, contact schema, local links, media counts and sitemap.`);
