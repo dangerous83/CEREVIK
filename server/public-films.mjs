@@ -3,7 +3,7 @@ import { byteRange } from './films.mjs';
 /* The films with a page of their own (/films/...). The files live in the film bucket under public/ and stream in parts,
    which iPhones and search engines need. The NEXO TV films are not here: they keep their notice and their own route. */
 const NAME = /^[a-z0-9-]{3,60}\.mp4$/;
-const IMPORT = 'c1d2daf8060f2e1431ae1f672bd695413eb617c1a67f2ce3f3e7ce3ebf281382'; // The one-time key for filling the bucket. Only its fingerprint is written here.
+const IMPORT = 'd7302380c5af36c468775aabbfddc1d55504114a4e3c9d5c0ebe1dc1216959ad'; // The one-time key for filling the bucket. Only its fingerprint is written here.
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const no = (status, text) => new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 
