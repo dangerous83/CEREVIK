@@ -3,7 +3,6 @@ import { workArt, processArt } from '../media.mjs';
 import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES, WORK } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
-import { vaultDialog } from './vault.mjs';
 
 const STEPS = [
   ['Brief', 'We start with your audience, your message and the feeling you want to leave behind.', 'target'],
@@ -80,7 +79,7 @@ function studioHero(r) {
       </a>
       <div class="studio__actions">
         <button class="studio__reel" type="button" data-reel-open aria-haspopup="dialog" aria-label="Watch showreel">${icon('play')}<span>Showreel</span></button>
-        <button class="studio__vault" type="button" data-vault-open aria-haspopup="dialog" aria-label="Realistic AI" title="Realistic AI">${icon('lock')}<span>Realistic AI</span></button>
+        <a class="studio__vault" href="${r}services/ai-video.html#private-ai-films" aria-label="Realistic AI films" title="Realistic AI films">${icon('film')}<span>Realistic AI</span></a>
       </div>
     </div>
   </div>
@@ -90,7 +89,7 @@ function studioHero(r) {
 export default {
   path: 'index.html',
   styles: ['studio.css', ...WORLD_FILES.styles],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', 'vault-data.js', 'vault.js', ...WORLD_FILES.scripts],
+  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -354,6 +353,6 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   </div>
 </section>
 
-${vaultDialog()}
+
 `
 };

@@ -245,4 +245,4 @@
 
 [dir="rtl"] .apart__title .display { font-size: clamp(38px, min(5.6vw, 10.5svh), 100px); max-width: 11ch; }
 [dir="rtl"] .apart__text .h2 { font-size: clamp(26px, 2.5vw, 44px); }
-[dir="rtl"] .lab__go .btn--primary .ico { transform: scaleX(-1); }
+

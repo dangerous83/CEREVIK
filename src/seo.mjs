@@ -70,7 +70,6 @@ const PAGE_SEO = {
   'privacy.html': { title: 'Privacy Notice', description: 'How CEREVIK handles the information you share through this website. Plain language, no surprises.', keywords: ['privacy notice'] },
   'terms.html': { title: 'Terms of Use', description: 'Terms for using the CEREVIK website, design references, project enquiries and creative services information.', keywords: ['CEREVIK terms of use', 'website terms'] },
   'admin.html': { title: 'Admin', description: 'Private CEREVIK analytics workspace.', keywords: [] },
-  'realistic-ai.html': { title: 'Realistic AI | Private Trailers', description: 'Private screening of CEREVIK Realistic AI trailers. Access is by password.', keywords: [] },
   '404.html': { title: 'Page not found', description: 'This page could not be found. Return to the CEREVIK home page.', keywords: [] }
 };
 

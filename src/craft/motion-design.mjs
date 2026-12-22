@@ -9,7 +9,7 @@ const SHAPES = [
   ['words', 'Words', '<path d="M8 27 14 9l6 18M10 21h8M24 27V9h4a4.500 4.500 0 0 1 0 9h-4"/>']
 ];
 const TIMES = [['hand', 'Your hand'], ['smooth', 'Smooth'], ['spring', 'Spring'], ['bounce', 'Bounce']];
-const COLOURS = [['cobalt', 'Cobalt', ['#2130F0', '#FF5D73', '#FFD23F']], ['chili', 'Chili', ['#D22A0E', '#FFC93C', '#FF9BB5']], ['lagoon', 'Lagoon', ['#00695C', '#FF7A59', '#FFCB45']], ['night', 'Night', ['#12101E', '#51D9B8', '#9B7BFF']]];
+const COLOURS = [['evergreen', 'Evergreen', ['#02150F', '#51D9B8', '#99EFD6']], ['emerald', 'Emerald', ['#05664F', '#99EFD6', '#EAFFF8']], ['jade', 'Jade', ['#0C5E49', '#EAFFF8', '#51D9B8']], ['deep', 'Deep green', ['#010504', '#05916F', '#51D9B8']]];
 
 export function hero(s, group, r) {
   return `<section class="craft is-dark mo" data-mo aria-labelledby="craft-title">

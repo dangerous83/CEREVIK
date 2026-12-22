@@ -4,6 +4,7 @@
   'use strict';
   const K = window.CEREVIK.kit, { clamp, mix, rng } = K, TAU = Math.PI * 2;
   const INKS = {
+    mint: { paper: '#EFFBF6', inks: ['#1FC19B', '#05664F', '#99EFD6', '#01140E'] }, leaf: { paper: '#F3FBF7', inks: ['#05916F', '#0A3D30', '#51D9B8', '#010F0B'] }, moss: { paper: '#DDF7EC', inks: ['#0BA981', '#02382B', '#99EFD6', '#01140E'] },
     sunrise: { paper: '#F6EFE0', inks: ['#FF5B49', '#00747C', '#FFC21A', '#1B1A19'] }, pool: { paper: '#F4F1EA', inks: ['#FF52A8', '#0A62D6', '#FFE23A', '#16171F'] },
     forest: { paper: '#F1F0E4', inks: ['#FF7A2F', '#0B7A4B', '#9BE4C4', '#132019'] }, market: { paper: '#F7EEE6', inks: ['#E8292F', '#5B3FD0', '#FFB38A', '#1A1420'] }
   };

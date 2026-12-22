@@ -1,5 +1,10 @@
 import { PRIVATE_FILMS as films } from '../src/private-film-data.mjs';
 
+/* The films are open to every visitor since 22 December 2026. The page shows an ownership notice before each one.
+   To bring the screening password back, set OPEN to false and restore the password form from the history of
+   src/private-films.mjs. The password itself never left the FILM_PASSWORD secret. */
+const OPEN = true;
+
 const COOKIE = '__Host-cerevik_screening';
 const TTL = 2 * 60 * 60 * 1000;
 const encoder = new TextEncoder();
@@ -8,7 +13,7 @@ const common = { 'Cache-Control': 'private, no-store', 'Pragma': 'no-cache', 'X-
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
 const digest = value => crypto.subtle.digest('SHA-256', encoder.encode(value)).then(hex);
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { ...common, 'Content-Type': 'application/json; charset=utf-8', ...headers } });
-const configured = env => Boolean(env.ANALYTICS_DB && env.FILM_BUCKET && env.FILM_PASSWORD);
+const configured = env => Boolean(env.FILM_BUCKET && (OPEN || env.ANALYTICS_DB && env.FILM_PASSWORD));
 const tokenFrom = request => (request.headers.get('Cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1) || '';
 
 async function initialise(context, now) {
@@ -98,7 +103,7 @@ async function streamFilm(request, env, film) {
   const rangeHeader = !ifRange || ifRange === meta.httpEtag ? request.headers.get('Range') : null;
   try { range = byteRange(rangeHeader, meta.size); }
   catch { return new Response(null, { status: 416, headers: { ...common, 'Content-Range': `bytes */${meta.size}` } }); }
-  const headers = new Headers({ ...common, 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(range ? range.length : meta.size), 'Content-Disposition': `inline; filename="${film.id}.mp4"`, 'ETag': meta.httpEtag });
+  const headers = new Headers({ ...common, ...(OPEN ? { 'Cache-Control': 'private, max-age=3600' } : {}), 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(range ? range.length : meta.size), 'Content-Disposition': `inline; filename="${film.id}.mp4"`, 'ETag': meta.httpEtag });
   if (range) headers.set('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${meta.size}`);
   if (request.method === 'HEAD') return new Response(null, { status: range ? 206 : 200, headers });
   const object = await env.FILM_BUCKET.get(film.objectKey, range ? { range } : undefined);
@@ -115,7 +120,10 @@ export async function handleFilms(context) {
   if (!method.includes(request.method)) return json({ error: 'Method not allowed.' }, 405, { Allow: method.join(', ') });
   if ((request.method === 'POST' && request.headers.get('Origin') !== url.origin) || (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') return json({ error: 'Invalid origin.' }, 403);
   if (!configured(env)) return json({ error: 'Private screenings are being prepared. Please contact CEREVIK for access.', configured: false }, 503);
+  // A film never opens on its own address, because the notice belongs in front of it.
+  if (OPEN && film && request.headers.get('Sec-Fetch-Dest') === 'document') return Response.redirect(`${url.origin}/services/ai-video#private-ai-films`, 302);
   try {
+    if (OPEN) return film ? await streamFilm(request, env, film) : json({ authenticated: true, open: true });
     const now = Date.now();
     await initialise(context, now);
     if (route === '/api/films/login') return await login(request, env, now);

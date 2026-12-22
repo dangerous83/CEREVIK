@@ -3,20 +3,32 @@ import { icon } from './helpers.mjs';
 import { PRIVATE_FILMS } from './private-film-data.mjs';
 export { PRIVATE_FILMS };
 
-// Unlocking and playback: assets/js/private-films.js
-export const screeningDialog = () => `<dialog class="screening" data-screening aria-labelledby="screening-title">
-  <div class="screening__head"><div><p class="label">CEREVIK · Private screening</p><h2 id="screening-title" data-screening-title></h2></div><button class="icon-btn" type="button" data-screening-close aria-label="Close private screening">${icon('close')}</button></div>
-  <div class="screening__gate" data-screening-gate>
-    <h3 class="h3">A closer look at what AI can do.</h3>
-    <p>Enter the screening password provided by CEREVIK to watch this film.</p>
-    <form data-screening-form>
-      <label for="screening-password">Screening password</label>
-      <input id="screening-password" name="password" type="password" autocomplete="current-password" required maxlength="256">
-      <p class="screening__error" data-screening-error role="alert" hidden></p>
-      <button type="submit" class="btn btn--primary" data-screening-submit><span class="btn__text">Unlock film</span><span class="btn__ico">${icon('play')}</span></button>
-    </form>
-    <a class="screening__contact" href="mailto:info@cerevik.com?subject=Private%20AI%20film%20screening">Interested in AI production? Request access ${icon('arrowUpRight')}</a>
+// The owner's own platform. The notice and the player both lead there.
+const NEXO = 'https://www.nexotv.media/';
+
+/* The films in this room were made by CEREVIK for NEXO TV, and NEXO TV owns them.
+   Every click opens this notice first; the film starts after it (assets/js/private-films.js). */
+export const screeningDialog = () => `<dialog class="screening" data-screening aria-labelledby="screening-title" aria-describedby="screening-text">
+  <button class="icon-btn screening__close" type="button" data-screening-close aria-label="Close">${icon('close')}</button>
+  <div class="screening__notice" data-screening-notice>
+    <div class="screening__poster" aria-hidden="true"><img data-screening-poster alt="" width="720" height="1280"></div>
+    <div class="screening__text">
+      <p class="label">Ownership notice</p>
+      <h2 id="screening-title">This film belongs to NEXO TV.</h2>
+      <dl>
+        <div><dt>Film</dt><dd data-screening-film></dd></div>
+        <div><dt>Owner</dt><dd>NEXO TV</dd></div>
+        <div><dt>CEO of NEXO TV</dt><dd dir="ltr">Kurt Reigneir Ilao</dd></div>
+        <div><dt>AI film made by</dt><dd>CEREVIK</dd></div>
+      </dl>
+      <p id="screening-text">We do not own this trailer and we do not claim it. We created this AI short film as part of the NEXO TV project, and we show it here with full respect for its owner.</p>
+      <div class="screening__go">
+        <button type="button" class="btn btn--primary btn--lg" data-screening-play><span class="btn__text">Watch the film</span><span class="btn__ico">${icon('play')}</span></button>
+        <a class="btn btn--ghost btn--lg" href="${NEXO}" target="_blank" rel="noopener"><span class="btn__text">Visit NEXO TV</span><span class="btn__ico">${icon('arrowUpRight')}</span></a>
+      </div>
+      <p class="screening__support">Like what you see? Support NEXO TV and discover more on its own platform: <a href="${NEXO}" target="_blank" rel="noopener" dir="ltr">nexotv.media</a></p>
+    </div>
   </div>
-  <div class="screening__media" data-screening-media hidden></div>
-  <div class="screening__foot"><p role="status" data-screening-status></p><button type="button" class="link-btn" data-screening-lock hidden>Lock screenings</button></div>
+  <div class="screening__film" data-screening-media hidden></div>
+  <p class="screening__foot" data-screening-foot hidden><b data-screening-film></b><span>Owned by NEXO TV. AI film made by CEREVIK.</span><a href="${NEXO}" target="_blank" rel="noopener">Visit NEXO TV ${icon('arrowUpRight')}</a><span role="status" data-screening-status></span></p>
 </dialog>`;

@@ -104,13 +104,16 @@ ${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}assets/css/$
 }
 
 // ── Mega navigation ──────────────────────────────────────────────────────────
-function megaLink(href, ico, title, desc, extra = '', badge = '') {
-  return `<a class="mega__link" href="${href}"${extra}>
+function megaLink(href, ico, title, desc, extra = '', badge = '', star = false) {
+  return `<a class="mega__link${star ? ' mega__link--star' : ''}" href="${href}"${extra}>
       <span class="mega__ico">${icon(ico)}</span>
       <span class="mega__txt"><span class="mega__title">${esc(title)}${badge ? ` <em class="badge badge--new">${esc(badge)}</em>` : ''}</span><span class="mega__desc">${esc(desc)}</span></span>
       <span class="mega__arrow">${icon('arrowRight')}</span>
     </a>`;
 }
+
+/** The highlighted service leads its group. */
+export const featuredFirst = list => [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 
 function servicesMega(r) {
   const cols = [['design'], ['video'], ['media']];
@@ -118,22 +121,19 @@ function servicesMega(r) {
     const g = SERVICE_GROUPS.find(x => x.id === id);
     return `<div class="mega__group">
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
-    ${SERVICES.filter(s => s.group === id).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge)).join('\n    ')}
+    ${featuredFirst(SERVICES.filter(s => s.group === id)).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge, s.featured)).join('\n    ')}
 ${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Logo presentations, brand books & films') : ''}
 ${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
   </div>`;
   };
-  return `<div class="mega" id="mega-services" data-mega role="region" aria-label="Services">
+  return `<div class="mega" id="mega-services" data-mega data-native-scroll role="region" aria-label="Services">
   <div class="container mega__inner mega__inner--services">
     ${cols.map(c => `<div class="mega__col">${c.map(group).join('')}</div>`).join('\n    ')}
     <aside class="mega__feature">
-      <div class="mega__card mega__card--reel">
-        <button class="mega__reel" type="button" data-reel-open aria-label="Play the CEREVIK showreel">
-          <figure class="ph ph--4x3 ph--video"><img src="${r}assets/img/showreel-cover.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"></figure>
-          <span class="mega__reel-play" aria-hidden="true">${icon('play')}</span>
-        </button>
-        <span class="mega__card-body"><span class="label">Showreel 2026</span><span class="mega__card-title">Human judgement. Intelligent execution.</span><a class="link-arrow" href="${r}work.html">See the work ${icon('arrowRight')}</a></span>
-      </div>
+      <a class="mega__films" href="${r}services/ai-video.html#private-ai-films">
+        <span class="mega__fan" aria-hidden="true">${[1, 2, 3].map(i => `<img src="${r}assets/img/menu/film-${i}.webp" alt="" width="260" height="390" loading="lazy" decoding="async">`).join('')}<i>${icon('play')}</i></span>
+        <span class="mega__films-body"><span class="label">AI Video</span><strong>Realistic AI films, made for NEXO TV.</strong><span class="link-arrow">Watch the films ${icon('arrowRight')}</span></span>
+      </a>
     </aside>
     <div class="mega__books">
       <div class="mega__books-head">
@@ -147,13 +147,13 @@ ${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interact
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
     <p>${icon('sparkles')} Not sure where to start? <button type="button" class="link-btn" data-assistant-open>Ask the CEREVIK assistant</button></p>
-    <a class="link-arrow" href="${r}services.html">All services ${icon('arrowRight')}</a>
+    <span class="mega__bar-links"><button type="button" class="link-btn" data-reel-open>${icon('play')} Showreel 2026</button><a class="link-arrow" href="${r}services.html">All services ${icon('arrowRight')}</a></span>
   </div></div>
 </div>`;
 }
 
 function platformsMega(r) {
-  return `<div class="mega" id="mega-platforms" data-mega role="region" aria-label="Digital Platform">
+  return `<div class="mega" id="mega-platforms" data-mega data-native-scroll role="region" aria-label="Digital Platform">
   <div class="container mega__inner mega__inner--platforms">
     <div class="mega__col">
       <p class="mega__heading"><span>Platforms we've built</span><b class="mega__count">${LIVE_PLATFORMS.length}</b></p>
@@ -187,7 +187,7 @@ function platformsMega(r) {
 }
 
 function clientsMega(r) {
-  return `<div class="mega" id="mega-clients" data-mega role="region" aria-label="Client Websites">
+  return `<div class="mega" id="mega-clients" data-mega data-native-scroll role="region" aria-label="Client Websites">
   <div class="container mega__inner mega__inner--clients">
     <div class="mega__col">
       <p class="mega__heading"><span>All client websites</span><b class="mega__count">${CLIENT_SITES.length}</b></p>
@@ -232,7 +232,7 @@ function aboutDrop(r) {
     ['where-we-work.html', 'Where we work', 'UAE, Singapore, Australia, Canada and USA.', 'globe'],
     ['about.html#careers', 'Careers', 'Join an AI-native creative team.', 'users']
   ];
-  return `<div class="drop" id="drop-about" data-mega role="region" aria-label="About">
+  return `<div class="drop" id="drop-about" data-mega data-native-scroll role="region" aria-label="About">
   ${items.map(([h, t, d, i]) => megaLink(r + h, i, t, d)).join('\n  ')}
 </div>`;
 }
@@ -298,7 +298,7 @@ function drawer(page, r) {
   return `<div class="drawer" id="drawer" data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
-      ${acc('s', 'Services', SERVICES.map(s => ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
+      ${acc('s', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
       ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
       ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>

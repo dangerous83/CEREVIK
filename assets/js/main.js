@@ -73,38 +73,79 @@
   if (scroller) scroller.on(onScroll); else addEventListener('scroll', onScroll, { passive: true });
   if (toTop) toTop.addEventListener('click', () => { if (scroller) scroller.to(0); else scrollTo(0, 0); });
 
-  /* ---------- Mega navigation ------------------------------------------ */
+  /* ---------- Mega navigation ------------------------------------------
+     Made to be easy to hit. A menu opens quickly and closes slowly. It stays while the pointer is on the
+     bar, on the panel or near it, a pointer on its way down never opens the neighbour, and a click keeps
+     the menu open until the visitor closes it. */
   const backdrop = $('[data-mega-backdrop]');
   const navItems = $$('.nav__item.has-mega, .nav__item.has-drop');
-  let openItem = null, openTimer = 0, closeTimer = 0, openedAt = 0;
-  function openNav(item) {
+  const WAIT = { open: 80, swap: 190, close: 950, gone: 1600 }, EDGE = 44;
+  let openItem = null, pinned = false, openTimer = 0, closeTimer = 0, mx = -1, my = -1, trail = [];
+  function openNav(item, pin = false) {
+    clearTimeout(closeTimer); closeTimer = 0; pinned = pin;
     if (openItem === item) return;
     if (openItem) closeNav(openItem, true);
-    openItem = item; openedAt = Date.now();
+    openItem = item; pinned = pin;
     item.classList.add('is-open');
     $('.nav__trigger', item).setAttribute('aria-expanded', 'true');
-    if (item.classList.contains('has-mega')) { backdrop && backdrop.classList.add('is-on'); header && header.classList.add('is-open'); }
+    const mega = item.classList.contains('has-mega');
+    if (backdrop) backdrop.classList.toggle('is-on', mega);
+    if (header) header.classList.toggle('is-open', mega);
   }
   function closeNav(item, swapping) {
     if (!item) return;
+    clearTimeout(closeTimer); closeTimer = 0; pinned = false;
     item.classList.remove('is-open');
     $('.nav__trigger', item).setAttribute('aria-expanded', 'false');
     if (openItem === item) openItem = null;
     if (!swapping) { backdrop && backdrop.classList.remove('is-on'); header && header.classList.remove('is-open'); }
   }
+  /** Is the pointer still with the open menu: on the bar, on the panel, or close to it? */
+  function near() {
+    const bar = header.getBoundingClientRect(), p = $('[data-mega]', openItem).getBoundingClientRect();
+    if (my <= bar.bottom + 8) return !$('.nav__link:hover', header) && (openItem.classList.contains('has-mega') || (mx > p.left - 130 && mx < p.right + 130));
+    return mx > p.left - EDGE && mx < p.right + EDGE && my < p.bottom + EDGE;
+  }
+  /** On its way down to the panel? Judged over the last quarter of a second, so a shaky hand is fine. */
+  function falling() {
+    const now = performance.now(), from = trail.find(p => now - p.t < 260) || trail.at(-1);
+    return Boolean(from) && my - from.y > 5 && my - from.y > Math.abs(mx - from.x) * .08;
+  }
+  const leave = ms => { if (closeTimer || pinned || !openItem) return; closeTimer = setTimeout(() => { closeTimer = 0; closeNav(openItem); }, ms); };
   navItems.forEach(item => {
     const trigger = $('.nav__trigger', item);
+    let touch = false;
+    trigger.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; });
     trigger.addEventListener('click', () => {
-      if (item.classList.contains('is-open')) { if (Date.now() - openedAt > 350) closeNav(item); }
-      else openNav(item);
+      clearTimeout(openTimer);
+      if (openItem === item && (pinned || touch)) closeNav(item); else openNav(item, true);
     });
-    if (fine) {
-      item.addEventListener('mouseenter', () => { clearTimeout(closeTimer); clearTimeout(openTimer); openTimer = setTimeout(() => openNav(item), openItem ? 0 : 110); });
-      item.addEventListener('mouseleave', () => { clearTimeout(openTimer); closeTimer = setTimeout(() => closeNav(item), 220); });
-    }
-    item.addEventListener('focusout', e => { if (!item.contains(e.relatedTarget)) closeNav(item); });
+    if (!fine) return;
+    trigger.addEventListener('mouseenter', () => {
+      clearTimeout(openTimer);
+      if (openItem === item) return;
+      const look = () => {
+        if (!trigger.matches(':hover')) return;
+        if (openItem && falling()) { openTimer = setTimeout(look, 130); return; }
+        openNav(item);
+      };
+      openTimer = setTimeout(look, openItem ? WAIT.swap : WAIT.open);
+    });
+    trigger.addEventListener('mouseleave', () => clearTimeout(openTimer));
   });
+  if (fine) {
+    d.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      const now = performance.now(); trail.push({ t: now, x: mx, y: my }); while (trail.length > 40 || now - trail[0].t > 400) trail.shift();
+      if (!openItem) return;
+      if (near()) { clearTimeout(closeTimer); closeTimer = 0; } else leave(WAIT.close);
+    }, { passive: true });
+    html.addEventListener('mouseleave', () => leave(WAIT.gone));
+  }
+  navItems.forEach(item => item.addEventListener('focusout', e => { if (e.relatedTarget && !item.contains(e.relatedTarget)) closeNav(item); }));
   if (backdrop) backdrop.addEventListener('click', () => closeNav(openItem));
+  d.addEventListener('pointerdown', e => { if (openItem && !openItem.contains(e.target)) closeNav(openItem); });
   d.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (openItem) { const t = $('.nav__trigger', openItem); closeNav(openItem); t.focus(); }

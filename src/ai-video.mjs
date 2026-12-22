@@ -102,13 +102,13 @@ export function screeningRoom(r) {
   return `<section class="section private-films is-dark" id="private-ai-films" aria-labelledby="private-films-title">
   <div class="room__glow" data-room-glow aria-hidden="true"></div>
   <div class="container">
-    ${sectionHead({ label: 'Private film selection', title: '<span id="private-films-title">Realistic AI. Cinematic storytelling.</span>', lead: `${PRIVATE_FILMS.length} special AI films with realistic characters, expressive performances and cinematic detail. Private screenings for clients exploring advanced AI production.` })}
+    ${sectionHead({ label: 'Made for NEXO TV', title: '<span id="private-films-title">Realistic AI. Cinematic storytelling.</span>', lead: 'Ten AI films with realistic characters, expressive performances and cinematic detail. We made them as part of the NEXO TV project, and NEXO TV owns them.' })}
   </div>
   <div class="room" data-room>
     <div class="room__track" data-room-track data-native-x>
       ${PRIVATE_FILMS.map(f => `<article class="room__item" data-room-item>
-        <button type="button" class="private-film__open" data-private-film="${f.id}" data-film-title="${esc(f.title)}" aria-label="Unlock ${esc(f.title)}" aria-haspopup="dialog">
-          <span class="room__poster"><img src="${r}${f.poster}" alt="${esc(f.title)} — scene from the film" width="${f.width}" height="${f.height}" loading="lazy" decoding="async"><span class="room__lock" aria-hidden="true">${icon('lock')}</span><span class="room__play" aria-hidden="true">${icon('play')}</span><span class="room__time">${duration(f.duration)}</span></span>
+        <button type="button" class="private-film__open" data-private-film="${f.id}" data-film-title="${esc(f.title)}" aria-label="Watch ${esc(f.title)}" aria-haspopup="dialog">
+          <span class="room__poster"><img src="${r}${f.poster}" alt="${esc(f.title)} — scene from the film" width="${f.width}" height="${f.height}" loading="lazy" decoding="async"><span class="room__play" aria-hidden="true">${icon('play')}</span><span class="room__time">${duration(f.duration)}</span></span>
         </button>
       </article>`).join('\n      ')}
     </div>
@@ -118,8 +118,8 @@ export function screeningRoom(r) {
     <p aria-live="polite"><b data-room-title>${esc(PRIVATE_FILMS[0].title)}</b><span><span data-room-count>1</span> / ${PRIVATE_FILMS.length}</span></p>
     <button class="icon-btn" type="button" data-room-next aria-label="Next film">${icon('arrowRight')}</button>
   </div>
-  <div class="container"><p class="room__note">${icon('eye')}<span>Password-protected screenings.</span> <a href="mailto:info@cerevik.com?subject=Private%20AI%20film%20screening">Request access</a></p></div>
-  <noscript><p class="private-film-note container">Please enable JavaScript for private screenings, or contact <a href="mailto:info@cerevik.com">info@cerevik.com</a> for access.</p></noscript>
+  <div class="container"><p class="room__note">${icon('film')}<span>All ten films are owned by NEXO TV.</span> <a href="${r}contact.html?interest=ai-video">Ask us about a film like this</a></p></div>
+  <noscript><p class="private-film-note container">Please enable JavaScript to watch the films, or write to <a href="mailto:info@cerevik.com">info@cerevik.com</a>.</p></noscript>
 </section>
 ${screeningDialog()}`;
 }

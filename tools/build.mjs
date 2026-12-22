@@ -20,7 +20,6 @@ import { privacy, terms, notFound } from '../src/pages/legal.mjs';
 import { markets } from '../src/pages/markets.mjs';
 import { admin, catalogueEntry } from '../src/pages/admin.mjs';
 import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
-import { vaultPage } from '../src/pages/vault.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -28,10 +27,10 @@ const englishPages = [
   home,
   servicesOverview, ...SERVICES.map(servicePage),
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, vaultPage, notFound
+  clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, notFound
 ];
 
-const localized = englishPages.filter(p => !p.noindex && !['404.html', 'admin.html', 'realistic-ai.html'].includes(p.path));
+const localized = englishPages.filter(p => !p.noindex && !['404.html', 'admin.html'].includes(p.path));
 setLocalizedPaths(localized.map(p => p.path));
 const pages = [...englishPages, ...localized.map(arabicPage)];
 admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html'].includes(p.path)).map(catalogueEntry);

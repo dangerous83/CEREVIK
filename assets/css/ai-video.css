@@ -151,7 +151,6 @@
 .room__bar b { font-size: clamp(20px, 2vw, 30px); font-weight: 350; letter-spacing: -.02em; line-height: 1.2; color: var(--ink); }
 .room__bar p > span { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .room__bar [data-room-prev] .ico { transform: scaleX(-1); }
-[dir="rtl"] .room__bar [data-room-prev] .ico { transform: none; } [dir="rtl"] .room__bar [data-room-next] .ico { transform: scaleX(-1); }
 .room__note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin-top: 28px; font-size: 14px; color: var(--ink-3); }
 .room__note .ico { width: 18px; height: 18px; color: var(--mint); }
 .room__note a { color: var(--mint); text-decoration: underline; text-underline-offset: 4px; }
@@ -229,4 +228,4 @@
 [dir="rtl"] .develop__text .h2 { font-size: clamp(26px, 2.5vw, 44px); }
 [dir="rtl"] :is(.gate__rec, .gate__step) { right: auto; left: 30px; }
 [dir="rtl"] .gate__info { left: auto; right: 30px; }
-[dir="rtl"] .desk__go .btn__ico .ico { transform: scaleX(-1); }
+

@@ -67,5 +67,6 @@ export function icon(name, cls = '') {
   const body = P[name];
   if (!body) throw new Error(`Unknown icon: ${name}`);
   const fill = name === 'play' || name === 'pause' ? ' fill="currentColor"' : ' fill="none"';
-  return `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" width="24" height="24"${fill} stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  const forward = name === 'arrowRight' || name === 'arrowUpRight' ? ' ico--fwd' : ''; // points the other way in Arabic
+  return `<svg class="ico${forward}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" width="24" height="24"${fill} stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
 }

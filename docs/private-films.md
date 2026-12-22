@@ -1,4 +1,11 @@
-# Private AI film screenings
+# NEXO TV films
+
+**Since 22 December 2026 the films are open, without a password.** NEXO TV owns them (CEO: Kurt Reigneir Ilao) and CEREVIK made them as part of the NEXO TV project. The page therefore shows an ownership notice before every film, each time it is clicked. The text is in `src/private-films.mjs`, the Arabic text in `src/locales/ar.mjs`.
+
+A film cannot be opened on its own address: `/api/films/watch/<id>` sends a visitor who types it in the address bar to the film room, so the notice always comes first, and other websites cannot embed the films.
+
+To bring the password back, set `OPEN` to `false` in `server/films.mjs` and restore the password form of `src/private-films.mjs` and `assets/js/private-films.js` from the version history. Everything below describes that locked mode and the storage.
+
 
 The ten priority films are defined in `src/private-film-data.mjs`. Only their poster images and public titles belong in this repository. The MP4 files must stay in a private Cloudflare R2 bucket, with public `r2.dev` access and public custom domains disabled.
 
