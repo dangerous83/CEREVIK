@@ -1,6 +1,6 @@
 // The admin password check, locked for the website's own key. Written by tools/seal-admin.mjs.
 export const SEAL = {
-  from: 'BMDl6daMwrRn56LUrdPf/a2dlvBgt3aMrlfp3kD2R0v7piz4pFtmV1pvoBEtJwkQ2OVCZb6o9Wa/im5H4iahRt8=',
-  iv: 'D8yESWUr9g9ItnMN',
-  data: 'oIHbNqHDxMKXOkU18Rzt2gTxMNfuc5oCzhu2EaGYRe0JGXJATOak11PNNQ3XkktTAU5mA8PG5UN9mbbBNw0srLrqoxdK7U7jNgHCB//ym2ishHUKmMRcA4iMYT/v3ZjSPNlURXIMU2LF3CEOPlE40j8='
+  from: 'BAr2eubvi4GK7oUaX7YIlk9WepVieTwiXwiL7DlBhUT6EH8OtwPrizqxuCxpIuZ4CuRo4T1l/hHoZTefLv+SAWk=',
+  iv: 'duu4X4zApQkPKC94',
+  data: 'UWuZz3eiOCgAYb99QtmMeW0tuTMapuOFljHdWtQtv1PJD3dgVTp7rTU6rmuZOScACUzQB2439fUYsr3HVcEzQ8fbEqB1BOZJlu2GgRUUThzgUoLqyT4zl4/AjiWDbfCTNK6zC1IWSX2jTk3qyyFZ8yM='
 };
