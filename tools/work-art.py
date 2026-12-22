@@ -18,11 +18,11 @@ CELL, COLS = (156, 104), 13
 FOCUS = {
     'four-reason-to-stay': (.30,), 'i-married-a-broke-stranger': (.22,), 'when-we-had-nothing': (.24,), 'sing-me-home': (.26,), 'red-horizon': (.12, .8), 'last-signal': (.16, .86), 'perfect-wife': (.24,),
     'son-they-told-me-was-dead': (.28,), 'when-heaven-felt-silent': (.26,), 'accidental-investigators': (.22,),
-    'brand-idevant': (.44,), 'brand-nexosphere': (.80,), 'brand-purely-freeze': (.74,), 'brand-nexo-tv': (.12,), 'brand-fph': (.72,),
+    'screen-hfgc-expo-2026': (.12,), 'brand-idevant': (.44,), 'brand-nexosphere': (.80,), 'brand-purely-freeze': (.74,), 'brand-nexo-tv': (.12,), 'brand-fph': (.72,),
 }
 # Wide pictures with a title on one side: 0 keeps the left edge, 1 the right edge.
 SIDE = {'securevisa-dfsa-difc-licensing': .06, 'securevisa-vara-broker-dealer': 0, 'securevisa-vara-virtual-asset-company': .04, 'screen-ils-summit': .04, 'logo-bakepoint': 0, 'logo-artistic-imagery': 1, 'mac-millan-trust-1': .3,
-    'site-uhud': 0, 'site-fph': 0, 'site-koll': 0, 'site-ils': 0, 'site-inow': 0, 'site-securevisa': 0, 'site-mts': 0, 'site-kangen': 0, 'site-tina-ramos': .2}
+    'site-uhud': 0, 'site-fph': 0, 'site-koll': 0, 'site-ils': 0, 'site-inow': 0, 'site-securevisa': 0, 'site-mts': 0, 'site-kangen': 0, 'site-tina-ramos': .2, 'site-malath-connect': .62, 'site-alvin-jampazar': 1}
 RAMP = [(0, (1, 15, 11)), (.30, (3, 62, 48)), (.58, (5, 145, 111)), (.84, (81, 217, 184)), (1, (226, 255, 246))]
 
 def pieces():
@@ -33,7 +33,7 @@ def window(size, pid, kind):
     """The 3:2 part of a picture that makes the best small card."""
     w, h = size; near = FOCUS.get(pid, (0,))[1] if len(FOCUS.get(pid, ())) > 1 else 1
     cw, ch = (w * near, w * near / 1.5) if w / h < 1.5 else (h * 1.5 * near, h * near)
-    y = FOCUS[pid][0] if pid in FOCUS else .30 if kind == 'photo' and ('family' in pid or 'weddings' in pid) else .5
+    y = FOCUS[pid][0] if pid in FOCUS else .36 if kind == 'social' else .30 if kind == 'photo' and ('family' in pid or 'weddings' in pid) else .5
     return [(w - cw) * SIDE.get(pid, .5), (h - ch) * y, cw, ch]
 
 def duotone(im):
@@ -55,6 +55,7 @@ LOOKS = {
 RAIL = {
     'uae-flag-day': ('ai-projects/uae-flag-day-united-arab-emirates.webp', .46, .5), 'site-uhud': ('sites/uhud.webp', .9, .6), 'brand-purely-freeze': ('brand-books/purely-freeze.webp', .5, .9),
     'screen-ils-summit': ('screens/ils.webp', .80, .5), 'securevisa-vara-broker-dealer': ('ai-projects/securevisa-vara-broker-dealer.webp', .70, .5), 'logo-habit-mahshi': ('logo-branding/habit-mahshi.webp', .45, .5),
+    'site-malath-connect': ('sites/malath-connect.webp', .66, .5), 'screen-hfgc-expo-2026': ('screens/hfgc.webp', .5, .1),
     'photo-dar-albahja-arabic-menu': ('photography/food/dar-albahja/arabic-menu-18.webp', .5, .5), 'mac-millan-trust-1': ('brand-films/mac-millan-trust-1.webp', .10, .5),
 }
 

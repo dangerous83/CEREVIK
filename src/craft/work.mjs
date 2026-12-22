@@ -33,13 +33,13 @@ const petals = [0, 1, 2].map(k => feathers(k, PIECES.filter(p => PETAL[p.kind] =
 function sceneData() {
   const next = [0, 0, 0], r1 = v => Math.round(v * 10) / 10;
   return JSON.stringify({ cols: ART.cols, w: ART.w, h: ART.h, card: petals.map(p => r1(p.w)), roll: ROLL,
-    list: PIECES.map(p => { const k = PETAL[p.kind], at = petals[k].cards[next[k]++]; return [p.id, p.kind, p.title, p.what, p.who || '', p.open, ...ART.crop[p.id], p.cover.replace('assets/img/', ''), k, r1(at.x), r1(at.y), Math.round(at.along * 100) / 100, r1(at.across), ['link', 'page'].includes(p.open) ? p.url : '']; }) }).replace(/</g, '\\u003c');
+    list: PIECES.map(p => { const k = PETAL[p.kind], at = petals[k].cards[next[k]++]; return [p.id, p.kind, p.title, p.what, p.who || '', p.open, ...ART.crop[p.id], p.cover.replace('assets/img/', '').replace(/^assets\//, '../'), k, r1(at.x), r1(at.y), Math.round(at.along * 100) / 100, r1(at.across), ['link', 'page'].includes(p.open) ? p.url : '']; }) }).replace(/</g, '\\u003c');
 }
 
 export const KIND_OPTIONS = [['all', `All <b>${PIECES.length}</b>`], ...KINDS.map(k => [k.id, `${k.name} <b>${count(k.id)}</b>`])];
 
 export function hero(r) {
-  const design = count('site') + count('brand') + count('screen');
+  const design = count('site') + count('brand') + count('screen') + count('social');
   return `<section class="craft is-dark wk" data-wk aria-labelledby="craft-title">
   <div class="wk-stage" data-wk-stage>
     <img class="wk-still" src="${r}assets/img/work/still.webp" alt="The CEREVIK symbol, made of ${PIECES.length} pictures from our real work" width="1100" height="1100" fetchpriority="low" decoding="async">
@@ -122,7 +122,7 @@ export function written(r) {
   return `<section class="section wl" id="all-work" data-wl aria-labelledby="all-work-title">
   <div class="container">
     ${sectionHead({ label: 'Every project', title: '<span id="all-work-title">The complete list.</span>', lead: 'All of it is real and all of it opens: films play here, brand books turn their pages here, and websites open live.' })}
-    ${KINDS.map(k => { const total = k.id === 'photo' ? COLLECTIONS.reduce((n, c) => n + parseInt(c.who, 10), 0) : count(k.id), items = k.id === 'photo' ? COLLECTIONS : PIECES.filter(p => p.kind === k.id).sort((a, b) => lead(a) - lead(b)), more = items.slice(FIRST); return `<section class="wl-group" id="work-${k.id}" aria-labelledby="work-${k.id}-title">
+    ${KINDS.map(k => { const groups = COLLECTIONS.filter(c => c.kind === k.id), total = groups.length ? groups.reduce((n, c) => n + parseInt(c.who, 10), 0) : count(k.id), items = groups.length ? groups : PIECES.filter(p => p.kind === k.id).sort((a, b) => lead(a) - lead(b)), more = items.slice(FIRST); return `<section class="wl-group" id="work-${k.id}" aria-labelledby="work-${k.id}-title">
       <header class="wl-head"><h3 id="work-${k.id}-title">${esc(k.title)}&nbsp;<b>${total}</b></h3><p>${esc(k.line)}</p></header>
       <div class="wl-body"><ul class="wl-rows">${items.slice(0, FIRST).map(p => row(p, r)).join('\n')}</ul>${more.length ? `
       <details class="wl-more"><summary><span class="wl-more__open">Show ${more.length} more</span><span class="wl-more__close">Show fewer</span>${icon('chevronDown')}</summary><ul class="wl-rows">${more.map(p => row(p, r)).join('\n')}</ul></details>` : ''}</div>

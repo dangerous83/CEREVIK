@@ -83,7 +83,7 @@
     lastTrigger = trigger;
     viewer.showModal();
     document.documentElement.classList.add('has-bookview');
-    show(1);
+    show(+(d.bookStart || 1));
     book.ready = true;
   }
 

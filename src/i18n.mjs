@@ -8,7 +8,7 @@ export function translate(value) {
   const text = normalize(decode(String(value)));
   if (Object.hasOwn(AR, text)) return AR[text];
   const patterns = [
-    [/^(\d+) pages$/, '$1 صفحة'], [/^Client logo (\d+)$/, 'شعار عميل $1'], [/^(\d+) more$/, '$1 روابط إضافية'], [/^(\d+) images$/, '$1 صورة'], [/^(\d+) photographs$/, '$1 صورة'],
+    [/^(\d+) pages$/, '$1 صفحة'], [/^Client logo (\d+)$/, 'شعار عميل $1'], [/^(\d+) more$/, '$1 روابط إضافية'], [/^(\d+) images$/, '$1 صورة'], [/^(\d+) photographs$/, '$1 صورة'], [/^(\d+) posts$/, '$1 منشوراً'], [/^Open post (\d+): (.+)$/, 'افتح المنشور $1: $2'], [/^Open (.+) \(opens in a new tab\)$/, 'افتح $1 (في تبويب جديد)'], [/^(.+) interactive screen$/, 'شاشة $1 التفاعلية'],
     [/^Explore (\d+) images$/, 'استكشف $1 صورة'], [/^\((\d+) more images\)$/, '($1 صورة إضافية)'],
     [/^Everything included in our .+ service, scoped to your goals\.$/, 'خدمات ومخرجات نحدد نطاقها بما يناسب أهداف مشروعك.'],
     [/^Ready for (.+)\?$/, 'هل أنت مستعد لبدء مشروعك؟'], [/^(.+), answered\.$/, 'إجابات عن أسئلتك.'],
@@ -18,7 +18,7 @@ export function translate(value) {
     [/^The CEREVIK symbol, made of (\d+) pictures from our real work$/, 'رمز CEREVIK مؤلّف من $1 صورة من أعمالنا الحقيقية'], [/^Watch (.+)$/, 'شاهد $1'], [/^(.+) — video cover$/, '$1 — غلاف الفيديو'], [/^(.+) — scene from the film$/, '$1 — مشهد من الفيلم'], [/^View the (.+) brand identity guidelines$/, 'عرض دليل الهوية: $1'], [/^Unlock (.+)$/, 'افتح عرض $1']
   ];
   // The Work page: "Play Koll, Website, Regulatory advisory, UAE", "Koll: Website", "Show 26 more".
-  const KIND = 'AI film|AI short film|Website|Brand book|Logo & identity|Logo & 3D brand film|Interactive screen|Photography|Arabic Menu|Brand', word = x => AR[x] || (/^\d+ photographs$/.test(x) ? x.replace(/^(\d+) photographs$/, '$1 صورة') : x.includes(' · ') ? x.split(' · ').map(y => AR[y] || y).join(' · ') : x);
+  const KIND = 'AI film|AI short film|Website|Brand book|Logo & identity|Logo & 3D brand film|Interactive screen|Photography|Arabic Menu|Social media proposal|Social media post|Brand', word = x => AR[x] || (/^\d+ (photographs|posts)$/.test(x) ? x.replace(/^(\d+) photographs$/, '$1 صورة').replace(/^(\d+) posts$/, '$1 منشوراً') : x.includes(' · ') ? x.split(' · ').map(y => AR[y] || y).join(' · ') : x);
   let piece = text.match(new RegExp(`^(Play|Watch|Page through|Open|See) (.+?), (${KIND})(?:, (.+))?$`));
   if (piece) return `${{ Play: 'شغّل', Watch: 'شاهد', 'Page through': 'تصفّح', Open: 'افتح', See: 'استعرض' }[piece[1]]} ${word(piece[2])}، ${word(piece[3])}${piece[4] ? `، ${word(piece[4])}` : ''}`;
   piece = text.match(new RegExp(`^(.+): (${KIND})$`)) || text.match(new RegExp(`^(${KIND}): (.+)$`));

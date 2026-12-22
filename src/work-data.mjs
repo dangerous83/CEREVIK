@@ -4,10 +4,10 @@
 import { AI_PROJECTS } from './ai-projects.mjs';
 import { PRIVATE_FILMS } from './private-film-data.mjs';
 import { PHOTOGRAPHY } from './photography.mjs';
-import { BRAND_BOOKS, BRAND_FILMS, CLIENT_SITES, INTERACTIVE_PROJECTS, LOGO_DECKS } from './site.mjs';
+import { BRAND_BOOKS, BRAND_FILMS, CLIENT_SITES, INTERACTIVE_PROJECTS, LOGO_DECKS, SAMPLE_PROPOSAL } from './site.mjs';
 
 const slug = text => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const SCREENS = { 'ILS Summit': 'ils', 'ITSEC & SVG': 'command', Orthopedic: 'ortho' };
+const SCREENS = { 'ILS Summit': 'ils', 'HFGC Expo 2026': 'hfgc', 'ITSEC & SVG': 'command' };
 
 /** "Client — film" and "Film — client" are both used in the source list. */
 function film(p) {
@@ -23,6 +23,8 @@ const decks = LOGO_DECKS.map(b => ({ id: `logo-${b.slug}`, kind: 'brand', title:
 const brandFilms = BRAND_FILMS.map((b, i) => ({ id: `${slug(b.name)}-${i + 1}`, kind: 'brand', title: b.name, what: 'Logo & 3D brand film', who: b.part, cover: b.cover, url: b.url, open: 'drive' }));
 const screens = INTERACTIVE_PROJECTS.map(p => ({ id: `screen-${slug(p.name)}`, kind: 'screen', title: p.name, what: 'Interactive screen', who: p.label, cover: `assets/img/screens/${SCREENS[p.name]}.webp`, url: p.url, open: 'link' }));
 
+const S = SAMPLE_PROPOSAL, SOCIAL = { kind: 'social', what: 'Social media post', url: 'services/social-media.html#sample-proposal', open: 'page' };
+const posts = S.posts.map(([title], i) => ({ ...SOCIAL, id: `social-${S.slug}-${i + 1}`, title, who: 'Sample proposal', cover: `assets/books/${S.slug}/${String(i + 1).padStart(2, '0')}.webp`, alt: title }));
 // Names that say what is in the picture (the file names do not always).
 const SHOWN = {
   food: ['Crispy chicken sandwich', 'Crispy fried bites', 'Glazed prawn', 'Burger in the hand', 'Breaded cheese sticks', 'Golden onion rings', 'Fried chicken with two sauces', 'Spiced fillet with rice', 'Roast with vegetables', 'Tabbouleh with lemon', 'Steamed dumplings', 'Spinach wrap', 'Chicken with melted cheese', 'Pancakes with strawberries', 'Dumplings and vegetables', 'The sauce pour', 'Cheese fries with mushrooms', 'Prawns with lemon', 'Loaded fries', 'The balsamic pour', 'Prawn on a fork', 'Dumpling with red chilli'],
@@ -34,18 +36,21 @@ const SHOWN = {
 const photos = PHOTOGRAPHY.flatMap(g => g.photos.map((p, i) => ({ id: `photo-${g.slug}-${p.number}`, kind: 'photo', title: SHOWN[g.slug]?.[i] || g.title, what: TYPE[g.slug] || `${g.title} photography`, who: '', alt: p.alt, cover: `assets/img/photography/${g.slug}/${p.file}`, url: `services/photography.html#photos-${g.slug}`, open: 'page' })));
 
 /** The order of the cards: the first petal, the second, the third. */
-export const PIECES = [...films, ...nexo, ...sites, ...books, ...decks, ...brandFilms, ...screens, ...photos];
-export const PETAL = { film: 0, site: 1, brand: 1, screen: 1, photo: 2 };
+export const PIECES = [...films, ...nexo, ...sites, ...books, ...decks, ...brandFilms, ...screens, ...posts, ...photos];
+export const PETAL = { film: 0, site: 1, brand: 1, screen: 1, social: 1, photo: 2 };
 export const KINDS = [
   { id: 'film', name: 'Films', title: 'AI films', line: 'Reels, tributes, campaigns and short films. Press play on any of them.' },
   { id: 'site', name: 'Websites', title: 'Websites', line: 'Live today. Each one opens in a new tab.' },
   { id: 'brand', name: 'Brands', title: 'Brands and logos', line: 'Complete brand books and logo presentations. Page through them here.' },
   { id: 'screen', name: 'Screens', title: 'Interactive screens', line: 'Built for events and showrooms. Try them with your own hand.' },
+  { id: 'social', name: 'Social', title: 'Social media', line: 'A sample proposal: one month of posts for one clinic.' },
   { id: 'photo', name: 'Photos', title: 'Photography', line: 'Food, drinks, products, families and weddings.' }
 ];
 export const count = kind => PIECES.filter(p => p.kind === kind).length;
 /** Photo collections for the written list: one line each instead of one per picture. */
 export const COLLECTIONS = PHOTOGRAPHY.flatMap(g => [...(g.projects || []).map(p => ({ id: `photo-${p.slug}`, kind: 'photo', title: p.title, what: p.subtitle, who: `${p.photos.length} photographs`, alt: p.photos[0].alt, cover: `assets/img/photography/${g.slug}/${p.photos[0].file}`, url: `services/photography.html#${p.slug}`, open: 'page' })), { ...photos.find(p => p.id === `photo-${g.slug}-${g.photos[0].number}`), id: `photos-${g.slug}`, title: g.title, what: 'Photography', who: `${g.photos.length} photographs`, url: `services/photography.html#photos-${g.slug}` }]);
 
-/** Eight pieces for the row on the home page (tall pictures: assets/img/work/rail-<id>.webp). */
-export const RAIL = ['uae-flag-day', 'site-uhud', 'brand-purely-freeze', 'photo-dar-albahja-arabic-menu', 'screen-ils-summit', 'mac-millan-trust-1', 'securevisa-vara-broker-dealer', 'logo-habit-mahshi'].map(id => [...PIECES, ...COLLECTIONS].find(p => p.id === id));
+COLLECTIONS.push({ ...posts[0], id: `social-${S.slug}`, title: S.name, what: 'Social media proposal', who: `${S.posts.length} posts` });
+
+/** Ten pieces for the row on the home page (tall pictures: assets/img/work/rail-<id>.webp). */
+export const RAIL = ['uae-flag-day', 'site-malath-connect', 'screen-hfgc-expo-2026', 'site-uhud', 'brand-purely-freeze', 'photo-dar-albahja-arabic-menu', 'screen-ils-summit', 'mac-millan-trust-1', 'securevisa-vara-broker-dealer', 'logo-habit-mahshi'].map(id => [...PIECES, ...COLLECTIONS].find(p => p.id === id));

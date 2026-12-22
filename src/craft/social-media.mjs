@@ -1,5 +1,6 @@
-import { esc, icon, label } from '../helpers.mjs';
+import { esc, icon, label, btn } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
+import { SAMPLE_PROPOSAL as P } from '../site.mjs';
 
 /* Social Media: a feed that measures which post holds the visitor's thumb, then a plan made of what worked. */
 export const POSTS = [
@@ -73,5 +74,27 @@ export function planner(s) {
     </div>
   </div>
   <script type="application/json" data-pl-data>${JSON.stringify(Object.fromEntries(BUSINESS.map(([k, , t]) => [k, t])))}</script>
+</section>`;
+}
+
+// ── A sample proposal: one month of posts for one clinic, as a wall that lights up theme by theme (assets/js/social-proposal.js) ──
+const two = n => String(n).padStart(2, '0');
+export function proposal(r) {
+  const n = P.posts.length, book = i => `data-book="${r}assets/books/${P.slug}/" data-book-pages="${n}" data-book-start="${i}" data-book-title="${esc(P.name)}" data-book-kind="Sample proposal" data-book-ratio="${P.ratio}" aria-haspopup="dialog"`;
+  const cols = [0, 1, 2, 3, 4].map(c => P.posts.map(([title, theme], i) => ({ title, theme, i })).filter(p => p.i % 5 === c));
+  return `<section class="sp is-dark" id="sample-proposal" data-sp aria-labelledby="sp-title">
+  <div class="container sp__grid">
+    <div class="sp__text">
+      ${label('Sample proposal')}
+      <h2 class="h2" id="sp-title">One clinic.<br>One month.<br>One look.</h2>
+      <p class="lead">A social media plan prepared for OrthoSports, an orthopaedic and sports medicine clinic in Dubai. Every month: 25 designed posts, four short reels and one filming day.</p>
+      <fieldset class="k-pick sp-themes"><legend>Light up a theme</legend><div>${[['all', 'All', n], ...P.themes.map(([k, t]) => [k, t, P.posts.filter(p => p[1] === k).length])].map(([k, t, c], i) => `<label><input type="radio" name="sp-theme" value="${k}"${i ? '' : ' checked'} data-sp-pick><span>${t}&nbsp;<b>${c}</b></span></label>`).join('')}</div></fieldset>
+      <div class="sp__go">${btn({ href: P.url, text: 'Open the full proposal', ico: 'arrowUpRight', attrs: 'target="_blank" rel="noopener noreferrer"' })}<button type="button" class="k-act" ${book(1)}>${icon('layers')}<span>See the posts one by one</span></button></div>
+      <p class="sp-note">Concept work prepared with CREAIVA. The people in the pictures are created with AI. The full proposal needs a computer screen.</p>
+    </div>
+    <div class="sp-wall" data-sp-wall><div class="sp-plane" data-sp-plane>
+      ${cols.map(c => `<div class="sp-col" data-sp-col>${c.map(p => `<button type="button" class="sp-post" data-sp-post="${p.theme}" ${book(p.i + 1)} aria-label="Open post ${p.i + 1}: ${esc(p.title)}"><img src="${r}assets/img/social/${P.slug}-${two(p.i + 1)}.webp" alt="${esc(p.title)}" width="448" height="560" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>`).join('\n      ')}
+    </div></div>
+  </div>
 </section>`;
 }

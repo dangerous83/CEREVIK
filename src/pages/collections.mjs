@@ -91,7 +91,7 @@ export const logoBranding = collectionPage({
 
 export const interactiveScreens = collectionPage({
   path: 'interactive-screens.html', title: 'Interactive Screens',
-  description: 'Explore the ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.',
+  description: 'Explore the ILS Summit, HFGC Expo 2026 and ITSEC & SVG interactive screen projects.',
   artwork: 'touchscreen-kiosk', projects: INTERACTIVE_PROJECTS, ico: 'monitor', action: 'Open interactive experience',
   lead: 'Interactive experiences for events, brands and specialist content. Open each project to explore.',
   scenes: { styles: ['craft.css', 'interactive-screens.css'], scripts: ['kit.js', 'people.js', 'screen-wall.js'] },

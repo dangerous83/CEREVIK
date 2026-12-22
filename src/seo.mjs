@@ -51,7 +51,7 @@ const PAGE_SEO = {
     keywords: ['client websites', 'website portfolio', 'web design portfolio', 'business websites', 'corporate website design', 'real estate website', 'logistics website', 'cybersecurity website']
   },
   'logo-branding.html': { title: 'Logo Branding: Identity Presentations, Brand Books & Films', description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.', keywords: ['logo branding', 'logo design Dubai', 'brand identity presentation', 'brand book', 'brand guidelines', 'logo reveal', 'Habit Mahshi', 'Bake Point', 'Al Masar', 'Salam', 'Dar Albahja'] },
-  'interactive-screens.html': { title: 'Interactive Screens: Selected Projects', description: 'Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.', keywords: ['interactive screens', 'interactive experience', 'event screens'] },
+  'interactive-screens.html': { title: 'Interactive Screens & Touch Kiosks: Selected Projects', description: 'Touch screens you can try: the ILS Summit stage, the HFGC Expo 2026 welcome kiosk and the ITSEC & SVG command wall, designed for events and showrooms.', keywords: ['interactive screens', 'touch kiosk design', 'expo kiosk', 'interactive experience', 'event screens'] },
   'work.html': {
     title: 'Our Work: AI Films, Websites, Brands & Photography',
     description: 'Real CEREVIK work you can open: AI films, live websites, brand books, logos, interactive screens and photography for brands in the UAE and the Philippines.',
@@ -272,7 +272,7 @@ export function schemaFor(page, seo) {
     graph.push(itemList('Interactive screens by CEREVIK', INTERACTIVE_PROJECTS.map(p => ({ '@type': 'CreativeWork', name: p.name, description: p.summary, url: p.url, creator: { '@id': ORG } }))));
   }
   if (page.path === 'work.html') {
-    graph.push(itemList('Work by CEREVIK', [...PIECES.filter(p => p.kind !== 'photo'), ...COLLECTIONS].map(p => ({ '@type': p.open === 'link' && p.kind === 'site' ? 'WebSite' : p.kind === 'photo' ? 'ImageGallery' : 'CreativeWork', name: p.title, genre: p.what, ...(p.who ? { about: p.who } : {}), image: `${SITE.url}/assets/img/work/${p.id}.webp`, creator: { '@id': ORG }, url: p.open === 'link' ? p.url : p.open === 'page' ? `${SITE.url}/${p.url.replace('.html', '')}` : `${url}#${p.id}` }))));
+    graph.push(itemList('Work by CEREVIK', [...PIECES.filter(p => !['photo', 'social'].includes(p.kind)), ...COLLECTIONS].map(p => ({ '@type': p.open === 'link' && p.kind === 'site' ? 'WebSite' : p.kind === 'photo' ? 'ImageGallery' : 'CreativeWork', name: p.title, genre: p.what, ...(p.who ? { about: p.who } : {}), image: `${SITE.url}/assets/img/work/${p.id}.webp`, creator: { '@id': ORG }, url: p.open === 'link' ? p.url : p.open === 'page' ? `${SITE.url}/${p.url.replace('.html', '')}` : `${url}#${p.id}` }))));
   }
   if (page.path === 'where-we-work.html') {
     const id = `${url}#remote-studio`;

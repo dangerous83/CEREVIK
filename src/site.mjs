@@ -604,11 +604,13 @@ export const CLIENT_CATEGORIES = [
 export const CLIENT_SITES = [
   { name: 'INOW', shot: 'inow', icon: 'monitor', url: 'https://inowuae.com/', domain: 'inowuae.com', category: 'corporate', tags: ['Trading & ventures, Dubai'] },
   { name: 'UHUD', shot: 'uhud', icon: 'tag', url: 'https://www.uhud.online', domain: 'uhud.online', category: 'lifestyle', tags: ['Desert streetwear'] },
+  { name: 'Malath Connect', shot: 'malath-connect', icon: 'pin', url: 'https://connect.malathinvestment.com/', domain: 'connect.malathinvestment.com', category: 'corporate', tags: ['Investment projects, Abu Dhabi'] },
   { name: 'CREAIVA', shot: 'creaiva', phone: true, icon: 'pen', url: 'https://creaiva.online/', domain: 'creaiva.online', category: 'creative', tags: ['AI media agency'] },
   { name: 'MTS GmbH', shot: 'mts', phone: true, icon: 'scan', url: 'https://mtsonline.de/', domain: 'mtsonline.de', category: 'logistics', tags: ['Hamburg customs & shipping'] },
   { name: 'ITSEC', shot: 'itsec', icon: 'shield', url: 'https://www.itsecnow.com', domain: 'itsecnow.com', category: 'tech', tags: ['Cybersecurity, Dubai'] },
   { name: 'SecureVisa', shot: 'securevisa', icon: 'check', url: 'https://www.securevisanow.com', domain: 'securevisanow.com', category: 'corporate', tags: ['UAE licensing & compliance'] },
   { name: 'Arcane', shot: 'arcane', icon: 'cube', url: 'http://arcane.ae/', domain: 'arcane.ae', category: 'creative', tags: ['Sculptural GRG interiors'] },
+  { name: 'Alvin Jampazar', shot: 'alvin-jampazar', icon: 'pen', url: 'https://www.alvinjampazar.com/', domain: 'alvinjampazar.com', category: 'creative', tags: ['Designer portfolio, Dubai'] },
   { name: 'FPH Ice Plant', shot: 'fph', phone: true, icon: 'layers', url: 'http://fphiceplant.com/', domain: 'fphiceplant.com', category: 'corporate', tags: ['Tube ice, Philippines'] },
   { name: 'Koll', shot: 'koll', icon: 'target', url: 'http://www.koll.ae/', domain: 'koll.ae', category: 'corporate', tags: ['Regulatory advisory, UAE'] },
   { name: 'ILS', shot: 'ils', icon: 'send', url: 'https://www.ilsmtc.com/', domain: 'ilsmtc.com', category: 'logistics', tags: ['Freight forwarding, Dubai'] },
@@ -654,6 +656,13 @@ export const BRAND_FILMS = [
 
 export const INTERACTIVE_PROJECTS = [
   { name: 'ILS Summit', url: 'https://dangerous83.github.io/FREIGHT-FORWARDERS-SUMMIT-2026/', label: 'Event experience', summary: 'Explore the ILS Summit interactive screen project.' },
-  { name: 'ITSEC & SVG', url: 'https://dangerous83.github.io/SVG-Interactive-Screen/', label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' },
-  { name: 'Orthopedic', url: 'https://dangerous83.github.io/orthopedic/', label: 'Specialist experience', summary: 'Explore the Orthopedic interactive screen project.' }
+  { name: 'HFGC Expo 2026', url: 'https://hfgc-expo2026.online/', label: 'Welcome kiosk', summary: 'Explore the HFGC Expo 2026 hospitality kiosk.' },
+  { name: 'ITSEC & SVG', url: 'https://dangerous83.github.io/SVG-Interactive-Screen/', label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' }
 ];
+
+/** The sample proposal on the Social Media page: one month of posts for one clinic. Pictures: assets/books/orthosports (large) and assets/img/social (cards). */
+export const SAMPLE_PROPOSAL = {
+  slug: 'orthosports', name: 'OrthoSports', url: 'https://dangerous83.github.io/orthopedic/', pages: 25, ratio: .8,
+  themes: [['movement', 'Movement'], ['people', 'People'], ['care', 'Care'], ['education', 'Education'], ['digital', 'Digital']],
+  posts: [['Move with confidence', 'movement'], ['Your next chapter starts with movement', 'movement'], ['Expert care. Human connection.', 'people'], ['Strength begins with support', 'care'], ['Back to what you love', 'movement'], ['Every step matters', 'care'], ['Make room for recovery', 'care'], ['Care that moves with you', 'movement'], ['Meet your movement team', 'people'], ['A stronger tomorrow', 'care'], ['Your shoulders carry a lot', 'education'], ['Small steps. Meaningful progress.', 'care'], ['Built around you', 'people'], ['From desk to movement', 'education'], ['The science of movement', 'education'], ['Beyond the finish line', 'movement'], ['Confidence in every consultation', 'people'], ['Recovery has a rhythm', 'care'], ['A better digital care journey', 'digital'], ['People behind the care', 'people'], ['Leadership with purpose', 'people'], ['Welcome to your next step', 'care'], ['Movement for every generation', 'movement'], ['Discover your care pathway', 'digital'], ['Health. Wellness. Fitness.', 'movement']]
+};

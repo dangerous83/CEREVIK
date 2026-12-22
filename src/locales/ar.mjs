@@ -948,3 +948,31 @@ Object.assign(AR,{
  'Press anywhere to continue':'اضغط في أي مكان للمتابعة',
  'Place in the song':'الموضع في الموسيقى',
 });
+// New projects: Malath Connect, Alvin Jampazar, HFGC kiosk, sample proposal
+Object.assign(AR,{
+ 'Investment projects, Abu Dhabi':'مشاريع استثمارية، أبوظبي',
+ 'Designer portfolio, Dubai':'معرض أعمال مصمم، دبي',
+ 'Welcome kiosk':'شاشة استقبال',
+ 'Touch kiosk':'شاشة لمس قائمة',
+ 'A welcome desk you can touch. Visitors find the team that suits them, meet the guest artists and ask the assistant.':'مكتب استقبال يعمل باللمس. يجد الزوار الفريق المناسب لهم، ويتعرفون إلى الفنانين الضيوف، ويسألون المساعد.',
+ 'Sample proposal':'نموذج عرض',
+ 'One clinic.':'عيادة واحدة.',
+ 'One month.':'شهر واحد.',
+ 'One look.':'هوية واحدة.',
+ 'A social media plan prepared for OrthoSports, an orthopaedic and sports medicine clinic in Dubai. Every month: 25 designed posts, four short reels and one filming day.':'خطة تواصل اجتماعي أُعدّت لـ OrthoSports، عيادة للعظام والطب الرياضي في دبي. في كل شهر: 25 منشوراً مصمماً وأربعة مقاطع قصيرة ويوم تصوير واحد.',
+ 'Light up a theme':'أضئ موضوعاً',
+ 'Movement':'الحركة',
+ 'People':'الناس',
+ 'Care':'الرعاية',
+ 'Digital':'الرقمي',
+ 'Open the full proposal':'افتح العرض الكامل',
+ 'See the posts one by one':'تصفّح المنشورات واحداً واحداً',
+ 'Concept work prepared with CREAIVA. The people in the pictures are created with AI. The full proposal needs a computer screen.':'عمل مقترح أُعدّ مع CREAIVA. الأشخاص في الصور مولّدون بالذكاء الاصطناعي. يحتاج العرض الكامل إلى شاشة كمبيوتر.',
+ 'Social media post':'منشور تواصل اجتماعي',
+ 'Social media proposal':'عرض تواصل اجتماعي',
+ 'A sample proposal: one month of posts for one clinic.':'نموذج عرض: شهر من المنشورات لعيادة واحدة.',
+});
+// New projects: kinds
+Object.assign(AR,{
+ 'Social media':'التواصل الاجتماعي',
+});
