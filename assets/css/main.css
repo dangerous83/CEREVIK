@@ -1457,7 +1457,8 @@ html.has-bookview { overflow: hidden; }
 .assistant { position: fixed; right: 20px; bottom: 20px; z-index: 75; }
 .assistant__fab { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--evergreen); border: 1px solid rgba(81, 217, 184, .35); box-shadow: 0 16px 40px -12px rgba(5, 145, 111, .65); transition: transform .5s var(--spring); }
 .assistant__fab:hover { transform: translateY(-4px) scale(1.06); }
-.assistant__fab-ring { position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--mint); animation: ping 2.8s var(--ease) infinite; }
+.assistant__fab-ring { position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--mint); pointer-events: none; animation: fabRing 2.8s var(--ease) infinite; } /* The ring never takes a click: at its old size it lay over the WhatsApp button. */
+@keyframes fabRing { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(1.2); opacity: 0; } }
 .assistant__fab-symbol { width: 32px; transition: transform .5s var(--spring), opacity .3s; }
 .assistant__fab:hover .assistant__fab-symbol { transform: rotate(-14deg) scale(1.08); }
 .assistant__fab-close { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mint); opacity: 0; transform: rotate(-90deg); transition: transform .5s var(--spring), opacity .3s; }
@@ -1504,7 +1505,7 @@ html.has-bookview { overflow: hidden; }
 .assistant__teaser-close .ico { width: 15px; height: 15px; }
 
 /* WhatsApp: directly above the assistant */
-.wa { position: fixed; right: 24px; bottom: 96px; z-index: 74; transition: opacity .3s, visibility 0s; }
+.wa { position: fixed; right: 24px; bottom: 96px; z-index: 76; transition: opacity .3s, visibility 0s; }
 body:has(.wa.is-open) .assistant__teaser { display: none; }
 body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
 .wa__fab { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(234, 255, 248, .28); background: linear-gradient(160deg, #2fe07a, #12a562); color: #fff; box-shadow: 0 14px 34px -10px rgba(18, 165, 98, .75); transition: transform .5s var(--spring), box-shadow .3s; }
@@ -1525,6 +1526,8 @@ body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: o
 .wa__go { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(160deg, #2fe07a, #12a562); color: #fff; } .wa__go .ico { width: 18px; height: 18px; } [dir="rtl"] .wa__go .ico { transform: scaleX(-1); }
 .wa__note { padding: 12px 18px 0; font-size: 12.500px; line-height: 1.5; color: var(--ink-3); }
 @media (max-height: 700px) { .wa__in { display: none; } .wa__head { padding-block: 11px; } .wa__chat { gap: 9px; padding-block: 12px; } .wa__pick { padding-block: 10px 6px; } .wa__lines a { padding-block: 8px; } .wa__note { padding-top: 9px; } }
+/* A phone turned on its side: the message on one side, both numbers on the other, nothing to scroll. */
+@media (max-height: 500px) and (min-width: 620px) { .wa .wa__panel { left: auto; right: calc(100% + 14px); position: absolute; bottom: -76px; display: grid; grid-template-columns: 1fr 1.06fr; grid-template-rows: auto auto auto 1fr; width: min(660px, calc(100vw - 130px)); padding-bottom: 0; } .wa__head { grid-column: 1 / -1; padding-block: 8px; } .wa__chat { grid-row: 2 / 5; align-content: start; } .wa__pick, .wa__lines, .wa__note { grid-column: 2; } .wa__pick { padding-block: 10px 6px; } .wa__lines a { padding-block: 6px; } .wa__note { padding: 8px 18px 10px; } }
 .assistant__teaser { right: 76px; bottom: 4px; width: min(280px, calc(100vw - 104px)); }
 
 /* Back to top */
