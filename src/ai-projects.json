@@ -1,13 +1,15 @@
 [
   {
-    "title": "Main AI Reel",
+    "title": "Cyber Knuckle: Endless Battle",
     "url": "https://drive.google.com/file/d/16orY7UzcgRUdmiViZTgssLTqaND-io3M/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/thumb-main-ai-reel-CQIgaxX8.jpg",
     "featured": true,
     "thumbnail": "assets/img/ai-projects/main-ai-reel.webp",
     "width": 1280,
-    "height": 725
+    "height": 725,
+    "id": "main-ai-reel",
+    "page": "films/cyber-knuckle.html"
   },
   {
     "title": "Al Safa Park 2 — Dubai",
@@ -29,13 +31,15 @@
     "height": 720
   },
   {
-    "title": "AI Cinematic Reel",
+    "title": "Two Souls, One Heartbeat",
     "url": "https://drive.google.com/file/d/1ONs4LYxoz5T_xuwHy6RfvOHfw_05IERZ/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/thumb-lambo-kgW4j-sH.png",
     "thumbnail": "assets/img/ai-projects/ai-cinematic-reel.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "id": "ai-cinematic-reel",
+    "page": "films/two-souls-one-heartbeat.html"
   },
   {
     "title": "ASIN - Band Rock Group",
@@ -53,7 +57,8 @@
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/thumb-alcon-mobile-DyX32iA0.jpg",
     "thumbnail": "assets/img/ai-projects/alcon-mobile.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "page": "films/alcon-mobile.html"
   },
   {
     "title": "My Services — Showreel",
@@ -80,7 +85,8 @@
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/thumb-securevisa-dfsa-DgThEUoh.jpg",
     "thumbnail": "assets/img/ai-projects/securevisa-dfsa-difc-licensing.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "page": "films/securevisa-licensing-ads.html"
   },
   {
     "title": "SecureVisa — VARA Broker Dealer",
@@ -98,7 +104,8 @@
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/thumb-securevisa-virtual-asset-CAqVkQpO.jpg",
     "thumbnail": "assets/img/ai-projects/securevisa-vara-virtual-asset-company.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "page": "films/securevisa-licensing-ads.html#securevisa-vara-virtual-asset"
   },
   {
     "title": "Father's Day Tribute",
@@ -129,67 +136,78 @@
     "unavailable": true
   },
   {
-    "title": "AI Video Project 1",
+    "title": "Crypto Company in Dubai, gold",
     "url": "https://drive.google.com/file/d/1RPe7OKJa3H6Pym6A4l0jOLwhRWqr-IYl/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-proj1-DAm_NSdH.jpg",
     "thumbnail": "assets/img/ai-projects/ai-video-project-1.webp",
     "width": 1024,
-    "height": 576
+    "height": 576,
+    "id": "ai-video-project-1",
+    "who": "SecureVisa Group",
+    "page": "films/crypto-platform-ads.html#securevisa-crypto-company-gold"
   },
   {
-    "title": "AI Video Project 2",
+    "title": "Crypto Company in Dubai, orange",
     "url": "https://drive.google.com/file/d/1IqWKt-GraiGZA4boK_jqpekUazUJpFHN/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-proj2-Bm58s4Ku.jpg",
     "thumbnail": "assets/img/ai-projects/ai-video-project-2.webp",
     "width": 1024,
-    "height": 576
+    "height": 576,
+    "id": "ai-video-project-2",
+    "who": "SecureVisa Group",
+    "page": "films/crypto-platform-ads.html#securevisa-crypto-company-orange"
   },
   {
-    "title": "AI Cinematic Storyboard Video",
+    "title": "Crypto Platform, version A",
     "url": "https://drive.google.com/file/d/1UTqDjIBS5gO-A3M8Vlbq_5iReb8QgKBl/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-2-DCcITVuV.jpg",
     "thumbnail": "assets/img/ai-projects/ai-cinematic-storyboard-video.webp",
     "width": 800,
-    "height": 512
+    "height": 512,
+    "id": "ai-cinematic-storyboard-video"
   },
   {
-    "title": "AI Motion & Visual Storytelling",
+    "title": "Crypto Platform, version B",
     "url": "https://drive.google.com/file/d/1VdKxuaLvsKwztPrCLvRPKsX2O9SS2SP5/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-3-HbnXYHHw.jpg",
     "thumbnail": "assets/img/ai-projects/ai-motion-visual-storytelling.webp",
     "width": 800,
-    "height": 512
+    "height": 512,
+    "id": "ai-motion-visual-storytelling"
   },
   {
-    "title": "AI Neural Network Animation",
+    "title": "Crypto Ad for January, version A",
     "url": "https://drive.google.com/file/d/1y6_U2gZzDKOW5rV1rA1AtBJT-EXsrg9o/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-4-ufjaulrR.jpg",
     "thumbnail": "assets/img/ai-projects/ai-neural-network-animation.webp",
     "width": 1024,
-    "height": 576
+    "height": 576,
+    "id": "ai-neural-network-animation"
   },
   {
-    "title": "AI Storyboard Reel Production",
+    "title": "Crypto Ad for January, version B",
     "url": "https://drive.google.com/file/d/1H97SvZrt3o4wcFqgMsh-plTu7nyeDWJx/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-5-CATNFw9k.jpg",
     "thumbnail": "assets/img/ai-projects/ai-storyboard-reel-production.webp",
     "width": 1024,
-    "height": 576
+    "height": 576,
+    "id": "ai-storyboard-reel-production"
   },
   {
-    "title": "AI Cinematic Light Trail Video",
+    "title": "Crypto Platform Social Ad",
     "url": "https://drive.google.com/file/d/1_mo7JOBLlKpGQgvyGGdhCKlcJl9MkPaa/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-6-B_3Pfs5I.jpg",
     "thumbnail": "assets/img/ai-projects/ai-cinematic-light-trail-video.webp",
     "width": 1024,
-    "height": 576
+    "height": 576,
+    "id": "ai-cinematic-light-trail-video"
   },
   {
     "title": "AI Motion Design Showcase",
@@ -202,30 +220,37 @@
     "unavailable": true
   },
   {
-    "title": "AI Creative Video Reel",
+    "title": "The UAE Is Our Home",
     "url": "https://drive.google.com/file/d/14XahtquMBzZ3c7lgYKQgGswzBMZeE8DN/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-8-DtrUtvZl.jpg",
     "thumbnail": "assets/img/ai-projects/ai-creative-video-reel.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "id": "ai-creative-video-reel"
   },
   {
-    "title": "AI Crypto Platform A",
+    "title": "White Label Crypto Platform, gold",
     "url": "https://drive.google.com/file/d/1PzPxR_lZzu2uD9pftgvoIxEys-_MfIj-/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-crypto-a-CZA_MaUu.jpg",
     "thumbnail": "assets/img/ai-projects/ai-crypto-platform-a.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "id": "ai-crypto-platform-a",
+    "who": "ITSEC",
+    "page": "films/crypto-platform-ads.html#itsec-crypto-platform-gold"
   },
   {
-    "title": "AI Crypto Platform B",
+    "title": "White Label Crypto Platform, green",
     "url": "https://drive.google.com/file/d/1PStGsFhAvjI5CXbR4KCMZb6U4ITpSr24/view",
     "type": "drive",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/ai-video-thumb-crypto-b-CWoprW_d.jpg",
     "thumbnail": "assets/img/ai-projects/ai-crypto-platform-b.webp",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "id": "ai-crypto-platform-b",
+    "who": "ITSEC",
+    "page": "films/crypto-platform-ads.html#itsec-crypto-platform-green"
   }
 ]

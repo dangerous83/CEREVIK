@@ -17,12 +17,12 @@ function version(file) {
 
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' https://www.googletagmanager.com",
+  "script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com",
   "media-src 'self' blob:",
-  "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://formspree.io https://api.web3forms.com https://formsubmit.co",
+  "connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://formspree.io https://api.web3forms.com https://formsubmit.co",
   "frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
   "form-action 'self' mailto: https://formspree.io https://api.web3forms.com https://formsubmit.co",
   "base-uri 'self'",
@@ -36,8 +36,8 @@ const socialLinks = (cls = 'social') => `<ul class="${cls}">
 </ul>`;
 
 const logo = (r, cls = '') => `<a class="logo${cls ? ' ' + cls : ''}" href="${r}index.html" aria-label="CEREVIK — home">
-  <img class="l-on-light" src="${r}assets/brand/cerevik-logo-horizontal-light.webp" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy">
-  <img class="l-on-dark" src="${r}assets/brand/cerevik-logo-horizontal-dark.webp" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274">
+  <img class="l-on-light" src="${r}assets/brand/cerevik-logo-horizontal-light-sm.webp" srcset="${r}assets/brand/cerevik-logo-horizontal-light-sm.webp 340w, ${r}assets/brand/cerevik-logo-horizontal-light.webp 1033w" sizes="160px" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy">
+  <img class="l-on-dark" src="${r}assets/brand/cerevik-logo-horizontal-dark-sm.webp" srcset="${r}assets/brand/cerevik-logo-horizontal-dark-sm.webp 340w, ${r}assets/brand/cerevik-logo-horizontal-dark.webp 1033w" sizes="160px" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274">
 </a>`;
 
 // ── <head> ───────────────────────────────────────────────────────────────────
@@ -54,11 +54,10 @@ function head(page, r) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${page.mediaOrigin ? CSP.replace("media-src 'self' blob:", `media-src 'self' blob: ${page.mediaOrigin}`) : CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-${hasArabic(page) ? `<!-- Google Tag Manager: GTM-TCFV9DXW -->
+${hasArabic(page) || page.englishOnly ? `<!-- Google Tag Manager: GTM-TCFV9DXW -->
 <script src="${r}assets/js/google-tag-manager.js?v=${version('js/google-tag-manager.js')}" data-gtm-id="GTM-TCFV9DXW"></script>` : ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(seo.description)}">
-<meta name="keywords" content="${esc(seo.keywords)}">
 <meta name="author" content="${SITE.name}">
 <meta name="robots" content="${seo.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}">
 <meta name="theme-color" content="#010F0B">
@@ -115,13 +114,16 @@ function megaLink(href, ico, title, desc, extra = '', badge = '', star = false) 
 /** The highlighted service leads its group. */
 export const featuredFirst = list => [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 
+// The pages below AI Video.
+const FILM_LINKS = [['services/ai-brand-films.html', 'Brand films'], ['services/ai-commercials.html', 'Commercials'], ['services/ai-video-dubai.html', 'Dubai &amp; UAE'], ['films.html', 'Watch films']];
+
 function servicesMega(r) {
   const cols = [['design'], ['video'], ['media']];
   const group = id => {
     const g = SERVICE_GROUPS.find(x => x.id === id);
     return `<div class="mega__group">
     <p class="mega__heading"><span>${esc(g.title)}</span></p>
-    ${featuredFirst(SERVICES.filter(s => s.group === id)).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge, s.featured)).join('\n    ')}
+    ${featuredFirst(SERVICES.filter(s => s.group === id)).map(s => megaLink(`${r}services/${s.slug}.html`, s.icon, s.title, s.menu, '', s.badge, s.featured) + (s.featured ? `<p class="mega__subs">${FILM_LINKS.map(([h, t]) => `<a href="${r}${h}">${t}</a>`).join('')}</p>` : '')).join('\n    ')}
 ${id === 'design' ? megaLink(`${r}logo-branding.html`, 'fingerprint', 'Logo Branding', 'Logo presentations, brand books & films') : ''}
 ${id === 'media' ? megaLink(`${r}interactive-screens.html`, 'monitor', 'Interactive Screens', 'Events, brands and specialist experiences') : ''}
   </div>`;
@@ -229,7 +231,7 @@ function aboutDrop(r) {
     ['about.html', 'About CEREVIK', 'Intelligence expressed through creativity.', 'sparkles'],
     ['about.html#approach', 'Our approach', 'Think clearly. Make distinctively. Deliver intelligently.', 'target'],
     ['about.html#symbol', 'The symbol', 'Three expressions. One point of focus.', 'layers'],
-    ['where-we-work.html', 'Where we work', 'UAE, Singapore, Australia, Canada and USA.', 'globe'],
+    ['where-we-work.html', 'Where we work', 'One remote studio, ten countries.', 'globe'],
     ['about.html#careers', 'Careers', 'Join an AI-native creative team.', 'users']
   ];
   return `<div class="drop" id="drop-about" data-mega data-native-scroll role="region" aria-label="About">
@@ -301,7 +303,7 @@ function drawer(page, r) {
   return `<div class="drawer" id="drawer" data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
-      ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
+      ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
       ${acc('platforms.html', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
       ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
@@ -353,7 +355,7 @@ function footer(r) {
       <p class="footer__status"><span class="pulse-dot"></span> Booking new projects</p>
       ${socialLinks('social')}
     </div>
-    ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
+    ${col('Services', featuredFirst(SERVICES).map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
     ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], ...(SITE.clientLogin ? [[SITE.clientLogin, 'Client login']] : [])], { keep: 7 })}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}where-we-work.html`, 'Where we work'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact']])}
     <div class="footer__news">
@@ -373,6 +375,10 @@ function footer(r) {
       </ul>
     </div>
   </div>
+  <nav class="container footer__films" aria-label="AI film production">
+    <p class="footer__heading">AI film production</p>
+    <ul>${[['services/ai-video.html', 'AI video production'], ['services/ai-brand-films.html', 'AI brand films'], ['services/ai-commercials.html', 'AI commercials'], ['services/ai-video-dubai.html', 'AI video in Dubai and the UAE'], ['films.html', 'Films'], ['guides/ai-video-production-cost.html', 'What an AI video costs'], ['guides/ai-film-brief.html', 'How to brief an AI film']].map(([h, t]) => li([r + h, t])).join('')}</ul>
+  </nav>
   <div class="container footer__bottom">
     <p>© <span data-year>${SITE.year}</span> CEREVIK. All rights reserved.</p>
     <p class="footer__sig">Intelligent Brand Experiences</p>
@@ -488,7 +494,7 @@ export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');
-  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'theme-song.js', 'assistant.js', 'whatsapp.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
+  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'theme-song.js', 'assistant.js', 'whatsapp.js', 'analytics.js', 'ga-events.js', 'showcase.js', ...(page.scripts || [])];
   return localizeHTML(`<!DOCTYPE html>
 <!-- Generated by tools/build.mjs from /src — edit the source files, then rebuild. -->
 <html lang="${page.lang || 'en'}" dir="${page.lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="dark" data-root="${r}">

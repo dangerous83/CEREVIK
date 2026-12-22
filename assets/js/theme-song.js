@@ -89,6 +89,8 @@
     begin() { if (!wanted) start(); },
     borrow(at) { if (lent === null) lent = wanted; where = at; if (playing()) { cancelAnimationFrame(fading); el.currentTime = Math.max(0, at()); where = null; if (el.volume < full()) fade(full(), 160); } else start(); },
     seek(t) { if (!playing()) return; el.currentTime = Math.max(0, t); el.volume = 0; fade(full(), 140); },
+    /** A film on the page: the song steps aside while it plays and comes back afterwards. */
+    guest(key, on) { if (on) { guests.add(key); rest(300); } else if (guests.delete(key)) wake(); },
     hush(on) { if (playing()) { if (on) fade(0, 60); else fade(full(), 140); } },
     giveBack() { if (lent === null) return; const before = lent; lent = null; where = null; if (!before) stop(700); }
   };

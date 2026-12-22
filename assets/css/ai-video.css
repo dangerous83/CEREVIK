@@ -7,14 +7,14 @@
 .set__still { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #03110d; }
 .set__still img { width: 100%; height: 100%; object-fit: cover; }
 .is-live .set__still { visibility: hidden; }
-.is-still .set__live { display: none; }
+.is-still .set__live { visibility: hidden; }
 .set__shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, #010908eb 0%, #010908a8 34%, #01090833 62%, transparent 82%), linear-gradient(0deg, #010908d9 0%, transparent 38%), linear-gradient(180deg, #010908a6 0%, transparent 18%);
 }
 [dir="rtl"] .set__shade { background: linear-gradient(270deg, #010908eb 0%, #010908a8 34%, #01090833 62%, transparent 82%), linear-gradient(0deg, #010908d9 0%, transparent 38%), linear-gradient(180deg, #010908a6 0%, transparent 18%); }
 .set__title { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding-block: calc(var(--nav-h) + 20px) clamp(28px, 6svh, 72px); }
-.set__title .display { max-width: 11ch; font-size: clamp(46px, min(8.4vw, 15svh), 148px); margin-bottom: clamp(16px, 2.6svh, 28px); }
+.set__title .display { max-width: 12.4ch; font-size: clamp(40px, min(6.7vw, 11.6svh), 124px); margin-bottom: clamp(16px, 2.6svh, 28px); }
 .set__title .page-hero__lead { max-width: 50ch; margin-bottom: clamp(20px, 3svh, 34px); color: #cfe3db; }
 .set__title .crumbs ol { margin-bottom: clamp(14px, 2.4svh, 28px); color: #a9c4ba; }
 .set__live { display: flex; align-items: center; gap: 10px; margin-top: clamp(18px, 3svh, 34px); font-size: 13px; color: #a9c4ba; }
@@ -107,7 +107,7 @@
   .desk__foot { flex-direction: column; align-items: stretch; gap: 12px; }
   .desk__prompt { flex: none; min-height: 4.5em; font-size: 14px; }
   .desk__go .btn { flex: 1; justify-content: space-between; padding-inline: 16px; font-size: 14px; }
-  .set__title .display { font-size: clamp(44px, 14vw, 84px); }
+  .set__title .display { font-size: clamp(38px, 11.6vw, 76px); }
   .set__shade { background: linear-gradient(0deg, #010908f2 0%, #010908b3 42%, transparent 74%), linear-gradient(180deg, #010908b3 0%, transparent 20%) !important; }
   .gate__rec, .gate__info { top: 24px; } .gate__rec { right: 26px; } .gate__info { left: 26px; }
 }

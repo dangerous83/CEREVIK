@@ -110,7 +110,8 @@
       sessionStorage.removeItem('cerevik-brief');
     }
   } catch (e) { /* ignore */ }
-  const params = new URLSearchParams(location.search);
+  // contact#interest=ai-video, and the older contact?interest=ai-video for links that are already out there.
+  const params = new URLSearchParams(location.search); if (/^#(?:interest|design|shot|style)=/.test(location.hash)) for (const [k, v] of new URLSearchParams(location.hash.slice(1))) params.set(k, v);
   const interest = params.get('interest');
   if (interest) checkInterest(interest);
   const designOptions = $('[data-wl-options]');
@@ -127,7 +128,7 @@
   }
   // An idea made on a service page waits in this tab until the form opens. It never travels in the link.
   let idea = ''; try { idea = sessionStorage.getItem('cerevik-idea') || ''; sessionStorage.removeItem('cerevik-idea'); } catch { /* Start with an empty message. */ }
-  if (idea && msgEl) msgEl.value = msgEl.value ? `${idea.slice(0, 900)}\n${msgEl.value}` : idea.slice(0, 900);
+  if (idea && msgEl) { msgEl.value = msgEl.value ? `${idea.slice(0, 900)}\n${msgEl.value}` : idea.slice(0, 1600); if (counter) counter.textContent = `${msgEl.value.length} / 2000`; }
 
   // A shot directed on the AI Video page arrives as world.light.lens.move.format.
   const SHOT = [
@@ -153,6 +154,13 @@
     const box = $$('input[name="services"]').find(b => b.value === val);
     if (box) box.checked = true;
   }
+
+  // Three small questions appear when AI Video is chosen. Their answers become the first lines of the message.
+  const ask = $('[data-film-ask]'), film = $('input[name="services"][value="ai-video"]');
+  const FILM = [['film_kind', 'Film'], ['film_where', 'People see it'], ['film-countries', 'Countries']];
+  const showAsk = () => { if (ask && film) ask.hidden = !film.checked; };
+  if (film) { film.addEventListener('change', showAsk); showAsk(); }
+  const filmLines = () => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = clean(form.elements.namedItem(n).value, 120); return v ? `${t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
 
   /* ---------- Step navigation ------------------------------------------ */
   function goTo(i, focus = true) {
@@ -190,7 +198,7 @@
     const labelOf = n => { const r = $(`input[name="${n}"]:checked`); return r ? r.closest('label').querySelector('b').textContent : ''; };
     return {
       name: clean(fd.get('name'), 80), email: clean(fd.get('email'), 120), company: clean(fd.get('company'), 100), phone: clean(fd.get('phone'), 24),
-      services, message: clean(fd.get('message'), 2000), links: clean(fd.get('links'), 300),
+      services, message: [filmLines(), clean(fd.get('message'), 2000)].filter(Boolean).join('\n\n').slice(0, 2000), links: clean(fd.get('links'), 300),
       budget: labelOf('budget'), timeline: labelOf('timeline'), source: clean(fd.get('source'), 60)
     };
   }
@@ -240,6 +248,14 @@
     return number && `${number}?text=${encodeURIComponent((hello ? hello + '\n\n' : '') + briefLines(d))}`;
   }
 
+  // Website statistics read the address of a clicked link. A brief holds a name and an email address, so the link shows
+  // only the number or mailbox, and the text joins at the moment of the click.
+  function carry(a, full) {
+    a.href = full.split('?')[0];
+    a.addEventListener('click', e => { e.preventDefault(); if (/^mailto:/.test(full)) location.href = full; else window.open(full, '_blank', 'noopener'); });
+    return a;
+  }
+
   const submitLabel = $('[data-submit-label]');
   function busy(on) {
     sending = on;
@@ -280,7 +296,7 @@
       document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: `lead:${ex.reason || 'error'}` } }));
       err.textContent = '';
       if (ex.shown) err.append(ex.message, ' You can also '); else err.append('Your brief could not be sent. Please try again, or ');
-      const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text }), wa = whatsappFor(d);
+      const link = (href, text) => carry(Object.assign(document.createElement('a'), { textContent: text }), href), wa = whatsappFor(d);
       if (wa) { const chat = link(wa, 'send it on WhatsApp'); chat.target = '_blank'; chat.rel = 'noopener noreferrer'; err.append(chat, ' or '); }
       err.append(link(mailtoFor(d), 'by email'), '.');
       busy(false);
@@ -300,7 +316,7 @@
       $('[data-done-copy]').textContent = `Your enquiry has been received. A strategist will reply to ${d.email} within one business day.`;
     }
     const chat = $('[data-done-chat]'), chatLink = whatsappFor(d, (window.CEREVIK_AR || {})['Hello CEREVIK, I have just sent this brief on your website.'] || 'Hello CEREVIK, I have just sent this brief on your website.');
-    if (chat && chatLink) chat.href = chatLink;
+    if (chat && chatLink) carry(chat, chatLink);
     form.classList.add('is-done');
     const done = $('[data-form-done]'); done.hidden = false; done.focus({ preventScroll: true });
     done.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -14,6 +14,6 @@ export const playerDialog = () => `<dialog class="ai-player" data-ai-player aria
   <div class="ai-player__media" data-ai-player-media></div>
   <div class="ai-player__footer">
     <p data-ai-player-status role="status">If the player cannot load, open the original video.</p>
-    <a data-ai-player-original target="_blank" rel="noopener noreferrer">Open original video ${icon('arrowUpRight')}</a>
+    <a data-ai-player-original href="https://www.alvinjampazar.com/" target="_blank" rel="noopener noreferrer">Open original video ${icon('arrowUpRight')}</a>
   </div>
 </dialog>`;

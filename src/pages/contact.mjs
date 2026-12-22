@@ -68,6 +68,18 @@ export default {
             <label class="check-chip"><input type="checkbox" name="services" value="other" data-label="Something else"><span>${icon('sparkles')}Something else</span></label>
           </div>
           <p class="field__msg" id="lf-services-msg"></p>
+          <div class="film-ask" data-film-ask hidden>
+            <p class="field__label">About your film <span class="opt">optional</span></p>
+            <div class="field-grid">
+              <div class="field"><label for="lf-film-kind">What kind of film?</label><div class="field__wrap"><select id="lf-film-kind" name="film_kind">
+                <option value="">Select…</option><option>Brand or founder film</option><option>Commercial or social ad</option><option>Product film</option><option>Film for an event or a screen</option><option>Short film or series</option>
+              </select></div></div>
+              <div class="field"><label for="lf-film-where">Where will people see it?</label><div class="field__wrap"><select id="lf-film-where" name="film_where">
+                <option value="">Select…</option><option>Social media</option><option>Our website</option><option>Television or cinema</option><option>Event, showroom or exhibition</option><option>Several places</option>
+              </select></div></div>
+            </div>
+            ${field({ id: 'lf-film-countries', label: 'For which countries?', max: 120, ph: 'UAE, Saudi Arabia' })}
+          </div>
           <div class="field">
             <label for="lf-message">Tell us a little about it <span class="req" aria-hidden="true">*</span></label>
             <div class="field__wrap">

@@ -9,7 +9,7 @@ for (const s of SERVICES) s.formats.forEach((f, i) => { AR[f] ??= SERVICE_AR_FLO
 /** The Arabic version of a page. Service pages are built again from their own Arabic content; every other page is translated text by text. */
 export function arabicPage(page) {
   let body = page.body;
-  if (page.path.startsWith('services/')) {
+  if (page.path.startsWith('services/') && !page.filmService) {
     const original = SERVICES.find(s => page.path === `services/${s.slug}.html`), flow = SERVICE_AR_FLOW[original.slug];
     const [title, h1, intro, titles] = SERVICE_AR[original.slug];
     for (const k of ['process', 'formats', 'faqs']) if (flow[k].length !== original[k].length) throw new Error(`Arabic ${k} of ${original.slug} does not match the English page`);

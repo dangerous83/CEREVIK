@@ -1,7 +1,7 @@
 /* ==========================================================================
    CEREVIK — WhatsApp
    The visitor picks or writes a message, then picks a number by its flag.
-   The message travels inside the link: nothing is stored or sent from here.
+   The message joins at the moment of the click, so website statistics never see it in the link.
    ========================================================================== */
 (() => {
   'use strict';
@@ -17,9 +17,10 @@
   if (topic) text.value = arabic ? `مرحباً CEREVIK، أود التحدث معكم عن: ${topic}.` : `Hi CEREVIK, I would like to talk about ${topic}.`;
   const hello = text.value;
 
+  const plain = n => `https://wa.me/${n}`;
+  lines.forEach(a => a.addEventListener('click', e => { e.preventDefault(); window.open(`${plain(a.dataset.waLine)}?text=${encodeURIComponent(text.value.trim() || hello)}`, '_blank', 'noopener'); }));
   function write() {
-    const message = encodeURIComponent(text.value.trim() || hello);
-    lines.forEach(a => { a.href = `https://wa.me/${a.dataset.waLine}?text=${message}`; });
+    lines.forEach(a => { a.href = plain(a.dataset.waLine); });
     ideas.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.line === text.value)));
     text.style.height = 'auto'; if (text.scrollHeight) text.style.height = `${text.scrollHeight + 2}px`;
   }

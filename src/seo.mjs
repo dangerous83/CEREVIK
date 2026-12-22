@@ -6,9 +6,12 @@ import { translate, pageURL } from './i18n.mjs';
 //  Everything here is rendered into each page's <head> by layout.mjs.
 // ─────────────────────────────────────────────────────────────────────────────
 import { PIECES, COLLECTIONS } from './work-data.mjs';
+import { FILM_SERVICES } from './film-services.mjs';
+import { FILMS, videoData, PUBLISHED } from './films.mjs';
 import { SITE, MARKETS, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 
-const AREA_SERVED = [{ '@type': 'City', name: 'Dubai' }, ...[...MARKETS.map(m => m.name), 'Philippines'].map(name => ({ '@type': 'Country', name })), 'Worldwide'];
+// The countries we work for from our studio. This describes the business; it is no promise about rankings.
+const AREA_SERVED = [{ '@type': 'City', name: 'Dubai' }, ...MARKETS.map(m => ({ '@type': 'Country', name: m.name }))];
 
 const BRAND_KEYWORDS = ['CEREVIK', 'AI advertising specialist media', 'AI advertising agency', 'creative studio', 'intelligent brand experiences'];
 
@@ -21,7 +24,7 @@ const SERVICE_SEO = {
   'motion-design': { title: 'Motion Design & Motion Graphics Studio', description: 'Motion design and motion graphics: logo animation, animated explainers, titles, social motion and effects that bring your brand to life.', keywords: ['motion design', 'motion graphics', 'logo animation', 'animated logo', 'kinetic typography', 'social media animation', 'video effects', 'animated titles'] },
   '2d-animation': { title: '2D Animation & Explainer Video Production', description: '2D animation for explainer videos, education and storytelling. Script, character design, voice-over and animation from one creative team.', keywords: ['2D animation', 'explainer video', 'animated explainer video', 'educational animation', 'character animation', 'whiteboard animation', 'animation studio', 'animated video production'] },
   '3d-animation': { title: '3D Animation, Architectural & Product Visualisation', description: '3D animation, architectural visualisation and product animation. Realistic renders and walkthroughs that show your idea before it exists.', keywords: ['3D animation', 'architectural visualization', 'product animation', '3D rendering', '3D walkthrough', '3D product visualization', 'CGI', '3D logo animation'] },
-  'ai-video': { title: 'AI Video Production: Films, Ads & Commercials', description: 'AI video production for brands in the UAE, Singapore, Australia, Canada and the USA: realistic AI films, commercials and ads, directed and edited by people.', keywords: ['AI video production', 'AI video generation', 'AI video agency', 'generative AI video', 'image to video', 'AI commercials', 'AI brand video', 'AI advertising videos'] },
+  'ai-video': { title: 'AI Video Production Company: Brand Films & Ads', description: 'An AI video production company for brand films, commercials and product films. Photorealistic scenes, directed, edited and finished by people. Watch real films.', keywords: ['AI video production', 'AI video generation', 'AI video agency', 'generative AI video', 'image to video', 'AI commercials', 'AI brand video', 'AI advertising videos'] },
   'social-media': { title: 'Social Media Content & Strategy Services', description: 'Social media content and strategy: a clear plan, on-brand posts, stories and short videos for Instagram, TikTok, LinkedIn and more.', keywords: ['social media management', 'social media content', 'social media strategy', 'content creation', 'Instagram content', 'TikTok content', 'short-form video', 'content calendar'] },
   'videography': { title: 'Cinematic Videography & Corporate Video Production', description: 'Videography and video production for brands, events and products: corporate films, commercials, interviews and event coverage, filmed and edited.', keywords: ['videography', 'corporate video production', 'brand film', 'commercial video production', 'event videography', 'product video', 'video production company', 'testimonial video'] },
   'photography': { title: 'Professional Photography: Product, Brand & Portrait', description: 'Professional photography for products, brands, portraits, food and interiors. Styled, lit and retouched so every image is ready to publish.', keywords: ['professional photography', 'product photography', 'brand photography', 'corporate portraits', 'food photography', 'interior photography', 'photo shoot', 'photo retouching'] },
@@ -32,7 +35,7 @@ const SERVICE_SEO = {
 const PAGE_SEO = {
   'index.html': {
     title: 'CEREVIK | AI Video Production, Branding & Web Design',
-    description: 'AI video production, branding, web design and animation for brands in Dubai and the UAE, Singapore, Australia, Canada and the USA. Start your project.',
+    description: 'AI video production, branding and web design from one studio. Brand films, commercials, identities and websites for clients in the UAE and nine more countries.',
     keywords: ['AI video production company', 'AI creative agency', 'AI commercials', 'AI advertising agency Dubai', 'brand identity design', 'web design', 'graphic design', 'animation studio', 'digital platforms', 'video production', 'creative agency']
   },
   'services.html': {
@@ -62,12 +65,13 @@ const PAGE_SEO = {
     description: 'About CEREVIK, an AI advertising specialist media studio. Our name, our symbol, our approach and the people who direct the intelligence.',
     keywords: ['about CEREVIK', 'AI creative studio', 'AI advertising specialist media', 'brand story', 'creative team', 'creative careers']
   },
+  'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
   'contact.html': {
     title: 'Contact CEREVIK: Start Your Project',
     description: 'Start a project with CEREVIK. Share your brief for AI video, branding, web design, animation or photography and a strategist replies within one business day.',
     keywords: ['contact CEREVIK', 'start a project', 'request a quote', 'creative project brief', 'hire a creative studio', 'AI video quote']
   },
-  'where-we-work.html': { title: 'Creative Studio: UAE, Singapore, Australia, Canada & USA', description: 'A remote AI video, branding and web design studio for Dubai and the UAE, Singapore, Australia, Canada and the USA. See how we work in your time zone.', keywords: ['AI creative agency Dubai', 'AI video production Singapore', 'web design studio Australia', 'branding agency Canada', 'AI commercials USA', 'remote creative studio'] },
+  'where-we-work.html': { title: 'Where We Work: One Remote Studio, Ten Countries', description: 'A remote AI video, branding and web design studio for the UAE, Saudi Arabia, Qatar, Singapore, Australia, New Zealand, Canada, the USA, Spain and the Philippines.', keywords: ['AI creative agency Dubai', 'AI video production Singapore', 'web design studio Australia', 'branding agency Canada', 'AI commercials USA', 'remote creative studio'] },
   'privacy.html': { title: 'Privacy Notice', description: 'How CEREVIK handles the information you share through this website. Plain language, no surprises.', keywords: ['privacy notice'] },
   'terms.html': { title: 'Terms of Use', description: 'Terms for using the CEREVIK website, design references, project enquiries and creative services information.', keywords: ['CEREVIK terms of use', 'website terms'] },
   'admin.html': { title: 'Admin', description: 'Private CEREVIK analytics workspace.', keywords: [] },
@@ -84,8 +88,9 @@ const PLATFORM_SEO = {
 export function seoFor(page) {
   const lang = page.lang || 'en';
   page = { ...page, path: page.sourcePath || page.path };
-  const slug = page.path.replace(/^(services|platforms)\//, '').replace(/\.html$/, '');
-  let m = PAGE_SEO[page.path];
+  const slug = page.path.replace(/^(services|platforms|films|guides)\//, '').replace(/\.html$/, '');
+  const own = page.filmService || page.film || page.guide;
+  let m = own ? { ...own.seo, keywords: [] } : PAGE_SEO[page.path];
   if (!m && page.path.startsWith('services/')) {
     const s = SERVICES.find(x => x.slug === slug);
     const g = SERVICE_GROUPS.find(x => x.id === s.group);
@@ -103,7 +108,7 @@ export function seoFor(page) {
   if (lang === 'ar') {
     const service = SERVICE_AR[slug];
     const title = AR_PAGE_TITLES[page.path] || service?.[0] || translate(page.title);
-    m = {title: `${title} | CEREVIK`, description: service?.[2] || AR_PAGE_DESCRIPTIONS[page.path] || 'استكشف أعمال وخدمات CEREVIK في التصميم والإنتاج بالذكاء الاصطناعي والمواقع والمنصات الرقمية لعملاء دبي والإمارات والفلبين.', keywords: ['إنتاج فيديو بالذكاء الاصطناعي دبي','تصميم هوية بصرية الإمارات','تصميم مواقع دبي','إنتاج أفلام بالذكاء الاصطناعي','CEREVIK', service?.[0] || title]};
+    m = {title: `${title} | CEREVIK`, description: AR_PAGE_DESCRIPTIONS[page.path] || service?.[2] || 'استكشف أعمال وخدمات CEREVIK في التصميم والإنتاج بالذكاء الاصطناعي والمواقع والمنصات الرقمية لعملاء دبي والإمارات والفلبين.', keywords: ['إنتاج فيديو بالذكاء الاصطناعي دبي','تصميم هوية بصرية الإمارات','تصميم مواقع دبي','إنتاج أفلام بالذكاء الاصطناعي','CEREVIK', service?.[0] || title]};
   }
   const kw = [...new Set([...m.keywords, ...(lang === 'ar' ? ['خدمات إبداعية دبي والإمارات'] : [...BRAND_KEYWORDS, 'creative services Dubai', 'AI production UAE', 'creative agency Singapore', 'creative studio Australia', 'video production Canada', 'AI video agency USA'])])].join(', ');
   const title = lang === 'ar' || page.path === 'index.html' ? m.title : `${m.title} | ${SITE.name}`;
@@ -120,12 +125,24 @@ const AR_PAGE_TITLES = {
  'index.html':'أفلام الذكاء الاصطناعي والتصميم لعملاء دبي والإمارات',
  'services.html':'خدمات التصميم والفيديو والإنتاج الإعلامي', 'platforms.html':'منصات رقمية وتطبيقات أعمال',
  'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'عن CEREVIK',
- 'where-we-work.html':'استوديو إبداعي للإمارات وسنغافورة وأستراليا وكندا وأمريكا', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
+ 'where-we-work.html':'أين نعمل: استوديو واحد عن بُعد وعشر دول', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
  'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'الشاشات والتجارب التفاعلية',
  'platforms/studio.html':'استوديو CEREVIK', 'platforms/creative-lab.html':'مختبر الإبداع بالذكاء الاصطناعي',
- 'platforms/brand-hub.html':'مركز أصول العلامة التجارية', 'platforms/insights.html':'تحليلات الحملات الإبداعية'
+ 'platforms/brand-hub.html':'مركز أصول العلامة التجارية', 'platforms/insights.html':'تحليلات الحملات الإبداعية',
+ 'services/ai-video.html':'شركة إنتاج فيديو وأفلام بالذكاء الاصطناعي', 'services/ai-brand-films.html':'إنتاج أفلام العلامات بالذكاء الاصطناعي', 'services/ai-commercials.html':'إنتاج إعلانات وأفلام منتجات بالذكاء الاصطناعي', 'services/ai-video-dubai.html':'إنتاج فيديو بالذكاء الاصطناعي في دبي والإمارات',
+ 'films.html':'أفلام ذكاء اصطناعي: علامات وإعلانات وأفلام قصيرة', 'films/securevisa-licensing-ads.html':'إعلانات SecureVisa بمقدّم مولّد بالذكاء الاصطناعي', 'films/crypto-platform-ads.html':'إعلانات منصة العملات الرقمية لصالح ITSEC', 'films/alcon-mobile.html':'هاتف Alcon: فيلم منتج بالذكاء الاصطناعي', 'films/two-souls-one-heartbeat.html':'روحان ونبض واحد: فيلم بالذكاء الاصطناعي', 'films/cyber-knuckle.html':'سايبر نَكل: فيلم حركة بالذكاء الاصطناعي'
 };
 const AR_PAGE_DESCRIPTIONS = {
+ 'services/ai-video.html':'شركة إنتاج فيديو بالذكاء الاصطناعي لأفلام العلامات والإعلانات وأفلام المنتجات. مشاهد واقعية يخرجها البشر ويمنتجونها. شاهد أفلاماً حقيقية.',
+ 'services/ai-brand-films.html':'أفلام علامات سينمائية بالذكاء الاصطناعي: قصص الشركات والمؤسسين والإطلاق والفخامة، بإخراج ومونتاج بشري. شاهد أفلاماً مكتملة.',
+ 'services/ai-commercials.html':'إعلانات وأفلام منتجات بالذكاء الاصطناعي للإطلاق والحملات، بنسخة لكل شاشة. شاهد إعلانات أنجزناها لشركتي SecureVisa Group وITSEC في دبي.',
+ 'services/ai-video-dubai.html':'إنتاج فيديو بالذكاء الاصطناعي لشركات دبي والإمارات، بالعربية والإنجليزية. شاهد إعلانات أنجزناها في دبي وتواصل معنا على رقم إماراتي.',
+ 'films.html':'شاهد أفلام CEREVIK بالذكاء الاصطناعي كاملة: إعلانات لشركتي SecureVisa Group وITSEC، وفيلم تجريبي سينمائي، وفيلم حركة قصير.',
+ 'films/securevisa-licensing-ads.html':'شاهد إعلانين طوليين من 15 ثانية بمقدّم مولّد بالذكاء الاصطناعي لصالح SecureVisa Group في دبي، وكيف يصبح موضوع صعب واضحاً.',
+ 'films/crypto-platform-ads.html':'شاهد أربعة إعلانات طولية من 15 ثانية لصالح ITSEC وSecureVisa Group: منصة عملات رقمية وإطلاق صاروخ، بالذكاء الاصطناعي.',
+ 'films/alcon-mobile.html':'شاهد فيلم منتج مدته 44 ثانية بالذكاء الاصطناعي: هاتف أسود وكاميرته وكل أجزائه الداخلية معلّقة في الهواء. فيلم من مبادرة CEREVIK.',
+ 'films/two-souls-one-heartbeat.html':'شاهد فيلماً سينمائياً مدته دقيقتان بالذكاء الاصطناعي: راكبة دراجة وسيارة خارقة على طريق غابة عند الفجر. فيلم تجريبي من مبادرتنا.',
+ 'films/cyber-knuckle.html':'شاهد فيلم حركة قصيراً مدته ست دقائق تقريباً بالذكاء الاصطناعي: شخصيات واقعية تتحدث وتقاتل وتبقى كما هي في كل لقطة.',
  'about.html':'تعرف على CEREVIK ومنهجنا في الجمع بين الاستراتيجية والتصميم والإنتاج بالذكاء الاصطناعي لخدمة العلامات والوكالات في دبي والإمارات وحول العالم.',
  'work.html':'أعمال حقيقية من CEREVIK يمكنك فتحها: أفلام ذكاء اصطناعي ومواقع حية وأدلة علامات وشعارات وشاشات تفاعلية وتصوير لعلامات في الإمارات والفلبين.',
  'platforms.html':'اكتشف منصات CEREVIK الرقمية المباشرة وأدوات إدارة المشاريع والإنتاج بالذكاء الاصطناعي ومكتبات الهوية وتحليل الحملات.',
@@ -139,7 +156,7 @@ const AR_PAGE_DESCRIPTIONS = {
  'index.html':'CEREVIK: إنتاج أفلام وإعلانات بالذكاء الاصطناعي وتصميم هوية بصرية ومواقع ومنصات رقمية لعملاء دبي والإمارات والفلبين. تواصل معنا لبدء مشروعك.',
  'contact.html':'ابدأ مشروعك مع CEREVIK في التصميم أو أفلام الذكاء الاصطناعي أو المواقع. تواصل عبر info@cerevik.com أو رقم الإمارات +971561643886.',
  'services.html':'اكتشف خدمات CEREVIK: الهوية البصرية والمواقع والموشن جرافيك والرسوم ثلاثية الأبعاد وأفلام الذكاء الاصطناعي والتصوير والمونتاج.',
- 'where-we-work.html':'استوديو يعمل عن بُعد في فيديو الذكاء الاصطناعي والهوية البصرية وتصميم المواقع لعملاء دبي والإمارات وسنغافورة وأستراليا وكندا والولايات المتحدة.',
+ 'where-we-work.html':'استوديو يعمل عن بُعد في فيديو الذكاء الاصطناعي والهوية البصرية وتصميم المواقع لعملاء الإمارات والسعودية وقطر وسنغافورة وأستراليا ونيوزيلندا وكندا وأمريكا وإسبانيا والفلبين.',
  'privacy.html':'تعرف على كيفية تعامل CEREVIK مع بيانات نماذج المشاريع والنشرة البريدية وتحليلات استخدام الموقع.',
  'terms.html':'شروط استخدام موقع CEREVIK ومعاينات التصاميم ونماذج الاستفسار ومعلومات الخدمات الإبداعية.'
 };
@@ -151,7 +168,7 @@ function organization(lang = 'en') {
     name: SITE.name,
     alternateName: `${SITE.name} ${SITE.descriptor}`,
     slogan: lang === 'ar' ? translate(SITE.tagline) : SITE.tagline,
-    description: lang === 'ar' ? 'CEREVIK استوديو متخصص في الإعلان والإنتاج بالذكاء الاصطناعي والهوية البصرية وتصميم المواقع والتصوير والمنصات الرقمية، لخدمة عملاء الإمارات وسنغافورة وأستراليا وكندا والولايات المتحدة وحول العالم.' : 'CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.',
+    description: lang === 'ar' ? 'CEREVIK استوديو متخصص في الإعلان والإنتاج بالذكاء الاصطناعي والهوية البصرية وتصميم المواقع والتصوير والمنصات الرقمية، لخدمة عملاء الإمارات والسعودية وقطر ودول أخرى حول العالم.' : 'CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.',
     url: SITE.url,
     logo: { '@type': 'ImageObject', url: `${SITE.url}/assets/brand/cerevik-logo-horizontal-light.png`, width: 1046, height: 276 },
     image: `${SITE.url}/assets/img/og/index.jpg`,
@@ -212,19 +229,21 @@ function crumbs(page, lang = 'en') {
   const short = strip((page.crumb || page.title).split(/\s[|—:]\s/)[0]);
   const trail = [[lang === 'ar' ? 'الرئيسية' : 'Home', U('index.html')]];
   if (page.path.startsWith('services/')) trail.push([lang === 'ar' ? 'الخدمات' : 'Services', U('services.html')]);
+  if (page.filmService || page.guide || page.path === 'films.html') trail.push([lang === 'ar' ? 'فيديو الذكاء الاصطناعي' : 'AI Video', U('services/ai-video.html')]);
+  if (page.film) trail.push([lang === 'ar' ? 'الأفلام' : 'Films', U('films.html')]);
   if (page.path.startsWith('platforms/')) trail.push([lang === 'ar' ? 'المنصات الرقمية' : 'Digital Platform', U('platforms.html')]);
   if (page.path !== 'index.html') trail.push([lang === 'ar' ? translate(short) : short, U(page.path)]);
   return { '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
 }
 
-const PAGE_TYPE = { 'where-we-work.html': 'WebPage', 'logo-branding.html': 'CollectionPage', 'interactive-screens.html': 'CollectionPage', 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
+const PAGE_TYPE = { 'where-we-work.html': 'WebPage', 'logo-branding.html': 'CollectionPage', 'interactive-screens.html': 'CollectionPage', 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'films.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
 
 export function schemaFor(page, seo) {
   const lang = page.lang || 'en';
   page = {...page,path:page.sourcePath || page.path};
   const U = path => pageURL(path, lang);
   const url = U(page.path);
-  const slug = page.path.replace(/^(services|platforms)\//, '').replace(/\.html$/, '');
+  const slug = page.path.replace(/^(services|platforms|films|guides)\//, '').replace(/\.html$/, '');
   const webpage = {
     '@type': PAGE_TYPE[page.path] || 'WebPage',
     '@id': `${url}#webpage`,
@@ -238,7 +257,35 @@ export function schemaFor(page, seo) {
 
   if (page.faqs && lang !== 'ar') graph.push(faq(page.faqs));
   if (page.path === 'services.html') graph.push(itemList('CEREVIK services', SERVICES.map(s => ({ '@type': 'Service', name: lang === 'ar' ? translate(s.title) : s.title, url: U(`services/${s.slug}.html`), description: lang === 'ar' ? translate(s.menu) : s.menu }))));
-  if (page.path.startsWith('services/')) {
+  if (page.filmService) {
+    const s = page.filmService, say = t => lang === 'ar' ? translate(t) : t;
+    graph.push({
+      '@type': 'Service', '@id': `${url}#service`, name: say(s.name), serviceType: say(s.type), description: seo.description, url,
+      provider: { '@id': ORG }, areaServed: s.slug === 'ai-video-dubai' ? [{ '@type': 'City', name: 'Dubai' }, ...['United Arab Emirates', 'Saudi Arabia', 'Qatar'].map(name => ({ '@type': 'Country', name }))] : AREA_SERVED,
+      isRelatedTo: { '@id': `${U('services/ai-video.html')}#service` },
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: say(s.name), itemListElement: s.uses[2].map(([t, d]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: say(t), description: say(d) } })) }
+    });
+    if (lang === 'ar') graph.push(faq(s.faqs.map(([q, a]) => [translate(q), translate(a)])));
+    webpage.mainEntity = { '@id': `${url}#service` };
+  }
+  if (page.film) {
+    const list = videoData(page.film).map(v => ({
+      '@type': 'VideoObject', '@id': `${v.file}#video`, name: lang === 'ar' ? translate(v.name) : v.name, description: lang === 'ar' ? translate(v.description) : v.description,
+      thumbnailUrl: v.thumbnail, uploadDate: v.published, duration: v.duration, contentUrl: v.file, encodingFormat: 'video/mp4', width: v.width, height: v.height, inLanguage: 'en',
+      ...(v.script.length ? { transcript: v.script.join(' ') } : {}), publisher: { '@id': ORG }, creator: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }
+    }));
+    graph.push(...list);
+    webpage.mainEntity = list.length > 1 ? list.map(v => ({ '@id': v['@id'] })) : { '@id': list[0]['@id'] };
+  }
+  if (page.path === 'films.html') graph.push(itemList(lang === 'ar' ? 'أفلام CEREVIK' : 'Films by CEREVIK', FILMS.map(f => ({ '@type': 'WebPage', '@id': `${U(`films/${f.slug}.html`)}#webpage`, name: lang === 'ar' ? translate(f.title) : f.title, url: U(`films/${f.slug}.html`) }))));
+  if (page.guide) {
+    graph.push({
+      '@type': 'Article', '@id': `${url}#article`, headline: page.guide.headline, description: seo.description, url, inLanguage: 'en', datePublished: page.guide.published, dateModified: page.guide.published,
+      image: `${SITE.url}/${socialImageFor(page).path}`, author: { '@id': ORG }, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: ['AI video production', 'Film production briefs']
+    });
+    webpage.mainEntity = { '@id': `${url}#article` };
+  }
+  if (page.path.startsWith('services/') && !page.filmService) {
     const s = SERVICES.find(x => x.slug === slug);
     graph.push(service(s, lang));
     graph.push(faq(lang === 'ar' ? [...SERVICE_AR_FLOW[s.slug].faqs, FAQ_AR_REGION] : s.faqs));
@@ -246,19 +293,17 @@ export function schemaFor(page, seo) {
   }
   if (page.path === 'platforms.html') {
     graph.push(itemList('Digital platforms built by CEREVIK', LIVE_PLATFORMS.map(p => ({
-      '@type': 'SoftwareApplication', name: p.name, url: p.url, description: `${p.tagline}. ${p.description}`,
-      applicationCategory: 'BusinessApplication', operatingSystem: 'Web', featureList: p.features.join(', '),
-      author: { '@id': ORG }
+      '@type': 'CreativeWork', name: p.name, url: p.url, description: `${p.tagline}. ${p.description}`, genre: 'Web platform', creator: { '@id': ORG }
     }))));
   }
   if (page.path.startsWith('platforms/')) {
     const p = PLATFORMS.find(x => x.slug === slug);
     graph.push({
-      '@type': 'SoftwareApplication', '@id': `${url}#app`, name: p.title, url, description: lang === 'ar' ? translate(p.intro) : p.intro,
-      applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, Android',
-      featureList: p.features.map(f => f[0]).join(', '), author: { '@id': ORG }, publisher: { '@id': ORG }
+      '@type': 'Service', '@id': `${url}#service`, name: p.title, serviceType: 'Digital platform', url, description: lang === 'ar' ? translate(p.intro) : p.intro,
+      provider: { '@id': ORG }, areaServed: AREA_SERVED,
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: p.title, itemListElement: p.features.map(f => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: lang === 'ar' ? translate(f[0]) : f[0] } })) }
     });
-    webpage.mainEntity = { '@id': `${url}#app` };
+    webpage.mainEntity = { '@id': `${url}#service` };
   }
   if (page.path === 'client-websites.html') {
     graph.push(itemList('Client websites designed and built by CEREVIK', CLIENT_SITES.map(c => ({ '@type': 'WebSite', name: c.name, url: c.url, description: c.tags[0] }))));

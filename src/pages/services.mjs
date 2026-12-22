@@ -1,4 +1,5 @@
-import { directorStage, screeningRoom, filmWall, developing } from '../ai-video.mjs';
+import { directorStage, screeningRoom, filmWall, filmDoors, developing } from '../ai-video.mjs';
+import { qualitySection } from '../film-services.mjs';
 import { explodedHero, playground, siteWall, smallMoments } from '../web-design.mjs';
 import { CRAFT } from '../craft/index.mjs';
 import { worldsWall, worldCards, WORLD_FILES } from '../craft/worlds.mjs';
@@ -82,7 +83,7 @@ export function servicePage(s) {
     nav: 'services',
     bodyClass: `page-service page-${s.slug}`,
     ...(s.slug === 'ai-video' ? { card: 'assets/img/shots/desert-emerald.webp' } : s.slug === 'web-ui-ux-design' ? { card: 'assets/img/editorial/web.webp' } : {}),
-    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css', 'film-cards.css', 'films.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js', 'films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css', 'worlds.css'], scripts: ['web-design.js'] } : {}),
     ...(craft ? { styles: [...craft.styles, 'worlds.css'], scripts: craft.scripts } : {}),
     card: `assets/img/scenes/${s.slug}.webp`,
@@ -90,6 +91,8 @@ export function servicePage(s) {
     ...(!craft && s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
 ${craft ? craft.top(s, group, r) : s.slug === 'ai-video' ? `${directorStage(s, group, r)}
+
+${filmDoors(r)}
 
 ${screeningRoom(r)}
 
@@ -117,6 +120,8 @@ ${craft ? '' : s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'pho
     </div>
   </div>
 </section>
+
+${s.slug === 'ai-video' ? qualitySection() : ''}
 
 ${special ? '' : `<section class="section is-dark process-band">
   <div class="container">
@@ -159,7 +164,9 @@ ${!special && !['white-label', 'photography'].includes(s.slug) ? `<section class
   </div>
 </section>
 
-${ctaBand(r, { interest: s.slug, title: `Ready for ${esc(s.title)}?` })}
+${s.slug === 'ai-video' ? `<section class="section section--tight fnext"><div class="container"><h2 class="h3">Before you ask for a quote</h2><p class="fp-links"><a class="link-arrow" href="${r}guides/ai-video-production-cost.html">What an AI video costs ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a></p></div></section>
+
+${ctaBand(r, { title: 'Tell us about your film.', lead: 'A few lines are enough: what it is for, who should see it and when it has to be ready.', interest: 'ai-video', text: 'Discuss your film' })}` : ctaBand(r, { interest: s.slug, title: `Ready for ${esc(s.title)}?` })}
 `
   };
 }

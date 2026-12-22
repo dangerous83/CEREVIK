@@ -43,7 +43,19 @@ export const MARKETS = [
     heading: 'AI video, branding and web design for Dubai and the UAE',
     body: 'Much of our client work is here, from INOW and Koll to Arcane and Purely Freeze. This website runs in Arabic as well as English, and we can plan your films, layouts and websites for both reading directions from the first draft.',
     points: ['Direct UAE phone line: +971 56 164 3886', 'Arabic and English layouts', 'Dubai is four hours behind our studio'],
-    links: [['services/ai-video.html', 'AI video production'], ['services/brand-identity.html', 'Brand identity design'], ['client-websites.html', 'UAE client websites']] },
+    links: [['services/ai-video-dubai.html', 'AI video in Dubai and the UAE'], ['services/brand-identity.html', 'Brand identity design'], ['client-websites.html', 'UAE client websites']] },
+  { id: 'saudi-arabia', code: 'SA', name: 'Saudi Arabia', city: 'Riyadh', zone: 'Asia/Riyadh',
+    line: 'Arabic first, planned for right-to-left screens.',
+    heading: 'AI films and Arabic-first design for Saudi Arabia',
+    body: 'For the Kingdom we write and lay out the Arabic version first and build the English one from it. Riyadh and Jeddah are five hours behind our studio, so a morning call there is an afternoon call here. Founding Day on 22 February and National Day on 23 September deserve an early brief.',
+    points: ['Arabic titles and layouts from the first draft', 'Five hours behind our studio', 'This website is available in Arabic'],
+    links: [['services/ai-video-dubai.html', 'AI video for the Gulf'], ['services/ai-commercials.html', 'AI commercials'], ['services/brand-identity.html', 'Brand identity design']] },
+  { id: 'qatar', code: 'QA', name: 'Qatar', city: 'Doha', zone: 'Asia/Qatar',
+    line: 'Films, event screens and websites in Arabic and English.',
+    heading: 'Films, event screens and websites for Qatar',
+    body: 'For Doha we can plan a film together with the screen it plays on: a launch film, the opening of an event or a touch screen that speaks Arabic and English. Doha is five hours behind our studio. Qatar National Day is on 18 December.',
+    points: ['Arabic and English from one team', 'Touch screens for events and showrooms', 'Five hours behind our studio'],
+    links: [['services/ai-brand-films.html', 'AI brand films'], ['interactive-screens.html', 'Interactive screens'], ['services/web-ui-ux-design.html', 'Web UI/UX design']] },
   { id: 'singapore', code: 'SG', name: 'Singapore', city: 'Singapore', zone: 'Asia/Singapore',
     line: 'We share your clock, so feedback lands the same day.',
     heading: 'A creative studio on Singapore time',
@@ -56,6 +68,12 @@ export const MARKETS = [
     body: 'Perth keeps the same time as our studio, and Sydney and Melbourne run two or three hours ahead. That leaves most of the working day for live reviews of storyboards, animation passes and website builds.',
     points: ['Same time as Perth', 'Two to three hours behind Sydney and Melbourne', 'Copy set in Australian English'],
     links: [['services/2d-animation.html', '2D explainer animation'], ['services/3d-animation.html', '3D and architectural animation'], ['services/video-editing.html', 'Video editing']] },
+  { id: 'new-zealand', code: 'NZ', name: 'New Zealand', city: 'Auckland', zone: 'Pacific/Auckland',
+    line: 'Our morning is your afternoon, so we review work together.',
+    heading: 'AI video, animation and web design for New Zealand',
+    body: 'Auckland is four or five hours ahead of our studio. When we start work, your afternoon begins, and that is a good time to go through storyboards and edits together.',
+    points: ['Shared calls in your afternoon', 'Four or five hours ahead of us, depending on the season', 'Copy set in New Zealand English'],
+    links: [['services/ai-commercials.html', 'AI commercials and product films'], ['services/2d-animation.html', '2D explainer animation'], ['services/web-ui-ux-design.html', 'Web UI/UX design']] },
   { id: 'canada', code: 'CA', name: 'Canada', city: 'Toronto', zone: 'America/Toronto',
     line: 'Send notes at the end of your day. We work while you sleep.',
     heading: 'Branding, video and white label websites for Canada',
@@ -67,7 +85,19 @@ export const MARKETS = [
     heading: 'AI commercials, product films and platforms for US brands',
     body: 'For US teams we make AI commercials, product films and digital platforms. One idea is cut for every placement, from a widescreen master to vertical ads, and calls are booked for the early morning or evening on your side.',
     points: ['Calls in the US morning or evening', 'Widescreen, square and vertical edits', 'Copy set in American English'],
-    links: [['services/ai-video.html', 'AI commercials'], ['platforms.html', 'Digital platforms'], ['services/3d-animation.html', '3D product animation']] }
+    links: [['services/ai-commercials.html', 'AI commercials'], ['platforms.html', 'Digital platforms'], ['services/3d-animation.html', '3D product animation']] },
+  { id: 'spain', code: 'ES', name: 'Spain', city: 'Madrid', zone: 'Europe/Madrid',
+    line: 'International campaigns, with Spanish titles when you need them.',
+    heading: 'AI films and design for brands in Spain',
+    body: 'We work with you in English. A film can carry Spanish titles or a Spanish voice, and you approve the wording. Madrid and Barcelona are six or seven hours behind our studio, so your morning is our afternoon.',
+    points: ['Calls in your morning', 'Six or seven hours behind us, depending on the season', 'Spanish titles or voice-over on request'],
+    links: [['services/ai-brand-films.html', 'AI brand films'], ['services/ai-commercials.html', 'AI commercials'], ['services/motion-design.html', 'Motion design']] },
+  { id: 'philippines', code: 'PH', name: 'Philippines', city: 'Manila', zone: 'Asia/Manila',
+    line: 'Our home. You reach us on a local number.',
+    heading: 'AI video and design from our studio in the Philippines',
+    body: 'This is where we live and work. For companies in the Philippines we make AI films, brand identities, websites and social media content, without a time difference and with a local phone number.',
+    points: ['Philippine phone line: +63 967 879 8809', 'No time difference', 'Film, design and web from one team'],
+    links: [['services/ai-video.html', 'AI video production'], ['services/social-media.html', 'Social media content'], ['services/photography.html', 'Photography']] }
 ];
 
 // ── Services (each one becomes its own page under /services/) ────────────────
@@ -297,8 +327,8 @@ export const SERVICES = [
     icon: 'sparkles',
     menu: 'Films made with AI, directed by people',
     badge: 'Featured', featured: true,
-    h1: 'AI video,<br><em>directed with intent.</em>',
-    intro: 'We combine generative AI with human direction and editing to create brand videos faster, from a single idea to a finished film that still feels like you.',
+    h1: 'AI video production, <br><em>directed by people.</em>',
+    intro: 'We make brand films, commercials and product films with generative AI. People write, direct, select and edit every shot, so the film still feels like you.',
     deliverables: [
       ['Brand & product videos', 'Launch films, explainers and hero spots built around one clear idea.'],
       ['AI-generated scenes', 'Locations, worlds and shots that would be costly or impossible to film.'],
@@ -317,7 +347,9 @@ export const SERVICES = [
     faqs: [
       ['How fast can you deliver an AI video?', 'First concepts often arrive within days. Final timelines depend on length, revisions and finishing, and we confirm a schedule in every proposal.'],
       ['Will it look obviously AI-generated?', 'Every frame is reviewed and refined by our team. We direct the tools toward your brand’s look and fix the details that give generic AI work away.'],
-      ['Who owns the final video?', 'You do. Usage rights for delivered work are set out clearly in every agreement.']
+      ['Who owns the final video?', 'You do. Usage rights for delivered work are set out clearly in every agreement.'],
+      ['What does an AI video cost?', 'It depends on the length, the number of scenes, how exact the product has to be and how many versions you need. The proposal states scope and price before work begins.'],
+      ['Can you combine AI scenes with our own footage?', 'Yes. Send us a sample of your material. We match light, colour and lens, so both can stand in one film.']
     ],
     related: ['video-editing', 'motion-design', 'social-media']
   },

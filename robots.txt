@@ -1,11 +1,4 @@
 User-agent: *
-Allow: /
-Disallow: /src/
-Disallow: /tools/
-Disallow: /private/
-Disallow: /server/
-Disallow: /functions/
-Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://www.cerevik.com/sitemap.xml

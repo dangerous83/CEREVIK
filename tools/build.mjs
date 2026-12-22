@@ -18,6 +18,9 @@ import { servicesOverview, servicePage } from '../src/pages/services.mjs';
 import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
 import { clientWebsites } from '../src/pages/clients.mjs';
 import { work } from '../src/pages/work.mjs';
+import { films, filmPages } from '../src/pages/films.mjs';
+import { guides } from '../src/pages/guides.mjs';
+import { FILM_SERVICES, filmServicePage } from '../src/film-services.mjs';
 import { privacy, terms, notFound } from '../src/pages/legal.mjs';
 import { markets } from '../src/pages/markets.mjs';
 import { admin, catalogueEntry } from '../src/pages/admin.mjs';
@@ -27,12 +30,14 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const englishPages = [
   home,
-  servicesOverview, ...SERVICES.map(servicePage),
+  servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
+  films, ...filmPages, ...guides,
   platformsOverview, ...PLATFORMS.map(platformPage),
   clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, notFound
 ];
 
-const localized = englishPages.filter(p => !p.noindex && !['404.html', 'admin.html'].includes(p.path));
+// Guides stay in English until an Arabic speaker has read a translation.
+const localized = englishPages.filter(p => !p.noindex && !p.englishOnly && !['404.html', 'admin.html'].includes(p.path));
 setLocalizedPaths(localized.map(p => p.path));
 const pages = [...englishPages, ...localized.map(arabicPage)];
 admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html'].includes(p.path)).map(catalogueEntry);
@@ -55,13 +60,33 @@ function codeOf(file) {
 }
 const stamp = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|assets\/(?:img|brand)\/[\w./%+-]+\.(?:webp|jpe?g|png|svg|mp4)(?=["'\s,)&])/g, m => { if (m[0] === '<') return m; const c = codeOf(decodeURIComponent(m)); return c ? `${m}?v=${c}` : m; });
 
+// Visitors, Google and our own links all use the same clean address: no .html, no detour through a redirect.
+// The service a visitor came from travels behind a # to the contact page, so it is not one more address of the same page.
+const clean = href => /^(?:#|mailto:|tel:|javascript:)/.test(href) || (/^[a-z]+:|^\/\//i.test(href) && !href.startsWith(SITE.url)) ? href
+  : href.replace(/(^|\/)index\.html(?=$|[?#])/, (m, slash) => slash || './').replace(/\.html(?=$|[?#])/, '').replace(/(^|\/)contact\?(?=interest=|design=)/, '$1contact#');
+const tidy = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|(<a\b[^>]*?\shref=")([^"]*)(")/g, (m, head, href, end) => head ? head + clean(href) + end : m)
+  // Cloudflare would replace the email address with a link that leads nowhere for a search engine. This asks it not to.
+  .replace(/<a\b[^>]*?\shref="mailto:[^"]*"[^>]*>[\s\S]*?<\/a>/g, m => `<!--email_off-->${m}<!--/email_off-->`);
+
+// The date in the sitemap changes only when the content of a page changes, not with every build.
+const DATES = join(ROOT, 'src/lastmod.json'), dates = existsSync(DATES) ? JSON.parse(readFileSync(DATES, 'utf8')) : {};
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+function dateOf(path, html) {
+  const text = [/<title>[\s\S]*?<\/title>/, /<meta name="description"[^>]*>/, /<main\b[\s\S]*<\/main>/].map(r => html.match(r)?.[0] || '').join('').replace(/\?v=[0-9a-f]+/g, '').replace(/\s+/g, ' ');
+  const hash = createHash('sha256').update(text).digest('hex').slice(0, 16);
+  if (dates[path]?.hash !== hash) dates[path] = { hash, date: today };
+  return dates[path].date;
+}
+
 let bytes = 0;
 const socialCards = [];
 for (const page of pages) {
   const html = renderPage(page);
   const out = join(ROOT, page.path);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, stamp(html));
+  const done = tidy(stamp(html));
+  writeFileSync(out, done);
+  if (!page.noindex && page.path !== '404.html') dateOf(page.path, done);
   bytes += html.length;
   if (page.lang === 'ar') continue;
   const social = socialImageFor(page);
@@ -75,17 +100,19 @@ for (const page of pages) {
 mkdirSync(join(ROOT, 'assets/img/og'), { recursive: true });
 writeFileSync(join(ROOT, 'assets/img/og/manifest.json'), JSON.stringify(socialCards, null, 2) + '\n');
 
-// sitemap.xml
-const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+// sitemap.xml, with the films on their own pages
+const xml = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const videoEntry = v => `<video:video><video:thumbnail_loc>${xml(v.thumbnail)}</video:thumbnail_loc><video:title>${xml(v.name)}</video:title><video:description>${xml(v.description)}</video:description><video:content_loc>${xml(v.file)}</video:content_loc><video:duration>${Math.round(v.seconds)}</video:duration><video:publication_date>${v.published}</video:publication_date><video:family_friendly>${v.family === false ? 'no' : 'yes'}</video:family_friendly></video:video>`;
 const urls = pages.filter(p => p.path !== '404.html' && !p.noindex).map(p => {
   const source = p.sourcePath || p.path;
   const loc = pageURL(source,p.lang);
   const alternatives = localized.some(x => x.path === source) ? ['en','ar','x-default'].map(lang => `<xhtml:link rel="alternate" hreflang="${lang}" href="${pageURL(source,lang === 'ar' ? 'ar' : 'en')}"/>`).join('') : '';
-  const pr = p.path === 'index.html' ? '1.0' : p.path.includes('/') ? '0.7' : '0.8';
-  return `  <url><loc>${loc}</loc><lastmod>${today}</lastmod><priority>${pr}</priority>${alternatives}</url>`;
+  return `  <url><loc>${loc}</loc><lastmod>${dates[p.path].date}</lastmod>${alternatives}${(p.lang === 'ar' ? [] : p.films || []).map(videoEntry).join('')}</url>`;
 });
-writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
-const sitePrefix = new URL(SITE.url).pathname.replace(/\/$/, '');
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${sitePrefix}/src/\nDisallow: ${sitePrefix}/tools/\nDisallow: ${sitePrefix}/private/\nDisallow: ${sitePrefix}/server/\nDisallow: ${sitePrefix}/functions/\nDisallow: ${sitePrefix}/admin\nDisallow: ${sitePrefix}/api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`);
+for (const path of Object.keys(dates)) if (!pages.some(p => p.path === path)) delete dates[path];
+writeFileSync(DATES, JSON.stringify(dates, null, 1) + '\n');
+// The panel answers with "noindex", and a search engine can only read that if it may open the page. The door itself is the password.
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 console.log(`\nBuilt ${pages.length} pages (${(bytes / 1024).toFixed(0)} KB) + sitemap.xml + robots.txt`);

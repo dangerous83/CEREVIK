@@ -4,6 +4,8 @@ import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES } from '../site.mjs';
 import { RAIL } from '../work-data.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
+import { filmCard, filmOf } from '../films.mjs';
+import { SERVICE_LINKS } from '../film-services.mjs';
 
 const STEPS = [
   ['Brief', 'We start with your audience, your message and the feeling you want to leave behind.', 'target'],
@@ -24,7 +26,7 @@ const HOME_FAQ = [
   ['What does an AI advertising specialist media studio do?', 'We combine advertising strategy, design and AI-powered production. That means campaign ideas, AI films and video, graphic design, brand identities, and the websites and platforms that carry them, all under one creative direction.'],
   ['Is AI replacing the creative team?', 'No. AI is part of how we produce. The idea, the direction and the final finish stay human, and our team reviews and refines every frame and layout.'],
   ['How do projects start?', 'Send us a short brief. A strategist replies within one business day to arrange a call, then we share a proposal with scope, timeline and investment.'],
-  ['Do you work with brands outside your region?', 'Yes. We are a remote-first studio based in the Philippines, and we take on projects from the UAE, Singapore, Australia, Canada, the United States and other countries.'],
+  ['Do you work with brands outside your region?', 'Yes. We are a remote-first studio based in the Philippines, and we take on projects from the Gulf, Asia, the Pacific, North America and Europe.'],
   ['Can you work alongside our in-house team or agency?', 'Of course. We often join in-house teams and agencies as their AI production and design partner.']
 ];
 
@@ -49,7 +51,7 @@ const DOORS = [
 
 // Pages that visitors rarely find on their own.
 const MORE = [
-  ['where-we-work.html', 'Where we work', 'Five countries, and what we do for each of them.', 'pin'],
+  ['where-we-work.html', 'Where we work', 'Ten countries, and what we do for each of them.', 'pin'],
   ['platforms/brand-hub.html', 'Brand Hub', 'Every approved asset, in one controlled location.', 'folder'],
   ['platforms/insights.html', 'Campaign Intelligence', 'See which version of an ad works, and why.', 'chart'],
   ['platforms/creative-lab.html', 'AI Creative Lab', 'Our generative pipeline for imagery, video and voice.', 'cpu'],
@@ -62,7 +64,7 @@ function studioHero(r) {
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
-      <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="">
+      <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="" fetchpriority="high">
       <canvas class="studio__word" data-word></canvas>
     </div>
     <button type="button" class="studio__enter" data-enter aria-label="Play the opening scene with music"></button>
@@ -84,7 +86,7 @@ function studioHero(r) {
       <button class="studio__audio" type="button" data-song-quick aria-pressed="false" aria-label="Play or pause the CEREVIK theme song" aria-keyshortcuts="M">
         <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-song-label>Play our theme song</span>
       </button>
-      <a class="studio__scroll" href="#services" data-next>
+      <a class="studio__scroll" href="#ai-films" data-next>
         <span class="studio__dial">${icon('arrowUp')}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1" data-progress-ring/></svg></span>
         <span data-cue>Scroll to explore</span>
       </a>
@@ -99,8 +101,8 @@ function studioHero(r) {
 
 export default {
   path: 'index.html',
-  styles: ['studio.css', ...WORLD_FILES.styles],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', ...WORLD_FILES.scripts],
+  styles: ['studio.css', 'film-cards.css', ...WORLD_FILES.styles],
+  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -108,6 +110,14 @@ export default {
   bodyClass: 'page-home',
   body: r => `
 ${studioHero(r)}
+
+<section class="section films-home is-dark" id="ai-films" aria-labelledby="ai-films-title">
+  <div class="container">
+    ${sectionHead({ label: 'AI film production', title: '<span id="ai-films-title">Brand films and commercials, made with AI.</span>', lead: 'People write, direct and edit them. AI makes the pictures. Rest on a film to see it move, or open it and watch it in full.' })}
+    <div class="fc-row">${['two-souls-one-heartbeat', 'securevisa-licensing-ads', 'alcon-mobile'].map(s => filmCard(filmOf(s), r, { sizes: '(max-width: 760px) 92vw, 33vw' })).join('')}</div>
+    <div class="films-home__foot"><p class="fp-links">${Object.entries(SERVICE_LINKS).map(([s, t]) => `<a class="link-arrow" href="${r}services/${s}.html">${t} ${icon('arrowRight')}</a>`).join('')}</p>${btn({ href: `${r}films.html`, text: 'See all films', variant: 'ghost', ico: 'film' })}</div>
+  </div>
+</section>
 
 <section class="section capabilities ws-band is-dark" id="services">
   <div class="container">
@@ -306,7 +316,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
 
 <section class="section section--tight logos">
   <div class="container"><div class="logos__label">${label('Brands we have worked with')}</div></div>
-  <div class="marquee marquee--logos" data-marquee aria-label="Client names">
+  <div class="marquee marquee--logos" data-marquee role="group" aria-label="Client names">
     <div class="marquee__track">${['', ' aria-hidden="true"'].map(a => `<div class="marquee__row"${a}>${CLIENT_NAMES.map(n => `<span class="logo-slot">${petalMark()}${esc(n)}</span>`).join('')}</div>`).join('')}</div>
   </div>
 </section>
@@ -314,8 +324,8 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
 <section class="section markets" aria-labelledby="markets-title">
   <div class="container">
     <header class="markets__head">
-      <h2 class="h2" id="markets-title" data-reveal="words">One studio, five countries.</h2>
-      <p class="lead" data-reveal>We work remotely from the Philippines with brands in the UAE, Singapore, Australia, Canada and the United States.</p>
+      <h2 class="h2" id="markets-title" data-reveal="words">One studio, ten countries.</h2>
+      <p class="lead" data-reveal>We work remotely from the Philippines. Pick your country and see what we do there and how our days overlap.</p>
     </header>
     <ul class="markets__list">
       ${MARKETS.map(m => `<li><a href="${r}where-we-work.html#${m.id}"><span class="markets__name">${esc(m.name)}</span><span class="markets__line">${esc(m.line)}</span><span class="markets__time"><time data-zone="${m.zone}"></time> <small>${esc(m.city)}</small></span>${icon('arrowUpRight')}</a></li>`).join('\n      ')}

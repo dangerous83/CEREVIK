@@ -24,7 +24,9 @@
   const L = (t, h) => [t, h];
   const INTENTS = [
     { k: ['hello', 'hi', 'hey', 'salam', 'marhaba', 'good morning', 'good evening', 'yo'], a: 'Hello! I can help you find the right service, explore our platforms or start a project. What are you working on?', c: ['AI video', 'Brand identity', 'Website', 'Pricing'] },
-    { k: ['ai video', 'ai', 'generative', 'genai', 'artificial', 'prompt'], a: 'AI Video turns a single idea into a finished film using generative AI, directed and finished by our team: brand and product videos, image-to-video, AI scenes, voice-over and multilingual versions.', l: [L('AI Video', 'services/ai-video.html'), L('Start a brief', 'contact.html?interest=ai-video')] },
+    { k: ['commercial', 'commercials', 'advert', 'video ad', 'video ads', 'tvc', 'product film', 'product video'], a: 'We make AI commercials, video ads and product films: one idea in a few seconds, cut for every screen. You can watch ads we made for SecureVisa Group and ITSEC.', l: [L('AI commercials', 'services/ai-commercials.html'), L('Watch films', 'films.html'), L('Start a brief', 'contact.html?interest=ai-video')] },
+    { k: ['brand film', 'founder', 'cinematic', 'short film', 'movie', 'story film'], a: 'We write, direct and produce brand films with generative AI, from a founder story to a launch film. Our own films play in full on the site.', l: [L('AI brand films', 'services/ai-brand-films.html'), L('Watch films', 'films.html')] },
+    { k: ['ai video', 'ai', 'generative', 'genai', 'artificial', 'prompt', 'film', 'films'], a: 'AI Video turns a single idea into a finished film using generative AI, directed and finished by our team: brand films, commercials, product films, voice-over and multilingual versions.', l: [L('AI Video', 'services/ai-video.html'), L('Watch films', 'films.html'), L('Start a brief', 'contact.html?interest=ai-video')] },
     { k: ['brand', 'branding', 'logo', 'identity', 'naming', 'guidelines', 'rebrand', 'brand book'], a: 'Brand Identity covers your logo, colours, typography and brand guidelines, a complete system that keeps everything you publish consistent.', l: [L('Brand Identity', 'services/brand-identity.html'), L('Start a brief', 'contact.html?interest=brand-identity')] },
     { k: ['ui', 'ux', 'interface', 'app design', 'mobile app', 'dashboard design', 'wireframe', 'prototype'], a: 'Web UI/UX Design creates clear, modern interfaces for websites, web apps and mobile, from wireframes and prototypes to a full design system.', l: [L('Web UI/UX Design', 'services/web-ui-ux-design.html')] },
     { k: ['graphic', 'poster', 'flyer', 'brochure', 'packaging', 'print', 'key visual', 'artwork', 'illustration', 'design'], a: 'Graphic Design covers campaign visuals, print, packaging, presentations and digital marketing graphics, clear and distinctive at a glance.', l: [L('Graphic Design', 'services/graphic-design.html')] },
@@ -33,7 +35,7 @@
     { k: ['2d', 'explainer', 'cartoon', 'character', 'educational', 'whiteboard'], a: '2D Animation makes friendly explainer and educational videos with characters and clear storytelling.', l: [L('2D Animation', 'services/2d-animation.html')] },
     { k: ['3d', 'render', 'cgi', 'architectural', 'architecture', 'visualisation', 'visualization', 'walkthrough', 'product animation'], a: '3D Animation covers architectural visualisation and product animation, so people can see your idea before it exists.', l: [L('3D Animation', 'services/3d-animation.html')] },
     { k: ['social', 'instagram', 'tiktok', 'content', 'reels', 'shorts', 'youtube', 'posts', 'carousel', 'facebook', 'linkedin'], a: 'Social Media gives you a clear content strategy and a steady flow of on-brand posts, stories and short videos.', l: [L('Social Media', 'services/social-media.html')] },
-    { k: ['videography', 'filming', 'film', 'shoot', 'commercial', 'event video', 'corporate video', 'cinematic'], a: 'Videography is cinematic video production for brands, events and products, planned, filmed and finished by our team.', l: [L('Videography', 'services/videography.html')] },
+    { k: ['videography', 'filming', 'shoot', 'camera', 'event video', 'corporate video'], a: 'Videography is cinematic video production for brands, events and products, planned, filmed and finished by our team.', l: [L('Videography', 'services/videography.html')] },
     { k: ['photo', 'photos', 'photography', 'photographer', 'product shoot', 'portrait', 'photoshoot'], a: 'Photography covers product, brand, portrait, food and interior shoots, with careful retouching so every image is ready to publish.', l: [L('Photography', 'services/photography.html')] },
     { k: ['video editing', 'edit', 'editing', 'post production', 'post-production', 'colour grading', 'color grading', 'subtitles'], a: 'Video Editing turns raw footage into a clear, engaging video, with story, colour, sound, titles and captions.', l: [L('Video Editing', 'services/video-editing.html')] },
     { k: ['tutorial', 'tutorials', 'workshop', 'workshops', 'learn', 'course', 'class', 'training', 'weekend'], a: 'Weekend Tutorials are friendly live creative workshops. Send us a message and we will share the next topics and dates.', l: [L('Weekend Tutorials', 'services/weekend-tutorials.html'), L('Ask about dates', 'contact.html?interest=weekend-tutorials')] },
@@ -53,7 +55,7 @@
   function arabicReply(text) {
     const q=norm(text);
     const groups=[
-      [['ذكاء','اصطناعي','فيلم','أفلام','ai','film'], 'ai-video', 'ننتج أفلاماً وإعلانات واقعية بالذكاء الاصطناعي، بإخراج ومونتاج وتلوين بشري. يمكنك استكشاف الأفلام الخاصة وطلب كلمة مرور العرض.'],
+      [['ذكاء','اصطناعي','فيلم','أفلام','ai','film'], 'ai-video', 'ننتج أفلاماً وإعلانات واقعية بالذكاء الاصطناعي، بإخراج ومونتاج وتلوين بشري. يمكنك مشاهدة أفلامنا كاملة على الموقع.'],
       [['هوية','شعار','branding','brand','logo'], 'brand-identity', 'نصمم الشعارات والهويات البصرية والألوان والخطوط وأدلة الهوية، لتواصل متسق يعبر عن علامتك.'],
       [['موقع','مواقع','واجهة','website','web','ui','ux'], 'web-ui-ux-design', 'نصمم مواقع وواجهات رقمية واضحة ومتجاوبة، مع إمكانية دعم العربية والإنجليزية بحسب نطاق المشروع.'],
       [['وايت','قالب','قوالب','white label','template'], 'white-label', 'يمكنك تصفح 97 مرجعاً لتصميم المواقع واختيار الاتجاه المناسب لنخصصه لعلامتك ومحتواك.'],
@@ -98,7 +100,7 @@
       const wrap = document.createElement('div'); wrap.className = 'msg__actions';
       links.forEach(([t, h]) => {
         const a = document.createElement('a');
-        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + (isArabic ? 'ar/' : '') + h; a.textContent = tr(t);
+        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + (isArabic && !h.startsWith('guides/') ? 'ar/' : '') + h.replace('.html', '').replace('?interest=', '#interest='); a.textContent = tr(t);
         a.insertAdjacentHTML('beforeend', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>');
         wrap.appendChild(a);
       });

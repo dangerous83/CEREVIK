@@ -374,6 +374,8 @@ main:focus { outline: none; }
 .mega__card { display: flex; flex-direction: column; height: 100%; border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow-sm); transition: box-shadow .4s, transform .5s var(--ease-out); }
 .mega__card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .mega__card .ph { border-radius: 0; }
+.mega__subs { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 0 8px; padding-inline-start: 50px; font-size: 13px; } .mega__subs a { padding: 4px 9px; border-radius: 99px; color: var(--ink-2); transition: color .25s, background .25s; } .mega__subs a:hover { color: var(--ink); background: var(--hover); } .mega__link--star + .mega__subs { margin-top: -2px; }
+.drawer__panel a.is-sub { padding-inline-start: 26px; font-size: 15px; opacity: .86; }
 .mega__link--star { position: relative; background: linear-gradient(100deg, color-mix(in srgb, var(--mint) 24%, var(--bg)), color-mix(in srgb, var(--mint) 7%, var(--bg))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mint) 55%, transparent), 0 10px 34px color-mix(in srgb, var(--mint) 16%, transparent); margin-bottom: 6px; } .mega__link--star:hover { background: linear-gradient(100deg, color-mix(in srgb, var(--mint) 38%, var(--bg)), color-mix(in srgb, var(--mint) 14%, var(--bg))); box-shadow: inset 0 0 0 1px var(--mint), 0 12px 40px color-mix(in srgb, var(--mint) 24%, transparent); } .mega__link--star .mega__ico { background: var(--mint); color: var(--evergreen); } .mega__link--star .mega__desc { color: var(--ink-2); } .mega__link--star .mega__arrow { opacity: 1; transform: none; }
 .mega__films { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 330px; border-radius: 22px; overflow: hidden; color: #eafff8; background: radial-gradient(90% 60% at 50% 34%, #0b7359, #042a20 62%, #010f0b); box-shadow: inset 0 0 0 1px rgba(153, 239, 214, .24); transition: box-shadow .4s; } .mega__films:hover { box-shadow: inset 0 0 0 1px #51d9b8, 0 20px 60px rgba(0, 12, 8, .4); } .mega__fan { position: relative; flex: 1; min-height: 232px; } .mega__fan img { position: absolute; left: 50%; top: 50%; width: 126px; height: 189px; margin: -84px 0 0 -63px; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 34px rgba(0, 8, 5, .6); transition: transform .6s var(--ease-out); } .mega__fan img:nth-child(1) { transform: translateX(-55px) rotate(-9deg) scale(.9); } .mega__fan img:nth-child(3) { transform: translateX(55px) rotate(9deg) scale(.9); } .mega__fan img:nth-child(2) { z-index: 1; } .mega__films:hover img:nth-child(1) { transform: translateX(-76px) rotate(-12deg) scale(.94); } .mega__films:hover img:nth-child(3) { transform: translateX(76px) rotate(12deg) scale(.94); } .mega__films:hover img:nth-child(2) { transform: translateY(-5px) scale(1.04); } .mega__fan i { position: absolute; z-index: 2; left: 50%; top: calc(50% + 10px); translate: -50% -50%; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #99efd6; color: #010f0b; transition: scale .4s var(--ease-out); } .mega__films:hover i { scale: 1.12; } .mega__fan .ico { width: 19px; height: 19px; margin-left: 2px; }
 .mega__films-body { display: grid; gap: 8px; padding: 6px 22px 22px; } .mega__films-body .label { margin: 0; font-size: 10.5px; color: #51d9b8; } .mega__films-body strong { font-size: 18px; font-weight: 300; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; } .mega__films .link-arrow { color: #99efd6; }
@@ -727,7 +729,7 @@ html.has-bookview { overflow: hidden; }
 /* ---------- 8. Intro / foundation --------------------------------------- */
 .intro__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px 64px; margin-bottom: clamp(56px, 8vw, 110px); }
 .statement { font-size: clamp(28px, 3.5vw, 52px); font-weight: 300; line-height: 1.22; letter-spacing: -.025em; color: var(--ink); text-wrap: pretty; }
-.sw { color: color-mix(in srgb, var(--ink) 22%, transparent); transition: color .5s var(--ease); }
+.sw { color: color-mix(in srgb, var(--ink) 64%, transparent); transition: color .5s var(--ease); }
 .sw.is-lit { color: var(--ink); }
 .intro__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: stretch; }
 .promise { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; min-height: 380px; padding: clamp(28px, 3.4vw, 44px); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-lg); transition: transform .6s var(--ease-out); transform-style: preserve-3d; }
@@ -945,6 +947,7 @@ html.has-bookview { overflow: hidden; }
 .field > label, .field__label { font-size: 14px; font-weight: 600; color: var(--ink); }
 .field__label { margin-bottom: 12px; }
 .req { color: var(--accent-ink); }
+.film-ask { margin: 6px 0 22px; padding: 20px 22px 6px; border: 1px solid var(--accent-line); border-radius: var(--radius-md); } .film-ask .field-grid { margin-top: 12px; }
 .opt { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .field__wrap { position: relative; }
 .field input, .field select, .field textarea {
@@ -1029,6 +1032,7 @@ html.has-bookview { overflow: hidden; }
 .footer__contact li { display: flex; align-items: center; gap: 10px; }
 .footer__contact .ico { width: 16px; height: 16px; color: var(--mint); }
 .footer__contact a:hover { color: var(--ink); }
+.footer__films { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 34px; padding-block: 22px; border-top: 1px solid var(--line); } .footer__films .footer__heading { margin: 0; } .footer__films ul { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14.5px; } .footer__films a { color: var(--ink-2); transition: color .3s; } .footer__films a:hover { color: var(--ink); }
 .footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 26px calc(96px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
 .footer__sig { font-weight: 300; letter-spacing: .02em; }
 .footer__legal { display: flex; gap: 20px; }

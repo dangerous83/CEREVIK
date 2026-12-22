@@ -100,7 +100,7 @@
     if (destination.origin !== location.origin) return;
     if (/\/contact(?:\.html)?\/?$/.test(destination.pathname)) {
       track('lead_click', 'contact');
-      const design = destination.searchParams.get('design');
+      const design = new URLSearchParams(destination.hash.slice(1) || destination.search).get('design');
       if (design && /^WL-[A-Z0-9-]{1,40}$/.test(design)) track('design_select', design);
     }
   });

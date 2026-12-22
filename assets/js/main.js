@@ -665,7 +665,7 @@
       const f = n => qb.elements.namedItem(n).value;
       const data = { name: clean(f('name'), 80), email: clean(f('email'), 120), service: f('service') };
       store.set('cerevik-brief', JSON.stringify(data), sessionStorage);
-      location.href = `${ROOT}contact.html?interest=${encodeURIComponent(data.service)}`;
+      location.href = `${ROOT}contact#interest=${encodeURIComponent(data.service)}`;
     });
   }
 })();

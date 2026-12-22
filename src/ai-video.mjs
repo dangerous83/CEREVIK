@@ -1,5 +1,6 @@
 import { AI_PROJECTS, playerDialog } from './ai-projects.mjs';
 import { PRIVATE_FILMS, screeningDialog } from './private-films.mjs';
+import { serviceDoor } from './films.mjs';
 import { esc, icon, btn, label, plain, sectionHead } from './helpers.mjs';
 
 /* The AI Video page. A visitor directs one shot, and that same shot returns
@@ -126,25 +127,37 @@ ${screeningDialog()}`;
 
 // The order puts the strongest covers first. Films whose source link is broken stay out.
 const KINDS = { story: 'Stories', brand: 'Brand films', motion: 'Motion & reels' };
-const ORDER = ['AI Cinematic Reel', 'ASIN - Band Rock Group', 'Story of Bishop Aldrin Palanca — PMCC Fourth Watch', 'UAE Flag Day — United Arab Emirates', "Father's Day Tribute", 'Alcon Mobile', 'SecureVisa — DFSA & DIFC Licensing', 'Story of Prysbeter Elleza Palanca', 'AI Video Project 1', 'AI Storyboard Reel Production'];
-const kindOf = t => /story|tribute|flag day|asin/i.test(t) && !/storyboard|storytelling/i.test(t) ? 'story' : /securevisa|alcon|crypto/i.test(t) ? 'brand' : 'motion';
+const ORDER = ['Two Souls, One Heartbeat', 'Alcon Mobile', 'SecureVisa — DFSA & DIFC Licensing', 'White Label Crypto Platform, gold', 'ASIN - Band Rock Group', 'Story of Bishop Aldrin Palanca — PMCC Fourth Watch', 'UAE Flag Day — United Arab Emirates', "Father's Day Tribute", 'Story of Prysbeter Elleza Palanca'];
+const kindOf = t => /story|tribute|flag day|asin|our home|two souls/i.test(t) ? 'story' : /securevisa|alcon|crypto/i.test(t) ? 'brand' : 'motion';
 // These covers already carry their title in the artwork.
 const TITLED = /securevisa|father/i;
 const rank = p => { const i = ORDER.indexOf(p.title); return i < 0 ? 99 : i; };
-const play = p => `href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-ai-project data-player-type="${p.type}" data-title="${esc(p.title)}" aria-label="Watch ${esc(p.title)}" aria-haspopup="dialog"`;
+const play = (p, r) => p.page ? `href="${r}${p.page}" aria-label="Watch ${esc(p.title)}"` : `href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-ai-project data-player-type="${p.type}" data-title="${esc(p.title)}" aria-label="Watch ${esc(p.title)}" aria-haspopup="dialog"`;
+
+// The three ways in, one for each reason to look for an AI film.
+const DOORS = [['ai-brand-films', 'two-souls-one-heartbeat', 'Brand films', 'The story of a company, a founder or a launch, told like cinema.'], ['ai-commercials', 'alcon-mobile', 'Commercials and product films', 'One idea in a few seconds, cut for every screen.'], ['ai-video-dubai', 'securevisa-licensing-ads', 'For Dubai and the UAE', 'Films for English and Arabic audiences, and the rules to know.']];
+export function filmDoors(r) {
+  return `<section class="section section--tight is-dark doors" aria-labelledby="doors-h">
+  <div class="container">
+    <h2 class="h2 doors__title" id="doors-h">What should your film do?</h2>
+    <div class="fc-row">${DOORS.map(([to, film, title, line]) => serviceDoor(to, film, title, line, r)).join('')}</div>
+  </div>
+</section>`;
+}
 
 export function filmWall(r) {
   const films = AI_PROJECTS.filter(p => !p.unavailable), reel = films.find(p => p.featured), rest = films.filter(p => !p.featured).sort((a, b) => rank(a) - rank(b));
   return `<section class="section wall-section" id="ai-projects" aria-labelledby="ai-projects-title">
   <div class="container">
     ${sectionHead({ label: 'AI video projects', title: '<span id="ai-projects-title">Stories brought to life with AI.</span>', lead: 'Every cover below starts as noise and develops into a frame. Choose one to watch the film.' })}
-    <a class="wall__reel" ${play(reel)} data-develop-cover>
+    <p class="fp-links"><a class="link-arrow" href="${r}films.html">Five films with their own page ${icon('arrowRight')}</a></p>
+    <a class="wall__reel" ${play(reel, r)} data-develop-cover>
       <img src="${r}${reel.thumbnail}" alt="${esc(reel.title)} — video cover" width="${reel.width}" height="${reel.height}" loading="lazy" decoding="async">
-      <span class="wall__caption"><span>Featured reel</span><b>${esc(reel.title)}</b></span><span class="wall__play" aria-hidden="true">${icon('play')}</span>
+      <span class="wall__caption"><span>Featured film</span><b>${esc(reel.title)}</b></span><span class="wall__play" aria-hidden="true">${icon('play')}</span>
     </a>
     <div class="wall__filters" data-wall-filters role="group" aria-label="Filter films"><button type="button" class="chip is-active" data-kind="all" aria-pressed="true">All films</button>${Object.entries(KINDS).map(([k, t]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
     <div class="wall" data-wall>
-      ${rest.map((p, i) => `<a class="wall__item${i > 9 ? ' is-later' : ''}${TITLED.test(p.title) ? ' is-titled' : ''}" ${play(p)} data-kind="${kindOf(p.title)}" data-develop-cover>
+      ${rest.map((p, i) => `<a class="wall__item${i > 9 ? ' is-later' : ''}${TITLED.test(p.title) ? ' is-titled' : ''}" ${play(p, r)} data-kind="${kindOf(p.title)}" data-develop-cover>
         <img src="${r}${p.thumbnail}" alt="${esc(p.title)} — video cover" width="${p.width}" height="${p.height}" loading="lazy" decoding="async">
         <span class="wall__caption"><b>${esc(p.title)}</b></span><span class="wall__play" aria-hidden="true">${icon('play')}</span>
       </a>`).join('\n      ')}

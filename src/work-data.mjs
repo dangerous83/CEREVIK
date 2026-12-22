@@ -12,7 +12,8 @@ const SCREENS = { 'ILS Summit': 'ils', 'HFGC Expo 2026': 'hfgc', 'ITSEC & SVG': 
 /** "Client — film" and "Film — client" are both used in the source list. */
 function film(p) {
   const [a, b = ''] = p.title.split(/ — | - /), byClient = a === 'SecureVisa', title = byClient ? b : a;
-  return { id: slug(byClient ? `${a} ${b}` : a), kind: 'film', title, what: 'AI film', who: byClient ? a : b, cover: p.thumbnail, url: p.url, open: p.type, featured: p.featured };
+  // A film with a page of its own opens there; the others play in a window on the page.
+  return { id: p.id || slug(byClient ? `${a} ${b}` : a), kind: 'film', title, what: 'AI film', who: p.who || (byClient ? a : b), cover: p.thumbnail, url: p.page || p.url, open: p.page ? 'page' : p.type, featured: p.featured };
 }
 
 const films = AI_PROJECTS.filter(p => !p.unavailable).map(film);

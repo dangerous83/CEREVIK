@@ -33,7 +33,7 @@ const petals = [0, 1, 2].map(k => feathers(k, PIECES.filter(p => PETAL[p.kind] =
 function sceneData() {
   const next = [0, 0, 0], r1 = v => Math.round(v * 10) / 10;
   return JSON.stringify({ cols: ART.cols, w: ART.w, h: ART.h, card: petals.map(p => r1(p.w)), roll: ROLL,
-    list: PIECES.map(p => { const k = PETAL[p.kind], at = petals[k].cards[next[k]++]; return [p.id, p.kind, p.title, p.what, p.who || '', p.open, ...ART.crop[p.id], p.cover.replace('assets/img/', '').replace(/^assets\//, '../'), k, r1(at.x), r1(at.y), Math.round(at.along * 100) / 100, r1(at.across), ['link', 'page'].includes(p.open) ? p.url : '']; }) }).replace(/</g, '\\u003c');
+    list: PIECES.map(p => { const k = PETAL[p.kind], at = petals[k].cards[next[k]++]; return [p.id, p.kind, p.title, p.what, p.who || '', p.open, ...ART.crop[p.id], p.cover.replace('assets/img/', '').replace(/^assets\//, '../'), k, r1(at.x), r1(at.y), Math.round(at.along * 100) / 100, r1(at.across), p.open === 'link' ? p.url : p.open === 'page' ? p.url.replace(/\.html/, '') : '']; }) }).replace(/</g, '\\u003c');
 }
 
 export const KIND_OPTIONS = [['all', `All <b>${PIECES.length}</b>`], ...KINDS.map(k => [k.id, `${k.name} <b>${count(k.id)}</b>`])];
@@ -105,8 +105,8 @@ export function look(r) {
 const ICON = { drive: 'play', video: 'play', private: 'play', book: 'layers', link: 'arrowUpRight', page: 'arrowRight' };
 const VERB = { drive: 'Play', video: 'Play', private: 'Watch', book: 'Page through', link: 'Open', page: 'See' };
 function row(p, r) {
-  const inside = `<img src="${r}assets/img/work/${p.id}.webp" alt="${esc(p.alt || `${p.title}: ${p.what}`)}" width="480" height="320" loading="lazy" decoding="async"><span class="wl-title">${esc(p.title)}</span><span class="wl-what">${esc(p.what)}</span><span class="wl-who">${esc(p.who || '')}</span>${icon(ICON[p.open])}`;
-  const name = ` aria-label="${VERB[p.open]} ${esc(p.title)}, ${esc(p.what)}${p.who ? `, ${esc(p.who)}` : ''}"`;
+  const inside = `<img src="${r}assets/img/work/${p.id}.webp" alt="${esc(p.alt || `${p.title}: ${p.what}`)}" width="480" height="320" loading="lazy" decoding="async"><span class="wl-title">${esc(p.title)}</span><span class="wl-what">${esc(p.what)}</span><span class="wl-who">${esc(p.who || '')}</span>${icon(p.kind === 'film' ? 'play' : ICON[p.open])}`;
+  const film = p.open === 'page' && p.kind === 'film', name = ` aria-label="${film ? 'Watch' : VERB[p.open]} ${esc(p.title)}, ${esc(p.what)}${p.who ? `, ${esc(p.who)}` : ''}"`;
   const tag = p.open === 'book' ? `<button type="button" class="wl-open" data-open ${bookAttrs(r, p.book, p.label)}${name}>${inside}</button>`
     : p.open === 'private' ? `<button type="button" class="wl-open" data-open data-private-film="${p.film}" data-film-title="${esc(p.title)}" data-poster="${r}${p.cover}" aria-haspopup="dialog"${name}>${inside}</button>`
     : p.open === 'page' ? `<a class="wl-open" data-open href="${r}${p.url}"${name}>${inside}</a>`

@@ -57,7 +57,7 @@
     typed = setInterval(() => { i += 2; prompt.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(typed); prompt.classList.remove('is-typing'); } }, 16);
   }
   function address() {
-    const url = new URL(send.href); url.searchParams.set('shot', KEYS.map(k => choice[k]).join('.')); send.href = url.href;
+    send.href = `${send.href.split('#')[0]}#interest=ai-video&shot=${KEYS.map(k => choice[k]).join('.')}`;
   }
   function stills() {
     const src = `${choice.world}-${choice.light}`;

@@ -131,7 +131,7 @@
     page.dataset.mode = state.mode; if (device.dataset.device !== state.device) device.dataset.device = state.device;
     if (page.lang !== state.lang) { page.lang = state.lang; page.dir = state.lang === 'ar' ? 'rtl' : 'ltr'; $$('[data-t]', page).forEach(el => { el.textContent = copy[state.lang][el.dataset.t]; }); }
     $$('[data-dial]', form).forEach(i => { i.style.setProperty('--at', `${(i.value - i.min) / (i.max - i.min) * 100}%`); $(`[data-out="${i.dataset.dial}"]`, form).textContent = i.value + i.dataset.unit; });
-    const url = new URL($('[data-style-link]').href); url.searchParams.set('style', [state.hue, state.radius, state.size, state.space, state.face, state.mode].join('.')); $('[data-style-link]').href = url.href;
+    const go = $('[data-style-link]'); go.href = `${go.href.split('#')[0]}#interest=web-ui-ux-design&style=${[state.hue, state.radius, state.size, state.space, state.face, state.mode].join('.')}`;
     fit(); clearTimeout(checking); checking = setTimeout(check, 460);
   }
   form.addEventListener('input', e => { const i = e.target; if (i.dataset.dial) state[i.dataset.dial] = +i.value; else if (i.dataset.pick) state[i.dataset.pick] = i.value; apply(); });

@@ -5,7 +5,7 @@
     "height": 630,
     "alt": "Intelligent Brand Experiences | AI Film, Design & Digital Platforms — CEREVIK",
     "title": "Intelligent Brand Experiences",
-    "description": "AI video production, branding, web design and animation for brands in Dubai and the UAE, Singapore, Australia, Canada and the USA. Start your project.",
+    "description": "AI video production, branding and web design from one studio. Brand films, commercials, identities and websites for clients in the UAE and nine more countries.",
     "background": "assets/img/editorial/brand.webp"
   },
   {
@@ -85,9 +85,36 @@
     "width": 1200,
     "height": 630,
     "alt": "AI Video — CEREVIK",
-    "title": "AI Video Production: Films, Ads & Commercials | CEREVIK",
-    "description": "AI video production for brands in the UAE, Singapore, Australia, Canada and the USA: realistic AI films, commercials and ads, directed and edited by people.",
+    "title": "AI Video Production Company: Brand Films & Ads | CEREVIK",
+    "description": "An AI video production company for brand films, commercials and product films. Photorealistic scenes, directed, edited and finished by people. Watch real films.",
     "background": "assets/img/scenes/ai-video.webp"
+  },
+  {
+    "path": "assets/img/og/services-ai-brand-films.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Brand Films — CEREVIK",
+    "title": "AI Brand Film Production: Cinematic Brand Films | CEREVIK",
+    "description": "Cinematic brand films made with AI: brand stories, founder films, launches and luxury films. Directed and edited by people. Watch finished films in full.",
+    "background": "assets/img/films/two-souls.webp"
+  },
+  {
+    "path": "assets/img/og/services-ai-commercials.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Commercials — CEREVIK",
+    "title": "AI Commercial Production: Ads & Product Films | CEREVIK",
+    "description": "AI commercials, video ads and product films for launches and campaigns, cut for every screen. Watch ads we made for SecureVisa Group and ITSEC in Dubai.",
+    "background": "assets/img/films/alcon-mobile.webp"
+  },
+  {
+    "path": "assets/img/og/services-ai-video-dubai.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Video Dubai & UAE — CEREVIK",
+    "title": "AI Video Production in Dubai & the UAE | CEREVIK",
+    "description": "AI video production for companies in Dubai and across the UAE, for English and Arabic audiences. See ads made for SecureVisa Group and ITSEC. UAE phone line.",
+    "background": "assets/img/films/securevisa-dfsa-difc-licensing.webp"
   },
   {
     "path": "assets/img/og/services-social-media.jpg",
@@ -133,6 +160,78 @@
     "title": "Weekend Creative Workshops & Online Tutorials | CEREVIK",
     "description": "Live weekend creative workshops: learn design, video editing and AI creative tools in friendly, hands-on online sessions for beginners and teams.",
     "background": "assets/img/scenes/weekend-tutorials.webp"
+  },
+  {
+    "path": "assets/img/og/films.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Films — CEREVIK",
+    "title": "AI Film Portfolio: Brand Films, Ads & Short Films | CEREVIK",
+    "description": "Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.",
+    "background": "assets/img/films/cyber-knuckle.webp"
+  },
+  {
+    "path": "assets/img/og/films-securevisa-licensing-ads.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "SecureVisa licensing ads — CEREVIK",
+    "title": "SecureVisa: AI Presenter Ads for a Dubai Firm | CEREVIK",
+    "description": "Watch two 15-second vertical ads with AI presenters, made for SecureVisa Group in Dubai. See how a hard subject becomes clear in seconds.",
+    "background": "assets/img/films/securevisa-dfsa-difc-licensing.webp"
+  },
+  {
+    "path": "assets/img/og/films-crypto-platform-ads.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Crypto platform ads — CEREVIK",
+    "title": "Crypto Platform Ads: AI Product Films for ITSEC | CEREVIK",
+    "description": "Watch four 15-second vertical product ads for ITSEC and SecureVisa Group: a white label crypto platform and a rocket launch, made with AI.",
+    "background": "assets/img/films/itsec-crypto-platform-gold.webp"
+  },
+  {
+    "path": "assets/img/og/films-alcon-mobile.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Alcon Mobile — CEREVIK",
+    "title": "Alcon Mobile: AI Product Film for a Phone | CEREVIK",
+    "description": "Watch a 44-second AI product film: a black flagship phone, its camera and every inner part floating in the air. A self-initiated film by CEREVIK.",
+    "background": "assets/img/films/alcon-mobile.webp"
+  },
+  {
+    "path": "assets/img/og/films-two-souls-one-heartbeat.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Two Souls, One Heartbeat — CEREVIK",
+    "title": "Two Souls, One Heartbeat: AI Concept Film | CEREVIK",
+    "description": "Watch a two-minute cinematic AI concept film: a rider and a black supercar meet on a forest road at dawn. Self-initiated, not commissioned by the car maker.",
+    "background": "assets/img/films/two-souls.webp"
+  },
+  {
+    "path": "assets/img/og/films-cyber-knuckle.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Cyber Knuckle: Endless Battle — CEREVIK",
+    "title": "Cyber Knuckle: AI Action Short Film | CEREVIK",
+    "description": "Watch Cyber Knuckle, an almost six-minute action short film made with AI: photorealistic characters who talk, fight and stay the same in every shot.",
+    "background": "assets/img/films/cyber-knuckle.webp"
+  },
+  {
+    "path": "assets/img/og/guides-ai-video-production-cost.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "What an AI video costs — CEREVIK",
+    "title": "AI Video Production Cost: What Moves the Price | CEREVIK",
+    "description": "Nine things that make an AI video cheaper or more expensive, three example briefs, and the questions to ask before you compare two quotes.",
+    "background": "assets/img/films/alcon-mobile.webp"
+  },
+  {
+    "path": "assets/img/og/guides-ai-film-brief.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "How to brief an AI film — CEREVIK",
+    "title": "How to Brief an AI Commercial or Brand Film | CEREVIK",
+    "description": "A one-page brief for AI films: ten questions, a template to copy, an example, and the mistakes that cost the most time.",
+    "background": "assets/img/films/two-souls.webp"
   },
   {
     "path": "assets/img/og/platforms.jpg",
@@ -220,8 +319,8 @@
     "width": 1200,
     "height": 630,
     "alt": "Where We Work — CEREVIK",
-    "title": "Creative Studio: UAE, Singapore, Australia, Canada & USA | CEREVIK",
-    "description": "A remote AI video, branding and web design studio for Dubai and the UAE, Singapore, Australia, Canada and the USA. See how we work in your time zone.",
+    "title": "Where We Work: One Remote Studio, Ten Countries | CEREVIK",
+    "description": "A remote AI video, branding and web design studio for the UAE, Saudi Arabia, Qatar, Singapore, Australia, New Zealand, Canada, the USA, Spain and the Philippines.",
     "background": "assets/img/editorial/studio.webp"
   },
   {

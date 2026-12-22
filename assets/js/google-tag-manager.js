@@ -5,7 +5,8 @@
   const container = script?.dataset.gtmId;
   if (!/^GTM-[A-Z0-9]+$/.test(container || '') || !['cerevik.com', 'www.cerevik.com'].includes(location.hostname)) return;
   const optedOut = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || (() => { try { return localStorage.getItem('cerevik-analytics-off') === '1'; } catch { return false; } })();
-  const safeURL = value => { try { const url = new URL(value); return url.origin + url.pathname; } catch { return ''; } };
+  // Only the page itself and the names of our own campaigns (utm_…) leave this site, never anything else from an address.
+  const safeURL = value => { try { const url = new URL(value), utm = new URLSearchParams([...url.searchParams].filter(([k, v]) => /^utm_(source|medium|campaign|term|content|id)$/.test(k) && !/@/.test(v)).map(([k, v]) => [k, v.slice(0, 80)])).toString(); return url.origin + url.pathname + (utm ? `?${utm}` : ''); } catch { return ''; } };
   let started = false;
   function start() {
     if (started || optedOut()) return;

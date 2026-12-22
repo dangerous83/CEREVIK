@@ -72,7 +72,7 @@ ${items.map(([q, a], i) => `  <details class="faq__item"${i === 0 ? ' open' : ''
 
 export function marquee(items, cls = '') {
   const row = items.map(t => `<span class="marquee__item">${esc(t)}</span><span class="marquee__sep">${petalMark()}</span>`).join('');
-  return `<div class="marquee${cls ? ' ' + cls : ''}" data-marquee aria-label="${esc(items.join(', '))}">
+  return `<div class="marquee${cls ? ' ' + cls : ''}" data-marquee role="img" aria-label="${esc(items.join(', '))}">
   <div class="marquee__track" aria-hidden="true"><div class="marquee__row">${row}</div><div class="marquee__row">${row}</div></div>
 </div>`;
 }

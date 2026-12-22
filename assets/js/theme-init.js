@@ -1,6 +1,8 @@
 /* Runs before first paint: applies the saved theme so there is no flash. */
 (function () {
-  var d = document.documentElement;
+  var d = document.documentElement, at = location;
+  // The copy that GitHub makes of every website belongs to the real address.
+  if (/\.github\.io$/.test(at.hostname)) { at.replace('https://www.cerevik.com' + at.pathname.replace(/^\/CEREVIK/i, '') + at.search + at.hash); return; }
   d.classList.add('js', 'at-top');
   try {
     var t = localStorage.getItem('cerevik-theme');

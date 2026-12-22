@@ -51,12 +51,12 @@
   position: absolute; left: 50%; top: 36%; translate: -50% -50%;
   width: min(50vw,32svh);
 }
-.is-scrubbing .studio__still { display: none; }
-/* The symbol grows on stage, so the still image only shows when nothing else can. */
+/* The symbol glows softly from the first moment, at the place where it will grow on stage. When the scene is ready it hands over. */
+.is-scrubbing .studio__still { top: 50%; width: min(68vw,50svh); opacity: 0; filter: blur(7px); transition: opacity .7s var(--ease-out); }
 @media (prefers-reduced-motion: no-preference) {
-  .js:not(.studio-ready) .page-home .studio__still { opacity: 0; animation: stillIn .6s 2.6s forwards; }
+  .js:not(.studio-ready) .page-home .studio__still { opacity: .5; filter: blur(7px); animation: stillIn .8s 3.4s forwards; }
 }
-@keyframes stillIn { to { opacity: 1; } }
+@keyframes stillIn { to { opacity: 1; filter: none; } }
 .studio__lines { display: none; pointer-events: none; }
 .is-scrubbing .studio__lines {
   display: grid; position: absolute; top: 50%; left: 8%; translate: 0 -50%;

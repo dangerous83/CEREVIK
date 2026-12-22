@@ -12,7 +12,7 @@ const FAQ = [
 export const markets = {
   path: 'where-we-work.html',
   title: 'Where We Work',
-  description: 'CEREVIK is a remote AI video, branding and web design studio for the UAE, Singapore, Australia, Canada and the USA.',
+  description: 'CEREVIK is a remote AI video, branding and web design studio in the Philippines for clients in ten countries.',
   nav: 'about',
   bodyClass: 'page-markets',
   scripts: ['clocks.js'],
@@ -21,7 +21,7 @@ export const markets = {
 ${pageHero({
     r, artwork: 'studio', crumbs: [['', 'Where We Work']], label: 'Where We Work',
     title: 'Built here. Open everywhere.',
-    lead: 'We are a remote AI video, branding and web design studio in the Philippines, working with brands in the UAE, Singapore, Australia, Canada and the United States.',
+    lead: 'We are a remote AI video, branding and web design studio in the Philippines, for brands in ten countries, from the Gulf and Europe to Asia, the Pacific and North America.',
     actions: `${btn({ href: `${r}contact.html`, text: 'Start a project' })}${btn({ href: `${r}work.html`, text: 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
   })}
 

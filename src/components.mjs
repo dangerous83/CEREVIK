@@ -24,7 +24,7 @@ ${aside}
 </section>`;
 }
 
-export function ctaBand(r, { title = 'Have an idea worth building?', lead = 'Tell us about it in a short brief. A real person replies within one business day.', interest = '' } = {}) {
+export function ctaBand(r, { title = 'Have an idea worth building?', lead = 'Tell us about it in a short brief. A real person replies within one business day.', interest = '', text = 'Start a project' } = {}) {
   const q = interest ? `?interest=${encodeURIComponent(interest)}` : '';
   return `<section class="section cta-band">
   <div class="container">
@@ -36,7 +36,7 @@ export function ctaBand(r, { title = 'Have an idea worth building?', lead = 'Tel
         <p class="lead">${lead}</p>
       </div>
       <div class="cta-band__actions">
-        ${btn({ href: `${r}contact.html${q}`, text: 'Start a project', cls: 'btn--lg btn--magnetic' })}
+        ${btn({ href: `${r}contact.html${q}`, text, cls: 'btn--lg btn--magnetic' })}
         <a class="cta-band__mail" href="mailto:${SITE.email}">${icon('mail')}<span>${esc(SITE.email)}</span></a>
       </div>
     </div>

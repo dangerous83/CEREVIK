@@ -213,7 +213,7 @@
       const details = open && el('div', { class: 'ops-page__more', id },
         r.issues.length ? el('ul', {}, r.issues.map(x => el('li', {}, el('b', { text: x.text }), el('span', { text: x.tip })))) : el('p', { text: r.status === 'strong' ? 'This page works. Link from here to a page that needs visitors.' : r.kind !== 'page' ? 'This page is listed but not judged.' : r.status === 'new' ? `The panel judges pages once ${window.CEREVIK.signals.ENOUGH} people have visited in this period.` : 'Nothing to fix here.' }),
         el('dl', { class: 'ops-facts' }, [['Share of your audience', percent(share)], ['Times opened', count(r.views)], ['Visits that ended here', count(r.exits)], ['Opened in Arabic', count(r.arabic)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v })))),
-        el('a', { class: 'ops-link', href: r.path === '/' ? 'index.html' : `${r.path.slice(1)}.html`, target: '_blank', rel: 'noopener' }, 'Open this page', icon('out')));
+        el('a', { class: 'ops-link', href: r.path === '/' ? './' : r.path.slice(1), target: '_blank', rel: 'noopener' }, 'Open this page', icon('out')));
       return el('article', { class: `ops-page${open ? ' is-open' : ''}`, 'data-page': r.path, 'data-state': r.status || 'none' }, main, details);
     }));
   }

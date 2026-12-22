@@ -53,7 +53,7 @@
   const process=['pen','frames','lens','reel','send'];
   // In the order of the page: the light travels from one to the next.
   const stations=[
-    ['.capabilities .section-head','bloom'], ['.work-home .section-head','frames'], ['.intro__top','infinity'],
+    ['.films-home .section-head','lens'], ['.capabilities .section-head','bloom'], ['.work-home .section-head','frames'], ['.intro__top','infinity'],
     ['.story__art','symbol'], ['.showreel .section-head','reel'], ['.hpin__head','process'],
     ['.platform-home__text','cube'], ['.clients-home .section-head','world'],
     ['.brief__text','send'], ['.faq-section__grid .section-head__meta','ask'],
@@ -64,6 +64,7 @@
   // with the form, using the same progress value as the geometry.
   const captions={
     infinity:['One idea can take many forms.'],
+    lens:['People choose every shot.'],
     symbol:['Start with a question.', 'Connect the pieces.', 'Leave a mark.'],
     bloom:['Design, film and media grow together.'],
     reel:['Every frame has a job.'],

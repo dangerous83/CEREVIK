@@ -8,7 +8,7 @@ export function translate(value) {
   const text = normalize(decode(String(value)));
   if (Object.hasOwn(AR, text)) return AR[text];
   const patterns = [
-    [/^(\d+) pages$/, '$1 صفحة'], [/^Client logo (\d+)$/, 'شعار عميل $1'], [/^(\d+) more$/, '$1 روابط إضافية'], [/^(\d+) images$/, '$1 صورة'], [/^(\d+) photographs$/, '$1 صورة'], [/^(\d+) posts$/, '$1 منشوراً'], [/^Open post (\d+): (.+)$/, 'افتح المنشور $1: $2'], [/^Open (.+) \(opens in a new tab\)$/, 'افتح $1 (في تبويب جديد)'], [/^(.+) interactive screen$/, 'شاشة $1 التفاعلية'],
+    [/^(\d+) pages$/, '$1 صفحة'], [/^2 films$/, 'فيلمان'], [/^(\d+) films$/, '$1 أفلام'], [/^Client logo (\d+)$/, 'شعار عميل $1'], [/^(\d+) more$/, '$1 روابط إضافية'], [/^(\d+) images$/, '$1 صورة'], [/^(\d+) photographs$/, '$1 صورة'], [/^(\d+) posts$/, '$1 منشوراً'], [/^Open post (\d+): (.+)$/, 'افتح المنشور $1: $2'], [/^Open (.+) \(opens in a new tab\)$/, 'افتح $1 (في تبويب جديد)'], [/^(.+) interactive screen$/, 'شاشة $1 التفاعلية'],
     [/^Explore (\d+) images$/, 'استكشف $1 صورة'], [/^\((\d+) more images\)$/, '($1 صورة إضافية)'],
     [/^Everything included in our .+ service, scoped to your goals\.$/, 'خدمات ومخرجات نحدد نطاقها بما يناسب أهداف مشروعك.'],
     [/^Ready for (.+)\?$/, 'هل أنت مستعد لبدء مشروعك؟'], [/^(.+), answered\.$/, 'إجابات عن أسئلتك.'],
@@ -24,6 +24,7 @@ export function translate(value) {
   piece = text.match(new RegExp(`^(.+): (${KIND})$`)) || text.match(new RegExp(`^(${KIND}): (.+)$`));
   if (piece) return `${word(piece[1])}: ${word(piece[2])}`;
   piece = text.match(/^Show (\d+) more$/); if (piece) return +piece[1] > 10 ? `عرض ${piece[1]} عملاً إضافياً` : `عرض ${piece[1]} أعمال إضافية`;
+  piece = text.match(/^Play (.+)$/); if (piece && AR[piece[1]]) return `شغّل: ${AR[piece[1]]}`;
   for (const [pattern, replacement] of patterns) if (pattern.test(text)) return text.replace(pattern, replacement);
   if (text.includes(' · ')) { const parts=text.split(' · '); const values=parts.map(x=>AR[x]||x); if(values.some((x,i)=>x!==parts[i])) return values.join(' · '); }
   if (text.includes(' · WL-')) { const [name,code]=text.split(' · '); if (AR[name]) return `${AR[name]} · ${code}`; }

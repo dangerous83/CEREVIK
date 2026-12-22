@@ -42,7 +42,9 @@ def render(card):
     source = ROOT / card['background']
     if not source.exists():
         raise FileNotFoundError(f'Missing sharing-card background: {source}')
-    canvas = ImageOps.fit(Image.open(source).convert('RGB'), (1200, 630), method=Image.Resampling.LANCZOS).convert('RGBA')
+    photo = Image.open(source).convert('RGB')
+    # A tall picture keeps its upper part: that is where the face is.
+    canvas = ImageOps.fit(photo, (1200, 630), method=Image.Resampling.LANCZOS, centering=(.5, .16 if photo.height > photo.width else .5)).convert('RGBA')
     scene = '/scenes/' in card['background']  # these pictures keep their subject on the right, so the text gets the left side
     overlay = Image.new('RGBA', (1200, 630), (1, 15, 11, 0))
     gradient = Image.new('L', (1200, 1))
