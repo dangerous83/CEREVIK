@@ -2,7 +2,7 @@
 
 The website for **CEREVIK**, an AI advertising specialist media studio (AI film, graphic design, websites and digital platforms).
 
-It is a fast static site in plain HTML, CSS and JavaScript. It has no framework, no tracking and no runtime dependencies. It runs on any host, and you can preview it by opening `index.html` straight from your disk.
+It is a fast static site in plain HTML, CSS and JavaScript, with no framework and no runtime dependencies. The pages run on any host. The visitor statistics, the admin panel and the lead form need Cloudflare Pages Functions with a D1 database (see `/functions`). Google Analytics loads through Google Tag Manager and can be switched off in the privacy notice.
 
 ---
 
@@ -10,9 +10,11 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 
 | Area | Highlights |
 |---|---|
-| **Landing page** | A logo-only opening and reversible scroll animation. The three petals form a knot, waves and the CEREVIK wordmark. They then take on shapes tied to each section and reassemble at the footer. The page also includes scroll-lit statement text, an expanding services accordion, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
+| **Landing page** | A logo-only opening and reversible scroll animation. The three petals form a knot, waves and the CEREVIK wordmark. They then take on shapes tied to each section and reassemble at the footer. The page also includes scroll-lit statement text, a wall of fifteen services that open under the pointer, a showreel that grows as you scroll, a sideways-scrolling process section, draggable work and website carousels, a before/after slider and a quick project-brief form |
 | **Mega navigation** | **Services**, **Digital Platform** and **Client Websites** mega menus, plus an About dropdown. A full mobile drawer with accordions and a scroll progress bar |
-| **Separate pages** | Services overview plus 8 service pages, Digital Platform overview plus 4 platform pages, Client Websites (filterable), Work (filterable), About, Contact, Privacy and 404 |
+| **Separate pages** | Services overview plus 13 service pages, Logo Branding, Interactive Screens, Digital Platform overview plus 4 platform pages, Client Websites (filterable), Work (filterable), Where we work, About, Contact, Privacy, Terms and 404. Every page also exists in Arabic under `/ar`, right to left, with its own text |
+| **Interactive service pages** | Each service opens with a scene in which the visitor does the work of that craft, followed by a scroll scene that tells the four process steps. See *Interactive service pages* below |
+| **Admin panel** | `admin.html`: audience by hour and by day, visitors on the site now, strongest and weakest pages, notifications, leads and access log |
 | **Lead form** | A friendly 4-step project brief with live validation, spam protection (a hidden honeypot field, a time-trap and a rate limit) and a reference number on the thank-you screen. Without an endpoint it falls back to the visitor's email app, so no lead is lost |
 | **AI assistant widget** | A floating chat assistant that answers questions about services, pricing, the process and platforms, and links to the right pages. It runs locally, and nothing typed is stored or sent |
 | **AI mood audio loop** | Generative ambient music made live with the Web Audio API. It has 4 moods (Calm, Focus, Cinematic, Uplift), volume control and a visualiser. The homepage starts music on the first intro gesture the browser allows. Tap the mark to begin with sound or press M to toggle it during the intro. The player remembers an explicit mute. |
@@ -24,6 +26,33 @@ It is a fast static site in plain HTML, CSS and JavaScript. It has no framework,
 | **Accessibility & SEO** | Semantic HTML, a skip link, keyboard-friendly menus and form, `prefers-reduced-motion` support, Open Graph and Twitter cards, JSON-LD, `sitemap.xml` and `robots.txt` |
 | **SEO & structured data** | Keyword-focused titles, descriptions and meta keywords for every page (`src/seo.mjs`), plus schema.org JSON-LD: Organization, WebSite, WebPage, BreadcrumbList, Service, FAQPage, SoftwareApplication and ItemList. Edit the wording in `src/seo.mjs`, then rebuild |
 | **Responsive** | Tested from 320 px phones to 2560 px wide screens, with no sideways scrolling on any page |
+
+---
+
+## Interactive service pages
+
+| Page | Markup in `src/craft/` | Scripts in `assets/js/` | What the visitor does |
+|---|---|---|---|
+| Brand Identity | `brand-identity.mjs` | `mark.js`, `brand-identity.js` | Type a name; a symbol, colours and stationery grow from it |
+| Web UI/UX Design | (src/web-design.mjs) | `web-design.js` | Take a website apart, design one yourself |
+| Graphic Design | `graphic-design.mjs` | `poster.js`, `graphic-design.js` | Write a headline and pull a four-ink print |
+| White Label | `white-label.mjs` | `white-label-wall.js` | One name on 97 designs |
+| Logo Branding | `logo-branding.mjs` | `materials.js`, `logo-branding.js` | Press a logo into six materials and move the lamp |
+| Motion Design | `motion-design.mjs` | `motion-design.js` | Draw a line; the speed of the hand becomes the timing |
+| 2D Animation | `animation-2d.mjs` | `bo.js`, `animation-2d.js` | Change the mood of a character and his whole world |
+| 3D Animation | `animation-3d.mjs` | `villa.js`, `animation-3d.js` | Turn, slice and light a villa that renders by path tracing |
+| AI Video | (src/ai-video.mjs) | `shot.js`, `ai-video.js` | Direct a shot, then see it develop |
+| Social Media | `social-media.mjs` | `social-media.js` | A phone that measures how long each post holds the thumb |
+| Interactive Screens | `interactive-screens.mjs` | `people.js`, `screen-wall.js` | A LED wall that answers visitors |
+| Videography | `videography.mjs` | `people.js`, `videography.js` | Pull focus through a night city made of light |
+| Photography | `photography-studio.mjs` | `still.js`, `photo-studio.js` | Hold the light over a still life and take the picture |
+| Video Editing | `video-editing.mjs` | `runner.js`, `video-editing.js` | Cut an eight-shot film to the beat |
+| Weekend Tutorials | `weekend-tutorials.mjs` | `poster.js`, `weekend.js` | A one-minute class with four drills and a score |
+
+- `assets/js/kit.js` holds the shared tools: drawing loops that stop off screen, dragging, scroll progress, WebGL set-up and small sounds.
+- Every scene has a version without a graphics card, one for reduced motion, one for phones and one that reads right to left.
+- The wall of services on the home and Services pages comes from `src/craft/worlds.mjs`. Its pictures in `assets/img/scenes/` are captures of the scenes and also serve as the sharing cards.
+- The names Tamarind and Murmur, the character Bo and the example week on Social Media are invented.
 
 ---
 
@@ -43,6 +72,8 @@ This needs Node.js 18 or newer, and no `npm install`.
 | `src/seo.mjs` | Page titles, descriptions, keywords and structured data (schema.org) |
 | `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
 | `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |
+| `src/craft/*.mjs`, `src/craft.mjs` | The interactive service pages: markup of each scene (`src/craft/index.mjs` lists which styles and scripts every page loads) |
+| `src/locales/ar.mjs`, `src/locales/ar-services.mjs` | Arabic: every text, and the steps, formats and questions of each service |
 | `assets/css/main.css` | Shared styles (theme tokens at the top) |
 | `assets/css/studio.css`, `assets/js/studio.js`, `assets/js/prism.js` | Homepage layout, native scroll controls and Canvas 2D logo morph. Edit the petal curves and wordmark paths in `prism.js` and the copy in `studioHero` in `src/pages/home.mjs`. The icon opens into four scroll-driven captions. Navigation and controls appear once the wordmark settles. Reduced motion keeps the symbol and skips the sticky timeline. |
 | `assets/js/field.js` | The WebGL light layer: mist and will-o'-wisps around the resting symbol, and the particle figures in the hero. Hero destinations are the `DOORS` list in `src/pages/home.mjs`; each `data-figure` names a drawing in `FIGURES`. Browsers without WebGL get the same scene with fewer points in Canvas 2D. |
@@ -151,7 +182,7 @@ python3 -m pip install -r tools/requirements-og.txt
 python3 tools/og-cards.py
 ```
 
-The renderer uses Open Sans when installed; portable font files can also be placed in `tools/fonts/`. `SITE.url` controls canonical links, sharing URLs, structured data, `robots.txt` and sitemap URLs. It currently points to the public GitHub Pages deployment. The private screening page and 404 remain `noindex` and stay out of the sitemap.
+The renderer uses Open Sans when installed; portable font files can also be placed in `tools/fonts/`. `SITE.url` controls canonical links, sharing URLs, structured data, `robots.txt` and sitemap URLs. It points to https://www.cerevik.com. The private screening page and 404 remain `noindex` and stay out of the sitemap.
 
 ### Public AI video projects
 

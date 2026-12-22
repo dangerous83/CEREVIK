@@ -62,7 +62,7 @@ export function brandFilmSection(r, { headingTag = 'h3' } = {}) {
 
 function collectionPage({ path, title, description, artwork, projects, ico, action, lead, interest = '', scenes = {}, hero, before = () => '', heroActions, projectsHead = { label: 'Selected projects', title: 'Explore the work.', lead: 'Open a project to explore the full experience in a new tab.' } }) {
   return {
-    path, title, description, nav: 'work', bodyClass: `page-collection page-${path.replace('.html', '')}`, ...scenes,
+    path, title, description, nav: 'work', bodyClass: `page-collection page-${path.replace('.html', '')}`, ...scenes, card: `assets/img/scenes/${path.replace('.html', '')}.webp`,
     body: r => `
 ${hero ? hero(r) : pageHero({ r, artwork, crumbs: [[`${r}work.html`, 'Work'], ['', title]], label: title, title, lead, actions: heroActions ? heroActions(r) : btn({ href: `${r}contact.html`, text: 'Start a project' }) })}
 ${before(r)}

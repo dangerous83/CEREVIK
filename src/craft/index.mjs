@@ -51,7 +51,7 @@ ${shelf(r)}
     top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.passes(s)}`
   },
   '3d-animation': {
-    styles: ['craft.css', 'animation-3d.css'], scripts: ['kit.js', 'villa.js', 'animation-3d.js'], card: 'assets/img/villa/golden.webp',
+    styles: ['craft.css', 'animation-3d.css'], scripts: ['kit.js', 'villa.js', 'animation-3d.js'],
     top: (s, group, r) => `${animation3d.hero(s, group, r)}\n\n${animation3d.story(s, r)}`
   },
   'social-media': {

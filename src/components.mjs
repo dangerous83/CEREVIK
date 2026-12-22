@@ -99,8 +99,8 @@ export function platformMock(kind, r) {
   return `<div class="ui-mock ui-mock--chart" role="img" aria-label="Campaign Intelligence dashboard preview">
   ${bar('Campaign Intelligence')}
   <div class="ui-kpis">
-    <div><small>Creative score</small><b data-count="87">0</b></div>
-    <div><small>Variants live</small><b data-count="42">0</b></div>
+    <div><small>Creative score</small><b data-count="87">87</b></div>
+    <div><small>Variants live</small><b data-count="42">42</b></div>
     <div><small>Top message</small><b>“One point of focus”</b></div>
   </div>
   <svg class="ui-chart" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">

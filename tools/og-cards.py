@@ -43,9 +43,10 @@ def render(card):
     if not source.exists():
         raise FileNotFoundError(f'Missing sharing-card background: {source}')
     canvas = ImageOps.fit(Image.open(source).convert('RGB'), (1200, 630), method=Image.Resampling.LANCZOS).convert('RGBA')
+    scene = '/scenes/' in card['background']  # these pictures keep their subject on the right, so the text gets the left side
     overlay = Image.new('RGBA', (1200, 630), (1, 15, 11, 0))
     gradient = Image.new('L', (1200, 1))
-    gradient.putdata([round(244 - 162 * (x / 1199) ** 1.6) for x in range(1200)])
+    gradient.putdata([round(236 * max(0, 1 - max(0, x / 1199 - .3) / .42)) if scene else round(244 - 162 * (x / 1199) ** 1.6) for x in range(1200)])
     overlay.putalpha(gradient.resize((1200, 630)))
     canvas = Image.alpha_composite(canvas, overlay)
     draw = ImageDraw.Draw(canvas)
@@ -57,7 +58,7 @@ def render(card):
     title = re.sub(r'^CEREVIK\s*[|—]\s*', '', title)
     for size in (56, 52, 48, 44, 40):
         face = font('OpenSans-Semibold.ttf', size)
-        lines = wrap(draw, title, face, 820)
+        lines = wrap(draw, title, face, 540 if scene else 820)
         if len(lines) <= 3: break
     y = 224
     for line in lines:

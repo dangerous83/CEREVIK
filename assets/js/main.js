@@ -1,7 +1,7 @@
 /* ==========================================================================
    CEREVIK — core interactions
    Theme · navigation · drawer · reveals · cursor · magnetic / tilt / depth ·
-   symbol story · service accordion · showreel · process pin · rails ·
+   symbol story · showreel · process pin · rails ·
    marquee · compare · filters · forms
    ========================================================================== */
 (() => {
@@ -284,21 +284,6 @@
       area.addEventListener('pointerleave', () => { tx = 0; ty = 0; area.classList.remove('is-following'); if (!raf) raf = requestAnimationFrame(loop); });
     });
   }
-
-  /* ---------- Services accordion ---------------------------------------- */
-  $$('[data-acc]').forEach(acc => {
-    const panels = $$('[data-acc-panel]', acc);
-    const open = p => panels.forEach(x => {
-      const on = x === p;
-      x.classList.toggle('is-open', on);
-      $('.acc__toggle', x).setAttribute('aria-expanded', String(on));
-    });
-    panels.forEach(p => {
-      $('.acc__toggle', p).addEventListener('click', () => open(p));
-      if (fine) p.addEventListener('mouseenter', () => { if (innerWidth >= 900) open(p); });
-      p.addEventListener('focusin', () => open(p));
-    });
-  });
 
   /* ---------- Symbol story (petals converge on scroll) ------------------ */
   const story = $('[data-story]');

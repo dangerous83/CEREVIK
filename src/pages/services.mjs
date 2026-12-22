@@ -1,6 +1,8 @@
 import { directorStage, screeningRoom, filmWall, developing } from '../ai-video.mjs';
 import { explodedHero, playground, siteWall, smallMoments } from '../web-design.mjs';
 import { CRAFT } from '../craft/index.mjs';
+import { worldsWall, worldCards, WORLD_FILES } from '../craft/worlds.mjs';
+import { crumbs } from '../craft.mjs';
 import { whiteLabelGallery } from '../white-label.mjs';
 import { photographyGallery, PHOTOGRAPHY_COUNT } from '../photography.mjs';
 import { serviceArt, serviceGalleryArt } from '../media.mjs';
@@ -15,14 +17,16 @@ export const servicesOverview = {
   title: 'Services — Design, Video & Animation, Media & Production',
   description: 'Brand identity, web UI/UX, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and weekend tutorials.',
   nav: 'services',
-  bodyClass: 'page-services',
+  bodyClass: 'page-services', ...WORLD_FILES, card: 'assets/img/scenes/wall.webp',
   body: r => `
-${pageHero({
-  r, artwork: 'studio', crumbs: [['', 'Services']], label: 'Services',
-  title: 'Everything we do, in one place.',
-  lead: 'Design, video and animation, and media production, all under one creative direction.',
-  actions: `${btn({ href: `${r}contact.html`, text: 'Start a project' })}<div class="chip-row">${SERVICE_GROUPS.map(g => `<a class="chip" href="#${g.id}">${esc(g.title)}</a>`).join('')}</div>`
-})}
+<section class="ws-page is-dark" aria-labelledby="services-title">
+  <div class="container ws-page__head">
+    ${crumbs(r, [['', 'Services']])}
+    <h1 class="display" id="services-title">Everything we do, in one place.</h1>
+    <div><p class="page-hero__lead">Every service has its own world on this site, and you can try the craft inside it. Open one.</p><div class="chip-row">${SERVICE_GROUPS.map(g => `<a class="chip" href="#${g.id}">${esc(g.title)}</a>`).join('')}</div></div>
+  </div>
+  ${worldsWall(r)}
+</section>
 
 <section class="section section--flush-top">
   <div class="container">
@@ -74,9 +78,10 @@ export function servicePage(s) {
     nav: 'services',
     bodyClass: `page-service page-${s.slug}`,
     ...(s.slug === 'ai-video' ? { card: 'assets/img/shots/desert-emerald.webp' } : s.slug === 'web-ui-ux-design' ? { card: 'assets/img/editorial/web.webp' } : {}),
-    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
-    ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css'], scripts: ['web-design.js'] } : {}),
-    ...(craft ? { styles: craft.styles, scripts: craft.scripts, ...(craft.card ? { card: craft.card } : {}) } : {}),
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css', 'worlds.css'], scripts: ['web-design.js'] } : {}),
+    ...(craft ? { styles: [...craft.styles, 'worlds.css'], scripts: craft.scripts } : {}),
+    card: `assets/img/scenes/${s.slug}.webp`,
     ...(!craft && s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
     ...(!craft && s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
@@ -146,13 +151,7 @@ ${!special && !['white-label', 'photography'].includes(s.slug) ? `<section class
 <section class="section">
   <div class="container">
     ${sectionHead({ label: 'Related services', title: 'Pairs well with.' })}
-    <div class="related" data-stagger>
-      ${s.related.map(slug => SERVICES.find(x => x.slug === slug)).map(x => `<a class="svc-card" href="${r}services/${x.slug}.html" data-reveal data-tilt>
-        <span class="svc-card__ico">${icon(x.icon)}</span>
-        <span class="svc-card__body"><h3 class="svc-card__title">${esc(x.title)}</h3><p class="svc-card__desc">${esc(x.menu)}</p></span>
-        <span class="svc-card__more">Explore ${icon('arrowRight')}</span>
-      </a>`).join('\n      ')}
-    </div>
+    ${worldCards(r, s.related)}
   </div>
 </section>
 

@@ -678,3 +678,24 @@ Object.assign(AR,{
  'Yes. Two colours are enough.':'نعم. لونان يكفيان.',
  'That works across a street.':'هذا يلفت النظر من بعيد.',
 });
+// Worlds
+Object.assign(AR,{
+ 'Services, each with its own scene':'الخدمات، لكل منها مشهدها',
+ 'Type a name and grow a brand':'اكتب اسماً وشاهد علامة تنمو',
+ 'Draw a line and see it move':'ارسم خطاً وشاهده يتحرك',
+ 'Hold the light':'أمسك بالضوء',
+ 'Change Bo’s mood':'غيّر مزاج بو',
+ 'Cut a film to the beat':'اقطع فيلماً على الإيقاع',
+ 'Stop the thumb':'أوقف الإبهام',
+ 'Pull a print':'اطبع ملصقاً',
+ 'Direct a shot':'أخرج لقطة',
+ 'Slice a villa open':'افتح فيلا من الداخل',
+ 'Take a one-minute class':'خذ درساً في دقيقة',
+ 'Pull focus through a city':'انقل التركيز عبر مدينة',
+ 'Put your name on 97 designs':'ضع اسمك على 97 تصميماً',
+ 'Walk past a living wall':'مرّ أمام جدار حي',
+ 'Take a website apart':'فكك موقعاً إلى طبقاته',
+ 'Press your logo into six materials':'اطبع شعارك على ست خامات',
+ 'Every service has its own world on this site, and you can try the craft inside it. Open one.':'لكل خدمة عالمها في هذا الموقع، ويمكنك تجربة الحرفة بداخله. افتح واحداً.',
+ 'Fifteen services, and each one has a world you can step into and try for yourself.':'خمس عشرة خدمة، ولكل منها عالم يمكنك دخوله وتجربته بنفسك.',
+});

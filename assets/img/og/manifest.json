@@ -15,7 +15,7 @@
     "alt": "Services — Design, Video & Animation, Media & Production — CEREVIK",
     "title": "Services: Design, Video & Animation, Media Production | CEREVIK",
     "description": "Thirteen creative services in one studio: brand identity, web design, graphics, animation, AI video, social media, videography, photography and more.",
-    "background": "assets/img/editorial/studio.webp"
+    "background": "assets/img/scenes/wall.webp"
   },
   {
     "path": "assets/img/og/services-brand-identity.jpg",
@@ -24,7 +24,7 @@
     "alt": "Brand Identity — CEREVIK",
     "title": "Brand Identity & Logo Design Agency | CEREVIK",
     "description": "Brand identity design: logo, colour, typography and brand guidelines that make your business recognisable. Branding and rebranding by CEREVIK.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/brand-identity.webp"
   },
   {
     "path": "assets/img/og/services-web-ui-ux-design.jpg",
@@ -33,7 +33,7 @@
     "alt": "Web UI/UX Design — CEREVIK",
     "title": "Website Design & Web UI/UX Design Agency | CEREVIK",
     "description": "Web UI/UX design for websites, web apps and mobile apps. Clear wireframes, modern interfaces and prototypes built around your customers.",
-    "background": "assets/img/editorial/web.webp"
+    "background": "assets/img/scenes/web-ui-ux-design.webp"
   },
   {
     "path": "assets/img/og/services-graphic-design.jpg",
@@ -42,7 +42,7 @@
     "alt": "Graphic Design — CEREVIK",
     "title": "Graphic Design for Print & Digital Marketing | CEREVIK",
     "description": "Graphic design for campaigns, print, packaging, presentations and digital marketing. Clear, distinctive artwork delivered ready to publish.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/graphic-design.webp"
   },
   {
     "path": "assets/img/og/services-white-label.jpg",
@@ -51,7 +51,7 @@
     "alt": "White Label — CEREVIK",
     "title": "White Label Websites: Browse 97 Design Choices | CEREVIK",
     "description": "Browse 97 white label website design references by industry. Preview a design, choose your favourite and enquire about a website tailored to your brand.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/white-label.webp"
   },
   {
     "path": "assets/img/og/services-motion-design.jpg",
@@ -60,7 +60,7 @@
     "alt": "Motion Design — CEREVIK",
     "title": "Motion Design & Motion Graphics Studio | CEREVIK",
     "description": "Motion design and motion graphics: logo animation, animated explainers, titles, social motion and effects that bring your brand to life.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/motion-design.webp"
   },
   {
     "path": "assets/img/og/services-2d-animation.jpg",
@@ -69,7 +69,7 @@
     "alt": "2D Animation — CEREVIK",
     "title": "2D Animation & Explainer Video Production | CEREVIK",
     "description": "2D animation for explainer videos, education and storytelling. Script, character design, voice-over and animation from one creative team.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/2d-animation.webp"
   },
   {
     "path": "assets/img/og/services-3d-animation.jpg",
@@ -78,7 +78,7 @@
     "alt": "3D Animation — CEREVIK",
     "title": "3D Animation, Architectural & Product Visualisation | CEREVIK",
     "description": "3D animation, architectural visualisation and product animation. Realistic renders and walkthroughs that show your idea before it exists.",
-    "background": "assets/img/villa/golden.webp"
+    "background": "assets/img/scenes/3d-animation.webp"
   },
   {
     "path": "assets/img/og/services-ai-video.jpg",
@@ -87,7 +87,7 @@
     "alt": "AI Video — CEREVIK",
     "title": "AI Video Production: Films, Ads & Commercials | CEREVIK",
     "description": "AI video production for brands in the UAE, Singapore, Australia, Canada and the USA: realistic AI films, commercials and ads, directed and edited by people.",
-    "background": "assets/img/shots/desert-emerald.webp"
+    "background": "assets/img/scenes/ai-video.webp"
   },
   {
     "path": "assets/img/og/services-social-media.jpg",
@@ -96,7 +96,7 @@
     "alt": "Social Media — CEREVIK",
     "title": "Social Media Content & Strategy Services | CEREVIK",
     "description": "Social media content and strategy: a clear plan, on-brand posts, stories and short videos for Instagram, TikTok, LinkedIn and more.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/social-media.webp"
   },
   {
     "path": "assets/img/og/services-videography.jpg",
@@ -105,7 +105,7 @@
     "alt": "Videography — CEREVIK",
     "title": "Cinematic Videography & Corporate Video Production | CEREVIK",
     "description": "Videography and video production for brands, events and products: corporate films, commercials, interviews and event coverage, filmed and edited.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/videography.webp"
   },
   {
     "path": "assets/img/og/services-photography.jpg",
@@ -114,7 +114,7 @@
     "alt": "Photography — CEREVIK",
     "title": "Professional Photography: Product, Brand & Portrait | CEREVIK",
     "description": "Professional photography for products, brands, portraits, food and interiors. Styled, lit and retouched so every image is ready to publish.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/photography.webp"
   },
   {
     "path": "assets/img/og/services-video-editing.jpg",
@@ -123,7 +123,7 @@
     "alt": "Video Editing — CEREVIK",
     "title": "Video Editing & Post-Production Services | CEREVIK",
     "description": "Video editing and post-production: story edit, colour grading, sound, captions and social cut-downs for YouTube, Reels and corporate video.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/video-editing.webp"
   },
   {
     "path": "assets/img/og/services-weekend-tutorials.jpg",
@@ -132,7 +132,7 @@
     "alt": "Weekend Tutorials — CEREVIK",
     "title": "Weekend Creative Workshops & Online Tutorials | CEREVIK",
     "description": "Live weekend creative workshops: learn design, video editing and AI creative tools in friendly, hands-on online sessions for beginners and teams.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/weekend-tutorials.webp"
   },
   {
     "path": "assets/img/og/platforms.jpg",
@@ -204,7 +204,7 @@
     "alt": "Logo Branding — CEREVIK",
     "title": "Logo Branding: Identity Presentations, Brand Books & Films | CEREVIK",
     "description": "Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/logo-branding.webp"
   },
   {
     "path": "assets/img/og/interactive-screens.jpg",
@@ -213,7 +213,7 @@
     "alt": "Interactive Screens — CEREVIK",
     "title": "Interactive Screens: Selected Projects | CEREVIK",
     "description": "Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.",
-    "background": "assets/img/editorial/brand.webp"
+    "background": "assets/img/scenes/interactive-screens.webp"
   },
   {
     "path": "assets/img/og/where-we-work.jpg",

@@ -1,14 +1,9 @@
+import { worldsWall, WORLD_FILES } from '../craft/worlds.mjs';
 import { workArt, processArt } from '../media.mjs';
-import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES, SERVICE_GROUPS, WORK } from '../site.mjs';
+import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES, WORK } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
 import { vaultDialog } from './vault.mjs';
-
-const GROUP_COPY = {
-  design: ['Brand identity, web and app interfaces, graphic design and ready-made rebrandable websites.', 'Identity or key-visual image', 'image'],
-  video: ['Motion graphics, 2D and 3D animation and AI-powered video, made to move people.', 'Animation or AI film still', 'image'],
-  media: ['Social media, videography, photography, editing and live weekend workshops.', 'Photo shoot or social content image', 'image']
-};
 
 const STEPS = [
   ['Brief', 'We start with your audience, your message and the feeling you want to leave behind.', 'target'],
@@ -94,8 +89,8 @@ function studioHero(r) {
 
 export default {
   path: 'index.html',
-  styles: ['studio.css'],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', 'vault-data.js', 'vault.js'],
+  styles: ['studio.css', ...WORLD_FILES.styles],
+  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', 'vault-data.js', 'vault.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -156,29 +151,12 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   </div>
 </section>
 
-<section class="section capabilities" id="services">
+<section class="section capabilities ws-band is-dark" id="services">
   <div class="container">
-    ${sectionHead({ index: '03', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Thirteen services across design, video and media, all under one creative direction.' })}
-    <div class="acc" data-acc data-reveal>
-      ${SERVICE_GROUPS.map((g, i) => {
-        const [copy, phLabel, kind] = GROUP_COPY[g.id];
-        const list = SERVICES.filter(s => s.group === g.id);
-        return `<article class="acc__panel${i === 0 ? ' is-open' : ''}" data-acc-panel>
-        <div class="acc__media">${ph({ r, artwork: g.id === 'design' ? 'brand' : g.id === 'video' ? 'animation-capability' : 'production', label: phLabel, ratio: '4x5', kind, size: '1200 × 1500' })}</div>
-        <button class="acc__toggle" type="button" aria-expanded="${i === 0}" aria-controls="acc-body-${g.id}">
-          <span class="acc__num">0${i + 1}</span>
-          <span class="acc__title">${esc(g.title)}</span>
-          <span class="acc__plus" aria-hidden="true">${icon('plus')}</span>
-        </button>
-        <div class="acc__body" id="acc-body-${g.id}">
-          <p>${copy}</p>
-          <ul class="acc__links">${list.map(s => `<li><a href="${r}services/${s.slug}.html">${icon(s.icon)}<span>${esc(s.title)}</span>${icon('arrowRight', 'acc__arrow')}</a></li>`).join('')}</ul>
-        </div>
-      </article>`;
-      }).join('\n      ')}
-    </div>
-    <div class="center-actions" data-reveal>${btn({ href: `${r}services.html`, text: 'Explore all services', variant: 'ghost', cls: 'btn--magnetic' })}</div>
+    ${sectionHead({ index: '03', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Fifteen services, and each one has a world you can step into and try for yourself.' })}
   </div>
+  ${worldsWall(r)}
+  <div class="container"><div class="center-actions" data-reveal>${btn({ href: `${r}services.html`, text: 'Explore all services', variant: 'ghost', cls: 'btn--magnetic' })}</div></div>
 </section>
 
 <section class="section showreel is-tinted" aria-labelledby="reel-title">
@@ -201,10 +179,10 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
   </div>
   <div class="container">
     <div class="stats" data-stagger>
-      <div class="stat" data-reveal><p class="stat__num"><span data-count="4">0</span>K</p><p class="stat__label">Masters as standard</p></div>
-      <div class="stat" data-reveal><p class="stat__num"><span data-count="6">0</span>+</p><p class="stat__label">Formats from one idea</p></div>
-      <div class="stat" data-reveal><p class="stat__num"><span data-count="100">0</span>%</p><p class="stat__label">Frames reviewed by people</p></div>
-      <div class="stat" data-reveal><p class="stat__num"><span data-count="1">0</span> day</p><p class="stat__label">To reply to every brief</p></div>
+      <div class="stat" data-reveal><p class="stat__num"><span data-count="4">4</span>K</p><p class="stat__label">Masters as standard</p></div>
+      <div class="stat" data-reveal><p class="stat__num"><span data-count="6">6</span>+</p><p class="stat__label">Formats from one idea</p></div>
+      <div class="stat" data-reveal><p class="stat__num"><span data-count="100">100</span>%</p><p class="stat__label">Frames reviewed by people</p></div>
+      <div class="stat" data-reveal><p class="stat__num"><span data-count="1">1</span> day</p><p class="stat__label">To reply to every brief</p></div>
     </div>
   </div>
 </section>
