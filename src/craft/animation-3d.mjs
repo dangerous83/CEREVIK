@@ -10,7 +10,7 @@ export function hero(s, group, r) {
     <p class="k-hint th-hint" data-th-hint>${icon('cube')}<span>Drag to walk around it.</span></p>
     <p class="th-state" data-th-state aria-hidden="true"><i></i><span data-th-count>0%</span></p></div>
   <div class="container th__grid">
-    ${serviceCopy(s, group, r, { lead: 'This villa has never been built. Turn it, slice it open and choose the hour. Let go, and it renders with real light.' })}
+    ${serviceCopy(s, group, r, { lead: 'This villa has never been built. Choose the hour, look from above, then step into the living room.' })}
     <form class="k-desk th-desk" data-th-desk aria-label="Explore the villa">
       <label class="k-range th-time"><span>Time of day<output data-th-clock>18:10</output></span><input type="range" min="330" max="1380" step="5" value="1090" data-th-time></label>
       <label class="k-range th-cut"><span>Slice it open<output data-th-floor>Whole house</output></span><input type="range" min="0" max="100" value="0" data-th-cut></label>

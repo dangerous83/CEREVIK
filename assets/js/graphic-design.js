@@ -4,7 +4,7 @@
   const K = window.CEREVIK?.kit, P = window.CEREVIK?.poster, root = document.querySelector('[data-gd]'); if (!K || !P || !root) return;
   const { $, $$, clamp, mix, ease, put, say, calm, rtl } = K, form = $('[data-gd-desk]'), input = $('[data-gd-text]'), sheet = $('[data-gd-sheet]'), canvas = $('[data-gd-print]'), roller = $('[data-gd-roller]'), pile = $('[data-gd-pile]'), hint = $('.gd-hint');
   if (K.arabic && input.value === input.defaultValue) input.value = input.defaultValue = 'فكرة واضحة';
-  const job = { text: input.value, layout: 'sunrise', inks: 'sunrise', seed: 3, no: 6 }; let plates = null, sweep = [1, 1, 1, 1], off = [[0, 0], [0, 0], [0, 0], [0, 0]], pass = null, stale = true;
+  const job = { text: input.value, layout: 'sunrise', inks: 'leaf', seed: 3, no: 6 }; let plates = null, sweep = [1, 1, 1, 1], off = [[0, 0], [0, 0], [0, 0], [0, 0]], pass = null, stale = true;
 
   // ── Printing: paper, four screens at their own angles, a little grain, and a magnifier ──
   const gl = K.gl(canvas, `
@@ -73,7 +73,7 @@
 
   P.fonts().then(() => {
     $$('[data-thumb]').forEach((c, i) => { const f = P.flat(P.plates({ text: job.text, layout: c.dataset.thumb, seed: 3 + i, w: 288, h: 384 }), Object.keys(P.INKS)[i % 4], { scale: 1 }); c.width = 144; c.height = 192; c.getContext('2d').drawImage(f, 0, 0, 144, 192); });
-    const early = [['ribbon', 'pool', 11, 'Hello again'], ['overprint', 'market', 4, 'Open late'], ['grid', 'forest', 21, 'Grow good things'], ['arches', 'sunrise', 5, 'Come in'], ['ripple', 'pool', 8, 'Louder']];
+    const early = [['ribbon', 'mint', 11, 'Hello again'], ['overprint', 'jade', 4, 'Open late'], ['grid', 'leaf', 21, 'Grow good things'], ['arches', 'moss', 5, 'Come in'], ['ripple', 'mint', 8, 'Louder']];
     early.forEach(([layout, inks, seed, t], i) => { const data = { text: K.arabic ? job.text : t, layout, inks, seed, no: i + 1 }; rest(P.flat(P.plates(data), inks, { scale: .42 }), data); }); print();
   });
   if (!calm) K.loop(root, (t, dt) => {
@@ -99,7 +99,7 @@
       const joined = ease(.66, .7, p);
       [3, 2, 1, 0].forEach((i, order) => { const come = i === 3 ? 1 : ease(.24 + (2 - i) * .07, .36 + (2 - i) * .07, p), lift = i === 3 ? 0 : (3 - i), wob = (1 - flat) * Math.sin(i * 2.1) * S * .02; if (come <= 0) return; base((1 - come) * w * .4 * (rtl ? -1 : 1) + wob, gap * 1.5 - gap * (lift + .75) * (i === 3 ? mix(1.1, 1, flat) : 1));
         c.globalAlpha = come * (1 - joined); c.fillStyle = `rgba(255,255,255,${(.1 * (1 - flat)).toFixed(3)})`; c.fillRect(-S / 2, -H / 2, S, H); c.strokeStyle = `rgba(255,255,255,${(.36 * (1 - flat)).toFixed(3)})`; c.lineWidth = 1; c.strokeRect(-S / 2, -H / 2, S, H); c.globalCompositeOperation = flat > .85 ? 'multiply' : 'source-over'; c.globalAlpha = come * (1 - joined) * (flat > .85 ? 1 : .94); c.drawImage(film[i], -S / 2, -H / 2, S, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-        if (flat < .6) { flatT(); const X = cx + (1 - come) * w * .4 * (rtl ? -1 : 1) + ex[0] * (S / 2) + ey[0] * (-H / 2), Y = cy + gap * 1.5 - gap * (lift + .75) + ex[1] * (S / 2) + ey[1] * (-H / 2); c.globalAlpha = come * (1 - flat / .6); c.fillStyle = inks[i] === inks[3] ? '#efe6d6' : inks[i]; c.beginPath(); c.arc(X + 16, Y + 4, 6, 0, 7); c.fill(); c.font = `600 ${phone ? 12.5 : 14}px "Open Sans", Arial, sans-serif`; c.fillStyle = '#efe6d6'; c.textAlign = 'left'; c.textBaseline = 'middle'; if (!phone) c.fillText(`${say('Plate')} ${order + 1}`, X + 30, Y + 4.5); c.globalAlpha = 1; } });
+        if (flat < .6) { flatT(); const X = cx + (1 - come) * w * .4 * (rtl ? -1 : 1) + ex[0] * (S / 2) + ey[0] * (-H / 2), Y = cy + gap * 1.5 - gap * (lift + .75) + ex[1] * (S / 2) + ey[1] * (-H / 2); c.globalAlpha = come * (1 - flat / .6); c.fillStyle = inks[i] === inks[3] ? '#EAFFF8' : inks[i]; c.beginPath(); c.arc(X + 16, Y + 4, 6, 0, 7); c.fill(); c.font = `600 ${phone ? 12.5 : 14}px "Open Sans", Arial, sans-serif`; c.fillStyle = '#EAFFF8'; c.textAlign = 'left'; c.textBaseline = 'middle'; if (!phone) c.fillText(`${say('Plate')} ${order + 1}`, X + 30, Y + 4.5); c.globalAlpha = 1; } });
       if (joined > 0) { base(0, 0); c.globalAlpha = joined; c.drawImage(whole, -S / 2, -H / 2, S, H); c.globalAlpha = 1; }
     } else {
       flatT(); const card = (img, x, y, iw, a) => { const ih = iw * img.height / img.width; c.save(); c.globalAlpha = a; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 34; c.shadowOffsetY = 18; c.drawImage(img, x - iw / 2, y - ih / 2, iw, ih); c.restore(); };

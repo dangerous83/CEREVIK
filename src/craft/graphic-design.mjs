@@ -3,7 +3,7 @@ import { serviceCopy, text, act, stepList } from '../craft.mjs';
 
 /* Graphic Design: a printing press. The posters come from assets/js/poster.js. */
 const LAYOUTS = [['sunrise', 'Sunrise'], ['overprint', 'Overprint'], ['grid', 'Grid'], ['ripple', 'Ripple'], ['arches', 'Arches'], ['ribbon', 'Ribbon']];
-const INKS = [['sunrise', 'Coral, teal, yellow', ['#FF5B49', '#00747C', '#FFC21A']], ['pool', 'Pink, blue, yellow', ['#FF52A8', '#0A62D6', '#FFE23A']], ['forest', 'Orange, green, mint', ['#FF7A2F', '#0B7A4B', '#9BE4C4']], ['market', 'Red, violet, peach', ['#E8292F', '#5B3FD0', '#FFB38A']]];
+const INKS = [['leaf', 'Emerald, forest, mint', ['#05916F', '#0A3D30', '#6FE3C5']], ['mint', 'Mint, emerald, pale mint', ['#1FC19B', '#05664F', '#99EFD6']], ['jade', 'On mint paper', ['#05916F', '#03543F', '#51D9B8']], ['moss', 'Jade, evergreen, pale mint', ['#0BA981', '#02382B', '#99EFD6']]];
 
 export function hero(s, group, r) {
   return `<section class="craft is-dark gd" data-gd aria-labelledby="craft-title">

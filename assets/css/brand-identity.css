@@ -1,5 +1,5 @@
 /* Brand Identity: a brand that grows from a name. Colours below are fallbacks; mark.js sets the real ones. */
-.bi, .bi-drawn { --b-main: #C24245; --b-deep: #360C0E; --b-accent: #2BEAC2; --b-paper: #FFF0ED; --b-ink: #2A1112; --b-on: #FFF0ED; --b-stage: #23090B; --b-stage2: #5D1A1C; --bfont: 'Fraunces'; --bw: 680; --btrack: -.025em; --bscale: 1; --fit: 1; }
+.bi, .bi-drawn { --b-main: #05916F; --b-deep: #04261C; --b-accent: #51D9B8; --b-paper: #EEFBF6; --b-ink: #04211A; --b-on: #EEFBF6; --b-stage: #010F0B; --b-stage2: #0A5B47; --bfont: 'Fraunces'; --bw: 680; --btrack: -.025em; --bscale: 1; --fit: 1; }
 .bm { display: block; overflow: visible; }
 .bn { font-family: var(--bfont), 'Open Sans', sans-serif; font-weight: var(--bw); letter-spacing: var(--btrack); line-height: 1; white-space: nowrap; font-size: calc(var(--s, 30px) * var(--bscale) * var(--fit)); }
 .bl { display: block; height: 5px; margin-top: 9px; border-radius: 3px; background: currentColor; opacity: .16; }

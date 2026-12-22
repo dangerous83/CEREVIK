@@ -61,11 +61,12 @@
   }
   const hex = c => '#' + rgb(c).map(v => v.toString(16).padStart(2, '0')).join('');
   const light = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-  const HUES = [22, 38, 62, 96, 142, 158, 178, 205, 236, 264, 292, 326, 350], SHIFT = [28, 60, 150, 180, 210, 300];
+  // Every brand on this site grows in the CEREVIK world, so its colours come from the green family: forest, emerald, jade, mint, sea.
+  const HUES = [160, 163, 166, 169, 172, 175, 178], SHIFT = [0, 5, -6, 9, 12, -9];
   function palette(r, b, f) {
-    const h = HUES[Math.floor(r() * HUES.length)] + f * 14, turn = SHIFT[Math.floor(r() * SHIFT.length)], C = mix(mix(.075, .12, f), mix(.165, .235, f), b);
-    const main = [mix(mix(.47, .7, f), mix(.55, .66, f), b), C, h], deep = [mix(.27, .23, b), mix(.045, .075, b), h], paper = [.966, .013, h + 24], accent = [mix(.82, .84, b), mix(.075, .165, b), h + turn], ink = [.21, .03, h];
-    const p = Object.fromEntries(Object.entries({ main, deep, paper, accent, ink }).map(([k, v]) => [k, hex(v)])); p.on = light(p.main) > .32 ? p.deep : p.paper; p.stage = hex([.185, mix(.028, .05, b), h]); p.stage2 = hex([.31, mix(.05, .1, b), h]); return p;
+    const h = HUES[Math.floor(r() * HUES.length)] + f * 6, turn = SHIFT[Math.floor(r() * SHIFT.length)], C = mix(mix(.075, .12, f), mix(.165, .235, f), b);
+    const main = [mix(mix(.47, .7, f), mix(.55, .66, f), b), C, h], deep = [mix(.27, .23, b), mix(.045, .075, b), h], paper = [.966, .013, h + 24], accent = [mix(.86, .83, b), mix(.075, .15, b), h + turn], ink = [.21, .03, h];
+    const p = Object.fromEntries(Object.entries({ main, deep, paper, accent, ink }).map(([k, v]) => [k, hex(v)])); p.on = light(p.main) > .32 ? p.deep : p.paper; p.stage = '#010F0B'; p.stage2 = '#0A5B47'; return p;
   }
   // ── Type: from an old-style serif to a wide geometric ──
   const face = (b, f) => f < .36 ? { family: 'Fraunces', weight: Math.round(mix(300, 860, b)), track: -.025, scale: 1 } : f < .68 ? { family: 'Bricolage Grotesque', weight: Math.round(mix(300, 800, b)), track: -.035, scale: 1 } : { family: 'Unbounded', weight: Math.round(mix(280, 860, b)), track: -.045, scale: .74 };
