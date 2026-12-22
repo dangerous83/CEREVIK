@@ -82,7 +82,7 @@ export const logoBranding = collectionPage({
   description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.',
   artwork: 'naming-system', projects: BRANDING_PROJECTS, ico: 'fingerprint', action: 'Open brand presentation',
   lead: 'Logos, identity systems and brand books for restaurants, schools, food companies, care organisations and creative studios. Every presentation opens right here.', interest: 'brand-identity',
-  scenes: { styles: ['craft.css', 'logo-branding.css'], scripts: ['kit.js', 'materials.js', 'logo-branding.js'] },
+  scenes: { styles: ['craft.css', 'logo-branding.css'], scripts: ['kit.js', 'logo-branding.js'] },
   hero: r => `${logoScenes.hero(r)}\n\n${logoScenes.zoom(r)}\n\n${logoScenes.actions(r)}`,
   heroActions: r => `${btn({ href: '#logo-presentations', text: 'View presentations', ico: 'eye' })}${btn({ href: `${r}contact.html?interest=brand-identity`, text: 'Start a project', variant: 'ghost' })}`,
   before: r => `${logoDeckSection(r, { headingTag: 'h2' })}\n${brandFilmSection(r, { headingTag: 'h2' })}\n${shelf(r)}`,

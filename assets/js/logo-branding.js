@@ -15,7 +15,7 @@
   }
 
   // ── The bench ──
-  const press = window.CEREVIK.materials?.create(canvas), light = { x: -.4, y: .5, z: .62 }, goal = { x: -.4, y: .5 }; let hands = 0, rx = 0, ry = 0;
+  const press = null, /* finished pictures instead of live materials: they took a minute to start on some computers */ light = { x: -.4, y: .5, z: .62 }, goal = { x: -.4, y: .5 }; let hands = 0, rx = 0, ry = 0;
   function cast() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.translate(256, 256); logo(g, letters.length > 1 ? 392 : 356, '#000'); press?.shape(c); tiny(); }
   const show = time => press?.render({ time, light: [light.x, light.y, light.z], from, to: now, mix: turn, age });
   if (!press) { slab.classList.add('is-still'); still.hidden = false; $('.lm-own .k-text').hidden = true; }
