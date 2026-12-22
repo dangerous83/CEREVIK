@@ -156,7 +156,7 @@ function organization(lang = 'en') {
     image: `${SITE.url}/assets/img/og/index.jpg`,
     email: SITE.email,
     telephone: SITE.phoneHref,
-    address: { '@type': 'PostalAddress', addressRegion: 'Pangasinan', addressCountry: 'PH' },
+    address: { '@type': 'PostalAddress', addressCountry: 'PH' },
     areaServed: AREA_SERVED,
     knowsAbout: ['AI advertising', 'AI video production', 'Brand identity design', 'Web UI/UX design', 'Graphic design', 'Motion design', '2D animation', '3D animation', 'Videography', 'Photography', 'Video editing', 'Social media marketing', 'Digital platform development'],
     contactPoint: SITE.phones.map(p => ({ '@type': 'ContactPoint', contactType: 'sales', email: SITE.email, telephone: p.href, availableLanguage: ['en', 'ar'], areaServed: p.region })),

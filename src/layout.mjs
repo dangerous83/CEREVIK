@@ -334,7 +334,6 @@ function footer(r) {
     </nav>`;
   };
   return `<footer class="site-footer is-dark">
-  <p class="service-area container">Based in Pangasinan, Philippines. Working with brands in the UAE, Singapore, Australia, Canada, the USA and worldwide.</p>
   <canvas class="silk silk--footer" data-silk="footer" aria-hidden="true"></canvas>
   <div class="container footer-cta">
     <div data-reveal>${label('Ready when you are')}</div>

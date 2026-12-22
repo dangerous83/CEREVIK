@@ -48,10 +48,10 @@ export const terms = {
   description: 'Terms for using the CEREVIK website and making project enquiries.',
   nav: '', bodyClass: 'page-legal',
   body: r => `
-${pageHero({ r, artwork: 'technology', crumbs: [['', 'Terms']], label: 'Legal', title: 'Terms of use.', lead: 'Last updated 21 December 2026. Clear expectations, from the first conversation.' })}
+${pageHero({ r, artwork: 'technology', crumbs: [['', 'Terms']], label: 'Legal', title: 'Terms of use.', lead: 'Last updated 23 December 2026. Clear expectations, from the first conversation.' })}
 <section class="section section--flush-top"><div class="container prose" data-reveal>
   <h2>About these terms</h2>
-  <p>These terms explain how you may use the CEREVIK website and its service information. CEREVIK is based in Pangasinan, Philippines and works with clients internationally. For questions, contact <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
+  <p>These terms explain how you may use the CEREVIK website and its service information. CEREVIK is based in the Philippines and works with clients internationally. For questions, contact <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
   <h2>Website information and enquiries</h2>
   <p>Service descriptions, galleries and other website material help you explore our work and discuss a potential project. Sending a brief, choosing a design or requesting a quotation does not by itself confirm an order, reserve production time or create a paid project.</p>
   <h2>Project scope and payment</h2>

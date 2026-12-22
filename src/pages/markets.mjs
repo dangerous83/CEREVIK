@@ -3,7 +3,7 @@ import { icon, esc, sectionHead, btn, faqList } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 
 const FAQ = [
-  ['Does CEREVIK have an office in my country?', 'No. Our studio is in Pangasinan, Philippines, and we work with clients remotely. We also have a UAE phone number for clients in Dubai and across the Emirates.'],
+  ['Does CEREVIK have an office in my country?', 'No. Our studio is in the Philippines, and we work with clients remotely. We also have a UAE phone number for clients in Dubai and across the Emirates.'],
   ['Which services can you deliver remotely?', 'AI video, animation, branding, graphic design, video editing, websites and digital platforms are all produced remotely. For photography or filming on location, tell us the city in your brief and we will say what is possible.'],
   ['How do reviews work across time zones?', 'We agree a regular call time at the start and send work for review between calls. You leave notes when it suits you, and we pick them up in our next working day.'],
   ['How do we start?', 'Send a short brief with your goals, references and deadline. A strategist replies within one business day, then we share a proposal with scope, timeline and investment.']

@@ -15,7 +15,7 @@
   const R = document.documentElement.dataset.root || '';
   const EMAIL = root.dataset.email || 'info@cerevik.com';
   const PHONES = JSON.parse(root.dataset.phones || '[]');
-  const ADDRESS = root.dataset.address || 'Pangasinan, Philippines';
+  const ADDRESS = root.dataset.address || 'Philippines';
   const CONTACT = `Email: ${EMAIL}. ${PHONES.map(p => `${p.label}: ${p.number}`).join('. ')}. Address: ${ADDRESS}.`;
   const isArabic = document.documentElement.lang === 'ar';
   const tr = text => isArabic && window.CEREVIK_TRANSLATE ? window.CEREVIK_TRANSLATE(text) : text;
@@ -44,7 +44,7 @@
     { k: ['how long', 'timeline', 'turnaround', 'deadline', 'fast', 'quick', 'urgent', 'asap', 'when'], a: 'First AI concepts typically arrive within days. Campaigns, identities and websites run in clear phases over a few weeks. Mention your deadline in the brief and we will confirm what is possible.', l: [L('Start a brief', 'contact.html')] },
     { k: ['ai', 'artificial', 'generative', 'genai', 'model', 'models', 'tools', 'machine'], a: 'AI is part of our production method, not a replacement for craft. We orchestrate the right generative models for each task, and every output is reviewed and refined by our team.', l: [L('How we work', 'services.html')] },
     { k: ['secure', 'security', 'privacy', 'nda', 'confidential', 'data', 'gdpr', 'safe'], a: 'Your enquiry details are used to reply to you, and newsletter requests are used for the updates you choose. FormSubmit processes website forms for delivery to our inbox. We do not sell your details, and can discuss an NDA before detailed project conversations.', l: [L('Privacy notice', 'privacy.html')] },
-    { k: ['contact', 'email', 'phone', 'number', 'numbers', 'call', 'talk', 'human', 'person', 'meeting', 'book', 'whatsapp', 'reach', 'address', 'location', 'located', 'where', 'pangasinan', 'philippines', 'uae'], a: `${CONTACT} Send us a short brief and our team will reply within one business day.`, l: [L('Email us', `mailto:${EMAIL}`), ...PHONES.map(p => L(`Call ${p.label}`, `tel:${p.href}`)), ...PHONES.map(p => L(`WhatsApp ${p.label}`, `https://wa.me/${p.href.replace('+', '')}`)), L('Start a project', 'contact.html')] },
+    { k: ['contact', 'email', 'phone', 'number', 'numbers', 'call', 'talk', 'human', 'person', 'meeting', 'book', 'whatsapp', 'reach', 'address', 'location', 'located', 'where', 'philippines', 'uae'], a: `${CONTACT} Send us a short brief and our team will reply within one business day.`, l: [L('Email us', `mailto:${EMAIL}`), ...PHONES.map(p => L(`Call ${p.label}`, `tel:${p.href}`)), ...PHONES.map(p => L(`WhatsApp ${p.label}`, `https://wa.me/${p.href.replace('+', '')}`)), L('Start a project', 'contact.html')] },
     { k: ['job', 'jobs', 'career', 'careers', 'hiring', 'join', 'intern', 'internship', 'vacancy', 'freelance'], a: 'We love meeting talented people who combine craft with curiosity about intelligent tools. Send us your portfolio.', l: [L('Careers', 'about.html#careers')] },
     { k: ['who are you', 'about', 'cerevik', 'company', 'meaning', 'name', 'what do you do'], a: 'CEREVIK is an AI advertising specialist media studio. The name joins CERE — from cerebral: intelligence and ideas — with VIK, a distinctive ending. Our promise: intelligent brand experiences.', l: [L('About CEREVIK', 'about.html')] },
     { k: ['services', 'service', 'offer', 'capabilities', 'what can you'], a: 'We work across three areas: Design (brand identity, web UI/UX, graphic design, white label), Video & Animation (motion design, 2D and 3D animation, AI video) and Media & Production (social media, videography, photography, video editing and weekend tutorials). Which interests you?', c: ['Design', 'AI video', 'Photography', 'Weekend tutorials'], l: [L('All services', 'services.html')] },
@@ -67,7 +67,7 @@
       [['مونتاج','تحرير','editing'], 'video-editing', 'نرتب اللقطات ونصقل الألوان والصوت والترجمة ونجهز نسخاً للمنصات المختلفة.'],
       [['ورش','تعلم','tutorial'], 'weekend-tutorials', 'نقدم ورشاً إبداعية مباشرة عبر الإنترنت في التصميم والمونتاج وأدوات الذكاء الاصطناعي.']
     ];
-    const contact=`البريد: ${EMAIL}. الفلبين: ${PHONES.find(p=>p.region==='PH')?.number || '+63 967 879 8809'}. الإمارات: ${PHONES.find(p=>p.region==='AE')?.number || '+971 56 164 3886'}. العنوان: بانغاسينان، الفلبين.`;
+    const contact=`البريد: ${EMAIL}. الفلبين: ${PHONES.find(p=>p.region==='PH')?.number || '+63 967 879 8809'}. الإمارات: ${PHONES.find(p=>p.region==='AE')?.number || '+971 56 164 3886'}. العنوان: الفلبين.`;
     if(/سعر|أسعار|تكلفة|pricing|price|budget/.test(q))return {a:'نحدد التكلفة والمدة بحسب نطاق العمل والمخرجات. أرسل تفاصيل مشروعك للحصول على عرض مكتوب. '+contact,l:[L('Start a brief','contact.html')]};
     if(/تواصل|بريد|رقم|عنوان|contact|human|email|phone/.test(q))return {a:contact,l:[L('Email',`mailto:${EMAIL}`),L('Start a project','contact.html')]};
     const group=groups.find(([keys])=>keys.some(k=>q.includes(k)));

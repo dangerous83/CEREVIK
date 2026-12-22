@@ -16,7 +16,7 @@ export const SITE = {
     { label: 'PH', number: '+63 967 879 8809', href: '+639678798809', region: 'PH' },
     { label: 'UAE', number: '+971 56 164 3886', href: '+971561643886', region: 'AE' }
   ],
-  location: 'Pangasinan, Philippines',
+  location: 'Philippines',
   hours: 'Sun–Thu · 09:00–18:00',        // ← REPLACE
   // Lead form endpoint. Leave empty to fall back to opening the visitor's email app.
   // FormSubmit delivers to SITE.email after the inbox owner activates its confirmation email.
