@@ -1,7 +1,10 @@
-import { SERVICE_AR, SERVICE_DETAILS } from './locales/ar.mjs';
+import { AR, SERVICE_AR, SERVICE_DETAILS } from './locales/ar.mjs';
 import { SERVICE_AR_FLOW, FAQ_AR_REGION } from './locales/ar-services.mjs';
 import { SERVICES } from './site.mjs';
 import { servicePage } from './pages/services.mjs';
+
+// The formats of a service also appear as small labels on other pages.
+for (const s of SERVICES) s.formats.forEach((f, i) => { AR[f] ??= SERVICE_AR_FLOW[s.slug].formats[i]; });
 
 /** The Arabic version of a page. Service pages are built again from their own Arabic content; every other page is translated text by text. */
 export function arabicPage(page) {

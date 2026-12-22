@@ -67,6 +67,9 @@ ${ctaBand(r)}
 `
 };
 
+/** A service name inside a sentence: small letters, but 2D, 3D, AI and UI/UX stay as they are. */
+const inSentence = title => title.replace(/\b[A-Z][a-z]+/g, w => w.toLowerCase());
+
 export function servicePage(s) {
   const group = SERVICE_GROUPS.find(g => g.id === s.group), craft = CRAFT[s.slug];
   // Pages with their own interactive scenes tell the process there, so the shared process and picture blocks step aside.
@@ -102,7 +105,7 @@ ${craft ? '' : s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'pho
 
 <section class="section">
   <div class="container">
-    ${sectionHead({ index: special ? '02' : '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(s.title.toLowerCase())} service, scoped to your goals.` })}
+    ${sectionHead({ index: special ? '02' : '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(inSentence(s.title))} service, scoped to your goals.` })}
     <div class="deliv-grid" data-stagger>
       ${s.deliverables.map(([t, d], i) => `<article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">${String(i + 1).padStart(2, '0')}</span>
