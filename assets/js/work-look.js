@@ -14,7 +14,7 @@
   function fetchAll() {
     if (asked) return; asked = true;
     const one = i => { if (i >= LAST) return; const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { pics[i].im = im; const w = small ? 420 : 960; const cool = () => { if (names[i].includes('flag')) return; // a national flag keeps its own colours
-       pics[i].green = K.greens(im, w, Math.round(w * im.height / im.width)); drawn = ''; paint(); }; if ('requestIdleCallback' in window) requestIdleCallback(cool, { timeout: 500 }); else setTimeout(cool, 60); drawn = ''; paint(); one(i + 1); }); im.onerror = () => one(i + 1); im.src = `${K.root}assets/img/work/look-${names[i]}${small ? '-sm' : ''}.webp`; }; one(0);
+       pics[i].green = K.greens(im, w, Math.round(w * im.height / im.width)); drawn = ''; paint(); }; if ('requestIdleCallback' in window) requestIdleCallback(cool, { timeout: 500 }); else setTimeout(cool, 60); drawn = ''; paint(); one(i + 1); }); im.onerror = () => one(i + 1); im.src = `${K.root}assets/img/work/look-${names[i]}${small ? '-sm' : ''}.webp${(document.querySelector('[data-wk-sheet]')?.dataset.wkSheet.match(/\?.*/) || [''])[0]}`; }; one(0);
   }
   new IntersectionObserver((l, io) => { if (l.some(e => e.isIntersecting)) { io.disconnect(); fetchAll(); } }, { rootMargin: '140% 0px' }).observe(root);
 

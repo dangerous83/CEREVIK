@@ -45,7 +45,7 @@ writeFileSync(join(ROOT, 'assets/js/arabic-copy.js'), `window.CEREVIK_AR = ${JSO
 // Browsers keep everything under /assets for a year. So every picture carries a short code of its own content:
 // when a picture changes, its address changes too and visitors see the new one at once.
 // In these folders the scripts build file names themselves, so all files of a folder share one code.
-const SHARED = /^assets\/img\/(shots|still|mark|house)\//, codes = new Map();
+const SHARED = /^assets\/img\/(shots|still|mark|house|work|white-label)\//, codes = new Map();
 const code = (...files) => { const h = createHash('sha256'); files.forEach(f => h.update(readFileSync(f))); return h.digest('hex').slice(0, 8); };
 const walk = dir => readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).flatMap(e => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
 function codeOf(file) {
@@ -53,7 +53,7 @@ function codeOf(file) {
   if (!codes.has(key)) codes.set(key, folder ? code(...walk(join(ROOT, folder))) : existsSync(join(ROOT, file)) ? code(join(ROOT, file)) : '');
   return codes.get(key);
 }
-const stamp = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|assets\/(?:img|brand)\/[\w./%+-]+\.(?:webp|jpe?g|png|svg)(?=["'\s,)&])/g, m => { if (m[0] === '<') return m; const c = codeOf(decodeURIComponent(m)); return c ? `${m}?v=${c}` : m; });
+const stamp = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|assets\/(?:img|brand)\/[\w./%+-]+\.(?:webp|jpe?g|png|svg|mp4)(?=["'\s,)&])/g, m => { if (m[0] === '<') return m; const c = codeOf(decodeURIComponent(m)); return c ? `${m}?v=${c}` : m; });
 
 let bytes = 0;
 const socialCards = [];

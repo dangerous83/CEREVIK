@@ -40,7 +40,7 @@ export const KIND_OPTIONS = [['all', `All <b>${PIECES.length}</b>`], ...KINDS.ma
 
 export function hero(r) {
   const design = count('site') + count('brand') + count('screen') + count('social');
-  return `<section class="craft is-dark wk" data-wk aria-labelledby="craft-title">
+  return `<section class="craft is-dark wk" data-wk data-wk-sheet="${r}assets/img/work/mono.webp" aria-labelledby="craft-title">
   <div class="wk-stage" data-wk-stage>
     <img class="wk-still" src="${r}assets/img/work/still.webp" alt="The CEREVIK symbol, made of ${PIECES.length} pictures from our real work" width="1100" height="1100" fetchpriority="low" decoding="async">
     <canvas class="wk-canvas" data-wk-canvas aria-hidden="true"></canvas>

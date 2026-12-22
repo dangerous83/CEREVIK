@@ -7,14 +7,14 @@
   const { $, $$, clamp, mix, ease, put, say, calm, rtl } = K, canvas = $('[data-wk-canvas]'), stage = $('[data-wk-stage]');
   const DATA = JSON.parse($('[data-wk-list]').textContent), KEYS = ['id', 'kind', 'title', 'what', 'who', 'open', 'x', 'y', 'w', 'h', 'ratio', 'cover', 'petal', 'px', 'py', 'along', 'across', 'url'];
   const list = DATA.list.map((row, i) => Object.assign(Object.fromEntries(KEYS.map((k, n) => [k, row[n]])), { i, colour: 0, lift: 0, grow: 0, flash: 0, seed: K.rng(i * 77 + 5)() })), N = list.length;
-  const F = 1500, TAU = Math.PI * 2, P = 9, phone = () => innerWidth <= 900, home = `${K.root}assets/img/`;
+  const F = 1500, TAU = Math.PI * 2, P = 9, phone = () => innerWidth <= 900, home = `${K.root}assets/img/`, code = (root.dataset.wkSheet.match(/\?.*/) || [''])[0]; // the code changes with the pictures, so nobody keeps an old sheet
   const base = { symbol: new Float32Array(N * P), room: new Float32Array(N * P), globe: new Float32Array(N * P) }, from = new Float32Array(N * P), cur = new Float32Array(N * P), aim = new Float32Array(P);
   const smooth = t => t * t * (3 - 2 * t), group = k => k === 'photo' ? 'photo' : k === 'film' ? 'film' : 'design';
 
   // ── Pictures ──
   const sheets = {}, crisp = new Map(), covers = new Map(); let waiting = [], busy = 0;
   const load = src => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); im.onerror = no; im.src = src; });
-  function pump() { while (busy < 5 && waiting.length) { const p = waiting.pop(); if (crisp.get(p.id)) continue; busy++; crisp.set(p.id, 1); load(`${home}work/${p.id}.webp`).then(im => { crisp.set(p.id, im); redraw(); }).catch(() => {}).finally(() => { busy--; pump(); }); } }
+  function pump() { while (busy < 5 && waiting.length) { const p = waiting.pop(); if (crisp.get(p.id)) continue; busy++; crisp.set(p.id, 1); load(`${home}work/${p.id}.webp${code}`).then(im => { crisp.set(p.id, im); redraw(); }).catch(() => {}).finally(() => { busy--; pump(); }); } }
   const want = p => { if (crisp.has(p.id)) return; crisp.set(p.id, 0); waiting.push(p); pump(); };
   const sharp = p => { const im = crisp.get(p.id); return im && im !== 1 ? im : null; };
   /** A sharp picture in the CEREVIK greens for the big cards of the room. Two new ones per frame at most, and only the last ones used are kept. */
@@ -247,7 +247,7 @@
     cur.set(from); root.classList.add('is-live'); redraw();
     const first = list.find(p => `#${p.id}` === location.hash); if (first) setTimeout(() => take(first.i, { quiet: true }), calm ? 0 : 1500);
   }
-  load(`${home}work/mono.webp`).then(im => { sheets.mono = im; begin(); const more = () => load(`${home}work/colour.webp`).then(i => { sheets.colour = i; redraw(); }).catch(() => {}); if ('requestIdleCallback' in window) requestIdleCallback(more, { timeout: 900 }); else setTimeout(more, 300); }).catch(() => { /* The still picture stays. */ });
+  load(root.dataset.wkSheet).then(im => { sheets.mono = im; begin(); const more = () => load(`${home}work/colour.webp${code}`).then(i => { sheets.colour = i; redraw(); }).catch(() => {}); if ('requestIdleCallback' in window) requestIdleCallback(more, { timeout: 900 }); else setTimeout(more, 300); }).catch(() => { /* The still picture stays. */ });
   addEventListener('hashchange', () => { const p = list.find(q => `#${q.id}` === location.hash); if (p) { take(p.i, { quiet: true }); scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); } });
   // ── The complete list: a big picture follows the hand ──
   const written = $('[data-wl]'), peek = $('[data-wl-peek]');
