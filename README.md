@@ -47,7 +47,8 @@ It is a fast static site in plain HTML, CSS and JavaScript, with no framework an
 | Interactive Screens | `interactive-screens.mjs` | `people.js`, `screen-wall.js` | A LED wall that answers visitors |
 | Videography | `videography.mjs` | `people.js`, `videography.js` | Pull focus through a night city made of light |
 | Photography | `photography-studio.mjs` | `photo-studio.js` | Hold the light over a still life and take the picture |
-| Video Editing | `video-editing.mjs` | `runner.js`, `video-editing.js` | Cut an eight-shot film to the beat |
+| Video Editing | `video-editing.mjs` | `runner.js`, `video-editing.js` | Cut an eight-shot film to four bars of the theme song |
+| Work | `work.mjs` | `work.js`, `work-look.js` | 117 pieces of real work (`src/work-data.mjs`) form the symbol; `python3 tools/work-art.py` makes their small pictures |
 | Weekend Tutorials | `weekend-tutorials.mjs` | `poster.js`, `weekend.js` | A one-minute class with four drills and a score |
 
 - `assets/js/kit.js` holds the shared tools: drawing loops that stop off screen, dragging, scroll progress, WebGL set-up and small sounds.

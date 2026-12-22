@@ -8,6 +8,7 @@ export const work = {
   title: 'Our Work: AI Films, Websites, Brands & Photography',
   description: 'See real work by CEREVIK: AI films and commercials, client websites, brand books, logos, interactive screens and photography for brands in the UAE, the Philippines and beyond.',
   nav: 'work',
+  card: 'assets/img/scenes/work.webp',
   bodyClass: 'page-work',
   styles: ['craft.css', 'ai-projects.css', 'private-films.css', 'work.css'],
   scripts: ['kit.js', 'ai-projects.js', 'private-films.js', 'work.js', 'work-look.js'],

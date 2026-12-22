@@ -255,7 +255,7 @@
   const sound = $('[data-song-quick]');
   let startMusic = true;
   try { startMusic = JSON.parse(localStorage.getItem('cerevik-audio') || 'null')?.on !== false; } catch { /* blocked */ }
-  if (startMusic) {
+  if (startMusic && !navigator.connection?.saveData) {
     const events = ['wheel', 'touchend', 'pointerdown', 'keydown', 'click'];
     const stop = () => events.forEach(type => document.removeEventListener(type, begin, true));
     function begin(e) {

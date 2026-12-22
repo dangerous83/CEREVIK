@@ -53,9 +53,9 @@ const PAGE_SEO = {
   'logo-branding.html': { title: 'Logo Branding: Identity Presentations, Brand Books & Films', description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.', keywords: ['logo branding', 'logo design Dubai', 'brand identity presentation', 'brand book', 'brand guidelines', 'logo reveal', 'Habit Mahshi', 'Bake Point', 'Al Masar', 'Salam', 'Dar Albahja'] },
   'interactive-screens.html': { title: 'Interactive Screens: Selected Projects', description: 'Explore ILS Summit, ITSEC & SVG and Orthopedic interactive screen projects.', keywords: ['interactive screens', 'interactive experience', 'event screens'] },
   'work.html': {
-    title: 'Work: Selected Brand, Video & Design Projects',
-    description: 'Selected CEREVIK work: AI films, brand identities, graphic design, campaigns and websites. See how ideas become recognisable brand experiences.',
-    keywords: ['creative portfolio', 'AI film portfolio', 'branding portfolio', 'campaign case studies', 'design portfolio', 'video portfolio']
+    title: 'Our Work: AI Films, Websites, Brands & Photography',
+    description: 'Real CEREVIK work you can open: AI films, live websites, brand books, logos, interactive screens and photography for brands in the UAE and the Philippines.',
+    keywords: ['creative portfolio', 'AI film portfolio', 'AI video examples', 'website portfolio Dubai', 'branding portfolio', 'logo design portfolio', 'food photography portfolio', 'interactive screen projects']
   },
   'about.html': {
     title: 'About CEREVIK: Intelligence Expressed Through Creativity',
@@ -119,7 +119,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(
 const AR_PAGE_TITLES = {
  'index.html':'أفلام الذكاء الاصطناعي والتصميم لعملاء دبي والإمارات',
  'services.html':'خدمات التصميم والفيديو والإنتاج الإعلامي', 'platforms.html':'منصات رقمية وتطبيقات أعمال',
- 'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا ومشاريعنا الإبداعية', 'about.html':'عن CEREVIK',
+ 'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'عن CEREVIK',
  'where-we-work.html':'استوديو إبداعي للإمارات وسنغافورة وأستراليا وكندا وأمريكا', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
  'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'الشاشات والتجارب التفاعلية',
  'platforms/studio.html':'استوديو CEREVIK', 'platforms/creative-lab.html':'مختبر الإبداع بالذكاء الاصطناعي',
@@ -127,7 +127,7 @@ const AR_PAGE_TITLES = {
 };
 const AR_PAGE_DESCRIPTIONS = {
  'about.html':'تعرف على CEREVIK ومنهجنا في الجمع بين الاستراتيجية والتصميم والإنتاج بالذكاء الاصطناعي لخدمة العلامات والوكالات في دبي والإمارات وحول العالم.',
- 'work.html':'تصفح أعمال CEREVIK في أفلام الذكاء الاصطناعي والهويات البصرية والحملات والتصميم والمواقع الإلكترونية.',
+ 'work.html':'أعمال حقيقية من CEREVIK يمكنك فتحها: أفلام ذكاء اصطناعي ومواقع حية وأدلة علامات وشعارات وشاشات تفاعلية وتصوير لعلامات في الإمارات والفلبين.',
  'platforms.html':'اكتشف منصات CEREVIK الرقمية المباشرة وأدوات إدارة المشاريع والإنتاج بالذكاء الاصطناعي ومكتبات الهوية وتحليل الحملات.',
  'client-websites.html':'شاهد مواقع عملاء CEREVIK المباشرة عبر قطاعات الشركات والعقارات واللوجستيات والتقنية والتصميم والإنتاج.',
  'logo-branding.html':'استكشف عروض الشعارات وأدلة الهوية البصرية وأفلام العلامات التجارية من CEREVIK، مع معاينات تفاعلية داخل الصفحة.',
