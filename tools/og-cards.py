@@ -70,7 +70,10 @@ def render(card):
     target.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert('RGB').save(target, 'JPEG', quality=86, optimize=True, progressive=True)
 
-cards = [c for c in json.loads((ROOT / 'assets/img/og/manifest.json').read_text()) if not sys.argv[1:] or any(word in c['path'] for word in sys.argv[1:])]
+every = json.loads((ROOT / 'assets/img/og/manifest.json').read_text())
+# Some private pages share the card of a public one. The public page comes first and keeps it.
+first = [c for i, c in enumerate(every) if c['path'] not in {d['path'] for d in every[:i]}]
+cards = [c for c in first if not sys.argv[1:] or any(word in c['path'] for word in sys.argv[1:])]
 for card in cards:
     render(card)
 print(f'Generated {len(cards)} page-specific Open Graph cards (1200 × 630).')

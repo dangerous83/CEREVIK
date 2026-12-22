@@ -36,7 +36,7 @@ ${pageHero({
     <div class="symbol-story__art" data-reveal="zoom" data-depth="20">
       <div class="orbit" aria-hidden="true"><span></span><span></span><span></span></div>
       <span class="symbol-story__petals" aria-hidden="true">${petalMark()}</span>
-      <img src="${r}assets/brand/cerevik-symbol.png" alt="The CEREVIK symbol: three tapered surfaces converging on one point" width="267" height="273" loading="lazy">
+      <img src="${r}assets/brand/cerevik-symbol.webp" alt="The CEREVIK symbol: three tapered surfaces converging on one point" width="267" height="273" loading="lazy">
     </div>
     <div>
       <div data-reveal>${label('The visual idea', '02')}</div>

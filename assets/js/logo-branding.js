@@ -8,9 +8,9 @@
   const logo = (c, size, color) => { c.save(); c.fillStyle = color; const k = size / 268; c.scale(k, k); for (const p of PETALS) c.fill(p); c.restore(); };
 
   // ── The lamp ──
-  const FRAMES = 16, KEYS = [0, 5, 10, 15], FOCUS = [.655, .43], small = innerWidth <= 900, dir = `${K.root}assets/img/mark/${small ? 'sm/' : ''}`, sets = {};
+  const FRAMES = 16, KEYS = [0, 5, 10, 15], FOCUS = [.655, .43], small = innerWidth <= 900, dir = `${K.root}assets/img/mark/${small ? 'sm/' : ''}`, code = (still.getAttribute('src').match(/\?.*/) || [''])[0], sets = {};
   const set = name => sets[name] ||= { pics: Array(FRAMES).fill(null), asked: new Map() };
-  function ask(name, i) { const s = set(name); if (s.asked.has(i)) return s.asked.get(i); const im = new Image(); im.decoding = 'async'; im.src = `${dir}${name}-${String(i).padStart(2, '0')}.webp`; const job = im.decode().then(() => { s.pics[i] = im; dirty = true; }, () => { s.asked.delete(i); }); s.asked.set(i, job); return job; }
+  function ask(name, i) { const s = set(name); if (s.asked.has(i)) return s.asked.get(i); const im = new Image(); im.decoding = 'async'; im.src = `${dir}${name}-${String(i).padStart(2, '0')}.webp${code}`; const job = im.decode().then(() => { s.pics[i] = im; dirty = true; }, () => { s.asked.delete(i); }); s.asked.set(i, job); return job; }
   /** Loads the pictures in an order that is useful from the first one on: the ends, the middle, then everything between. */
   async function fetchAll(name, list) { for (const i of list) { await ask(name, i); if (name !== now && list.length > KEYS.length) return; } }
   const EVERY = [5, 10, 0, 15, 7, 12, 2, 6, 9, 13, 3, 11, 4, 8, 1, 14];
@@ -38,7 +38,7 @@
     if (sparks.length < 90 && Math.random() < dt * 40) { const a = Math.random() * 6.28, v = 8 + Math.random() * 34; sparks.push({ x: spot.x, y: spot.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, long: .8 + Math.random() * 1.4, r: 2.4 + Math.random() * 5, f: Math.random() * 6 }); }
     for (let i = sparks.length; i--;) { const s = sparks[i]; s.age += dt; if (s.age > s.long) { sparks.splice(i, 1); continue; } s.vx += Math.sin(s.age * 5 + s.f) * 50 * dt; s.vy += (Math.cos(s.age * 4 + s.f) * 40 + 9) * dt; s.x += s.vx * dt; s.y += s.vy * dt; const q = s.age / s.long; c.globalAlpha = Math.min(1, s.age * 9) * (1 - q) ** 1.5; c.drawImage(sprite, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
-  async function pick(name) { pick.wish = name; if (name === now) return; if (calm) { now = name; still.removeAttribute('srcset'); still.src = `${dir}${name}-05.webp`; return; } const first = Math.round(clamp(light, 0, FRAMES - 1) / 5) * 5; await ask(name, first); if (pick.wish !== name || !set(name).pics[first]) return; was = now; now = name; turn = 0; origin.x = spot.x; origin.y = spot.y; if (hands) fetchAll(name, EVERY); else fetchAll(name, KEYS); }
+  async function pick(name) { pick.wish = name; if (name === now) return; if (calm) { now = name; still.removeAttribute('srcset'); still.src = `${dir}${name}-05.webp${code}`; return; } const first = Math.round(clamp(light, 0, FRAMES - 1) / 5) * 5; await ask(name, first); if (pick.wish !== name || !set(name).pics[first]) return; was = now; now = name; turn = 0; origin.x = spot.x; origin.y = spot.y; if (hands) fetchAll(name, EVERY); else fetchAll(name, KEYS); }
   radios.forEach(r => r.addEventListener('change', () => { hands = 1; pick(r.value); })); $('[data-mk-desk]').addEventListener('submit', e => e.preventDefault());
   $('[data-idea-link]').addEventListener('click', () => { const m = $('input[name="mk-material"]:checked').closest('label').querySelector('b').textContent; K.idea(K.arabic ? `شاهدت علامتكم على موقعكم بخامة: ${m}.\n\nأريد شعاراً يعمل على كل الخامات. نشاطي التجاري: ` : `I saw your mark on your site in this material: ${m}.\n\nI want a logo that works everywhere. My business: `); });
   const desk = $('[data-mk-desk]'), room = () => put(root, '--mk-desk', `${desk.offsetHeight + 34}px`); new ResizeObserver(room).observe(desk); room();

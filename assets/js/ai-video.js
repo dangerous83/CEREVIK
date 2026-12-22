@@ -61,8 +61,8 @@
   }
   function stills() {
     const src = `${choice.world}-${choice.light}`;
-    [stillBox, still2].forEach(box => { const img = box && $('img', box); if (img) { const next = img.getAttribute('src').replace(/[a-z]+-[a-z]+\.webp$/, `${src}.webp`); if (img.getAttribute('src') !== next) img.src = next; } });
-    $$('[data-thumb]', desk).forEach(img => { img.src = img.getAttribute('src').replace(/[a-z]+-[a-z]+-sm\.webp$/, `${img.dataset.thumb}-${choice.light}-sm.webp`); });
+    [stillBox, still2].forEach(box => { const img = box && $('img', box); if (img) { const next = img.getAttribute('src').replace(/[a-z]+-[a-z]+(\.webp(?:\?.*)?)$/, `${src}$1`); if (img.getAttribute('src') !== next) img.src = next; } });
+    $$('[data-thumb]', desk).forEach(img => { img.src = img.getAttribute('src').replace(/[a-z]+-[a-z]+-sm(\.webp(?:\?.*)?)$/, `${img.dataset.thumb}-${choice.light}-sm$1`); });
   }
   function direct(key, value) {
     if (choice[key] === value) return;

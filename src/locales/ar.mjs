@@ -700,6 +700,7 @@ Object.assign(AR,{
  'Time there:':'الوقت هناك:',
  'WhatsApp opens with your message. You press send there.':'يفتح واتساب ومعه رسالتك، وأنت من يضغط إرسال.',
  'WhatsApp':'واتساب',
+ 'The WhatsApp button opens WhatsApp with a message you can read and change first. This website does not store that message. Once you send it, WhatsApp handles it under its own terms and privacy policy.':'يفتح زر واتساب التطبيق ومعه رسالة يمكنك قراءتها وتعديلها أولاً. لا يحفظ هذا الموقع تلك الرسالة. وبعد إرسالها يتعامل معها واتساب وفق شروطه وسياسة الخصوصية الخاصة به.',
 });
 // Logo Branding page
 Object.assign(AR,{

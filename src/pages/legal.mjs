@@ -19,6 +19,8 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
     <p>We use these details only to respond to your enquiry, prepare proposals and, if you subscribed, send occasional updates. We do not sell or rent your information.</p>
     <h2>Cookies and storage</h2>
     <p>This website stores preferences such as light or dark mode and audio settings in your browser. For our own analytics, a random identifier is stored in your tab’s session storage and renewed after 30 minutes without activity. It ends with the tab and is not used to follow you across other websites. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
+    <h2>WhatsApp</h2>
+    <p>The WhatsApp button opens WhatsApp with a message you can read and change first. This website does not store that message. Once you send it, WhatsApp handles it under its own terms and privacy policy.</p>
     <h2>Website analytics</h2>
     <p>We record which pages are opened, how long they are in view and how far down they are read. We also record the referring website, approximate country, device category and activity such as clicks on contact links, project-brief starts and submission requests. Analytics never includes the names, email addresses, phone numbers or messages entered in forms, or page query strings.</p>
     <p>To count people without cookies, our server turns your network address and browser type into a code, using a random key that changes every midnight. Once the old key is deleted, the code can no longer be traced back to you or linked to another day. Raw IP addresses are not stored in our analytics database.</p>

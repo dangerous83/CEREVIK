@@ -36,8 +36,8 @@ const socialLinks = (cls = 'social') => `<ul class="${cls}">
 </ul>`;
 
 const logo = (r, cls = '') => `<a class="logo${cls ? ' ' + cls : ''}" href="${r}index.html" aria-label="CEREVIK — home">
-  <img class="l-on-light" src="${r}assets/brand/cerevik-logo-horizontal-light.png" alt="CEREVIK — Intelligent Brand Experiences" width="1046" height="276">
-  <img class="l-on-dark" src="${r}assets/brand/cerevik-logo-horizontal-dark.png" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274">
+  <img class="l-on-light" src="${r}assets/brand/cerevik-logo-horizontal-light.webp" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy">
+  <img class="l-on-dark" src="${r}assets/brand/cerevik-logo-horizontal-dark.webp" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274">
 </a>`;
 
 // ── <head> ───────────────────────────────────────────────────────────────────
@@ -346,7 +346,7 @@ function footer(r) {
   </div>
   <div class="container footer__grid">
     <div class="footer__brand">
-      <a class="footer__logo" href="${r}index.html" aria-label="CEREVIK — home"><img src="${r}assets/brand/cerevik-logo-horizontal-dark.png" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy"></a>
+      <a class="footer__logo" href="${r}index.html" aria-label="CEREVIK — home"><img src="${r}assets/brand/cerevik-logo-horizontal-dark.webp" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy"></a>
       <p>An AI advertising specialist media studio — design, AI video, animation, photography, websites and digital platforms for brands that want to be remembered.</p>
       <p class="footer__status"><span class="pulse-dot"></span> Booking new projects</p>
       ${socialLinks('social')}
@@ -452,7 +452,7 @@ function widgets(r) {
   </div>
   <div class="assistant__panel" id="assistant-panel" data-assistant-panel role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
     <div class="assistant__head">
-      <span class="assistant__avatar"><img src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273"></span>
+      <span class="assistant__avatar"><img src="${r}assets/brand/cerevik-symbol.webp" alt="" width="267" height="273"></span>
       <div><p class="assistant__title" id="assistant-title">CEREVIK Assistant</p><p class="assistant__status"><span class="pulse-dot"></span> Here to help</p></div>
       <button class="icon-btn icon-btn--sm" type="button" data-assistant-close aria-label="Close assistant">${icon('close')}</button>
     </div>
@@ -467,7 +467,7 @@ function widgets(r) {
   </div>
   <button class="assistant__fab" type="button" data-assistant-toggle aria-expanded="false" aria-controls="assistant-panel" aria-label="Open CEREVIK assistant">
     <span class="assistant__fab-ring" aria-hidden="true"></span>
-    <img class="assistant__fab-symbol" src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273">
+    <img class="assistant__fab-symbol" src="${r}assets/brand/cerevik-symbol.webp" alt="" width="267" height="273">
     <span class="assistant__fab-close">${icon('close')}</span>
   </button>
 </section>

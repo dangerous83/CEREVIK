@@ -24,7 +24,7 @@ export const admin = {
 
   <section class="ops-gate" data-admin-login>
     <div class="ops-gate__world" data-gate-world aria-hidden="true"></div>
-    <a class="ops-gate__home" href="index.html"><img src="assets/brand/cerevik-logo-horizontal-dark.png" alt="CEREVIK, back to the website" width="170" height="45"></a>
+    <a class="ops-gate__home" href="index.html"><img src="assets/brand/cerevik-logo-horizontal-dark.webp" alt="CEREVIK, back to the website" width="170" height="45"></a>
     <div class="ops-gate__card">
       <p class="ops-gate__check" data-gate-check><span></span>Checking your session</p>
       <div class="ops-gate__form">

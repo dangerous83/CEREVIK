@@ -51,7 +51,7 @@ function studioHero(r) {
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
-      <img class="studio__still" src="${r}assets/brand/cerevik-symbol.png" width="267" height="273" alt="">
+      <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="">
       <canvas class="studio__word" data-word></canvas>
     </div>
     <button type="button" class="studio__enter" data-enter aria-label="Play the opening scene with music"></button>
@@ -143,7 +143,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
           ${PETALS.map((d, i) => `<g class="story__petal" data-story-petal="${i}"><path class="story__fill" d="${d}"/><path class="story__line" d="${d}" pathLength="1"/></g>`).join('\n          ')}
           <circle class="story__point" cx="0" cy="0" r="7"/>
         </svg>
-        <img class="story__symbol" src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273" loading="lazy">
+        <img class="story__symbol" src="${r}assets/brand/cerevik-symbol.webp" alt="" width="267" height="273" loading="lazy">
       </div>
     </div>
     <div class="story__progress" aria-hidden="true"><i data-story-bar></i></div>
@@ -202,7 +202,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
           <p>${d}</p>
         </li>`).join('\n        ')}
         <li class="step-card step-card--end">
-          <img src="${r}assets/brand/cerevik-symbol.png" alt="" width="267" height="273" loading="lazy">
+          <img src="${r}assets/brand/cerevik-symbol.webp" alt="" width="267" height="273" loading="lazy">
           <p class="step-card__title">Ready to launch.</p>
           ${btn({ href: `${r}contact.html`, text: 'Start a project', cls: 'btn--magnetic' })}
         </li>

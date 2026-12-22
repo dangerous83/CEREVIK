@@ -2,7 +2,8 @@
 // CEREVIK static site builder — zero dependencies.
 // Renders every page in /src into plain HTML at the repository root.
 //   node tools/build.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seoFor, socialImageFor } from '../src/seo.mjs';
@@ -38,13 +39,26 @@ admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html'].includes(
 // Share the same copy catalog with dynamic UI (form errors, gallery controls, screening status).
 writeFileSync(join(ROOT, 'assets/js/arabic-copy.js'), `window.CEREVIK_AR = ${JSON.stringify(translations).replace(/</g, '\\u003c')};\n`);
 
+// Browsers keep everything under /assets for a year. So every picture carries a short code of its own content:
+// when a picture changes, its address changes too and visitors see the new one at once.
+// In these folders the scripts build file names themselves, so all files of a folder share one code.
+const SHARED = /^assets\/img\/(shots|still|mark|house)\//, codes = new Map();
+const code = (...files) => { const h = createHash('sha256'); files.forEach(f => h.update(readFileSync(f))); return h.digest('hex').slice(0, 8); };
+const walk = dir => readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).flatMap(e => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
+function codeOf(file) {
+  const folder = file.match(SHARED)?.[0], key = folder || file;
+  if (!codes.has(key)) codes.set(key, folder ? code(...walk(join(ROOT, folder))) : existsSync(join(ROOT, file)) ? code(join(ROOT, file)) : '');
+  return codes.get(key);
+}
+const stamp = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|assets\/(?:img|brand)\/[\w./%+-]+\.(?:webp|jpe?g|png|svg)(?=["'\s,)&])/g, m => { if (m[0] === '<') return m; const c = codeOf(decodeURIComponent(m)); return c ? `${m}?v=${c}` : m; });
+
 let bytes = 0;
 const socialCards = [];
 for (const page of pages) {
   const html = renderPage(page);
   const out = join(ROOT, page.path);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, html);
+  writeFileSync(out, stamp(html));
   bytes += html.length;
   if (page.lang === 'ar') continue;
   const social = socialImageFor(page);
