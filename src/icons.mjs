@@ -20,6 +20,7 @@ const P = {
   sparkles: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="m12 7.5 1.4 3.1 3.1 1.4-3.1 1.4L12 16.5l-1.4-3.1L7.5 12l3.1-1.4z"/><path d="M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/>',
   arrowRight: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   arrowUpRight: '<path d="M7 17 17 7M8 7h9v9"/>',
+  arrowDown: '<path d="M12 4v15M6 13l6 6 6-6"/>',
   arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>',
   play: '<path d="M7 4.5v15l13-7.5z"/>',
   pause: '<path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/>',

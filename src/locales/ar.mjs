@@ -615,7 +615,7 @@ Object.assign(AR,{
  'Stop the thumb':'أوقف الإبهام',
  'Pull a print':'اطبع ملصقاً',
  'Direct a shot':'أخرج لقطة',
- 'Slice a villa open':'افتح فيلا من الداخل',
+ 'Lift the roof off a villa':'ارفع السقف عن فيلا',
  'Take a one-minute class':'خذ درساً في دقيقة',
  'Pull focus through a city':'انقل التركيز عبر مدينة',
  'Put your name on 97 designs':'ضع اسمك على 97 تصميماً',
@@ -739,4 +739,8 @@ Object.assign(AR,{
  '27 m':'27 م',
  '18.6 m':'18.6 م',
  'm':'م',
+});
+// Platforms page
+Object.assign(AR,{
+ 'See them live':'شاهدها مباشرة',
 });

@@ -180,7 +180,7 @@ function platformsMega(r) {
     </aside>
   </div>
   <div class="mega__bar"><div class="container mega__bar-inner">
-    <p>${icon('users')} <a href="${SITE.clientLogin}" rel="noopener">Client login</a> <span class="sep">/</span> <a href="${r}contact.html?interest=platform">Request a demo</a></p>
+    <p>${icon('users')} ${SITE.clientLogin ? `<a href="${SITE.clientLogin}" rel="noopener">Client login</a> <span class="sep">/</span> ` : ''}<a href="${r}contact.html?interest=platform">Request a demo</a></p>
     <a class="link-arrow" href="${r}platforms.html">Digital Platform overview ${icon('arrowRight')}</a>
   </div></div>
 </div>`;
@@ -299,7 +299,7 @@ function drawer(page, r) {
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
       ${acc('s', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
-      ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + ln(SITE.clientLogin, 'Client login'))}
+      ${acc('p', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
       ${acc('c', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       <a class="drawer__link" href="${r}work.html">Work</a>
       ${acc('a', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}where-we-work.html`, 'Where we work') + ln(`${r}about.html#careers`, 'Careers'))}
@@ -352,7 +352,7 @@ function footer(r) {
       ${socialLinks('social')}
     </div>
     ${col('Services', SERVICES.map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
-    ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], [SITE.clientLogin, 'Client login']], { keep: 7 })}
+    ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], ...(SITE.clientLogin ? [[SITE.clientLogin, 'Client login']] : [])], { keep: 7 })}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}where-we-work.html`, 'Where we work'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact'], [`${r}privacy.html`, 'Privacy'], [`${r}terms.html`, 'Terms']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>

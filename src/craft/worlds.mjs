@@ -11,7 +11,7 @@ const WORLDS = [
   ['services/social-media.html', 'Social Media', 'Stop the thumb', .745, '#03241b'],
   ['services/graphic-design.html', 'Graphic Design', 'Pull a print', .77, '#02201a'],
   ['services/ai-video.html', 'AI Video', 'Direct a shot', .565, '#06352a'],
-  ['services/3d-animation.html', '3D Animation', 'Slice a villa open', .6, '#04251c'],
+  ['services/3d-animation.html', '3D Animation', 'Lift the roof off a villa', .6, '#04251c'],
   ['services/weekend-tutorials.html', 'Weekend Tutorials', 'Take a one-minute class', .74, '#021a13'],
   ['services/videography.html', 'Videography', 'Pull focus through a city', .585, '#010f0b'],
   ['services/white-label.html', 'White Label', 'Put your name on 97 designs', .43, '#04120e'],

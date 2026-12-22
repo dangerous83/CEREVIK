@@ -20,10 +20,10 @@ ${pageHero({
   r, artwork: 'platform-network', crumbs: [['', 'Digital Platform']], label: 'Digital Platform',
   title: 'Platforms built end to end.',
   lead: `${LIVE_PLATFORMS.length} platforms, from concept to launch, plus the CEREVIK tools that keep creative work moving.`,
-  actions: `${btn({ href: `${r}contact.html?interest=platform`, text: 'Request a demo' })}${btn({ href: SITE.clientLogin, text: 'Client login', variant: 'ghost', ico: 'arrowUpRight' })}`
+  actions: `${btn({ href: `${r}contact.html?interest=platform`, text: 'Request a demo' })}${SITE.clientLogin ? btn({ href: SITE.clientLogin, text: 'Client login', variant: 'ghost', ico: 'arrowUpRight' }) : btn({ href: '#live', text: 'See them live', variant: 'ghost', ico: 'arrowDown' })}`
 })}
 
-<section class="section section--flush-top">
+<section class="section section--flush-top" id="live">
   <div class="container">
     ${sectionHead({ index: '01', label: 'Live platforms', title: 'Built, launched and running.', lead: 'Each platform below is live. Open any of them to see it working.' })}
     <div class="live-grid" data-stagger>

@@ -170,8 +170,8 @@ main:focus { outline: none; }
 .section-head__side .lead { justify-self: end; }
 
 /* Word-by-word heading reveal */
-.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
-.w > span { display: inline-block; transform: translateY(105%); transition: transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 45ms); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .08em .24em; margin: -.06em -.08em -.24em; } /* room for g, j, p, q and y */
+.w > span { display: inline-block; transform: translateY(132%); transition: transform 1s var(--ease-out); transition-delay: calc(var(--i, 0) * 45ms); }
 .is-in .w > span, .is-in.w > span { transform: none; }
 
 /* ---------- 4. Buttons, chips, badges ----------------------------------- */
@@ -1712,6 +1712,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 .page-hero--art .page-hero__content { position: relative; z-index: 1; }
 .page-hero--art .page-hero__inner:not(.page-hero__inner--split) .page-hero__content { max-width: 850px; }
 .page-hero--art .page-hero__lead { color: #C2D8CF; }
+.page-hero--art .display--page { margin-bottom: 34px; }
 .page-hero--art .page-hero__frame { border: 1px solid rgba(153,239,214,.18); }
 .page-hero--art .ph--video { --ph-a: #0A241B; --ph-b: #06170F; --ph-glow: rgba(81,217,184,.18); --ph-ink: rgba(153,239,214,.5); }
 .lost { isolation: isolate; background: #010F0B; }

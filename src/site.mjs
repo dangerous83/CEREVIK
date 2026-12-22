@@ -23,7 +23,7 @@ export const SITE = {
   formEndpoint: '/api/forms',
   // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
   showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
-  clientLogin: '#',                      // ← REPLACE with your client portal URL
+  clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere
   social: {                              // ← REPLACE each '#'
     instagram: 'https://www.instagram.com/cerevik.art/',
     facebook: 'https://www.facebook.com/profile.php?id=61597720340205',
