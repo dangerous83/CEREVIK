@@ -3,7 +3,7 @@
   'use strict';
   const C = window.CEREVIK, K = C?.kit, root = document.querySelector('[data-lx]'); if (!K || !root) return;
   const { $, $$, clamp, mix, ease, put, calm, rtl, say } = K, stage = $('[data-lx-stage]'), canvas = $('[data-lx-canvas]'), desk = $('[data-lx-desk]'), hand = $('[data-lx-hand]'), stills = $$('[data-lx-still]'), lamp = $('[data-lx-lamp]'), beam = $('[data-lx-beam]'), plan = $('[data-lx-plan]'), shutter = $('[data-lx-shutter]'), roll = $('[data-lx-roll]'), shots = $('[data-lx-shots]'), save = $('[data-lx-save]'), blink = $('[data-lx-blink]');
-  const field = Object.fromEntries(['az', 'el', 'soft', 'warm'].map(n => [n, $(`[data-range="${n}"]`)])), phone = () => innerWidth <= 900, still = C.still?.create(canvas), M = rtl ? -1 : 1;
+  const field = Object.fromEntries(['az', 'el', 'soft', 'warm'].map(n => [n, $(`[data-range="${n}"]`)])), phone = () => innerWidth <= 900, still = null, /* finished photographs instead of the live renderer, which was too heavy for some graphics cards */ M = rtl ? -1 : 1;
   const goal = { az: -50, el: 38, soft: .12, warm: .62 }, now = { ...goal }; let gobo = 1, tour = !calm, busy = false, alive = false, clock = 0, leg = 0;
 
   // ── Hold the light ──

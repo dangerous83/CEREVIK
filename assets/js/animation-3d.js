@@ -12,7 +12,7 @@
 
   // ── Where to stand ──
   const VIEWS = { street: { at: [.5, 2, .4], dist: 44, yaw: 30, pitch: 8, fov: 27, ev: 1, lens: .09 }, pool: { at: [2.4, 2.4, .6], dist: 27, yaw: -27, pitch: 4.4, fov: 32, ev: 1, lens: .05 }, above: { at: [.4, 1.2, -.2], dist: 48, yaw: 24, pitch: 50, fov: 27, ev: 1, lens: .1 }, room: { at: [-4.4, 1.42, -2.3], dist: 5.6, yaw: 44, pitch: 3.6, fov: 60, ev: 2.9, lens: .004 } };
-  const villa = window.CEREVIK.villa?.create(canvas);
+  const villa = null; // The live renderer was too heavy for some graphics cards, so the page shows finished renders.
   const eyeOf = c => { const y = c.yaw * Math.PI / 180, p = c.pitch * Math.PI / 180; return [c.at[0] + c.dist * Math.sin(y) * Math.cos(p), c.at[1] + c.dist * Math.sin(p), c.at[2] + c.dist * Math.cos(y) * Math.cos(p)]; }, right = c => [Math.cos(c.yaw * Math.PI / 180), 0, -Math.sin(c.yaw * Math.PI / 180)], level = v => v < 1 ? 9 : mix(6.05, 1.15, v / 100);
 
   // ── Without a graphics card: the same villa as finished pictures ──
