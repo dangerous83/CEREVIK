@@ -379,6 +379,43 @@ function footer(r) {
 </footer>`;
 }
 
+// ── WhatsApp: a message, two numbers with their flags, and WhatsApp opens with both ───
+const WA_LOGO = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'; // simple-icons, CC0
+const WA_HELLO = 'Hi CEREVIK, I would like to talk about a project.';
+const WA_IDEAS = [
+  ['AI video', 'Hi CEREVIK, I would like to make an AI video.'],
+  ['Website', 'Hi CEREVIK, I need a website.'],
+  ['Brand identity', 'Hi CEREVIK, I need a logo and a brand identity.'],
+  ['Price', 'Hi CEREVIK, how much would my project cost?']
+];
+const WA_LINES = [['AE', 'United Arab Emirates', 'Asia/Dubai'], ['PH', 'Philippines', 'Asia/Manila']];
+function whatsApp(r) {
+  const lines = WA_LINES.map(([region, country, zone]) => ({ ...SITE.phones.find(p => p.region === region), country, zone }));
+  return `<section class="wa" data-wa aria-label="WhatsApp">
+  <div class="wa__panel" id="wa-panel" data-wa-panel data-native-scroll role="dialog" aria-modal="false" aria-labelledby="wa-title" hidden>
+    <div class="wa__head">
+      <span class="wa__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-logo"/></svg></span>
+      <div><p class="wa__title" id="wa-title">Chat on WhatsApp</p><p class="wa__sub">Write to the CEREVIK team</p></div>
+      <button class="icon-btn icon-btn--sm" type="button" data-wa-close aria-label="Close WhatsApp chat">${icon('close')}</button>
+    </div>
+    <div class="wa__chat">
+      <p class="wa__in">Hello! What can we make for you?</p>
+      <div class="wa__ideas" role="group" aria-label="Ready messages">${WA_IDEAS.map(([name, line]) => `<button type="button" aria-pressed="false" data-wa-say data-line="${esc(line)}">${esc(name)}</button>`).join('')}</div>
+      <label class="wa__out"><span>Your message. Change it as you like.</span><textarea data-wa-text rows="2" maxlength="600">${esc(WA_HELLO)}</textarea></label>
+    </div>
+    <p class="wa__pick">Choose where to send it</p>
+    <ul class="wa__lines">${lines.map(p => `
+      <li><a data-wa-line="${p.href.replace('+', '')}" data-region="${p.region}" href="https://wa.me/${p.href.replace('+', '')}?text=${encodeURIComponent(WA_HELLO)}" target="_blank" rel="noopener noreferrer"><img src="${r}assets/img/flags/${p.region.toLowerCase()}.svg" alt="" width="48" height="36" loading="lazy" decoding="async"><span class="wa__who"><b>${esc(p.country)}</b><span class="wa__num" dir="ltr">${esc(p.number)}</span><small><span data-wa-time="${p.zone}"></span><em data-wa-near hidden>Nearest to you</em></small></span><span class="wa__go">${icon('send')}</span></a></li>`).join('')}
+    </ul>
+    <p class="wa__note">WhatsApp opens with your message. You press send there.</p>
+  </div>
+  <button class="wa__fab" type="button" data-wa-toggle aria-expanded="false" aria-controls="wa-panel" aria-label="Open WhatsApp chat">
+    <svg class="wa__fab-logo" viewBox="0 0 24 24" aria-hidden="true"><path id="wa-logo" d="${WA_LOGO}"/></svg>
+    <span class="wa__fab-close">${icon('close')}</span>
+  </button>
+</section>`;
+}
+
 // ── Global widgets: AI mood audio, assistant, back-to-top, showreel dialog ───
 function widgets(r) {
   return `<div class="cursor" data-cursor-ui aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label" data-cursor-label></span></span></div>
@@ -435,6 +472,8 @@ function widgets(r) {
   </button>
 </section>
 
+${whatsApp(r)}
+
 <button class="to-top" type="button" data-to-top aria-label="Back to top">
   <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/><circle class="to-top__ring" data-to-top-ring cx="22" cy="22" r="20" pathLength="100"/></svg>
   ${icon('arrowUp')}
@@ -455,7 +494,7 @@ export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');
-  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'audio.js', 'assistant.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
+  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'audio.js', 'assistant.js', 'whatsapp.js', 'analytics.js', 'showcase.js', ...(page.scripts || [])];
   return localizeHTML(`<!DOCTYPE html>
 <!-- Generated by tools/build.mjs from /src — edit the source files, then rebuild. -->
 <html lang="${page.lang || 'en'}" dir="${page.lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="dark" data-root="${r}">

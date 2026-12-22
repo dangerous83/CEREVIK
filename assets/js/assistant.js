@@ -130,6 +130,7 @@
     fab.setAttribute('aria-expanded', String(open));
     fab.setAttribute('aria-label', open ? 'Close CEREVIK assistant' : 'Open CEREVIK assistant');
     if (open) {
+      document.dispatchEvent(new CustomEvent('cerevik:corner', { detail: 'assistant' }));
       if (teaser) teaser.hidden = true;
       try { sessionStorage.setItem('cerevik-teaser', '1'); } catch (e) { /* ignore */ }
       if (!greeted) { greeted = true; botSay(isArabic ? arabicReply('مرحبا') : { a: 'Hi, I’m the CEREVIK assistant. Ask me about AI films, design, websites or our platforms — or start a project in minutes.', c: START_CHIPS }); }
@@ -139,6 +140,7 @@
 
   fab.addEventListener('click', () => setOpen(!opened));
   closeBtn.addEventListener('click', () => { setOpen(false); fab.focus(); });
+  document.addEventListener('cerevik:corner', e => { if (e.detail !== 'assistant' && opened) setOpen(false); });
   form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened) { setOpen(false); fab.focus(); } });
   document.querySelectorAll('[data-assistant-open]').forEach(b => b.addEventListener('click', () => setOpen(true)));
@@ -147,7 +149,7 @@
   let seen = false;
   try { seen = sessionStorage.getItem('cerevik-teaser') === '1'; } catch (e) { seen = true; }
   if (teaser && !seen) {
-    setTimeout(() => { if (!opened) teaser.hidden = false; }, 14000);
+    setTimeout(() => { if (!opened && !document.querySelector('.wa.is-open')) teaser.hidden = false; }, 14000);
     teaser.addEventListener('click', e => { if (!e.target.closest('[data-assistant-dismiss]')) setOpen(true); });
     $('[data-assistant-dismiss]').addEventListener('click', e => { e.stopPropagation(); teaser.hidden = true; try { sessionStorage.setItem('cerevik-teaser', '1'); } catch (err) { /* ignore */ } });
   }

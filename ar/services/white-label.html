@@ -46,11 +46,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">
-<link rel="stylesheet" href="../../assets/css/main.css?v=3bc5d6fc1785">
+<link rel="stylesheet" href="../../assets/css/main.css?v=65b70bbf8b7d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="../../assets/css/arabic.css?v=d31391c0384c">
 <link rel="stylesheet" href="../../assets/css/language.css?v=5a68cfc5744d">
-<link rel="stylesheet" href="../../assets/css/craft.css?v=705fc64055ab">
+<link rel="stylesheet" href="../../assets/css/craft.css?v=db063c52e069">
 <link rel="stylesheet" href="../../assets/css/white-label.css?v=c343de5f33a8">
 <link rel="stylesheet" href="../../assets/css/white-label-wall.css?v=a05f31372140">
 <link rel="stylesheet" href="../../assets/css/worlds.css?v=b0b0e49f457c">
@@ -1379,6 +1379,31 @@
   </button>
 </section>
 
+<section class="wa" data-wa aria-label="واتساب">
+  <div class="wa__panel" id="wa-panel" data-wa-panel data-native-scroll role="dialog" aria-modal="false" aria-labelledby="wa-title" hidden>
+    <div class="wa__head">
+      <span class="wa__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-logo"/></svg></span>
+      <div><p class="wa__title" id="wa-title">تحدث معنا عبر واتساب</p><p class="wa__sub">راسل فريق CEREVIK</p></div>
+      <button class="icon-btn icon-btn--sm" type="button" data-wa-close aria-label="أغلق محادثة واتساب"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="wa__chat">
+      <p class="wa__in">أهلاً بك! ماذا يمكننا أن نصنع لك؟</p>
+      <div class="wa__ideas" role="group" aria-label="رسائل جاهزة"><button type="button" aria-pressed="false" data-wa-say data-line="مرحباً CEREVIK، أرغب في إنتاج فيديو بالذكاء الاصطناعي.">فيديو بالذكاء الاصطناعي</button><button type="button" aria-pressed="false" data-wa-say data-line="مرحباً CEREVIK، أحتاج إلى موقع إلكتروني.">الموقع</button><button type="button" aria-pressed="false" data-wa-say data-line="مرحباً CEREVIK، أحتاج إلى شعار وهوية بصرية.">الهوية البصرية</button><button type="button" aria-pressed="false" data-wa-say data-line="مرحباً CEREVIK، كم ستكون تكلفة مشروعي؟">السعر</button></div>
+      <label class="wa__out"><span>رسالتك. عدّلها كما تشاء.</span><textarea data-wa-text rows="2" maxlength="600">مرحباً CEREVIK، أود التحدث معكم عن مشروع.</textarea></label>
+    </div>
+    <p class="wa__pick">اختر إلى أين ترسلها</p>
+    <ul class="wa__lines">
+      <li><a data-wa-line="971561643886" data-region="AE" href="https://wa.me/971561643886?text=Hi%20CEREVIK%2C%20I%20would%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer"><img src="../../assets/img/flags/ae.svg" alt="" width="48" height="36" loading="lazy" decoding="async"><span class="wa__who"><b>الإمارات العربية المتحدة</b><span class="wa__num" dir="ltr">+971 56 164 3886</span><small><span data-wa-time="Asia/Dubai"></span><em data-wa-near hidden>الأقرب إليك</em></small></span><span class="wa__go"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span></a></li>
+      <li><a data-wa-line="639678798809" data-region="PH" href="https://wa.me/639678798809?text=Hi%20CEREVIK%2C%20I%20would%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer"><img src="../../assets/img/flags/ph.svg" alt="" width="48" height="36" loading="lazy" decoding="async"><span class="wa__who"><b>الفلبين</b><span class="wa__num" dir="ltr">+63 967 879 8809</span><small><span data-wa-time="Asia/Manila"></span><em data-wa-near hidden>الأقرب إليك</em></small></span><span class="wa__go"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span></a></li>
+    </ul>
+    <p class="wa__note">يفتح واتساب ومعه رسالتك، وأنت من يضغط إرسال.</p>
+  </div>
+  <button class="wa__fab" type="button" data-wa-toggle aria-expanded="false" aria-controls="wa-panel" aria-label="افتح محادثة واتساب">
+    <svg class="wa__fab-logo" viewBox="0 0 24 24" aria-hidden="true"><path id="wa-logo" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    <span class="wa__fab-close"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+  </button>
+</section>
+
 <button class="to-top" type="button" data-to-top aria-label="العودة للأعلى">
   <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/><circle class="to-top__ring" data-to-top-ring cx="22" cy="22" r="20" pathLength="100"/></svg>
   <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20V5M6 11l6-6 6 6"/></svg>
@@ -1392,13 +1417,14 @@
     </div>
   </div>
 </dialog>
-<script src="../../assets/js/arabic-copy.js?v=21448fc3f82d" defer></script>
+<script src="../../assets/js/arabic-copy.js?v=448dbca5efe8" defer></script>
 <script src="../../assets/js/language.js?v=39928055e8b9" defer></script>
 <script src="../../assets/js/smooth.js?v=165da896bb00" defer></script>
 <script src="../../assets/js/main.js?v=2df647b7689e" defer></script>
 <script src="../../assets/js/silk.js?v=993268e49f61" defer></script>
 <script src="../../assets/js/audio.js?v=7cbbaa264241" defer></script>
-<script src="../../assets/js/assistant.js?v=2c2b89a500e7" defer></script>
+<script src="../../assets/js/assistant.js?v=f632da77d276" defer></script>
+<script src="../../assets/js/whatsapp.js?v=38ab597aef59" defer></script>
 <script src="../../assets/js/analytics.js?v=1b5a3023cad0" defer></script>
 <script src="../../assets/js/showcase.js?v=8e82fd55b09f" defer></script>
 <script src="../../assets/js/kit.js?v=2cf92f6319a1" defer></script>

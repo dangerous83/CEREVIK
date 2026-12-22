@@ -725,3 +725,25 @@ Object.assign(AR,{
  'The film could not load. Please try again, or write to info@cerevik.com.':'تعذّر تحميل الفيلم. يرجى المحاولة مرة أخرى أو مراسلتنا على info@cerevik.com.',
  'Please enable JavaScript to watch the films, or write to':'يرجى تفعيل JavaScript لمشاهدة الأفلام، أو مراسلتنا على',
 });
+// WhatsApp
+Object.assign(AR,{
+ 'Chat on WhatsApp':'تحدث معنا عبر واتساب',
+ 'Write to the CEREVIK team':'راسل فريق CEREVIK',
+ 'Close WhatsApp chat':'أغلق محادثة واتساب',
+ 'Open WhatsApp chat':'افتح محادثة واتساب',
+ 'Hello! What can we make for you?':'أهلاً بك! ماذا يمكننا أن نصنع لك؟',
+ 'Ready messages':'رسائل جاهزة',
+ 'Price':'السعر',
+ 'Philippines':'الفلبين',
+ 'Hi CEREVIK, I would like to talk about a project.':'مرحباً CEREVIK، أود التحدث معكم عن مشروع.',
+ 'Hi CEREVIK, I would like to make an AI video.':'مرحباً CEREVIK، أرغب في إنتاج فيديو بالذكاء الاصطناعي.',
+ 'Hi CEREVIK, I need a website.':'مرحباً CEREVIK، أحتاج إلى موقع إلكتروني.',
+ 'Hi CEREVIK, I need a logo and a brand identity.':'مرحباً CEREVIK، أحتاج إلى شعار وهوية بصرية.',
+ 'Hi CEREVIK, how much would my project cost?':'مرحباً CEREVIK، كم ستكون تكلفة مشروعي؟',
+ 'Your message. Change it as you like.':'رسالتك. عدّلها كما تشاء.',
+ 'Choose where to send it':'اختر إلى أين ترسلها',
+ 'Nearest to you':'الأقرب إليك',
+ 'Time there:':'الوقت هناك:',
+ 'WhatsApp opens with your message. You press send there.':'يفتح واتساب ومعه رسالتك، وأنت من يضغط إرسال.',
+ 'WhatsApp':'واتساب',
+});

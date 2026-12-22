@@ -42,3 +42,7 @@
 .tome__text { display: grid; gap: 4px; margin-top: 30px; } .tome__title { font-size: 18px; font-weight: 600; line-height: 1.3; } .tome__line { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); } .tome__meta { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--accent-ink); } .tome__meta .ico { width: 15px; height: 15px; transition: transform .3s; } .tome:hover .tome__meta .ico { transform: translateX(4px); }
 @media (max-width: 900px) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 30px; } }
 @media (prefers-reduced-motion: reduce) { .tome__book, .tome__cover { transition: none; } }
+
+/* On a small laptop the controls leave room for the round buttons in the corner. */
+@media (min-width: 901px) and (max-width: 1300px) { .craft .k-desk, .craft .wk-foot { margin-right: 46px; } }
+@media (min-width: 1301px) and (max-width: 1400px) { .craft .k-desk, .craft .wk-foot { margin-right: 20px; } }
