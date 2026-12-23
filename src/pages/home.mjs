@@ -64,12 +64,13 @@ function studioHero(r) {
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
-      <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="" fetchpriority="high">
+      <img class="studio__seed" src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" fetchpriority="high">
+      <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="">
       <canvas class="studio__word" data-word></canvas>
     </div>
     <button type="button" class="studio__enter" data-enter aria-label="Play the opening scene with music"></button>
     <button type="button" class="studio__hear" data-hear aria-pressed="false" hidden>
-      <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-hear-label>Click for sound</span>
+      <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-hear-label>Click the light</span>
     </button>
     <div class="studio__lines" data-lines>
       <p>An idea <span>takes shape.</span></p>

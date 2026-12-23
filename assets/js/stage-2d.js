@@ -75,11 +75,17 @@
       }
       if (s.p < .98) {
         orbit(s, light, false);
-        pen.save(); pen.globalCompositeOperation = 'source-over'; pen.translate(s.cx, s.cy);
-        const open = s.p > 0 ? 1 : ease(0, .9, s.birth); pen.globalAlpha = s.p > 0 ? 1 : ease(0, .5, s.birth);
-        symbol(pen, { ...s, r: s.r * (.6 + .4 * open), px: s.nx, py: s.ny, time: s.t, exit: 0 }, s.p, light);
+        const k = s.p > 0 ? 1 : ease(0, .62, s.birth); // the petals grow out of the light
+        pen.save(); pen.globalCompositeOperation = 'source-over'; pen.translate(s.cx + s.r * .569 * (1 - k), s.cy + s.r * .146 * (1 - k));
+        if (k > .004) symbol(pen, { ...s, r: s.r * k, px: s.nx, py: s.ny, time: s.t, exit: 0 }, s.p, light);
         pen.restore();
         orbit(s, light, true);
+      }
+      if (s.call > .003) { // the light that waits, and its echoes
+        const x = s.cx + s.r * .569, y = s.cy + s.r * .146, reach = min(h * .66, max(w * .46, h * .33)), R = s.r * .42 * (1 + .30 * s.heat) * s.tight, body = s.r * (.75 + .4 * s.heat + .06 * sin(s.t * 2.1)); pen.globalCompositeOperation = glow; pen.lineWidth = 1; pen.strokeStyle = light ? '#04805f' : '#7dffd9';
+        for (let k = 0; k < 12; k++) { const r = ((s.pulse + floor(k / 3) * .25) % 1 + 1) % 1, q = reach * (.13 + .87 * r) * (1 + (k % 3 - 1) * (.012 + .05 * r)); pen.globalAlpha = s.rings * (1 - r) ** 1.45 * ease(0, .22, r) * (k % 3 === 1 ? .55 : .28); pen.beginPath(); pen.ellipse(x, y, q, q * .42, .36, 0, TAU); pen.stroke(); }
+        for (let k = 0; k < 13; k++) { pen.globalAlpha = s.call * (.22 + .22 * sin(s.t * .9 + k * 1.7) ** 2); pen.beginPath(); pen.ellipse(x, y, max(.1, R * (.85 + .3 * ((k * .618) % 1))), max(.1, R * abs(cos(s.t * (.2 + .03 * k) * (k % 2 ? 1 : -1) + k * 2.4))), k * 1.1 + s.t * .09, 0, TAU); pen.stroke(); }
+        pen.globalAlpha = s.call * .85 * (1 - ease(1, 2.4, s.tight)); pen.drawImage(stamp('glow', .5, light), x - body, y - body, body * 2, body * 2); pen.drawImage(stamp('glow', .9, light), x - body * .35, y - body * .35, body * .7, body * .7);
       }
       if (s.count) { pen.globalCompositeOperation = glow; points(s, light); }
       pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';

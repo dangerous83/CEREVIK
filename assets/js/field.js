@@ -10,7 +10,7 @@
   const clamp=t=>min(1,max(0,t));
   const mix=(a,b,t)=>a+(b-a)*t;
   const ease=(a,b,x)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
-  const WISPS=9, TRAIL=120, SPARKS=26, MOTES=240, LINKS=6, STRAND=84, EMBERS=90, GUIDE=170, STREAMS=110, STREAK=14, POLLEN=420, WAND=96;
+  const WISPS=9, TRAIL=120, SPARKS=26, MOTES=240, LINKS=6, STRAND=84, EMBERS=90, GUIDE=170, STREAMS=90, STREAK=22, POLLEN=420, WAND=96;
   const STRIDE=5;
 
   // ── Figures ───────────────────────────────────────────────────────────────
@@ -174,9 +174,10 @@
       const pull=s.lure*(.1+.24*((i*.37)%1));
       x+=(s.px-x)*pull; y+=(s.py-y)*pull;
       if(s.flight<9) {
-        // Out of the seed when it takes fire, back into it before the next reveal.
-        const b=s.flight+t-s.t-.1-i*.055, far=b>0?1-(1+2.3*b)*exp(-2.3*b):s.back*(1-ease(-.95,-.12,b));
-        x=mix(s.cx+s.r*.569,x,far); y=mix(s.cy+s.r*.146,y,far);
+        // Out of the seed when it takes fire.
+        // While it waits they circle it closely.
+        const b=s.flight+t-s.t-.1-i*.055, far=b>0?1-(1+2.3*b)*exp(-2.3*b):s.close*(1-ease(-.7,-.08,b)), x0=s.cx+s.r*.569, y0=s.cy+s.r*.146;
+        x=x0+(x-s.cx)*far+(s.cx-x0)*far*far; y=y0+(y-s.cy)*far+(s.cy-y0)*far*far;
       }
       spot[0]=x; spot[1]=y; spot[2]=sin(th);
       return spot;
@@ -231,9 +232,9 @@
     function inflow(s,power) {
       const x0=s.cx+s.r*.569, y0=s.cy+s.r*.146, reach=min(w,h)*.60;
       for(const [a,b,c,d] of streams) for(let k=0;k<STREAK;k++) {
-        const t=(s.t*(.34+.30*b)+a)%1-k*.0075; if(t<=0) continue;
+        const t=(s.t*(.34+.30*b)+a)%1-k*.0034; if(t<=0) continue;
         const q=t*t, R=reach*(.30+.70*c)*(1-q)**1.35, th=d*TAU+q*2.4*(c>.5?1:-1);
-        put(x0+cos(th)*R,y0+sin(th)*R*.82,(1.2+2*b)*(1-.05*k),min(1,sin(min(1,t*1.02)*PI)**1.1*1.25)*(1-k/STREAK)**1.6*.95*power,.4+.6*q);
+        put(x0+cos(th)*R,y0+sin(th)*R*.82,(1.1+1.7*b)*(1-.03*k),min(1,sin(min(1,t*1.02)*PI)**1.1*1.25)*(1-k/STREAK)**1.6*.62*power,.4+.6*q);
       }
     }
     // Pollen: lifted by a hand or by the bloom, carried by a slow, turning wind.

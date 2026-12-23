@@ -56,34 +56,29 @@
   }
 
   // ── The reveal ────────────────────────────────────────────────────────────
-  // B runs from the first breath to END. The light gathers (INHALE), the seed takes fire, the petals open one after
+  // Before it a small light waits in the middle and sends out echoes (B = -1). A press on it, or the first scroll, starts B:
+  // it runs from the first breath to END. The light gathers (INHALE), the seed takes fire, the petals open one after
   // another (START), the ring is drawn (RING), and at FULL everything answers together. petal-sound.js plays on the
   // same times. Every movement is a damped spring, so it leaves and arrives without a jerk.
-  const BLOOM = { INHALE: .95, START: [.34, 0, .70], FULL: 2.6, RING: [1.4, 3.3] }, { INHALE, START, FULL, RING } = BLOOM, END = INHALE + 6.5;
+  const BLOOM = { INHALE: .75, START: [.34, 0, .70], FULL: 2.6, RING: [1.4, 3.3] }, { INHALE, START, FULL, RING } = BLOOM, END = INHALE + 6.5;
   const TURN = [1.39, .13, 2.42], HINGE = [.569231, .146154], mix = (a, b, t) => a + (b - a) * t, { sin, cos, exp, hypot, atan2, PI } = Math;
   const spring = (t, w, z) => { if (t <= 0) return 0; const d = w * Math.sqrt(1 - z * z); return 1 - exp(-z * w * t) * (cos(d * t) + z * w / d * sin(d * t)); };
   const pose = new Float32Array(12), lean = new Float32Array(3), grow = new Float32Array(3), warm = new Float32Array(3), hand = new Float32Array([0, 0, 0, -1]);
   const waves = new Float32Array(24), echo = new Float32Array(4), shock = new Float32Array(4);
   const seed = { turn: [...TURN], len: [0, 0, 0], wide: [0, 0, 0], grow: [0, 0, 0], core: 0, shift: 1, halo: 0 };
-  let B = -1, wait = .7, was = null, back = 0, burst = 9, holding = 0;
+  let B = -1, burst = 9, holding = 0, call = 0, rings = 0, tight = 1, pulse = 0, heat = 0, pullX = 0, pullY = 0;
 
   /** The theme song waits until the petals have finished singing. */
   function release() { clearTimeout(holding); holding = 0; C.song?.guest('petals', false); }
   function hold(ms) { if (!C.song) return; clearTimeout(holding); C.song.guest('petals', true); holding = setTimeout(release, ms); }
-  function bloom() {
-    was = JSON.parse(JSON.stringify(seed)); back = was.len[1] > .4 ? 1 : 0; B = 0;
-    if (voice?.on) { hold((INHALE + FULL + 3.2) * 1000); voice.bloom(BLOOM); }
-  }
   function unfold(dt) {
     const from = B;
-    if (B < 0) { if (P > 0 || (wait -= dt) < 0) bloom(); } else if (B < END) B = Math.min(END, B + dt);
+    if (B < 0) { if (P > 0) { B = INHALE; tell(); } } else if (B < END) B = Math.min(END, B + dt);
     if (P > REST) B = END;
     const b = B - INHALE, breath = clamp(B / INHALE), rush = ease(0, .05, P), past = t => from < INHALE + t && B >= INHALE + t && P < .02;
     for (let i = 0; i < 3; i++) {
       const t = b - START[i], before = seed.turn[i];
-      if (B >= 0 && b < 0) { // everything goes back into the seed
-        seed.turn[i] = mix(was.turn[i], TURN[i], ease(.05, 1, breath)); seed.len[i] = was.len[i] * (1 - ease(.04, .98, breath)); seed.wide[i] = was.wide[i] * (1 - ease(0, .74, breath)); seed.grow[i] = was.grow[i];
-      } else if (b >= 0) { // and out of it, as leaves
+      if (b >= 0) { // out of the seed, as leaves
         seed.turn[i] = TURN[i] * (1 - spring(t - .06, 2.6, .82)); seed.len[i] = spring(t + .05, 3.7, .88) - spring(.05, 3.7, .88) * (1 - clamp(t)); seed.wide[i] = spring(t - .24, 2.75, .9); seed.grow[i] = t > 0 ? Math.min(1.3, t * t / (t + .42) * .86) : 0;
       }
       const drag = Math.max(-.5, Math.min(.5, (before - seed.turn[i]) / Math.max(dt, .004) * .10)) * (1 - rush); // the tip follows the heart a little later
@@ -91,9 +86,15 @@
       pose[i * 4] = seed.turn[i] * (1 - rush); pose[i * 4 + 1] = mix(seed.len[i], 1, rush); pose[i * 4 + 2] = mix(seed.wide[i], 1, rush); pose[i * 4 + 3] = bow[i]; grow[i] = Math.max(seed.grow[i], 1.3 * rush); lean[i] = (tilt[i] + trail[i]) * (1 - rush);
     }
     const flash = b > 0 ? b / .08 * exp(1 - b / .08) : 0;
-    seed.core = B < 0 ? ease(0, .7, time) * (.62 + .11 * sin(time * 2.7)) : b < 0 ? mix(was.core, 1.9, breath * breath) : 1 + .9 * exp(-b * 2.2) + 1.2 * flash;
-    seed.shift = B < 0 ? 1 : b < 0 ? mix(was.shift, 1, ease(0, 1, breath)) : 1 - ease(.05, 2.7, b);
-    seed.halo = B < 0 ? 0 : b < 0 ? was.halo * (1 - ease(0, .7, breath)) : ease(RING[0], RING[1], b);
+    seed.core = b < 0 ? ease(0, .9, time) * mix(.52 + .09 * sin(time * 2.1) + .28 * heat, 1.9, breath * breath) : 1 + .9 * exp(-b * 2.2) + 1.2 * flash;
+    seed.shift = b < 0 ? 1 : 1 - ease(.05, 2.7, b);
+    seed.halo = b < 0 ? 0 : ease(RING[0], RING[1], b);
+    // The waiting light feels a hand: it swells, leans towards it and calls faster. Touched, it takes its echoes back.
+    const mx_ = sx - w / 2, my_ = sy - h / 2, close = near && P < REST ? exp(-((hypot(mx_, my_) / (view.r * 1.15)) ** 2)) : 0;
+    heat += ((B < 0 ? close : b < 0 ? 1 : 0) - heat) * Math.min(1, dt * (B < 0 ? 4 : 9));
+    const lure_ = B < 0 ? close * .16 : 0; pullX += (mx_ * lure_ - pullX) * Math.min(1, dt * 5); pullY += (my_ * lure_ - pullY) * Math.min(1, dt * 5);
+    const born = ease(.05, 1.6, time); rings = b < 0 ? born * (1 - ease(.35, .95, breath)) * (1 - rush) : 0; pulse += dt * (B < 0 ? .19 + .15 * heat : -2.2 * ease(0, .5, breath));
+    call = (b < 0 ? born * (1 + .8 * breath) : 1.8 * exp(-b * 2.6) * (1 - ease(1.2, 2, b))) * (1 - rush); tight = b < 0 ? mix(.35, 1, born) * (1 - ease(.12, 1, breath) * .97) : .03 + 3.4 * (1 - exp(-b * 2.1)); // it closes, then it bursts
     if (past(0)) { strike(.8); sparks?.emit(at(HINGE)[0], at(HINGE)[1], 120, 0, -20, view.r * 1.9); }
     if (past(FULL)) { // the whole flower answers
       strike(.85); burst = 0; ripple(HINGE[0], HINGE[1], 7, 1); answer(HINGE[0] + .8, HINGE[1], 1);
@@ -111,7 +112,7 @@
   const axis = edges.map(e => atan2((e[38][1] + e[38][3]) / 2 - HINGE[1], (e[38][0] + e[38][2]) / 2 - HINGE[0]));
   const tilt = [0, 0, 0], tiltV = [0, 0, 0], bow = [0, 0, 0], bowV = [0, 0, 0], trail = [0, 0, 0], after = Array.from({ length: 12 }, () => ({ x: 0, y: 0, z: 0, id: 0, power: 0, age: 9 }));
   let palm = 0, on = -1, key = -1, sung = 0, hx = 0, hy = 0, ox = 0, oy = 0, speed = 0, spot = 0, calm = 0, breeze = 0, wand = 0, finger = false, tap = false, touches = 0;
-  const middle = () => [view.cx - HINGE[0] * view.r * seed.shift * (1 - ease(0, .05, P)), view.cy - HINGE[1] * view.r * seed.shift * (1 - ease(0, .05, P))];
+  const middle = () => { const k = seed.shift * (1 - ease(0, .05, P)); return [view.cx - HINGE[0] * view.r * k + pullX, view.cy - HINGE[1] * view.r * k + pullY]; };
   const at = ([x, y]) => { const [cx, cy] = middle(); return [cx + x * view.r, cy + y * view.r]; };
   function strike(power) { shock[2] = 0; shock[3] = power; }
   function ripple(x, y, id, power) { let k = 0; for (let i = 0; i < 6; i++) { if (!waves[i * 4 + 3]) { k = i; break; } if (waves[i * 4 + 2] > waves[k * 4 + 2]) k = i; } waves.set([x, y, 0, id + Math.min(.98, power) * .9], k * 4); }
@@ -157,7 +158,7 @@
     // Nobody here: now and then an unseen hand passes over a petal.
     if (B >= INHALE + FULL + 2 && P < .01 && calm > 3.2 && (breeze -= dt) < 0) { breeze = 4.4; const id = [2, 0, 1][Math.round(time) % 3], e = edges[id][34], X = (e[0] + e[2]) / 2, Y = (e[1] + e[3]) / 2; ripple(X, Y, id, .62); answer(X, Y, .6); bowV[id] += 1.6; }
     for (const s of after) { s.age += dt; s.z = s.power * ease(0, .12, s.age) * exp(-s.age * 1.35); }
-    wand += ((here && !finger && B > INHALE ? 1 : 0) - wand) * Math.min(1, dt * 9); flag('has-wand', wand > .3 && here && !finger);
+    wand += ((here && !finger ? 1 : 0) - wand) * Math.min(1, dt * 9); flag('has-wand', wand > .3 && here && !finger);
   }
   function glowAt(x, y, id, power) { let k = after[0]; for (const s of after) if (s.age > k.age) k = s; Object.assign(k, { x, y, id, power, age: 0, z: 0 }); }
 
@@ -291,11 +292,11 @@
       cx: home ? w / 2 : cx, cy: home ? wordY : cy, floor: home ? wordY : view.cy,
       pose, lean, grow, warm, hand, waves, after, core: seed.core, halo: Math.max(seed.halo, ease(0, .05, P)), echo, shock,
       nx: lure * (sx / w * 2 - 1), ny: lure * (sy / h * 2 - 1), px: sx, py: sy, lure, over: near ? 1 : 0,
-      rest, motes: rest * hush * (.5 + .5 * open), draw: rest * ease(0, .5, time) * (B < 0 ? .7 : b < 0 ? mix(.7, 1, clamp(B / INHALE)) : exp(-b * 4.5)), flight: B < 0 ? -9 : B >= END ? 99 : b, back,
-      intro: lit, embers: rest * ease(FULL, FULL + 1.8, b), wand: wand * rest, wx: mx, wy: my, air: home ? 0 : 1 - rest, hero: alive, warp, since, active, anchors,
+      rest, motes: rest * hush * (.5 + .5 * open), draw: rest * ease(0, 1, time) * (b < 0 ? mix(.55, 1, clamp(B / INHALE)) : exp(-b * 4.5)), flight: B < 0 ? -9 : B >= END ? 99 : b, close: .37 + .03 * sin(time * .9),
+      call, rings, tight, pulse, heat, intro: Math.max(lit, rest * hush * .5 * (b < 0 ? 1 - ease(.55, 1, clamp(B / INHALE)) : 0)), embers: rest * ease(FULL, FULL + 1.8, b), wand: wand * rest, wx: mx, wy: my, air: home ? 0 : 1 - rest, hero: alive, warp, since, active, anchors,
       grain: flat ? 1.2 : 1, gain: flat ? 1.35 : 1,
       wordBox: null, word: view.word,
-      rays: rest * (open + .24 * seed.core * (1 - open)) + flare * 1.1, pool: rest * (.35 * hush + .65 * open), haze: .34 + .10 * hush * rest * (1 - open) + .66 * lit + flare * .3 + (home ? .18 * alive : 0), bloom: home ? .20 : .20 + .16 * (1 - rest) + .10 * flare + .05 * rest * (1 - open)
+      rays: rest * (open + .24 * seed.core * (1 - open)) + flare * 1.1, pool: rest * (.35 * hush + .65 * open), haze: .34 * (1 - .45 * rest * (1 - open)) + .66 * lit + flare * .3 + (home ? .18 * alive : 0), bloom: home ? .20 : .20 + .16 * (1 - rest) + .10 * flare + .17 * rest * (1 - open)
     };
     const points = sparks ? sparks.step({ ...scene, word: { x: w / 2, y: wordY, width: view.word },
       figure: { name: active < 0 ? '' : links[active].dataset.figure, x: w / 2, y: top - R * 1.16 - 10, r: R },
@@ -352,18 +353,25 @@
 
   // Pressing the symbol plays the whole transformation, from petal to name.
   const reveal = () => C.scroll.to(heroTop + distance * .9, { ms: 6400 * (1 - goal * .6), ease: t => .5 - .5 * Math.cos(Math.PI * t) });
-  /* The first press gives the petals their voice: they close and bloom again, now with sound.
+  /* The first press touches the light: it opens the petals and, because it is a press, may also start the sound.
      The next press on the symbol opens the journey. */
   const hear = $('[data-hear]'), hint = $('[data-hear-label]'), mouse = matchMedia('(hover: hover) and (pointer: fine)').matches; let known = false;
   function tell() {
     const sound = !!voice?.on; hear.hidden = !voice; hear.setAttribute('aria-pressed', String(sound)); hear.classList.toggle('is-on', sound); known = sound && touches > 2;
-    const text = say(!sound ? mouse ? 'Click for sound' : 'Tap for sound' : known ? mouse ? 'Scroll to begin' : 'Swipe up' : mouse ? 'Stroke the petals' : 'Touch the petals');
+    const text = say(B < 0 ? mouse ? 'Click the light' : 'Tap the light' : !sound ? mouse ? 'Click for sound' : 'Tap for sound' : known ? mouse ? 'Scroll to begin' : 'Swipe up' : mouse ? 'Stroke the petals' : 'Touch the petals');
     if (hint.textContent !== text) { hint.textContent = text; hint.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' }); }
+  }
+  function awaken() {
+    const from = performance.now(), [x, y] = at(HINGE); B = 0; touches = 0; tell();
+    if (near) sparks?.emit(mx, my, 34, (x - mx) * 1.7, (y - my) * 1.7, 60); // the hand gives its light to the seed
+    if (voice && !voice.muted) voice.unlock().then(sound => { tell(); if (sound) { hold((INHALE + FULL + 3.2) * 1000); voice.bloom(BLOOM, (performance.now() - from) / 1000); } });
   }
   async function press(enter) {
     if (!distance) { if (enter) document.querySelector('#services').scrollIntoView(); return; }
     if (P >= REST) { if (enter) reveal(); return; }
-    if (voice && !voice.on && !voice.muted && await voice.unlock()) { touches = 0; tell(); bloom(); return; }
+    if (B < 0) { awaken(); return; }
+    if (B < INHALE + FULL) return; // the petals are opening: a double click must not skip them
+    if (voice && !voice.on && !voice.muted) { await voice.unlock(); tell(); }
     if (!enter) return;
     if (voice?.on) { hold(1300); voice.enter(); }
     strike(1); burst = 0; ripple(HINGE[0], HINGE[1], 7, 1); answer(HINGE[0] + .8, HINGE[1], 1); reveal();
@@ -371,10 +379,11 @@
   stage.addEventListener('click', e => { const button = e.target.closest('a,button'); if (!button || button.matches('[data-enter]')) press(!!button && !(finger && e.detail && voice?.on && P < REST)); }); // a finger plays the petals, a swipe goes on
   hear.addEventListener('click', async e => {
     if (known && !e.target.closest('.song__eq')) { press(true); return; }
+    if (B < 0) { awaken(); return; }
     if (voice.on) { voice.mute(true); tell(); return; }
-    const sang = voice.known; voice.mute(false); if (await voice.unlock()) { touches = 0; tell(); if (!sang) bloom(); }
+    voice.mute(false); if (await voice.unlock()) { tell(); [2, 4, 6].forEach((k, i) => setTimeout(() => voice.note(i ? i === 1 ? 0 : 1 : 2, k / 8 + .01, .5), i * 110)); ripple(HINGE[0], HINGE[1], 7, .8); }
   });
-  tell(); voice?.allowed().then(ok => ok && !voice.muted && voice.unlock()).then(sound => { if (sound && B >= 0 && B < INHALE * .6) bloom(); tell(); });
+  tell(); voice?.prepare();
   next.addEventListener('click', e => {
     if (!distance || goal === 1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); reveal();

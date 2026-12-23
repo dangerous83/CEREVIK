@@ -229,10 +229,8 @@ function clientsMega(r) {
 function aboutDrop(r) {
   const items = [
     ['about.html', 'About CEREVIK', 'Intelligence expressed through creativity.', 'sparkles'],
-    ['about.html#approach', 'Our approach', 'Think clearly. Make distinctively. Deliver intelligently.', 'target'],
-    ['about.html#symbol', 'The symbol', 'Three expressions. One point of focus.', 'layers'],
-    ['where-we-work.html', 'Where we work', 'One remote studio, ten countries.', 'globe'],
-    ['about.html#careers', 'Careers', 'Join an AI-native creative team.', 'users']
+    ['work.html', 'Work', 'The films, brands and websites we have made.', 'layers'],
+    ['where-we-work.html', 'Where we work', 'One remote studio, ten countries.', 'globe']
   ];
   return `<div class="drop" id="drop-about" data-mega data-native-scroll role="region" aria-label="About">
   ${items.map(([h, t, d, i]) => megaLink(r + h, i, t, d)).join('\n  ')}
@@ -273,8 +271,7 @@ function header(page, r) {
           ${title('clients', 'client-websites.html', 'Client Websites', 'mega-clients')}
           ${clientsMega(r)}
         </li>
-        <li class="nav__item${a('work')}"><a class="nav__link" href="${r}work.html"${cur('work')}>Work</a></li>
-        <li class="nav__item has-drop${a('about')}">
+        <li class="nav__item has-drop${a('about') || a('work')}">
           ${title('about', 'about.html', 'About', 'drop-about')}
           ${aboutDrop(r)}
         </li>
@@ -310,8 +307,7 @@ function drawer(page, r) {
       ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
       ${acc('platforms.html', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
       ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
-      <a class="drawer__link" href="${r}work.html">Work</a>
-      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}about.html#approach`, 'Our approach') + ln(`${r}about.html#symbol`, 'The symbol') + ln(`${r}where-we-work.html`, 'Where we work') + ln(`${r}about.html#careers`, 'Careers'))}
+      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Work') + ln(`${r}where-we-work.html`, 'Where we work'))}
       <a class="drawer__link" href="${r}contact.html">Contact</a>
     </nav>
     <div class="drawer__foot">

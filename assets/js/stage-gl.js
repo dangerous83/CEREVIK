@@ -285,6 +285,34 @@ void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p),a;
  else a=exp(-d*30.)*1.5+exp(-d*7.)*.42*fall(.5,1.,d);
  a*=power;vec3 c=day>.5?vec3(.0,.52,.40):mix(vec3(.40,1.,.84),vec3(1.),exp(-d*16.));o=vec4(c*a,day*a*.6);}`;
 
+  // Before the petals: a cocoon of light threads that breathes, and the echoes it sends out until somebody
+  // touches it. The echoes travel in the plane in which the ring will lie. When the seed takes fire, the cocoon bursts.
+  const CALL_V = HEAD + LIB + `
+uniform vec2 view,centre;uniform float T,dpr,day,unit,call,rings,pulse,heat,reach,tight;uniform vec4 G1,G2;uniform int segs,echoes;
+out float across,half_,power;out vec3 ink;float hot=0.;
+vec2 thread(float a,float n){
+ float h1=hash(n+1.3),h2=hash(n*2.1+5.),h3=hash(n*3.7+11.),turn=(h3<.5?1.:-1.),speed=.20+.34*h2;
+ float R=G1.x*(.35+.15*h3*h3+.03*sin(T*1.6+n*.7))*(1.+.30*heat)*tight,w=1.+.05*sin(a*3.+T*.9+n*2.)+.018*sin(a*5.-T*.7+n);
+ vec3 p=vec3(cos(a)*w,sin(a)*w,.17*sin(a*2.+T*.8+n*1.7));
+ float t=h1*TAU+T*speed*turn,c=cos(t),s=sin(t);p=vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c);
+ t=n*2.399+T*.11*turn;c=cos(t);s=sin(t);p=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);
+ t=h2*PI+T*.09;c=cos(t);s=sin(t);p.xy=vec2(p.x*c-p.y*s,p.x*s+p.y*c);
+ float x=fract((T*(.55+.5*h1)*turn-a)/TAU*turn),light=1.25*exp(-x*4.6)*(1.-exp(-x*44.)),near=.5+.5*clamp(p.z,-1.,1.);
+ hot=min(1.,light+.35*heat);power=(.17+.95*light+.10*heat)*mix(.28,1.,near*near)*call;
+ return p.xy*R*(1.+.16*p.z);}
+vec2 echo_(float a,float n){
+ float i=floor(n/7.),s=mod(n,7.)/3.-1.,r=fract(pulse+i*.25),live=pow(1.-r,1.45)*smoothstep(0.,.22,r);
+ float rho=reach*(.13+.87*r)*(1.+s*(.010+.060*r)*(.7+.3*sin(a*2.+i*1.9+T*.3)))*(1.+.016*sin(a*4.+T*.55+s*2.6+i*2.)+.009*sin(a*7.-T*.48+i));
+ float t=-.36+.05*sin(T*.21)+G2.z*.08,c=cos(t),k=sin(t),glint=pow(.5+.5*cos(a-T*.9-i*1.7),5.);vec2 p=vec2(cos(a),sin(a)*(.42+.05*sin(T*.17)+G2.w*.06))*rho;
+ hot=glint*.8*(1.-r);power=live*(1.-.5*abs(s))*(.30+.34*pow(.5+.5*cos(a*3.+i*2.1+T*.35),2.)+.95*glint)*mix(.42,1.,.5+.5*sin(a))*(1.+.7*heat)*rings;
+ return vec2(p.x*c+p.y*k,-p.x*k+p.y*c);}
+void main(){
+ float sd=(gl_VertexID&1)==0?-1.:1.,a=float(gl_VertexID>>1)/float(segs)*TAU,n=float(gl_InstanceID);bool e=gl_InstanceID<echoes;
+ vec2 b=e?echo_(a+.01,n):thread(a+.01,n),p=e?echo_(a,n):thread(a,n),t=b-p;t=length(t)>1e-4?normalize(t):vec2(1.,0.);
+ half_=(.34+.60*hot)*unit;across=sd*(half_+1./dpr);
+ ink=day>.5?mix(vec3(.02,.56,.43),vec3(0.,.36,.28),hot):mix(vec3(.20,.92,.71),vec3(.93,1.,.97),hot);
+ vec2 q=centre+HINGE*G1.x+p+vec2(-t.y,t.x)*across;gl_Position=vec4(q.x/view.x*2.-1.,1.-q.y/view.y*2.,0.,1.);}`;
+
   const MIST_F = HEAD + LIB + `in vec2 uv;out vec4 o;uniform float T,aspect;uniform vec2 core,ptr;
 const mat2 R=mat2(.8,.6,-.6,.8);
 float fbm(vec2 p){float s=0.,k=.5;for(int i=0;i<5;i++){s+=k*noise(p);p=R*p*2.03+17.1;k*=.5;}return s;}
@@ -363,7 +391,7 @@ void main(){
       const q = QUAD_V;
       kit = {
         hdr, veil: compile(VEIL_V, VEIL_F), thread: compile(THREAD_V, THREAD_F), grain: compile(GRAIN_V, GRAIN_F), star: compile(STAR_V, STAR_F),
-        point: compile(POINT_V, POINT_F), ring: compile(RING_V, THREAD_F), mote: compile(MOTE_V, GRAIN_F), flare: compile(FLARE_V, FLARE_F), mist: compile(q, MIST_F),
+        point: compile(POINT_V, POINT_F), ring: compile(RING_V, THREAD_F), mote: compile(MOTE_V, GRAIN_F), call: compile(CALL_V, THREAD_F), flare: compile(FLARE_V, FLARE_F), mist: compile(q, MIST_F),
         down: compile(q, DOWN_F), up: compile(q, UP_F), final: compile(q, FINAL_F),
         scene: target(), fog: target(), chain: [target(), target(), target(), target()], rise: [target(), target(), target()],
         edges: texture(gl.NEAREST), empty: gl.createVertexArray(), veilVao: gl.createVertexArray(), grainVao: gl.createVertexArray(), starVao: gl.createVertexArray(), pointVao: gl.createVertexArray(),
@@ -442,7 +470,7 @@ void main(){
       const p = s.p, day = s.day ? 1 : 0, small = w < 740, rows = small ? 26 : scale < .8 ? 32 : 44, segs = small ? 120 : 190;
       const unit = Math.max(1, Math.min(1.35, Math.min(w, h) / 760));
       const common = { P: p, T: s.t, view: [w, h], centre: [s.cx, s.cy], sway: s.sway, day, dpr, unit, edges: 0, split: s.split || 0,
-        pose: s.pose, lean: s.lean, grow: s.grow, warm: s.warm, hand: s.hand, waves: s.waves, ember: s.core, halo: s.halo, echo: s.echo,
+        pose: s.pose, lean: s.lean, grow: s.grow, warm: s.warm, hand: s.hand, waves: s.waves, ember: s.core, call: s.call, rings: s.rings, tight: s.tight, pulse: s.pulse, heat: s.heat, reach: Math.min(h * .66, Math.max(w * .46, h * .33)), halo: s.halo, echo: s.echo,
         G1: [s.r, s.knot, s.width, s.depth], G2: [s.word, s.lift, s.nx, s.ny] };
       const morph = p < .98, rest = p < .17;
       gl.disable(gl.BLEND);
@@ -465,6 +493,7 @@ void main(){
         if (p > 0 && p < .665) { kit.thread.use(common, { rows, segs }); gl.bindVertexArray(kit.empty); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (segs + 1) * 2, rows * 3); }
         if (p > 0) { kit.grain.use(common, { cols: grid[0], rows: grid[1], dust: s.dust }); gl.bindVertexArray(kit.grainVao); gl.drawArrays(gl.POINTS, 0, kit.grains); }
         if (p < .33 && s.halo > 0) round(common, 1, small);
+        if (s.call > .003) { const threads = small ? 18 : 26, echoes = 28, segs = small ? 110 : 160; kit.call.use(common, { segs, echoes }); gl.bindVertexArray(kit.empty); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (segs + 1) * 2, threads + echoes); }
         if (p < .69) { kit.flare.use(common); gl.bindVertexArray(kit.empty); gl.drawArrays(gl.POINTS, 0, 4); }
       }
       if (s.count) {

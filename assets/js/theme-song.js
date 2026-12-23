@@ -86,7 +86,7 @@
   /* For the other scripts. borrow(): a scene plays the song at a place of its own; giveBack(): the visitor's choice counts again. */
   (window.CEREVIK ||= {}).song = {
     get on() { return wanted && !waiting; }, get playing() { return playing() && el.src === song && el.volume > 0; }, get time() { return el.currentTime; }, toggle, fetch: () => fetchSong().catch(() => {}), listen: f => { listeners.add(f); f(wanted && !waiting); },
-    silence, begin() { if (!wanted) start(); },
+    begin() { if (!wanted) start(); },
     borrow(at) { if (lent === null) lent = wanted; where = at; if (playing()) { cancelAnimationFrame(fading); el.currentTime = Math.max(0, at()); where = null; if (el.volume < full()) fade(full(), 160); } else start(); },
     seek(t) { if (!playing()) return; el.currentTime = Math.max(0, t); el.volume = 0; fade(full(), 140); },
     /** A film on the page: the song steps aside while it plays and comes back afterwards. */

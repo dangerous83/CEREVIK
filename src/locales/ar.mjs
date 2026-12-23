@@ -1441,3 +1441,12 @@ Object.assign(AR,{
  'Scroll to begin':'مرّر لتبدأ',
  'Swipe up':'اسحب لأعلى',
 });
+// Home: the light that waits
+Object.assign(AR,{
+ 'Click the light':'انقر على الضوء',
+ 'Tap the light':'المس الضوء',
+});
+// Menu: work
+Object.assign(AR,{
+ 'The films, brands and websites we have made.':'الأفلام والعلامات والمواقع التي صنعناها.',
+});
