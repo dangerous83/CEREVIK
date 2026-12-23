@@ -82,7 +82,7 @@ void main(){
   if (cast) {
     const film = $('[data-cast-film]', cast), canvas = $('[data-cast-canvas]', cast), still = $('[data-cast-still]', cast), people = $$('[data-cast-one]', cast), box = $('[data-cast-people]', cast), hold = $('[data-cast-hold]', cast);
     const LOOP = 14, WAKE = [2, 1, 0, 1.6, 2.6], who = people.map(p => ({ el: p, toB: +p.dataset.toB, toA: +p.dataset.toA, a: JSON.parse(p.dataset.a), b: JSON.parse(p.dataset.b), side: '', x: 0, w: 0, y: 0, h: 0, light: 1 }));
-    const start = () => { if (film.preload === 'none') film.preload = 'auto'; film.play().catch(() => {}); };
+    const away = () => cast.classList.contains('is-away'), start = () => { if (away()) return; if (film.preload === 'none') film.preload = 'auto'; film.play().catch(() => {}); };
     let gl = null, w = 1, h = 1, raf = 0, last = 0, born = 0, seen = true, held = false, holdN = 0, scrollN = 0, stretch = 0, slow = 0, count = 0, warm = 0, hot = -1;
     const plain = () => { gl = null; canvas.hidden = true; cast.classList.add('is-plain', 'is-live'); };
 
@@ -91,9 +91,9 @@ void main(){
     const measure = () => { w = box.clientWidth; h = box.clientHeight; who.forEach(p => { p.x = p.el.offsetLeft; p.w = p.el.offsetWidth; p.y = p.el.offsetTop; p.h = p.el.offsetHeight; }); };
     const cell = (i, p, zoom) => { const a = p.w / p.h, sw = (a < .5 ? a / .5 : 1) / zoom, sh = (a < .5 ? 1 : .5 / a) / zoom, top = clamp(.37 - .37 * sh, 0, 1 - sh); return [(i + .5 - sw / 2) / 5, top, sw / 5, sh]; };
     const near = (t, c) => { const x = ((t - c + LOOP * 1.5) % LOOP) - LOOP / 2; return x < 0 ? ease(-.6, -.04, x) : 1 - ease(.04, 1.7, x); };
-    const wake = () => { if (!raf && gl && seen && !d.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    const wake = () => { if (!raf && gl && seen && !away() && !d.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
     function loop(now) {
-      raf = 0; if (!gl) return; if (gl.lost) return plain(); if (!seen || d.hidden) return;
+      raf = 0; if (!gl) return; if (gl.lost) return plain(); if (!seen || away() || d.hidden) return;
       if (d.querySelector('dialog[open]')) { film.pause(); setTimeout(() => { start(); wake(); }, 400); return; }
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (!gl.ready) { raf = requestAnimationFrame(loop); return; }
@@ -126,6 +126,7 @@ void main(){
       } else plain();
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { if (!saving) start(); wake(); } else film.pause(); }).observe(cast);
       d.addEventListener('visibilitychange', wake);
+      cast.addEventListener('cast:slide', () => { if (away()) film.pause(); else { if (!saving) start(); wake(); } });
     } else plain();
   }
 

@@ -21,14 +21,20 @@ export function castHero(s, r) {
     <video data-cast-film muted loop playsinline preload="none" tabindex="-1"><source media="(max-width: 760px)" src="/media/people-small.mp4" type="video/mp4"><source src="/media/people-wide-av1.mp4" type='video/mp4; codecs="av01.0.12M.08"'><source src="/media/people-wide.mp4" type="video/mp4"></video>
     <canvas data-cast-canvas></canvas>
   </div>
+  <div class="cast__slides" data-slides aria-hidden="true"></div>
   <div class="cast__people" data-cast-people>
     ${CAST.map(([a, b, toB, toA]) => { const A = film(a), B = film(b), first = toB > toA ? B : A; return `<button type="button" class="cast__one" data-cast-one data-private-film="${first.id}" data-film-title="${esc(first.title)}" data-poster="${first.poster}" data-to-b="${toB}" data-to-a="${toA}" data-a="${esc(JSON.stringify(A))}" data-b="${esc(JSON.stringify(B))}" aria-label="${esc(first.label)}" aria-haspopup="dialog"><span class="cast__name"><b>${esc(first.title)}</b><small>${icon('play')}<i>Watch</i> <span>${first.time}</span></small></span></button>`; }).join('\n    ')}
   </div>
+  <button type="button" class="cast__arrow cast__arrow--prev" data-slide-prev aria-label="Previous film" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="cast__arrow cast__arrow--next" data-slide-next aria-label="Next film" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" hidden data-slide-notice data-private-film="" data-film-title="" data-poster=""></button>
   <div class="cast__words">
+    <div class="cast__count" data-slide-count hidden><span class="cast__dashes" data-slide-dashes aria-hidden="true"></span><span dir="ltr"><b data-slide-now>1</b> / <span data-slide-all></span></span></div>
     <h1 class="cast__title" id="cast-title"><span class="label">AI video production</span><span class="sr-only">: </span><span class="cast__line"><span>None</span> <span>of</span> <span>these</span> <span>people</span> <span>exist.</span></span></h1>
+    <p class="cast__film-title" data-slide-title aria-live="polite"></p>
     <div class="cast__row">
-      <p class="cast__lead"><span>Every face on this screen was made with AI. The people who write, direct and edit them are real.</span><span aria-hidden="true">Noise. That is all they are, until somebody directs them.</span></p>
-      <div class="cast__acts">${btn({ href: '#private-ai-films', text: 'Watch the films', ico: 'play' })}${btn({ href: `${r}contact.html?interest=ai-video`, text: 'Discuss your film', variant: 'ghost' })}</div>
+      <p class="cast__lead"><span>Every face on this screen was made with AI. The people who write, direct and edit them are real.</span><span aria-hidden="true">Noise. That is all they are, until somebody directs them.</span><span class="cast__about" data-slide-nexo hidden>A realistic AI film, made for NEXO TV. NEXO TV owns it.</span><span class="cast__about" data-slide-ours hidden>One of our AI video projects. Press play to watch it.</span></p>
+      <div class="cast__acts">${btn({ href: '#private-ai-films', text: 'Watch the films', ico: 'play', attrs: 'data-slide-all-films' })}<button type="button" class="btn btn--primary" data-slide-watch hidden><span class="btn__text">Watch this film</span><span class="btn__ico">${icon('play')}</span></button>${btn({ href: `${r}contact.html?interest=ai-video`, text: 'Discuss your film', variant: 'ghost' })}</div>
     </div>
     <button type="button" class="cast__hold" data-cast-hold><i aria-hidden="true"></i><span>Hold to see what they are made of</span></button>
     <p class="cast__foot">Scenes from films made for NEXO TV. NEXO TV owns them.</p>

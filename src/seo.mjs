@@ -279,6 +279,10 @@ export function schemaFor(page, seo) {
     webpage.mainEntity = list.length > 1 ? list.map(v => ({ '@id': v['@id'] })) : { '@id': list[0]['@id'] };
   }
   if (page.brandFilm) graph.push({ ...brandFilmData(), publisher: { '@id': ORG }, creator: { '@id': ORG }, ...(lang === 'ar' ? { name: translate(BRAND_FILM.title), description: translate(BRAND_FILM.description) } : {}) });
+  if (page.posts) graph.push(...page.films.map(v => ({
+    '@type': 'VideoObject', '@id': `${v.file}#video`, name: lang === 'ar' ? translate(v.name) : v.name, description: lang === 'ar' ? translate(v.description) : v.description, thumbnailUrl: v.thumbnail, uploadDate: v.published, duration: `PT${v.seconds}S`,
+    contentUrl: v.file, encodingFormat: 'video/mp4', width: 1080, height: 1350, inLanguage: 'en', publisher: { '@id': ORG }, creator: { '@id': ORG }
+  })));
   if (page.path === 'films.html') graph.push(itemList(lang === 'ar' ? 'أفلام CEREVIK' : 'Films by CEREVIK', FILMS.map(f => ({ '@type': 'WebPage', '@id': `${U(`films/${f.slug}.html`)}#webpage`, name: lang === 'ar' ? translate(f.title) : f.title, url: U(`films/${f.slug}.html`) }))));
   if (page.guide) {
     graph.push({

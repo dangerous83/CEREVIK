@@ -1475,3 +1475,27 @@ Object.assign(AR,{
 Object.assign(AR,{
  'Weddings, food, beverages, products and family. Explore each collection, then open an image for a closer look.':'حفلات الزفاف والطعام والمشروبات والمنتجات والعائلة. استكشف كل مجموعة، ثم افتح صورة لتراها عن قرب.',
 });
+// AI Video: arrows through all films
+Object.assign(AR,{
+ 'A realistic AI film, made for NEXO TV. NEXO TV owns it.':'فيلم واقعي بالذكاء الاصطناعي، صُنع لصالح NEXO TV، وهو ملك لها.',
+ 'One of our AI video projects. Press play to watch it.':'أحد مشاريعنا في فيديو الذكاء الاصطناعي. اضغط تشغيل لمشاهدته.',
+ 'Watch this film':'شاهد هذا الفيلم',
+});
+// Social Media: our own three posts
+Object.assign(AR,{
+ 'On our own feed':'على حسابنا',
+ 'Three posts. One skyline.':'ثلاثة منشورات. أفق واحد.',
+ 'Each cover is the first frame of its own video. Press one to play it.':'كل غلاف هو اللقطة الأولى من فيديوه. اضغط على أي منها لتشغيله.',
+ 'Websites that work':'مواقع تؤدي عملها',
+ 'Ideas, intelligence, impact':'أفكار وذكاء وأثر',
+ 'AI film, directed by people':'فيلم بالذكاء الاصطناعي، بإخراج بشري',
+ 'CEREVIK: Websites that work':'CEREVIK: مواقع تؤدي عملها',
+ 'CEREVIK: Ideas, intelligence, impact':'CEREVIK: أفكار وذكاء وأثر',
+ 'CEREVIK: AI film, directed by people':'CEREVIK: فيلم بالذكاء الاصطناعي، بإخراج بشري',
+ 'Your website is your first impression. How CEREVIK plans, designs and builds websites, in 30 seconds.':'موقعك هو انطباعك الأول. كيف تخطط CEREVIK للمواقع وتصممها وتبنيها، في 30 ثانية.',
+ 'Your brand does not need more noise. Human judgement, amplified by intelligence, in 30 seconds.':'علامتك لا تحتاج إلى مزيد من الضجيج. حكم بشري يعززه الذكاء، في 30 ثانية.',
+ 'Every story starts with a single idea. How an AI film grows from the script to the last frame, in 30 seconds.':'كل قصة تبدأ بفكرة واحدة. كيف ينمو فيلم الذكاء الاصطناعي من النص إلى اللقطة الأخيرة، في 30 ثانية.',
+ 'Dubai at night with the flag of the UAE':'دبي ليلاً مع علم الإمارات',
+ 'The CEREVIK petals over a city at night: AI video, branding and web design studio':'بتلات CEREVIK فوق مدينة ليلاً: استوديو فيديو الذكاء الاصطناعي والعلامات التجارية وتصميم المواقع',
+ 'Manila at night with the flag of the Philippines':'مانيلا ليلاً مع علم الفلبين',
+});

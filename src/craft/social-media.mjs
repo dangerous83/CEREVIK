@@ -1,6 +1,6 @@
 import { esc, icon, label, btn } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
-import { SAMPLE_PROPOSAL as P } from '../site.mjs';
+import { SAMPLE_PROPOSAL as P, SITE } from '../site.mjs';
 
 /* Social Media: a feed that measures which post holds the visitor's thumb, then a plan made of what worked. */
 export const POSTS = [
@@ -96,5 +96,22 @@ export function proposal(r) {
       ${cols.map(c => `<div class="sp-col" data-sp-col>${c.map(p => `<button type="button" class="sp-post" data-sp-post="${p.theme}" ${book(p.i + 1)} aria-label="Open post ${p.i + 1}: ${esc(p.title)}"><img src="${r}assets/img/social/${P.slug}-${two(p.i + 1)}.webp" alt="${esc(p.title)}" width="448" height="560" loading="lazy" decoding="async" draggable="false"></button>`).join('')}</div>`).join('\n      ')}
     </div></div>
   </div>
+</section>`;
+}
+
+// ── Our own three posts: the covers are the first frames of the videos and join into one skyline (assets/js/social-posts.js) ──
+export const OWN_POSTS = [
+  { n: 3, title: 'Websites that work', text: 'Your website is your first impression. How CEREVIK plans, designs and builds websites, in 30 seconds.', alt: 'Dubai at night with the flag of the UAE' },
+  { n: 2, title: 'Ideas, intelligence, impact', text: 'Your brand does not need more noise. Human judgement, amplified by intelligence, in 30 seconds.', alt: 'The CEREVIK petals over a city at night: AI video, branding and web design studio' },
+  { n: 1, title: 'AI film, directed by people', text: 'Every story starts with a single idea. How an AI film grows from the script to the last frame, in 30 seconds.', alt: 'Manila at night with the flag of the Philippines' }
+];
+export const ownPostFilms = OWN_POSTS.map(p => ({ name: `CEREVIK: ${p.title}`, description: p.text, seconds: 30, published: '2026-12-23T18:37:00+08:00', thumbnail: `${SITE.url}/assets/img/social/cerevik-post-${p.n}.webp`, file: `${SITE.url}/media/social-${p.n}.mp4` }));
+export function ownPosts(r) {
+  return `<section class="op is-dark" id="our-posts" data-op aria-labelledby="op-title">
+  <div class="op__head"><div><span class="label">On our own feed</span><h2 class="h2" id="op-title">Three posts. One skyline.</h2></div><p>Each cover is the first frame of its own video. Press one to play it.</p></div>
+  <div class="op__wall" dir="ltr">
+    ${OWN_POSTS.map(p => `<button type="button" class="op__post" data-op-src="/media/social-${p.n}.mp4"><img src="${r}assets/img/social/cerevik-post-${p.n}.webp" srcset="${r}assets/img/social/cerevik-post-${p.n}-sm.webp 540w, ${r}assets/img/social/cerevik-post-${p.n}.webp 1080w" sizes="33vw" width="1080" height="1350" alt="${esc(p.alt)}" loading="lazy" decoding="async" draggable="false"><i aria-hidden="true">${icon('play')}</i><span class="op__name" dir="auto">${esc(p.title)}</span></button>`).join('\n    ')}
+  </div>
+  <dialog class="op__box" data-op-box aria-label="Video"><video data-op-video controls playsinline preload="none" width="1080" height="1350"></video><button type="button" class="op__close" data-op-close aria-label="Close">${icon('close')}</button></dialog>
 </section>`;
 }
