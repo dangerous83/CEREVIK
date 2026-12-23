@@ -5,7 +5,7 @@
   font-weight: 300 800;
   font-display: swap;
 }
-.page-home :is(.studio, .nav__inner) { --container: clamp(1320px, 96vw, 1900px); --gutter: clamp(24px, 5vw, 94px); }
+.page-home :is(.studio, .nav__inner, .topbar__inner) { --container: clamp(1320px, 96vw, 1900px); --gutter: clamp(24px, 5vw, 94px); }
 .page-home .site-header:not(.is-scrolled):not(.is-open) .nav__menu {
   background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
@@ -39,8 +39,10 @@
 }
 .studio.is-scrubbing { height: 340svh; height: calc(240svh + 100dvh); }
 .studio.is-scrubbing .studio__stage { position: sticky; top: 0; min-height: 100dvh; }
+/* On the finished opening the navigation arrives together with the bar above it. */
+.in-studio .site-header.is-scrolled .topbar { height: var(--bar-h); opacity: 1; visibility: visible; transition-delay: 0s; }
 .in-studio .site-header.is-scrolled:not(.is-open) .nav {
-  height: var(--nav-h); background: transparent; backdrop-filter: none;
+  height: calc(var(--nav-h) - 28px); background: transparent; backdrop-filter: none;
   -webkit-backdrop-filter: none; border-color: transparent;
 }
 .studio__field, .studio__field [data-canvas] {
@@ -133,7 +135,7 @@
   .studio__vault { width: 36px; justify-content: center; }
 }
 @media (max-width: 700px), (max-height: 520px) {
-  .page-home { --nav-h: 68px; }
+  .page-home { --nav-h: 84px; }
   .page-home .nav__actions { gap: 10px; }
   .page-home .nav__logo img { height: 33px; }
   .page-home .nav__cta { display: none; }

@@ -29,7 +29,7 @@
   --radius-sm: 14px;
   --container: 1320px;
   --gutter: clamp(20px, 4.4vw, 56px);
-  --nav-h: 84px;
+  --nav-h: 92px; --bar-h: 36px;
   --edge: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
 }
 
@@ -282,6 +282,15 @@ main:focus { outline: none; }
 .scroll-progress span { display: block; height: 100%; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); }
 /* Always in reach: the header stays fixed in both scroll directions. */
 .site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; }
+/* The bar above the navigation. It is there at the top of a page and folds away with the first scroll. */
+.topbar { height: var(--bar-h); overflow: hidden; background: linear-gradient(90deg, #043c2d, #01160f 38%, #01110c 62%, #03291f); color: #d5f1e6; box-shadow: inset 0 -1px #51d9b82e; font-size: 13px; line-height: 1; transition: height .45s var(--ease), opacity .3s, visibility 0s; }
+.topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--bar-h); }
+.topbar__line { margin: 0; color: #99efd6; font-size: 13.5px; font-weight: 600; letter-spacing: .05em; white-space: nowrap; }
+.topbar__list { display: flex; align-items: center; height: 100%; white-space: nowrap; } .topbar__list li { display: flex; align-items: center; height: 100%; } .topbar__list li + li::before { content: ''; width: 1px; height: 14px; margin-inline: 18px; background: #99efd638; }
+.topbar__list a { display: inline-flex; align-items: center; gap: 9px; height: 100%; color: inherit; font-variant-numeric: tabular-nums; transition: color .3s; } .topbar__list a:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; text-decoration-color: #51d9b8; text-underline-offset: 4px; } .topbar__list a:focus-visible { outline: 2px solid #51d9b8; outline-offset: -3px; border-radius: 6px; }
+.topbar__list .ico { width: 16px; height: 16px; color: #51d9b8; } .topbar__flag { display: block; flex: none; width: 20px; height: 15px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(150, 190, 175, .4); }
+.site-header.is-scrolled .topbar { height: 0; opacity: 0; visibility: hidden; transition: height .45s var(--ease), opacity .25s, visibility 0s .45s; }
+.site-header:not(.is-scrolled) .nav { height: calc(var(--nav-h) - 28px); } .site-header:not(.is-scrolled) .mega { max-height: calc(100dvh - 64px - var(--bar-h)); }
 .nav {
   position: relative; height: var(--nav-h);
   border-bottom: 1px solid transparent;
@@ -294,6 +303,7 @@ main:focus { outline: none; }
   border-color: var(--line);
 }
 .site-header.is-open .nav { background: var(--bg); }
+.site-header.is-open:not(.is-scrolled) .nav { height: calc(var(--nav-h) - 28px); }
 .nav__inner { height: 100%; display: flex; align-items: center; gap: 24px; }
 .logo { display: block; flex: none; }
 .logo img { height: 42px; width: auto; transition: height .45s var(--ease); }
@@ -1557,6 +1567,7 @@ body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: o
 }
 @media (max-width: 1140px) {
   .nav__menu, .nav__cta { display: none; }
+  .site-header.is-open .topbar { height: 0; opacity: 0; visibility: hidden; } .site-header.is-open .nav { height: 70px !important; } /* the menu starts right below */
   .nav__burger { display: inline-grid; }
   .nav__actions { margin-left: auto; }
   .care-grid, .caps, .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1568,7 +1579,7 @@ body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: o
   .float-card--b { right: -6%; }
 }
 @media (max-width: 960px) {
-  :root { --nav-h: 72px; }
+  :root { --nav-h: 84px; --bar-h: 34px; }
   .section-head, .hpin__head { grid-template-columns: 1fr; align-items: start; }
   .section-head .lead, .hpin__head .lead, .section-head__side, .section-head__side .lead { justify-self: start; justify-items: start; }
   .intro__top, .intro__grid, .platform-home__grid, .plat-row, .formats, .symbol-story__grid, .voice__grid, .careers__grid, .faq-section__grid, .brief__card, .page-hero__inner--split { grid-template-columns: 1fr; }
@@ -1757,3 +1768,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
   .contact-hero { padding-top: calc(var(--nav-h) + 14px); } .contact-hero__grid { gap: 22px; } .contact-hero__copy { padding-top: 0; } .contact-hero :is(.crumbs, .label) { display: none; } .contact-hero .display--page { font-size: clamp(32px, 9.4vw, 44px); margin-bottom: 12px; } .contact-hero .page-hero__lead { font-size: 15.5px; }
   .contact-hero__direct { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; } .contact-hero__direct p, .contact-hero__direct a[href^="mailto:"] { display: none; } .contact-hero__direct a { min-height: 50px; padding: 7px 11px; gap: 9px; } .contact-hero__direct small { font-size: 11.5px; } .contact-hero__direct b { font-size: 13.5px; }
 }
+/* The bar on small screens: the numbers and an envelope; the line is part of the logo below. */
+@media (max-width: 760px) { .topbar { font-size: 12.5px; } .topbar__line, .topbar__mail { display: none; } .topbar__inner { justify-content: center; } .topbar__list li + li::before { margin-inline: clamp(8px, 3vw, 14px); } .topbar__list a { gap: 7px; } .topbar__list li:last-child a { padding-inline: 6px; } }
+@media (max-width: 359px) { .topbar__list li:last-child { display: none; } .topbar { font-size: 12px; } }
+@media (max-height: 520px) { :root { --bar-h: 0px; } .topbar { display: none; } }

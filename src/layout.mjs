@@ -246,6 +246,17 @@ function languageSwitch(page, r) {
 // A thin line of light that travels around a button without end.
 const saber = '<svg class="saber__line" aria-hidden="true" focusable="false"><rect pathLength="100"/><rect pathLength="100"/><rect pathLength="100"/></svg>';
 
+// The slim bar above the navigation: who we are on one side, how to reach us on the other. It folds away while reading.
+const topbar = () => `<div class="topbar">
+    <div class="container topbar__inner">
+      <p class="topbar__line">Intelligent Brand Experiences</p>
+      <ul class="topbar__list" aria-label="Contact CEREVIK">
+        ${SITE.phones.map(p => `<li><a href="tel:${p.href}">${flag(p.region, 'topbar__flag', 20, 15)}<span class="sr-only">${p.region === 'PH' ? 'Philippines' : 'United Arab Emirates'}: </span><span dir="ltr">${esc(p.number)}</span></a></li>`).join('\n        ')}
+        <li><a href="mailto:${SITE.email}">${icon('mail')}<span class="topbar__mail" dir="ltr">${SITE.email}</span></a></li>
+      </ul>
+    </div>
+  </div>`;
+
 function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
@@ -254,6 +265,7 @@ function header(page, r) {
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
 <header class="site-header${page.path === 'index.html' ? '' : ' is-dark'}" data-header>
+  ${topbar()}
   <nav class="nav" aria-label="Primary">
     <div class="container nav__inner">
       ${logo(r, 'nav__logo')}

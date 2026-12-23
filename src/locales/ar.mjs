@@ -1450,3 +1450,7 @@ Object.assign(AR,{
 Object.assign(AR,{
  'The films, brands and websites we have made.':'الأفلام والعلامات والمواقع التي صنعناها.',
 });
+// Bar above the menu
+Object.assign(AR,{
+ 'Contact CEREVIK':'تواصل مع CEREVIK',
+});
