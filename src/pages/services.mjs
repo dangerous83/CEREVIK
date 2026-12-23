@@ -1,4 +1,4 @@
-import { directorStage, screeningRoom, filmWall, filmDoors, developing } from '../ai-video.mjs';
+import { castHero, screeningRoom, filmWall, filmDoors, developing } from '../ai-video.mjs';
 import { qualitySection } from '../film-services.mjs';
 import { explodedHero, playground, siteWall, smallMoments } from '../web-design.mjs';
 import { CRAFT } from '../craft/index.mjs';
@@ -82,19 +82,18 @@ export function servicePage(s) {
     description: `${s.title} by CEREVIK — ${s.intro}`.slice(0, 158),
     nav: 'services',
     bodyClass: `page-service page-${s.slug}`,
-    ...(s.slug === 'ai-video' ? { card: 'assets/img/shots/desert-emerald.webp' } : s.slug === 'web-ui-ux-design' ? { card: 'assets/img/editorial/web.webp' } : {}),
-    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css', 'film-cards.css', 'films.css'], scripts: ['ai-projects.js', 'private-films.js', 'shot.js', 'ai-video.js', 'films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css', 'film-cards.css', 'films.css'], scripts: ['ai-projects.js', 'private-films.js', 'living.js', 'ai-video.js', 'films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css', 'worlds.css'], scripts: ['web-design.js'] } : {}),
     ...(craft ? { styles: [...craft.styles, 'worlds.css'], scripts: craft.scripts } : {}),
-    card: `assets/img/scenes/${s.slug}.webp`,
+    card: s.slug === 'ai-video' ? 'assets/img/film-stills/people.webp' : `assets/img/scenes/${s.slug}.webp`,
     ...(!craft && s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
     ...(!craft && s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),
     body: r => `
-${craft ? craft.top(s, group, r) : s.slug === 'ai-video' ? `${directorStage(s, group, r)}
-
-${filmDoors(r)}
+${craft ? craft.top(s, group, r) : s.slug === 'ai-video' ? `${castHero(s, r)}
 
 ${screeningRoom(r)}
+
+${filmDoors(r)}
 
 ${filmWall(r)}
 

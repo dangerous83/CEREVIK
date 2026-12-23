@@ -26,7 +26,7 @@ for(const file of arabic){
   const target=decodeURIComponent(href.split(/[?#]/)[0]);if(!target)continue;
   assert(page(resolve(dirname(file),target)),`${path}: missing ${target}`);
  }
- if(source==='services/ai-video.html')assert.equal((html.match(/data-private-film=/g)||[]).length,10);
+ if(source==='services/ai-video.html')assert.equal((html.match(/data-private-film=/g)||[]).length,15);
  if(source==='services/photography.html')assert.equal((html.match(/data-photo-preview /g)||[]).length,101);
 }
 const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,78);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));

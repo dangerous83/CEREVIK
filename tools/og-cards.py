@@ -38,10 +38,26 @@ def wrap(draw, text, face, width):
     if current: lines.append(current)
     return lines
 
+def faces(card, source):
+    """The AI Video page is shared with its own opening: the faces, and the line that says what they are."""
+    photo = Image.open(source).convert('RGB').resize((1200, 480), Image.Resampling.LANCZOS)
+    canvas = Image.new('RGBA', (1200, 630), (1, 15, 11, 255)); canvas.paste(photo, (0, 0))
+    shade = Image.new('L', (1, 630)); shade.putdata([round(255 * min(1, max(0, (y - 235) / 225)) ** 1.15) for y in range(630)])
+    dark = Image.new('RGBA', (1200, 630), (1, 15, 11, 0)); dark.putalpha(shade.resize((1200, 630)))
+    canvas = Image.alpha_composite(canvas, dark); draw = ImageDraw.Draw(canvas)
+    draw.text((62, 398), 'AI VIDEO PRODUCTION', font=font('OpenSans-Semibold.ttf', 19), fill='#99EFD6')
+    draw.text((58, 422), 'None of these people exist.', font=font('OpenSans-Regular.ttf', 78), fill='#FFFFFF')
+    logo = Image.open(ROOT / 'assets/brand/cerevik-logo-horizontal-dark.png').convert('RGBA'); logo.thumbnail((215, 64), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(logo, (62, 546))
+    draw.text((1138, 562), 'Realistic AI. Cinematic storytelling.', font=font('OpenSans-Regular.ttf', 22), fill='#C9E8DE', anchor='rm')
+    draw.text((1138, 592), 'Scenes from films made for NEXO TV. NEXO TV owns them.', font=font('OpenSans-Regular.ttf', 16), fill='#8FB3A6', anchor='rm')
+    canvas.convert('RGB').save(ROOT / card['path'], 'JPEG', quality=88, optimize=True, progressive=True)
+
 def render(card):
     source = ROOT / card['background']
     if not source.exists():
         raise FileNotFoundError(f'Missing sharing-card background: {source}')
+    if card['background'].endswith('film-stills/people.webp'): faces(card, source); return
     photo = Image.open(source).convert('RGB')
     # A tall picture keeps its upper part: that is where the face is.
     canvas = ImageOps.fit(photo, (1200, 630), method=Image.Resampling.LANCZOS, centering=(.5, .16 if photo.height > photo.width else .5)).convert('RGBA')

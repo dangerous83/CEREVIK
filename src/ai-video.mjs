@@ -3,111 +3,45 @@ import { PRIVATE_FILMS, screeningDialog } from './private-films.mjs';
 import { serviceDoor } from './films.mjs';
 import { esc, icon, btn, label, plain, sectionHead } from './helpers.mjs';
 
-/* The AI Video page. A visitor directs one shot, and that same shot returns
-   further down to show how a film is made. Drawing: assets/js/shot.js,
-   behaviour: assets/js/ai-video.js. */
+/* The AI Video page. It opens with people who do not exist: faces from the ten films we made for NEXO TV, slowed down
+   to a breath. Drawing: assets/js/living.js. The films play in the screening room right below, after their notice. */
 
-// Each choice carries the sentence it adds to the prompt.
-export const SHOT = {
-  world: ['World', [
-    ['desert', 'Desert', 'A lone traveller walks a dune crest towards a buried ring.'],
-    ['city', 'City', 'A stranger walks home through a rain-soaked avenue.'],
-    ['product', 'Product', 'A perfume bottle stands in dark water, wrapped in silk.'],
-    ['ocean', 'Deep sea', 'A giant jellyfish drifts through shafts of light.']
-  ]],
-  light: ['Lighting', [
-    ['emerald', 'Emerald', 'Emerald night, calm and dreamlike.'],
-    ['golden', 'Golden hour', 'Golden hour, warm and slow.'],
-    ['blue', 'Blue hour', 'Blue hour, cold and quiet.'],
-    ['neon', 'Neon', 'Neon night, magenta and cyan.']
-  ]],
-  lens: ['Lens', [
-    ['wide', '24 mm', 'Shot on a 24 mm lens, wide and deep.'],
-    ['normal', '50 mm', 'Shot on a 50 mm lens, close to the human eye.'],
-    ['close', '85 mm', 'Shot on an 85 mm lens, the background melts away.']
-  ]],
-  move: ['Camera', [
-    ['push', 'Push in', 'The camera pushes in slowly.'],
-    ['orbit', 'Orbit', 'The camera circles the subject.'],
-    ['crane', 'Crane up', 'The camera rises to reveal the scale.'],
-    ['hand', 'Handheld', 'Handheld, close and alive.']
-  ]],
-  format: ['Format', [
-    ['16x9', '16:9', 'Widescreen, 16:9.'],
-    ['9x16', '9:16', 'Vertical, 9:16.'],
-    ['1x1', '1:1', 'Square, 1:1.']
-  ]]
-};
-const FIRST = { world: 'desert', light: 'emerald', lens: 'wide', move: 'push', format: '16x9' };
-const MOVES = {
-  push: '<path d="M3 7V4h4M21 7V4h-4M3 17v3h4M21 17v3h-4"/><path d="M8 12h8m-3-3 3 3-3 3"/>',
-  orbit: '<circle cx="12" cy="12" r="2.2"/><path d="M20 12c0 2.6-3.6 4.6-8 4.6S4 14.6 4 12s3.6-4.6 8-4.6c2.300 0 4.400.5 5.800 1.400"/><path d="m18.400 5.600-.4 3.400-3.300-.5"/>',
-  crane: '<path d="M12 20V5m-5 5 5-5 5 5"/><path d="M5 20h14"/>',
-  hand: '<path d="M3 13c2-5 3.500-5 5 0s3 5 4.500 0 3-5 4.500 0 2.200 3.500 4 1"/>'
-};
-const still = (r, world, light, size = '') => `${r}assets/img/shots/${world}-${light}${size}.webp`;
+// Five places, two people each. The times say when one face turns into the other inside the loop (assets/film-clips/people-*.mp4).
+const CAST = [['perfect-wife', 'four-reason-to-stay', 13.958, 6.667], ['red-horizon', 'sing-me-home', 8.625, 2.167], ['i-married-a-broke-stranger', 'last-signal', 3.292, 8.625], ['son-they-told-me-was-dead', 'son-they-told-me-was-dead', 11.417, 4.958], ['when-heaven-felt-silent', 'when-we-had-nothing', 5.833, 13.958]];
+const duration = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-function choice(group, value, name, line, r) {
-  const extra = group === 'world' ? `<img src="${still(r, value, FIRST.light, '-sm')}" alt="" width="240" height="135" loading="lazy" decoding="async" data-thumb="${value}">`
-    : group === 'light' ? `<i class="desk__swatch desk__swatch--${value}"></i>`
-    : group === 'move' ? `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOVES[value]}</svg>`
-    : group === 'format' ? `<i class="desk__ratio desk__ratio--${value}"></i>` : '';
-  return `<label class="desk__opt"><input type="radio" name="shot-${group}" value="${value}"${FIRST[group] === value ? ' checked' : ''} data-line="${esc(line)}"><span>${extra}<b>${esc(name)}</b></span></label>`;
-}
-
-export function directorStage(s, group, r) {
-  return `<section class="set is-dark" data-set aria-labelledby="set-title">
-  <div class="set__stage" data-set-stage>
-    <div class="set__still" data-still aria-hidden="true"><img src="${still(r, FIRST.world, FIRST.light)}" alt="" width="1600" height="900" fetchpriority="high" decoding="async"></div>
-    <canvas class="set__film" data-film aria-hidden="true"></canvas>
-    <div class="gate" data-gate aria-hidden="true">
-      <i></i><i></i><i></i><i></i>
-      <span class="gate__rec"><b></b><span data-timecode>00:00:00:00</span></span>
-      <span class="gate__info"><span data-gate-lens>24 mm</span><span data-gate-take>01</span></span>
-      <span class="gate__step" data-gate-step></span>
+export function castHero(s, r) {
+  const film = id => { const f = PRIVATE_FILMS.find(x => x.id === id); return { id, title: f.title, poster: `${r}${f.poster}`, time: duration(f.duration), label: `Watch ${f.title}` }; };
+  return `<section class="cast is-dark" data-cast aria-labelledby="cast-title">
+  <div class="cast__film" aria-hidden="true">
+    <img class="cast__still" data-cast-still src="${r}assets/img/film-stills/people-sm.webp" srcset="${r}assets/img/film-stills/people-sm.webp 1200w, ${r}assets/img/film-stills/people.webp 2400w" sizes="(max-width: 760px) 200vw, 100vw" alt="" width="2400" height="960" fetchpriority="high" decoding="async">
+    <video data-cast-film muted loop playsinline preload="none" tabindex="-1"><source media="(max-width: 760px)" src="/media/people-small.mp4" type="video/mp4"><source src="/media/people-wide-av1.mp4" type='video/mp4; codecs="av01.0.12M.08"'><source src="/media/people-wide.mp4" type="video/mp4"></video>
+    <canvas data-cast-canvas></canvas>
+  </div>
+  <div class="cast__people" data-cast-people>
+    ${CAST.map(([a, b, toB, toA]) => { const A = film(a), B = film(b), first = toB > toA ? B : A; return `<button type="button" class="cast__one" data-cast-one data-private-film="${first.id}" data-film-title="${esc(first.title)}" data-poster="${first.poster}" data-to-b="${toB}" data-to-a="${toA}" data-a="${esc(JSON.stringify(A))}" data-b="${esc(JSON.stringify(B))}" aria-label="${esc(first.label)}" aria-haspopup="dialog"><span class="cast__name"><b>${esc(first.title)}</b><small>${icon('play')}<i>Watch</i> <span>${first.time}</span></small></span></button>`; }).join('\n    ')}
+  </div>
+  <div class="cast__words">
+    <h1 class="cast__title" id="cast-title"><span class="label">AI video production</span><span class="sr-only">: </span><span class="cast__line"><span>None</span> <span>of</span> <span>these</span> <span>people</span> <span>exist.</span></span></h1>
+    <div class="cast__row">
+      <p class="cast__lead"><span>Every face on this screen was made with AI. The people who write, direct and edit them are real.</span><span aria-hidden="true">Noise. That is all they are, until somebody directs them.</span></p>
+      <div class="cast__acts">${btn({ href: '#private-ai-films', text: 'Watch the films', ico: 'play' })}${btn({ href: `${r}contact.html?interest=ai-video`, text: 'Discuss your film', variant: 'ghost' })}</div>
     </div>
-    <div class="set__shade" data-shade aria-hidden="true"></div>
-    <div class="container set__title" data-set-title>
-      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}services.html">Services</a></li><li><span aria-current="page">${esc(s.title)}</span></li></ol></nav>
-      ${label(group.title)}
-      <h1 class="display display--page" id="set-title">${plain(s.h1)}</h1>
-      <p class="page-hero__lead">${esc(s.intro)}</p>
-      <div class="page-hero__actions">${btn({ href: '#direct', text: 'Direct a shot', ico: 'video', attrs: 'data-direct' })}${btn({ href: '#ai-projects', text: 'Watch our films', variant: 'ghost', ico: 'play' })}</div>
-      <p class="set__live"><i></i>Not a video. This scene is drawn live in your browser.</p>
-    </div>
-    <form class="container desk" id="direct" data-desk aria-label="Direct a shot">
-      <div class="desk__screen" data-monitor></div>
-      <div class="desk__panel">
-        <h2 class="desk__title">You are the director.</h2>
-        <p class="desk__lead">Change one thing and the shot rebuilds itself out of noise, the way AI video is made.</p>
-        <div class="desk__tabs" data-tabs>${Object.entries(SHOT).map(([key, [name]], i) => `<button type="button" data-tab="${key}" aria-pressed="${i === 0}">${name}</button>`).join('')}</div>
-        ${Object.entries(SHOT).map(([key, [name, options]], i) => `<fieldset class="desk__group desk__group--${key}${i === 0 ? ' is-on' : ''}" data-group="${key}">
-          <legend>${name}</legend>
-          <div>${options.map(o => choice(key, ...o, r)).join('')}</div>
-        </fieldset>`).join('\n        ')}
-      </div>
-      <div class="desk__foot">
-        <p class="desk__prompt"><span class="sr-only">Prompt</span><span data-prompt></span></p>
-        <div class="desk__go">
-          <button type="button" class="btn btn--ghost" data-surprise><span class="btn__text">Surprise me</span><span class="btn__ico">${icon('sparkles')}</span></button>
-          <a class="btn btn--primary" href="${r}contact.html?interest=ai-video" data-send><span class="btn__text">Make this shot with us</span><span class="btn__ico">${icon('arrowRight')}</span></a>
-        </div>
-      </div>
-    </form>
+    <button type="button" class="cast__hold" data-cast-hold><i aria-hidden="true"></i><span>Hold to see what they are made of</span></button>
+    <p class="cast__foot">Scenes from films made for NEXO TV. NEXO TV owns them.</p>
   </div>
 </section>`;
 }
 
-const duration = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 export function screeningRoom(r) {
   return `<section class="section private-films is-dark" id="private-ai-films" aria-labelledby="private-films-title">
   <div class="room__glow" data-room-glow aria-hidden="true"></div>
   <div class="container">
-    ${sectionHead({ label: 'Made for NEXO TV', title: '<span id="private-films-title">Realistic AI. Cinematic storytelling.</span>', lead: 'Ten AI films with realistic characters, expressive performances and cinematic detail. We made them as part of the NEXO TV project, and NEXO TV owns them.' })}
+    ${sectionHead({ label: 'Ten realistic AI films', title: '<span id="private-films-title">Realistic AI. Cinematic storytelling.</span>', lead: 'Ten AI films with realistic characters, expressive performances and cinematic detail. We made them as part of the NEXO TV project, and NEXO TV owns them.' })}
   </div>
   <div class="room" data-room>
     <div class="room__track" data-room-track data-native-x>
-      ${PRIVATE_FILMS.map(f => `<article class="room__item" data-room-item>
+      ${PRIVATE_FILMS.map(f => `<article class="room__item" data-room-item data-moment="/media/moment-${f.id}.mp4">
         <button type="button" class="private-film__open" data-private-film="${f.id}" data-film-title="${esc(f.title)}" aria-label="Watch ${esc(f.title)}" aria-haspopup="dialog">
           <span class="room__poster"><img src="${r}${f.poster}" alt="${esc(f.title)} — scene from the film" width="${f.width}" height="${f.height}" loading="lazy" decoding="async"><span class="room__play" aria-hidden="true">${icon('play')}</span><span class="room__time">${duration(f.duration)}</span></span>
         </button>
@@ -171,17 +105,21 @@ ${playerDialog()}`;
 export function developing(s, r) {
   return `<section class="develop is-dark" data-develop aria-labelledby="develop-title">
   <div class="develop__stage" data-develop-stage>
-    <div class="set__still" data-develop-still aria-hidden="true"><img src="${still(r, FIRST.world, FIRST.light)}" alt="" width="1600" height="900" loading="lazy" decoding="async"></div>
     <div class="container develop__grid">
       <div class="develop__text">
         ${label('Process', '01')}
-        <h2 class="h2" id="develop-title">Your shot, from words to screen.</h2>
-        <p class="develop__hint">Keep scrolling to develop the frame you directed.</p>
+        <h2 class="h2" id="develop-title">From words to screen.</h2>
+        <p class="develop__hint">Keep scrolling. The four steps are shown on a finished shot from our own film <a href="${r}films/two-souls-one-heartbeat.html">“Two Souls, One Heartbeat”</a>.</p>
         <ol class="develop__steps">
           ${s.process.map(([t, d], i) => `<li data-develop-step${i ? '' : ' class="is-on"'}><span>0${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('\n          ')}
         </ol>
       </div>
-      <div class="develop__screen" data-develop-monitor><p class="develop__words" data-words aria-hidden="true"></p></div>
+      <div class="develop__screen" data-develop-screen>
+        <img data-develop-still src="${r}assets/img/film-stills/ride.webp" alt="" width="1344" height="560" loading="lazy" decoding="async">
+        <video data-develop-film muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" src="/media/ride.mp4"></video>
+        <canvas data-develop-canvas aria-hidden="true"></canvas>
+        <p class="develop__words" data-words aria-hidden="true">A rider in black leans into the turn at first light. Low camera, wet road, the sun behind the trees.</p>
+      </div>
     </div>
     <div class="develop__bar" aria-hidden="true"><i data-develop-bar></i></div>
   </div>

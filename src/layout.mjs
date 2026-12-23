@@ -245,6 +245,9 @@ function languageSwitch(page, r) {
   return `<a class="language-switch" data-language-switch href="${r}${arabic ? '' : 'ar/'}${page.sourcePath || page.path}" hreflang="${arabic ? 'en' : 'ar'}" lang="${arabic ? 'en' : 'ar'}" aria-label="${arabic ? 'Switch to English' : 'التبديل إلى العربية'}">${arabic ? 'English' : 'العربية'}</a>`;
 }
 
+// A thin line of light that travels around a button without end.
+const saber = '<svg class="saber__line" aria-hidden="true" focusable="false"><rect pathLength="100"/><rect pathLength="100"/><rect pathLength="100"/></svg>';
+
 function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
@@ -257,6 +260,7 @@ function header(page, r) {
     <div class="container nav__inner">
       ${logo(r, 'nav__logo')}
       <ul class="nav__menu" data-nav-menu>
+        <li class="nav__item"><a class="nav__link saber" href="${r}services/ai-video.html"${page.path.endsWith('services/ai-video.html') ? ' aria-current="page"' : ''}>${page.lang === 'ar' ? 'أفلام AI' : 'AI Video'}${saber}</a></li>
         <li class="nav__item has-mega${a('services')}">
           ${title('services', 'services.html', 'Services', 'mega-services')}
           ${servicesMega(r)}
@@ -274,7 +278,7 @@ function header(page, r) {
           ${title('about', 'about.html', 'About', 'drop-about')}
           ${aboutDrop(r)}
         </li>
-        <li class="nav__item${a('contact')}"><a class="nav__link" href="${r}contact.html"${cur('contact')}>Contact</a></li>
+        <li class="nav__item nav__item--contact${a('contact')}"><a class="nav__link" href="${r}contact.html"${cur('contact')}>Contact</a></li>
       </ul>
       <div class="nav__actions">
 ${languageSwitch(page, r)}

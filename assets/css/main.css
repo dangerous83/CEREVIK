@@ -319,6 +319,16 @@ main:focus { outline: none; }
 .nav__more { position: relative; display: grid; place-items: center; width: 30px; height: 40px; margin: 0; padding: 0; padding-inline-end: 7px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); cursor: pointer; transition: color .3s; }
 /* The title is taller than it looks, so it is easy to hit and easy to leave downwards. */
 .nav__trigger::after, .nav__link::after, .nav__more::after { content: ''; position: absolute; inset: -15px 0; }
+/* Seven titles need room: on smaller laptops the big button already leads to Contact, below that the title does. */
+@media (min-width: 1141px) and (max-width: 1370px) { .nav__link { padding-inline: 10px; } .nav__pair .nav__trigger { padding-inline-start: 10px; } .nav__more { width: 25px; padding-inline-end: 4px; } }
+@media (min-width: 1251px) and (max-width: 1370px) { .nav__item--contact { display: none; } } @media (min-width: 1141px) and (max-width: 1250px) { .nav__cta { display: none; } }
+@media (min-width: 1300px) and (max-width: 1500px) { [dir="rtl"] .nav__item--contact { display: none; } } @media (min-width: 1141px) and (max-width: 1299px) { [dir="rtl"] .nav__cta { display: none; } }
+/* AI Video carries a blade of light: a white core in a mint glow that runs around it and ignites under the hand. */
+.saber { position: relative; color: var(--ink); font-weight: 600; margin-inline: 2px 8px; } .saber__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.saber__line rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); rx: 19px; fill: none; stroke-linecap: round; stroke-dasharray: 26 74; animation: saber 2.7s linear infinite; transition: stroke-dasharray .6s var(--ease-out); }
+.saber__line rect:nth-child(1) { stroke: var(--accent-line); stroke-width: 1; stroke-dasharray: none; animation: none; } .saber__line rect:nth-child(2) { stroke: #2fe0ae; stroke-width: 6; filter: blur(4.5px); opacity: .95; } .saber__line rect:nth-child(3) { stroke: #f2fffa; stroke-width: 2; filter: drop-shadow(0 0 2px #7df5d2); }
+html[data-theme="light"] .site-header:not(.is-dark) .saber__line rect:nth-child(3) { stroke: #0fbf8f; } .saber:is(:hover, :focus-visible) .saber__line rect:nth-child(n + 2) { stroke-dasharray: 100 0; }
+@keyframes saber { to { stroke-dashoffset: -100; } } @media (prefers-reduced-motion: reduce) { .saber__line rect:nth-child(n + 2) { animation: none; stroke-dasharray: none; opacity: .55; } }
 .nav__chev { width: 15px; height: 15px; transition: transform .35s var(--ease); }
 .nav__item.is-open .nav__chev { transform: rotate(180deg); }
 .nav__actions { display: flex; align-items: center; gap: 10px; }

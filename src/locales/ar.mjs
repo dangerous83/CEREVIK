@@ -1411,3 +1411,21 @@ Object.assign(AR,{
 Object.assign(AR,{
  'People choose every shot.':'البشر يختارون كل لقطة.',
 });
+// AI Video: people who do not exist
+Object.assign(AR,{
+ 'None':'لا أحد',
+ 'of':'من',
+ 'these':'هؤلاء',
+ 'people':'الأشخاص',
+ 'exist.':'موجود.',
+ 'Every face on this screen was made with AI. The people who write, direct and edit them are real.':'كل وجه على هذه الشاشة صُنع بالذكاء الاصطناعي. أما من يكتب ويخرج ويمنتج فهم أشخاص حقيقيون.',
+ 'Noise. That is all they are, until somebody directs them.':'تشويش. هذا كل ما هم عليه، حتى يخرجهم أحد.',
+ 'Watch the films':'شاهد الأفلام',
+ 'Hold to see what they are made of':'اضغط باستمرار لترى مما صُنعوا',
+ 'Scenes from films made for NEXO TV. NEXO TV owns them.':'مشاهد من أفلام صُنعت لصالح NEXO TV، وهي ملك لها.',
+ 'Ten realistic AI films':'عشرة أفلام واقعية بالذكاء الاصطناعي',
+ 'From words to screen.':'من الكلمات إلى الشاشة.',
+ 'Keep scrolling. The four steps are shown on a finished shot from our own film':'تابع التمرير. تُعرض الخطوات الأربع على لقطة مكتملة من فيلمنا',
+ '“Two Souls, One Heartbeat”':'«روحان ونبض واحد»',
+ 'A rider in black leans into the turn at first light. Low camera, wet road, the sun behind the trees.':'راكب بالأسود يميل مع المنعطف عند أول ضوء. كاميرا منخفضة وطريق مبلل والشمس خلف الأشجار.',
+});
