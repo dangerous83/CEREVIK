@@ -1429,3 +1429,15 @@ Object.assign(AR,{
  '“Two Souls, One Heartbeat”':'«روحان ونبض واحد»',
  'A rider in black leans into the turn at first light. Low camera, wet road, the sun behind the trees.':'راكب بالأسود يميل مع المنعطف عند أول ضوء. كاميرا منخفضة وطريق مبلل والشمس خلف الأشجار.',
 });
+// Home: the voice of the petals
+Object.assign(AR,{
+ 'Click for sound':'انقر لتشغيل الصوت',
+ 'Tap for sound':'المس لتشغيل الصوت',
+ 'Stroke the petals':'مرّر يدك على البتلات',
+ 'Touch the petals':'المس البتلات',
+});
+// Home: the voice of the petals 2
+Object.assign(AR,{
+ 'Scroll to begin':'مرّر لتبدأ',
+ 'Swipe up':'اسحب لأعلى',
+});

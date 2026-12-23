@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const C = window.CEREVIK = window.CEREVIK || {};
-  const { sin, cos, min, max, floor, PI } = Math, TAU = 2 * PI;
+  const { sin, cos, min, max, floor, abs, PI } = Math, TAU = 2 * PI;
   const HUES = 4, LEVELS = 10, STRIDE = 5;
   const mix = (a, b, t) => a + (b - a) * t;
   const ease = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -30,20 +30,20 @@
       return stamps[key] = c;
     }
 
-    // A thin orbit with evenly spaced ticks, lit where the pulse passes.
+    // The ring: a few thin strands and one light with a long tail. It swells with the heartbeat and never jumps.
     function orbit(s, light, front) {
       const power = s.birth * (1 - ease(.05, .33, s.p));
       if (power < .01) return;
-      pen.save(); pen.translate(s.cx, s.cy); pen.rotate(-.36 + .05 * sin(s.t * .21)); pen.scale(1, .40 + .05 * sin(s.t * .17));
-      const R = s.r * (1 + s.p * 2.6), beat = (s.t / 3.6) % 1;
-      pen.strokeStyle = light ? '#04805f' : '#5ff2cb';
-      pen.beginPath(); pen.arc(0, 0, R * 1.3, front ? 0 : PI, front ? PI : TAU); pen.globalAlpha = power * (.14 + .3 * (1 - beat)); pen.lineWidth = 1; pen.stroke();
-      pen.beginPath();
-      for (let k = 0; k < 90; k++) {
-        const a = (front ? 0 : PI) + (k + (s.t * .5) % 1) / 90 * PI, long = k % 5 ? 1.53 : 1.56;
-        pen.moveTo(cos(a) * R * 1.5, sin(a) * R * 1.5); pen.lineTo(cos(a) * R * long, sin(a) * R * long);
+      pen.save(); pen.translate(s.cx, s.cy); pen.rotate(.36 - .05 * sin(s.t * .21)); pen.scale(1, .40 + .05 * sin(s.t * .17));
+      const R = s.r * (1 + s.p * 2.6), beat = Math.exp(-((((s.t / 3.6) % 1 - .66) / .13) ** 2)), head = s.t * .58;
+      pen.strokeStyle = light ? '#04805f' : '#5ff2cb'; pen.lineWidth = 1;
+      for (let k = 0; k < 7; k++) { pen.beginPath(); pen.arc(0, 0, R * (1.32 + k * .035 + .012 * sin(s.t * .5 + k)), front ? 0 : PI, front ? PI : TAU); pen.globalAlpha = power * (.10 + .10 * beat) * (1 - abs(k - 3) * .18); pen.stroke(); }
+      pen.strokeStyle = light ? '#025a44' : '#d9fff3';
+      for (let k = 0; k < 64; k++) {
+        const a = ((head - k * .045) % TAU + TAU) % TAU; if ((a < PI) !== front) continue;
+        const q = k / 64; pen.beginPath(); pen.arc(0, 0, R * 1.42, a - .046, a + .002); pen.globalAlpha = power * .8 * (1 - q) ** 2 * min(1, (k + .5) / 5); pen.lineWidth = 1 + 2.4 * (1 - q); pen.stroke();
       }
-      pen.globalAlpha = power * .3; pen.stroke(); pen.restore();
+      pen.restore();
     }
 
     function points({ data, count }, light) {
@@ -76,7 +76,7 @@
       if (s.p < .98) {
         orbit(s, light, false);
         pen.save(); pen.globalCompositeOperation = 'source-over'; pen.translate(s.cx, s.cy);
-        const open = s.p > 0 ? 1 : ease(0, .8, s.birth);
+        const open = s.p > 0 ? 1 : ease(0, .9, s.birth); pen.globalAlpha = s.p > 0 ? 1 : ease(0, .5, s.birth);
         symbol(pen, { ...s, r: s.r * (.6 + .4 * open), px: s.nx, py: s.ny, time: s.t, exit: 0 }, s.p, light);
         pen.restore();
         orbit(s, light, true);

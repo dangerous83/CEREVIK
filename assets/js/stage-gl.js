@@ -4,7 +4,7 @@
    place(), carries it from petal to knot to ribbon to the CEREVIK lettering,
    so scrubbing the page only changes one number and costs no script time.
 
-   Layers, back to front: mist, rune ring, petals with their veins, threads,
+   Layers, back to front: mist, the ring of light, petals with their veins, threads,
    grains, wisps. The result is bloomed, given light shafts from the core and
    mirrored in dark water before it reaches the page.
 
@@ -28,25 +28,40 @@ float hash2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return frac
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
  return mix(mix(hash2(i),hash2(i+vec2(1,0)),f.x),mix(hash2(i+vec2(0,1)),hash2(i+vec2(1,1)),f.x),f.y);}
 float phase(float id){return id<.5?0.:id<1.5?1.15:2.3;}
-// The heart: energy leaves the hinge, runs to the tips, then rings outwards.
-float front(float T,float id){return fract(T/BEAT)*2.5-.12-id*.05;}
+// The heart: energy leaves the hinge, runs to the tips and on into the ring.
+// It starts and ends where nothing is lit, so the loop has no seam.
+float front(float T,float id){return fract(T/BEAT)*2.75-.45-id*.05;}
 `;
   const PLACE = `
 uniform sampler2D edges;uniform vec2 view,centre;uniform float P,T,sway;uniform vec4 G1,G2;
+uniform vec4 pose[3];   // per petal: turn from its place, length, width, bow towards the viewer
+uniform vec4 hand;      // x, y in units of the symbol, strength, petal under the hand
+uniform vec3 lean;float LZ=0.;
+float part(vec3 a,float id){return id<.5?a.x:id<1.5?a.y:a.z;}
 vec4 clip(vec2 p){return vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);}
 vec4 sides(float id,float u){float x=clamp(u,0.,1.)*${STEPS - 1}.,i=floor(x);
  return mix(texelFetch(edges,ivec2(int(i),int(id)),0),texelFetch(edges,ivec2(int(min(i+1.,${STEPS - 1}.)),int(id)),0),x-i);}
-vec2 wing(vec2 p,float id,float u){
- float ph=phase(id),reach=.22+.78*u,amp=id<.5?.105:id<1.5?-.09:.1;
- float an=sway*reach*(amp*sin(T*1.15+ph-u*.75)+.03*sin(T*.53+id*2.));
- float k=1.+sway*.028*sin(T*1.15+ph+.8)*u;
- vec2 d=(p-HINGE)*k;float c=cos(an),s=sin(an);return HINGE+vec2(d.x*c-d.y*s,d.x*s+d.y*c);}
 // How far a point of the resting petal leans towards the viewer.
 float raise(float id,float u,float w){return sway*((1.-w*w)*.34*sin(PI*min(1.,u*1.04))+sin(T*1.15+phase(id)-u*.9)*.42*u*u+w*.16*sin(T*.8+id*2.)*u);}
+// A petal at rest: xy in units of the symbol, z towards the viewer.
+// Closed it is a thin fold of light; it opens from the heart to the tip, like a leaf.
+vec3 leaf(float id,float u,float v){
+ vec4 k=pose[int(id+.5)],e=sides(id,u);
+ float l=clamp(k.z*1.7-u*.7,0.,1.);l=l*l*(3.-2.*l);
+ vec2 m=(e.xy+e.zw)*.5-HINGE,h=(e.zw-e.xy)*.5;
+ float wide=mix(.05,1.,l),fold=sqrt(max(0.,1.-wide*wide)),back=1.-l;
+ vec2 p=m*k.y*(1.-.16*back*u*u)+h*v*wide*k.y;
+ float z=(abs(v)*length(h)*fold+back*u*u*.46)*k.y+raise(id,u,v)*l+k.w*u*(.62-.22*v*v);
+ float ph=phase(id),reach=.22+.78*u,amp=id<.5?.105:id<1.5?-.09:.1;
+ float an=k.x+sway*l*reach*(amp*sin(T*1.15+ph-u*.75)+.03*sin(T*.53+id*2.))+part(lean,id)*reach*reach;
+ p*=1.+sway*.028*sin(T*1.15+ph+.8)*u;
+ float c=cos(an),s=sin(an);p=HINGE+vec2(p.x*c-p.y*s,p.x*s+p.y*c);
+ vec2 d=p-hand.xy;if(abs(hand.w-id)<.5)z-=hand.z*.17*exp(-dot(d,d)*13.);
+ return vec3(p*(1.+z*.055),z);}
 // Pixels from the centre, and a depth between -1 and 1.
 vec3 place(float id,float u,float v01,vec2 dest,float grain){
  float r=G1.x,knot=G1.y,width=G1.z,depth=G1.w,word=G2.x,lift=G2.y;
- float v=v01*2.-1.;vec4 e=sides(id,u);vec2 s=wing(mix(e.xy,e.zw,v01),id,u)*(1.+raise(id,u,v)*.05);
+ float v=v01*2.-1.;vec3 q=leaf(id,u,v);vec2 s=q.xy;LZ=q.z;
  if(P<=0.)return vec3(s*r,0.);
  float curl=ease(0.,.34,P),expand=ease(.33,.69,P);
  float yaw=(ease(.15,.66,P)-.5)*1.64+G2.z*.23,pitch=.65*sin(11.*P-1.8)+G2.w*.25,spin=-3.78+3.6*ease(.11,.65,P);
@@ -75,14 +90,20 @@ vec3 place(float id,float u,float v01,vec2 dest,float grain){
   // Petals: a dark glass membrane lit from inside by a net of veins.
   const VEIL_V = HEAD + LIB + PLACE + `
 const int S=120;
-out vec3 q,sp;
+out vec3 q,sp,nn;
 void main(){
  int i=gl_VertexID%S,j=gl_VertexID/S;float id=gl_InstanceID==0?2.:gl_InstanceID==1?0.:1.;
- float u=float(i)/float(S-1),v=float(j)/12.;vec3 p=place(id,u,v,vec2(0.),.5);float w=v*2.-1.;
- q=vec3(id,u,w);sp=vec3(p.xy,raise(id,u,w)*G1.x);gl_Position=clip(centre+p.xy);}`;
+ float u=float(i)/float(S-1),v=float(j)/12.;vec3 p=place(id,u,v,vec2(0.),.5);float w=v*2.-1.,z=LZ;
+ // The way the glass faces, from its two neighbours
+ float du=u>.98?-.012:.012,dw=w>.9?-.09:.09;vec3 a=leaf(id,u,w),b=leaf(id,u+du,w)-a,c=leaf(id,u,w+dw)-a;
+ nn=cross(b,c)*sign(du*dw);nn=length(nn)>1e-9?normalize(nn):vec3(0.,0.,1.);if(nn.z<0.)nn=-nn;
+ q=vec3(id,u,w);sp=vec3(p.xy,z*G1.x);gl_Position=clip(centre+p.xy);}`;
   const VEIL_F = HEAD + LIB + `
-in vec3 q,sp;out vec4 o;
-uniform float P,T,birth,day,unit;uniform vec4 G1;uniform vec4 lamps[9];
+in vec3 q,sp,nn;out vec4 o;
+uniform float P,T,day,unit;uniform vec4 G1,hand;uniform vec4 lamps[21];
+uniform vec4 waves[6];  // touches: x, y, age, petal + strength
+uniform vec3 grow,warm;
+float part(vec3 a,float id){return id<.5?a.x:id<1.5?a.y:a.z;}
 vec3 ramp(float id,float u){
  vec3 a,b,c,d,e;
  if(id<.5){a=vec3(.278,.863,.718);b=vec3(.125,.706,.569);c=vec3(.388,.882,.769);d=vec3(.631,.949,.855);e=vec3(.753,.973,.910);}
@@ -91,13 +112,13 @@ vec3 ramp(float id,float u){
  return u<.16?mix(a,b,u/.16):u<.48?mix(b,c,(u-.16)/.32):u<.82?mix(c,d,(u-.48)/.34):mix(d,e,(u-.82)/.18);}
 float line(float px,float w){return fall(max(0.,w-.6),w+.75,px);}
 void main(){
- float id=q.x,u=q.y,v=q.z,a=abs(v),side=v<0.?-1.:1.,r=G1.x;
+ float id=q.x,u=q.y,v=q.z,a=abs(v),side=v<0.?-1.:1.,r=G1.x,birth=part(grow,id),hot=part(warm,id);
  float gv=max(1e-5,length(vec2(dFdx(v),dFdy(v)))),gu=max(1e-5,length(vec2(dFdx(u),dFdy(u))));
  // Veins
  float bend=noise(vec2(u*5.+id*7.3,v*2.6+id*3.))-.5;
  float mid=abs(v+.07*sin(u*4.6+id*2.1)*(1.-u)*u)/gv/unit;
  float slope=1.9+1.7*u,c=u*(11.+id)-pow(a+.0001,.8)*slope+side*.25+bend*.7+id*.37;
- float gc=max(gu*11.,max(1e-5,length(vec2(dFdx(c),dFdy(c))))*.0+length(vec2(gu*11.,gv*slope*.9)));
+ float gc=length(vec2(gu*11.,gv*slope*.9));
  float dc=abs(fract(c)-.5)/gc/unit,cell=floor(c+.5);
  float k=a*(4.2+2.4*u)+hash(cell+side*13.+id*29.)*1.,gk=gv*(4.2+2.4*u),dk=abs(fract(k)-.5)/gk/unit;
  float fine=clamp(.34/(gc*unit),0.,1.)*smoothstep(.015,.12,u);
@@ -105,41 +126,54 @@ void main(){
  float tie=line(dk,.35)*fine*clamp(.3/(gk*unit),0.,1.)*smoothstep(.05,.2,a);
  float knotted=exp(-(dc*dc+dk*dk)*.16)*fine;
  float spine=line(mid,mix(1.7,.55,u)),spineHalo=exp(-mid*.13)*(.65-.35*u);
- // Signals run along the net, away from the hinge
- float s=u+a*.26,f=front(T,id),d=s-f,pulse=exp(-d*d*70.),tail=d<0.?exp(d*3.4):0.;
- float second=exp(-pow(s-fract(T*.21+id*.37)*1.7+.2,2.)*150.)*.55;
- float energy=pulse+second+tail*.34;
+ // The heartbeat runs along the net, away from the hinge, with a soft wake
+ float s=u+a*.26,f=front(T,id),d=s-f,pulse=exp(-d*d*70.),tail=exp(min(d,0.)*3.4)*(1.-smoothstep(-.14,.05,d));
+ float second=exp(-pow(s-fract(T*.21+id*.37)*2.+.36,2.)*150.)*.55;
+ // The hand lights the veins under it. Every touch sends a ring of light through the net:
+ // to the edges of this petal, down to the heart, and from there into the other two.
+ vec2 at=sp.xy/r,hd=at-hand.xy,g=vec2(0.);float near=length(at-HINGE),own=abs(hand.w-id)<.5?1.:0.;
+ float palm=hand.z*own*(exp(-dot(hd,hd)*24.)+.32*exp(-dot(hd,hd)*5.)),ripple=0.;
+ for(int i=0;i<6;i++){
+  vec4 W=waves[i];float st=fract(W.w)/.9;if(st<=.001)continue;
+  float mine=abs(floor(W.w)-id)<.5?1.:0.;vec2 to=at-W.xy;float D=mix(length(W.xy-HINGE)+near,length(to),mine),x=D-W.z*1.22;
+  float amp=st*exp(-W.z*1.05)*smoothstep(0.,.13,W.z)*(1.-smoothstep(1.7,2.7,W.z)),band=exp(-x*x*105.),wake=exp(min(x,0.)*4.2)*(1.-smoothstep(-.14,.05,x));
+  ripple+=amp*(band+wake*.26)*mix(.8,1.,mine);g+=normalize(mix(at-HINGE,to,mine)+1e-4)*x*band*amp;
+ }
+ float lamp=0.,after=0.;
+ for(int i=0;i<9;i++){vec2 m=sp.xy-lamps[i].xy;lamp+=lamps[i].z*exp(-dot(m,m)/(r*r*.075));}
+ for(int i=9;i<21;i++){vec2 m=sp.xy-lamps[i].xy;after+=abs(lamps[i].w-id)<.5?lamps[i].z*exp(-dot(m,m)/(r*r*.018)):0.;}
+ palm=1.05*(1.-exp(-(palm+after*.55)*1.15));   // many strokes add up softly, the veins stay visible
+ float energy=pulse+second+tail*.34+ripple*.95+palm*.86+hot*.08;
  vec2 mesh=vec2(cell,floor(k+.5)+side*20.+id*50.);float h=hash2(mesh+.5),spark=pow(max(0.,sin(T*(.45+1.2*h)+h*44.)),26.);
  // Rim
  float e=(1.-a)/gv/unit,edge=exp(-e*e*.42),glow=exp(-e*.13);
- float sweep=exp(-pow((u-fract(T*.12+id*.41)*1.5+.2)*6.,2.));
+ float sweep=exp(-pow((u-fract(T*.12+id*.41)*2.1+.55)*6.,2.));
  // Glass
- vec3 N=normalize(cross(dFdx(sp),dFdy(sp)));if(N.z<0.)N=-N;
- vec3 L=normalize(vec3(-.55+.35*sin(T*.37),-.75,.62));float diff=.5+.5*dot(N,L),spec=pow(max(0.,dot(N,normalize(L+vec3(0,0,1)))),42.);
- float near=length(sp.xy/r-HINGE),shade=smoothstep(.02,.62,near);
+ vec3 N=normalize(normalize(nn)+vec3(g*5.5,0.));
+ vec3 L=normalize(vec3(-.55+.35*sin(T*.37),-.75,.62));float diff=.5+.5*dot(N,L),gloss=max(0.,dot(N,normalize(L+vec3(0,0,1)))),spec=pow(gloss,46.)+.22*pow(gloss,9.);
+ float shade=smoothstep(.02,.62,near);
  float silk=pow(noise(vec2(u*3.4-T*.17+id*5.,v*2.1+.7*sin(u*4.-T*.23+id))),2.4)*1.25;
  vec3 base=ramp(id,u),mint=mix(vec3(.10,.86,.70),vec3(.42,1.,.82),u),pale=vec3(.86,1.,.96);
  float inside=clamp(e*.75,0.,1.);
- float grow=smoothstep(0.,.13,birth*1.45-s),film=smoothstep(0.,.5,birth*2.2-.75-s);
- float seam=smoothstep(0.,.08,birth*1.45-s)*exp(-pow(birth*1.45-s-.06,2.)*160.)*step(birth,.999);
- vec3 body=base*(.045+.27*diff*diff)*mix(.22,1.,shade)+base*silk*.19*(.25+.75*u)+base*energy*.10;
- body+=pale*spec*.34;
+ float open=smoothstep(0.,.13,birth*1.45-s),film=smoothstep(0.,.5,birth*2.2-.75-s),young=1.-smoothstep(.45,1.2,birth);
+ float seam=smoothstep(0.,.08,birth*1.45-s)*exp(-pow(birth*1.45-s-.06,2.)*160.)*(1.-smoothstep(1.05,1.25,birth));
+ vec3 body=base*(.045+.27*diff*diff)*mix(.22,1.,shade)+base*silk*.19*(.25+.75*u)+base*min(energy,1.6)*.10+base*palm*.22+mint*young*.20;
+ body+=pale*spec*(.27+.35*palm);
  float net=lateral*(.30+1.35*energy)+halo*(.050+.46*energy)+tie*(.15+.80*energy)+knotted*(.20+1.8*energy)+spine*(.55+1.25*energy)+spineHalo*(.10+.40*energy);
  net+=spark*.17*fine;
- float rim=glow*(.17+.34*sweep+.16*energy);
- vec3 lit=mix(mint,pale,clamp(energy*.75+spine*.3,0.,1.))*(net+rim);
- float lamp=0.;for(int i=0;i<9;i++){vec2 m=sp.xy-lamps[i].xy;lamp+=lamps[i].z*exp(-dot(m,m)/(r*r*.075));}
+ float rim=glow*(.17+.34*sweep+.16*energy+.24*hot);
+ vec3 lit=mix(mint,pale,clamp(energy*.75+spine*.3,0.,1.))*(net+rim)*(1.+young*.55);
  body+=base*lamp*.75;lit+=pale*(lateral+tie)*lamp*.5;
  float show=1.-ease(.012,.165,P),cover=film*mix(.80,.93,u);
  if(day>.5){
   // On a light page the same net is drawn as light inside a solid petal.
-  vec3 ink=base*(.70+.36*diff)*mix(.62,1.,shade)+vec3(.9,1.,.97)*(net*.42+rim*.30+lamp*.18);
+  vec3 ink=base*(.70+.36*diff)*mix(.62,1.,shade)+vec3(.9,1.,.97)*(net*.42+rim*.30+lamp*.18+palm*.16);
   o=vec4(min(ink,1.)*film,film)*show;return;}
- o=vec4((body*film+(lit+pale*seam*1.2)*grow)*inside,cover*mix(.6,1.,inside))*show;}`;
+ o=vec4((body*film+(lit+pale*seam*1.2)*open)*inside,cover*mix(.6,1.,inside))*show;}`;
 
   // Threads: fine lines with their own antialiasing, thick at the rims.
   const THREAD_V = HEAD + LIB + PLACE + `
-uniform int rows,segs;uniform float unit,dpr,day,birth;
+uniform int rows,segs;uniform float unit,dpr,day;uniform vec3 grow,warm;
 out float across,half_,power;out vec3 ink;
 void main(){
  int row=gl_InstanceID%rows,pid=gl_InstanceID/rows,i=gl_VertexID>>1;float id=float(pid),side=(gl_VertexID&1)==0?-1.:1.;
@@ -150,10 +184,10 @@ void main(){
  float shine=pow(.5+.5*cos(float(row)*.31+id*1.6+P*15.+T*.5),3.);
  float run=fract(u-T*(.10+.07*hash(float(row)+id*61.))+hash(float(row)*1.7+id*9.)),comet=exp(-run*9.);
  if(rows==2){ // the outline of the resting petals
-  float s=u,grow=smoothstep(0.,.13,birth*1.45-s),head=exp(-pow((birth*1.45-s-.05)*14.,2.))*step(birth,.999);
-  float sweep=exp(-pow((u-fract(T*.12+id*.41)*1.5+.2)*6.,2.)),beat=exp(-pow((u-front(T,id))*7.,2.));
+  float s=u,birth=part(grow,id),open=smoothstep(0.,.13,birth*1.45-s),head=exp(-pow((birth*1.45-s-.05)*14.,2.));
+  float sweep=exp(-pow((u-fract(T*.12+id*.41)*2.1+.55)*6.,2.)),beat=exp(-pow((u-front(T,id))*7.,2.));
   half_=.62*unit;across=side*(half_+1./dpr);
-  power=(1.-ease(.02,.165,P))*(grow*(.58+.75*sweep+.55*beat)+head*2.2);ink=day>.5?vec3(.55,.95,.83):mix(vec3(.38,1.,.82),vec3(.93,1.,.98),min(1.,sweep+beat+head));
+  power=(1.-ease(.02,.165,P))*(open*(.58+.75*sweep+.55*beat+.62*part(warm,id))+head*2.2);ink=day>.5?vec3(.55,.95,.83):mix(vec3(.38,1.,.82),vec3(.93,1.,.98),min(1.,sweep+beat+head));
  }else{
  power=ease(0.,.165,P)*(1.-ease(.606,.662,P))*((rim?.95:.13+.34*shine)*(.62+.55*p.z+.2)+comet*(rim?.7:.42));
  ink=day>.5?(id<.5?vec3(.008,.51,.41):id<1.5?vec3(.016,.61,.545):vec3(0.,.494,.455))
@@ -196,54 +230,58 @@ void main(){float d=length(gl_PointCoord-.5)*2.,soft=max(0.,1.-d),f=vS>9.?soft*s
  vec3 dark=vH<.5?mix(vec3(.02,.55,.42),vec3(.32,.95,.76),vH*2.):mix(vec3(.32,.95,.76),vec3(.93,1.,.97),vH*2.-1.);
  vec3 c=day>.5?mix(vec3(.02,.62,.48),vec3(0.,.27,.22),vH):dark;float A=f*vA;o=vec4(c*A,day*A);}`;
 
-  // A ring of runes around the symbol. The heartbeat lights it as it passes.
   const QUAD_V = HEAD + `out vec2 uv;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
-  const RUNE_F = HEAD + LIB + `in vec2 uv;out vec4 o;uniform vec2 view,centre;uniform float P,T,birth,day,side,unit;uniform vec4 G1;
-float seg(vec2 p,vec2 a,vec2 b){vec2 e=b-a,w=p-a;return length(w-e*clamp(dot(w,e)/dot(e,e),0.,1.));}
-void main(){
- float r=G1.x,open=1.+P*2.6;vec2 p=(vec2(uv.x,1.-uv.y)*view-centre)/r;
- float t=-.36+.05*sin(T*.21),c=cos(t),s=sin(t);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);
- if(p.y*side<0.)discard;                       // far half first, near half later
- p.y/=.40+.05*sin(T*.17);
- float rho=length(p)/open;if(rho<1.1||rho>1.95)discard;
- float px=length(vec2(dFdx(rho),dFdy(rho)))+1e-5,phi=atan(p.y,p.x)/TAU,a=0.;
- float f=fract(T/BEAT)*2.5-1.05,wave=exp(-pow((rho-f)*7.,2.));
- float born=smoothstep(0.,.3,birth*2.-1.1-fract(phi+.1)*.6);
- a+=fall(.2,1.3,abs(rho-1.30)/px/unit)*.34;
- a+=fall(.2,1.1,abs(rho-1.505)/px/unit)*.22;
- float g=(phi+T*.0035)*180.,tick=fall(.2,1.2,abs(fract(g)-.5)/(length(vec2(dFdx(g),dFdy(g)))+1e-5)/unit);
- if(abs(phi)>.495)tick=0.;
- a+=tick*step(1.505,rho)*step(rho,mod(floor(g),5.)<.5?1.565:1.535)*.5;
- float n=54.,cell=(phi-T*.006)*n,id=floor(cell);vec2 l=vec2(fract(cell),(rho-1.335)/.135);
- if(l.y>0.&&l.y<1.&&abs(phi)<.4955){
-  float h=hash(id+7.),k=9.;l=(l-.5)*vec2(1.7,1.12)+.5;
-  float n0=hash(id*3.1+1.),n1=hash(id*5.7+2.),n2=hash(id*7.3+3.),n3=hash(id*9.1+4.),n4=hash(id*2.3+5.),n5=hash(id*4.9+6.);
-  float X=n0<.34?.2:n0<.67?.5:.8;k=min(k,seg(l,vec2(X,n1<.3?.35:.04),vec2(X,n1>.72?.65:.96)));
-  if(n2<.5)k=min(k,seg(l,vec2(X,n3<.5?.04:.5),vec2(X>.5?.14:.86,n4<.5?.04:.5)));
-  if(n2>.3)k=min(k,seg(l,vec2(X,n5<.5?.5:.96),vec2(X>.5?.14:.86,n3<.45?.96:.72)));
-  if(n4>.62)k=min(k,abs(length(l-vec2(X>.5?.3:.7,n5<.5?.26:.74))-.13));
-  if(n1>.55)k=min(k,length(l-vec2(X>.5?.2:.8,n5<.5?.9:.1))-.035);
-  if(n3>.7)k=min(k,seg(l,vec2(X-.2,.5),vec2(X+.2,.5)));
-  float gp=length(vec2(dFdx(l.y),dFdy(l.y)))+length(vec2(dFdx(fract(cell+.5)),0.))*0.;gp=max(gp,px/.135);
-  a+=fall(.25,1.4,k/gp/unit)*(.30+.70*step(.88,hash(id+floor(T*.7+h*9.)))+wave*1.3)*step(.06,h);
- }
- // One bright bead travels each ring
- float b1=fract(phi-T*.045),b2=fract(phi+T*.031+.4);
- a+=exp(-abs(rho-1.30)/px*.55)*exp(-min(b1,1.-b1)*120.)*1.5+exp(-abs(rho-1.505)/px*.55)*exp(-min(b2,1.-b2)*150.)*1.2;
- a*=(.42+wave*1.5)*born*(1.-ease(.05,.33,P))*(side>0.?1.:.62);
- vec3 ink=day>.5?vec3(.02,.50,.39):mix(vec3(.30,.95,.76),vec3(.9,1.,.97),wave);o=vec4(ink*a,day*a);}`;
+
+  // The ring: fine strands of light around the symbol. Everything on it is a closed function of the
+  // angle, so it has no beginning and no end. Its comets have a soft head and a tail that has faded
+  // out long before the next head arrives, and depth changes the light gradually, never at an edge.
+  const ORBIT = `
+uniform vec2 view,centre;uniform float P,T,dpr,day,unit,side,halo;uniform vec4 G1,G2,echo;
+out float power;out vec3 ink;
+float after(float a,float b){return fract((a-b)/TAU);}
+vec2 orbit(float a,float k){
+ float s=k*2.-1.,c1=after(T*.58,a),c2=after(a,2.-T*.37);c1=min(c1,1.-c1);c2=min(c2,1.-c2);
+ float knot=max(exp(-c1*c1*230.),.8*exp(-c2*c2*230.));   // the strands gather where a comet passes
+ float rho=1.43+.20*s*(.45+.55*abs(s))*(1.-.9*knot)+(.024*sin(a*3.+s*5.+T*.42)+.014*sin(a*5.-T*.31+s*9.))*(1.-.6*knot);
+ rho*=1.+P*2.6;
+ float lift=(.095*s*sin(a*2.+T*.35)+.045*sin(a*3.-T*.5+s*3.))*(1.-.8*knot);
+ float t=-.36+.05*sin(T*.21)+G2.z*.08,c=cos(t),n=sin(t);
+ vec2 p=vec2(cos(a),sin(a)*(.40+.05*sin(T*.17)+G2.w*.06))*rho+vec2(0.,lift);
+ return vec2(p.x*c+p.y*n,-p.x*n+p.y*c)*G1.x;}
+float shine(float a,float k,out float hot){
+ float s=k*2.-1.,x1=after(T*.58,a),x2=after(a,2.-T*.37);
+ float tail=1.3*exp(-x1*6.4)*(1.-exp(-x1*64.))+.72*exp(-x2*8.6)*(1.-exp(-x2*64.));
+ float beat=(fract(T/BEAT)-.66)/.11,silk=pow(.5+.5*cos(a*2.-T*.5+s*6.),3.)*.24+pow(.5+.5*cos(a*5.+T*.33-s*11.),6.)*.18;
+ float e=abs(fract((a-echo.x)/TAU+.5)-.5)*2.,answer=exp(-pow((e-echo.y*.6)*6.,2.))*echo.z;
+ // Drawn in one sweep when the petals are open
+ float x=fract((a-.5)/TAU),H=halo*1.34-.10*k,on=(1.-smoothstep(H-.22,H,x))*mix(smoothstep(0.,.14,x),1.,smoothstep(.7,1.,halo));
+ float lead=exp(-pow((x-H+.11)*13.,2.))*(1.-smoothstep(.78,1.,halo))*smoothstep(0.,.1,halo);
+ hot=min(1.,tail+answer+lead);float near=.5+.5*sin(a);near=near*near*(3.-2.*near);
+ return (((.080+silk)*(1.+1.1*exp(-beat*beat))*(1.-.4*abs(s))+tail*1.05+answer*.9)*on+lead*1.15)*mix(.30,1.,near)*(1.-ease(.05,.33,P));}
+vec3 tint(float hot){return day>.5?mix(vec3(.02,.56,.43),vec3(0.,.36,.28),hot):mix(vec3(.20,.92,.71),vec3(.93,1.,.97),hot);}
+vec4 at(vec2 p){p+=centre;return vec4(p.x/view.x*2.-1.,1.-p.y/view.y*2.,0.,1.);}
+`;
+  const RING_V = HEAD + LIB + ORBIT + `uniform int rows,segs;out float across,half_;
+void main(){float sd=(gl_VertexID&1)==0?-1.:1.,k=(float(gl_InstanceID)+.5)/float(rows),a=(float(gl_VertexID>>1)/float(segs)+(side>0.?0.:1.))*PI,hot;
+ vec2 p=orbit(a,k),n=normalize(orbit(a+.008,k)-orbit(a-.008,k));power=shine(a,k,hot);
+ half_=(.36+.62*hot)*unit;across=sd*(half_+1./dpr);ink=tint(hot);gl_Position=at(p+vec2(-n.y,n.x)*across);}`;
+  const MOTE_V = HEAD + LIB + ORBIT + `
+void main(){float n=float(gl_VertexID),h=hash(n+.5),g=hash(n*1.7+9.),j=hash(n*2.3+31.),a=mod(h*TAU+T*(.03+.07*g),TAU),k=mix(-.3,1.3,j),hot;
+ power=shine(a,clamp(k,0.,1.),hot)*(.5+2.4*pow(.5+.5*sin(T*(.7+2.*g)+h*70.),7.))*(.5+1.2*g*g);
+ if((sin(a)<0.)==(side>0.))power=0.;
+ float s=(1.1+2.1*g*g*g)*unit*dpr;gl_PointSize=max(1.,s);power*=min(1.,s);ink=tint(max(hot,.45));gl_Position=at(orbit(a,k));}`;
 
   // The core, and one light per petal that travels along its moving edge
-  const FLARE_V = HEAD + LIB + PLACE + `uniform float dpr,glint,birth;out float power,kind;
-void main(){int n=gl_VertexID;vec2 p;float size;
- if(n==0){p=HINGE*G1.x;kind=1.;float b=exp(-fract(T/BEAT)*3.2);size=G1.x*(1.0+.35*b);power=(1.-ease(.0,.10,P))*(.34+.52*b)*smoothstep(0.,.12,birth);}
+  const FLARE_V = HEAD + LIB + PLACE + `uniform float dpr,ember;out float power,kind;
+void main(){int n=gl_VertexID;vec2 p;float size,shut;
+ if(n==0){p=HINGE*G1.x;kind=1.;float x=fract(T/BEAT),b=smoothstep(.0,.165,x)*exp(-max(0.,x-.165)*4.6)*(1.-smoothstep(.85,1.,x));shut=1.-clamp(pose[1].y,0.,1.);size=G1.x*(.55+.45*min(ember,1.8)+.30*b)*(1.+1.5*shut);power=(1.-ease(.0,.10,P))*(.38+.46*b+.34*shut)*ember;}
  else{float id=float(n-1),u=.5-.46*cos(P*10.+id*2.1+T*.22);p=place(id,u,n==2?0.:1.,vec2(0.),.5).xy;kind=0.;
   size=min(56.,view.x*.075)*2.;power=ease(.06,.21,P)*(1.-ease(.6,.68,P));}
  gl_PointSize=min(size*dpr,1000.);if(power<=0.)gl_PointSize=1.;gl_Position=clip(centre+p);}`;
   const FLARE_F = HEAD + LIB + `in float power,kind;out vec4 o;uniform float day,T;
 void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p),a;
  if(kind>.5){float ang=atan(p.y,p.x),ray=pow(abs(cos(ang*2.+.35)),60.)*.55+pow(abs(cos(ang*3.-.8+T*.05)),90.)*.3;
-  a=exp(-d*26.)*1.3+exp(-d*7.5)*.34+ray*exp(-d*5.)*.55;a*=fall(.55,1.,d);}
+  a=exp(-d*26.)*1.3+exp(-d*7.5)*.34+ray*exp(-d*5.)*.55;a*=fall(.1,1.,d);}
  else a=exp(-d*30.)*1.5+exp(-d*7.)*.42*fall(.5,1.,d);
  a*=power;vec3 c=day>.5?vec3(.0,.52,.40):mix(vec3(.40,1.,.84),vec3(1.),exp(-d*16.));o=vec4(c*a,day*a*.6);}`;
 
@@ -262,12 +300,15 @@ void main(){vec3 c=texture(map,uv).rgb*4.;c+=texture(map,uv+texel*vec2(1,1)).rgb
   const UP_F = HEAD + `in vec2 uv;out vec4 o;uniform sampler2D map,base;uniform vec2 texel;uniform float mixin;
 void main(){vec3 c=(texture(map,uv+texel*vec2(2,0)).rgb+texture(map,uv-texel*vec2(2,0)).rgb+texture(map,uv+texel*vec2(0,2)).rgb+texture(map,uv-texel*vec2(0,2)).rgb
  +2.*(texture(map,uv+texel).rgb+texture(map,uv-texel).rgb+texture(map,uv+texel*vec2(1,-1)).rgb+texture(map,uv+texel*vec2(-1,1)).rgb))/12.;o=vec4(texture(base,uv).rgb+c*mixin,1.);}`;
-  const FINAL_F = HEAD + LIB + `in vec2 uv;out vec4 o;uniform sampler2D scene,glow,soft,mist;uniform float T,bloom,ray,pool,haze,day;uniform vec2 core,view;uniform float shore;
+  const FINAL_F = HEAD + LIB + `in vec2 uv;out vec4 o;uniform sampler2D scene,glow,soft,mist;uniform float T,bloom,ray,pool,haze,day;uniform vec2 core,view;uniform float shore;uniform vec4 shock;   // a wave through space: radius in screen heights, strength
+float swell=0.;
+vec2 through(vec2 p){if(shock.y<.002)return p;vec2 k=vec2(view.x/view.y,1.),d=(p-core)*k;float L=length(d),x=L-shock.x;swell=exp(-x*x*150.)*shock.y;return p-d/max(L,.001)*x*swell*.55/k;}
 vec4 look(vec2 p){vec4 s=texture(scene,p);return vec4(s.rgb+texture(glow,p).rgb*bloom,s.a);}
 void main(){
- vec4 c=look(uv);float m=texture(mist,uv).r;
- if(day>.5){c=texture(scene,uv);c+=vec4(vec3(.02,.55,.42)*m*haze*.24,m*haze*.24)*(1.-c.a);o=c;return;}
- c.rgb+=vec3(.012,.36,.28)*m*haze;c.a=min(1.,c.a+m*haze*.12);
+ vec2 way=through(uv);float push=swell;
+ vec4 c=look(way);float m=texture(mist,way).r;
+ if(day>.5){c=texture(scene,way);c+=vec4(vec3(.02,.55,.42)*m*haze*.24,m*haze*.24)*(1.-c.a);o=c;return;}
+ c.rgb+=vec3(.012,.36,.28)*m*haze+vec3(.07,.42,.33)*push*push*.8;c.a=min(1.,c.a+m*haze*.12);
  if(ray>0.){vec2 step_=(core-uv)*.052,p=uv+step_*(hash2(gl_FragCoord.xy*.37+fract(T))-.5);vec3 sum=vec3(0.);float w=1.;
   for(int i=0;i<14;i++){p+=step_;sum+=texture(soft,p).rgb*w;w*=.905;}c.rgb+=sum*ray*vec3(.006,.0165,.0130);}
  if(pool>0.&&uv.y<shore){
@@ -276,8 +317,8 @@ void main(){
   vec2 p=vec2(uv.x+(rip*.030+fine*.010)*(.25+dip*1.6),shore+(shore-uv.y)*1.18+(rip+fine*.6)*.028*(.3+dip));
   vec4 r=look(p);float glint=pow(max(0.,rip+.5+fine*.4),5.);
   c.rgb+=(r.rgb*(.34+.45*glint))*pow(1.-dip,1.35)*pool*vec3(.62,.95,.86);
-  float ring=length((uv-vec2(core.x,shore*.52))*vec2(view.x/view.y,2.9)),wave=fract(T/BEAT)*1.1-.1;
-  c.rgb+=vec3(.10,.42,.33)*exp(-pow((ring-wave)*26.,2.))*exp(-wave*3.4)*.34*pool*(1.-dip*.4);
+  float ring=length((uv-vec2(core.x,shore*.52))*vec2(view.x/view.y,2.9)),wave=fract(T/BEAT+.84)*1.1-.1;
+  c.rgb+=vec3(.10,.42,.33)*exp(-pow((ring-wave)*26.,2.))*exp(-wave*3.4)*(1.-smoothstep(.7,1.,wave))*.34*pool*(1.-dip*.4);
  }
  if(pool>0.)c.rgb+=vec3(.03,.24,.185)*exp(-abs(uv.y-shore)*view.y*.11)*exp(-pow((uv.x-core.x)*3.6,2.))*pool*.30;
  // Roll the highlights off so bright cores keep their colour.
@@ -322,7 +363,7 @@ void main(){
       const q = QUAD_V;
       kit = {
         hdr, veil: compile(VEIL_V, VEIL_F), thread: compile(THREAD_V, THREAD_F), grain: compile(GRAIN_V, GRAIN_F), star: compile(STAR_V, STAR_F),
-        point: compile(POINT_V, POINT_F), rune: compile(q, RUNE_F), flare: compile(FLARE_V, FLARE_F), mist: compile(q, MIST_F),
+        point: compile(POINT_V, POINT_F), ring: compile(RING_V, THREAD_F), mote: compile(MOTE_V, GRAIN_F), flare: compile(FLARE_V, FLARE_F), mist: compile(q, MIST_F),
         down: compile(q, DOWN_F), up: compile(q, UP_F), final: compile(q, FINAL_F),
         scene: target(), fog: target(), chain: [target(), target(), target(), target()], rise: [target(), target(), target()],
         edges: texture(gl.NEAREST), empty: gl.createVertexArray(), veilVao: gl.createVertexArray(), grainVao: gl.createVertexArray(), starVao: gl.createVertexArray(), pointVao: gl.createVertexArray(),
@@ -387,13 +428,21 @@ void main(){
 
     const into = t => { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : canvas.width, t ? t.h : canvas.height); };
     const quad = () => { gl.bindVertexArray(kit.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-    const lamps = new Float32Array(36);
+    const dawn = z => { const k = Math.min(1, Math.max(0, (z + .75) / .8)); return k * k * (3 - 2 * k); }; // a wisp behind the petals gives its light back slowly
+    const lamps = new Float32Array(84);
+    const round = (common, side, small) => {
+      const rows = small ? 18 : 30, segs = small ? 110 : 170;
+      gl.bindVertexArray(kit.empty);
+      kit.ring.use(common, { side, rows, segs }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (segs + 1) * 2, rows);
+      kit.mote.use(common, { side }); gl.drawArrays(gl.POINTS, 0, small ? 240 : 520);
+    };
 
     function frame(s) {
       if (lost || !kit.scene.w) return;
       const p = s.p, day = s.day ? 1 : 0, small = w < 740, rows = small ? 26 : scale < .8 ? 32 : 44, segs = small ? 120 : 190;
       const unit = Math.max(1, Math.min(1.35, Math.min(w, h) / 760));
-      const common = { P: p, T: s.t, view: [w, h], centre: [s.cx, s.cy], sway: s.sway, birth: s.birth, day, dpr, unit, edges: 0, split: s.split || 0,
+      const common = { P: p, T: s.t, view: [w, h], centre: [s.cx, s.cy], sway: s.sway, day, dpr, unit, edges: 0, split: s.split || 0,
+        pose: s.pose, lean: s.lean, grow: s.grow, warm: s.warm, hand: s.hand, waves: s.waves, ember: s.core, halo: s.halo, echo: s.echo,
         G1: [s.r, s.knot, s.width, s.depth], G2: [s.word, s.lift, s.nx, s.ny] };
       const morph = p < .98, rest = p < .17;
       gl.disable(gl.BLEND);
@@ -404,17 +453,18 @@ void main(){
       bind(0, kit.edges);
       if (p > 0 && p < 1) { kit.star.use(common); gl.bindVertexArray(kit.starVao); gl.drawArrays(gl.POINTS, 0, 1150); }
       if (morph) {
-        if (p < .33 && s.runes) { kit.rune.use(common, { side: -1 }); quad(); }
+        if (p < .33 && s.halo > 0) round(common, -1, small);
         if (rest) {
           lamps.fill(0);
-          (s.heads || []).forEach((l, i) => { if (i < 9) lamps.set([l.x - s.cx, l.y - s.cy, l.z < -.25 ? 0 : (l.power || 0) * Math.min(1, .7 + l.z * .3), 0], i * 4); });
+          (s.heads || []).forEach((l, i) => { if (i < 9) lamps.set([l.x - s.cx, l.y - s.cy, (l.power || 0) * dawn(l.z) * Math.min(1, .7 + l.z * .3), 0], i * 4); });
+          (s.after || []).forEach((l, i) => { if (i < 12) lamps.set([l.x * s.r, l.y * s.r, l.z, l.id], (9 + i) * 4); });
           kit.veil.use(common, { lamps }); gl.bindVertexArray(kit.veilVao);
           gl.drawElementsInstanced(gl.TRIANGLES, kit.veilCount, gl.UNSIGNED_SHORT, 0, 3);
         }
         if (rest) { kit.thread.use(common, { rows: 2, segs }); gl.bindVertexArray(kit.empty); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (segs + 1) * 2, 6); }
         if (p > 0 && p < .665) { kit.thread.use(common, { rows, segs }); gl.bindVertexArray(kit.empty); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (segs + 1) * 2, rows * 3); }
         if (p > 0) { kit.grain.use(common, { cols: grid[0], rows: grid[1], dust: s.dust }); gl.bindVertexArray(kit.grainVao); gl.drawArrays(gl.POINTS, 0, kit.grains); }
-        if (p < .33 && s.runes) { kit.rune.use(common, { side: 1 }); quad(); }
+        if (p < .33 && s.halo > 0) round(common, 1, small);
         if (p < .69) { kit.flare.use(common); gl.bindVertexArray(kit.empty); gl.drawArrays(gl.POINTS, 0, 4); }
       }
       if (s.count) {
@@ -430,8 +480,8 @@ void main(){
       }
       into(null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       bind(1, kit.scene.tex); bind(2, kit.rise[0].tex); bind(3, kit.rise[1].tex); bind(4, kit.fog.tex);
-      const shore = 1 - Math.min(.93, (s.cy + s.r * 1.19) / h);
-      kit.final.use(common, { scene: 1, glow: 2, soft: 3, mist: 4, bloom: s.bloom, ray: s.rays, pool: s.pool, haze: s.haze, shore, core: [(s.cx + s.r * .569) / w, 1 - (s.cy + s.r * .146) / h] });
+      const shore = 1 - Math.min(.93, ((s.floor ?? s.cy) + s.r * 1.19) / h);
+      kit.final.use(common, { scene: 1, glow: 2, soft: 3, mist: 4, bloom: s.bloom, ray: s.rays, pool: s.pool, haze: s.haze, shore, shock: s.shock, core: [(s.cx + s.r * .569) / w, 1 - (s.cy + s.r * .146) / h] });
       quad();
       gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
     }

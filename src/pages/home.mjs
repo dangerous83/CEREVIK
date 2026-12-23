@@ -68,6 +68,9 @@ function studioHero(r) {
       <canvas class="studio__word" data-word></canvas>
     </div>
     <button type="button" class="studio__enter" data-enter aria-label="Play the opening scene with music"></button>
+    <button type="button" class="studio__hear" data-hear aria-pressed="false" hidden>
+      <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-hear-label>Click for sound</span>
+    </button>
     <div class="studio__lines" data-lines>
       <p>An idea <span>takes shape.</span></p>
       <p>Three strands <span>intertwine.</span></p>
@@ -102,7 +105,7 @@ function studioHero(r) {
 export default {
   path: 'index.html',
   styles: ['studio.css', 'film-cards.css', ...WORLD_FILES.styles],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
+  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'petal-sound.js', 'studio.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',

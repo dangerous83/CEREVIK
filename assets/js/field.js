@@ -1,5 +1,6 @@
 /* The loose light on the homepage stage: a particle simulation without any drawing.
-   Intro: will-o'-wisps circle the symbol and shed sparks.
+   Intro: light streams into a seed; when it takes fire, will-o'-wisps fly out, circle the
+   symbol and shed sparks. A hand on the petals raises pollen.
    Hero: the lettering is made of particles. Pointing at a destination
    pulls them into a figure for that page, pointing at the letters stirs them.
    stage-gl.js and stage-2d.js both draw the points this returns. */
@@ -9,7 +10,7 @@
   const clamp=t=>min(1,max(0,t));
   const mix=(a,b,t)=>a+(b-a)*t;
   const ease=(a,b,x)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
-  const WISPS=9, TRAIL=120, SPARKS=26, MOTES=240, LINKS=6, STRAND=84, EMBERS=90, GUIDE=70;
+  const WISPS=9, TRAIL=120, SPARKS=26, MOTES=240, LINKS=6, STRAND=84, EMBERS=90, GUIDE=170, STREAMS=110, STREAK=14, POLLEN=420, WAND=96;
   const STRIDE=5;
 
   // ── Figures ───────────────────────────────────────────────────────────────
@@ -140,10 +141,12 @@
       N=n; home=letters(n); shapes={}; seeded=false;
       [X,Y,Z,VX,VY,VZ,R1,R2]=Array.from({length:8},()=>new Float32Array(n));
       for(let i=0;i<n;i++) { R1[i]=random(); R2[i]=random(); }
-      data=new Float32Array((n+LINKS*STRAND+WISPS*(TRAIL+SPARKS+2)+MOTES+EMBERS+GUIDE+2)*STRIDE);
+      data=new Float32Array((n+LINKS*STRAND+WISPS*(TRAIL+SPARKS+2)+MOTES+EMBERS+GUIDE+STREAMS*STREAK+POLLEN+WAND+6)*STRIDE);
     }
     const motes=Array.from({length:MOTES},()=>[random(),random(),random(),random()]);
     const heads=Array.from({length:WISPS},()=>({x:0,y:0,z:0,power:0}));
+    const streams=Array.from({length:STREAMS},()=>[random(),random(),random(),random()]);
+    const [gx,gy,gu,gv,life,wane,seedling]=Array.from({length:7},()=>new Float32Array(POLLEN)), path=[]; let next=0;
     const embers=Array.from({length:EMBERS},()=>[random(),random(),random(),floor(random()*3)]);
     let w=1, h=1;
     function resize(width,height,n) {
@@ -170,12 +173,18 @@
       let y=s.cy+(u*sin(tilt)+v*cos(tilt))*.86+s.r*.09*sin(t*1.7+a*2);
       const pull=s.lure*(.1+.24*((i*.37)%1));
       x+=(s.px-x)*pull; y+=(s.py-y)*pull;
+      if(s.flight<9) {
+        // Out of the seed when it takes fire, back into it before the next reveal.
+        const b=s.flight+t-s.t-.1-i*.055, far=b>0?1-(1+2.3*b)*exp(-2.3*b):s.back*(1-ease(-.95,-.12,b));
+        x=mix(s.cx+s.r*.569,x,far); y=mix(s.cy+s.r*.146,y,far);
+      }
       spot[0]=x; spot[1]=y; spot[2]=sin(th);
       return spot;
     }
     function intro(s,power) {
       const t=s.t;
-      const veil=(x,y,z)=>z<0 && Math.hypot(x-s.cx,y-s.cy)<s.r*.95 ? mix(1,.1,min(1,-z*4)) : 1;
+      // Behind the petals a light grows dim little by little; it is never cut.
+      const veil=(x,y,z)=>z<0 ? 1-.9*ease(1.18,.55,Math.hypot(x-s.cx,y-s.cy)/s.r)*ease(0,-.55,z) : 1;
       for(let i=0;i<WISPS;i++) {
         const big=.7+.5*((i*.618)%1), beat=.75+.25*sin(t*2.1+i*1.9);
         for(let k=TRAIL-1;k>=0;k--) {
@@ -211,12 +220,49 @@
     function guide(s,power) {
       const beat=(s.t+4.2)%7.4;
       for(let k=0;k<GUIDE;k++) {
-        const t=(beat-k*.012)/1.5; if(t<=0 || t>=1) continue;
+        const t=(beat-k*.005)/1.5; if(t<=0 || t>=1) continue;
         const f=t*t*(3-2*t), q=k/GUIDE;
         const x=s.cx+s.r*.57*(1-f)**2+sin(f*5+1)*s.r*.05*(1-f), y=s.cy+s.r*.15+(h*1.02-s.cy-s.r*.15)*f;
-        put(x,y,(1.2+3.4*(1-q)),(1-q)**1.6*.6*sin(t*PI)*power,.9-q*.6);
+        put(x,y,(1.2+3.4*(1-q)),(1-q)**1.6*.34*sin(t*PI)*power,.9-q*.6);
         if(!k) put(x,y,64,.3*sin(t*PI)*power,.5);
       }
+    }
+    // Fine streaks of light that fall into the seed.
+    function inflow(s,power) {
+      const x0=s.cx+s.r*.569, y0=s.cy+s.r*.146, reach=min(w,h)*.60;
+      for(const [a,b,c,d] of streams) for(let k=0;k<STREAK;k++) {
+        const t=(s.t*(.34+.30*b)+a)%1-k*.0075; if(t<=0) continue;
+        const q=t*t, R=reach*(.30+.70*c)*(1-q)**1.35, th=d*TAU+q*2.4*(c>.5?1:-1);
+        put(x0+cos(th)*R,y0+sin(th)*R*.82,(1.2+2*b)*(1-.05*k),min(1,sin(min(1,t*1.02)*PI)**1.1*1.25)*(1-k/STREAK)**1.6*.95*power,.4+.6*q);
+      }
+    }
+    // Pollen: lifted by a hand or by the bloom, carried by a slow, turning wind.
+    function emit(x,y,n,vx,vy,burst) {
+      for(let k=0;k<n;k++) {
+        const i=next++%POLLEN, a=random()*TAU, q=random();
+        gx[i]=x+(random()-.5)*8; gy[i]=y+(random()-.5)*8; gu[i]=vx+cos(a)*burst*q; gv[i]=vy+sin(a)*burst*q; life[i]=1; wane[i]=1/(1.3+2.3*random()); seedling[i]=random();
+      }
+    }
+    function pollen(s,power) {
+      const dt=min(s.dt,1/25), drag=exp(-dt*1.9);
+      for(let i=0;i<POLLEN;i++) {
+        if(life[i]<=0) continue;
+        life[i]-=dt*wane[i]; if(life[i]<=0) continue;
+        const wind=sin(gx[i]*.009+s.t*.6+seedling[i]*3)+cos(gy[i]*.011-s.t*.45);
+        gu[i]=gu[i]*drag+cos(wind*2.4)*58*dt; gv[i]=gv[i]*drag+(sin(wind*2.4)*46-34)*dt;
+        gx[i]+=gu[i]*dt; gy[i]+=gv[i]*dt;
+        const l=life[i], k=seedling[i], rise=min(1,(1-l)*9);
+        put(gx[i],gy[i],(1.1+2.5*k*k)*(.55+.45*l),rise*l**1.25*(.62+.38*sin(s.t*(5+7*k)+k*40))*power,.55+.45*k);
+        if(k>.86) put(gx[i],gy[i],20*k,rise*l*l*.20*power,.5);
+      }
+    }
+    // The visitor's hand is a small light with a soft trail.
+    function wand(s,power) {
+      const last=path[0]||[s.wx,s.wy], gap=Math.hypot(s.wx-last[0],s.wy-last[1]), n=max(1,min(24,floor(gap/5)));
+      for(let k=1;k<=n;k++) path.unshift([mix(last[0],s.wx,k/n),mix(last[1],s.wy,k/n)]);
+      path.length=min(path.length,WAND);
+      for(let k=path.length-1;k>0;k--) { const q=k/WAND; put(path[k][0],path[k][1],5.2*(1-q)**1.3+.8,(1-q)**2*.30*power,.95-.6*q); }
+      put(s.wx,s.wy,104,.26*power,.42); put(s.wx,s.wy,30,.42*power,.72); put(s.wx,s.wy,7,.95*power,1);
     }
     function drift(s,power) {
       for(const [a,b,c,d] of motes) {
@@ -303,12 +349,16 @@
       count=0;
       if(!N) return {data,count};
       s.grain??=1; s.gain??=1;
-      if(s.intro>.002) { drift(s,s.intro*.9); if(s.embers) { rise(s,s.intro*s.embers); guide(s,s.intro*s.embers); } intro(s,s.intro); }
-      else if(s.air>.002) drift(s,s.air);
+      const dust=max(s.air,0)+s.motes*.9; if(dust>.002) drift(s,min(1,dust));
+      if(s.draw>.002) inflow(s,s.draw);
+      if(s.embers>.002) { rise(s,s.embers); guide(s,s.embers); }
+      if(s.intro>.002) intro(s,s.intro);
+      if(s.rest>.002) pollen(s,s.rest);
+      if(s.wand>.004) wand(s,s.wand); else path.length=0;
       if(s.hero>.002) { drift(s,s.hero*.6); strands(s,s.hero); lettersAndFigures(s,s.hero); }
       else if(seeded && s.hero===0) seeded=false;
       return {data:data.subarray(0,count*STRIDE),count};
     }
-    return {resize,step,heads,STRIDE};
+    return {resize,step,heads,emit,STRIDE};
   };
 })();
