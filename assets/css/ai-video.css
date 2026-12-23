@@ -114,12 +114,12 @@
 .develop__grid { position: relative; z-index: 2; height: 100%; display: grid; grid-template-columns: clamp(300px, 27vw, 430px) minmax(0, 1fr); align-items: center; gap: clamp(28px, 4vw, 80px); padding-block: calc(var(--nav-h) + 20px) clamp(38px, 6svh, 70px); }
 .develop__text .h2 { font-size: clamp(32px, 3.3vw, 56px); margin-bottom: 14px; } .develop__hint { color: var(--ink-3); font-size: 15px; line-height: 1.55; margin-bottom: clamp(18px, 3.4svh, 36px); } .develop__hint a { color: var(--mint); text-decoration: underline; text-underline-offset: 4px; }
 .develop__steps { display: grid; gap: 2px; }
-.develop__steps li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: clamp(8px, 1.5svh, 14px) 0 clamp(8px, 1.5svh, 14px) 18px; position: relative; opacity: .42; transition: opacity .5s; }
+.develop__steps li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: clamp(8px, 1.5svh, 14px) 0 clamp(8px, 1.5svh, 14px) 18px; position: relative; opacity: .7; transition: opacity .5s; }
 [dir="rtl"] .develop__steps li { padding-inline: 18px 0; }
 .develop__steps li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 2px; background: var(--line-2); }
 .develop__steps li::after { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 2px; background: var(--mint); transform: scaleY(0); transform-origin: 50% 0; transition: transform .8s var(--ease-out); }
 .develop__steps li:is(.is-on, .is-done)::after { transform: none; }
-.develop__steps li.is-on { opacity: 1; } .develop__steps li.is-done { opacity: .62; }
+.develop__steps li.is-on { opacity: 1; } .develop__steps li.is-done { opacity: .82; }
 .develop__steps span { font-size: 13px; line-height: 26px; color: var(--mint); font-variant-numeric: tabular-nums; }
 .develop__steps h3 { font-size: 19px; font-weight: 400; letter-spacing: -.01em; line-height: 26px; color: var(--ink); }
 .develop__steps p { display: grid; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); margin-top: 3px; }

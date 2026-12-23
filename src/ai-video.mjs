@@ -10,11 +10,14 @@ import { esc, icon, btn, label, plain, sectionHead } from './helpers.mjs';
 const CAST = [['perfect-wife', 'four-reason-to-stay', 13.958, 6.667], ['red-horizon', 'sing-me-home', 8.625, 2.167], ['i-married-a-broke-stranger', 'last-signal', 3.292, 8.625], ['son-they-told-me-was-dead', 'son-they-told-me-was-dead', 11.417, 4.958], ['when-heaven-felt-silent', 'when-we-had-nothing', 5.833, 13.958]];
 const duration = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
+/* Phones take the small cover. */
+const small = (r, file, sizes) => ` srcset="${r}${file.replace('.webp', '-sm.webp')} 720w, ${r}${file} 1280w" sizes="${sizes}"`;
+
 export function castHero(s, r) {
   const film = id => { const f = PRIVATE_FILMS.find(x => x.id === id); return { id, title: f.title, poster: `${r}${f.poster}`, time: duration(f.duration), label: `Watch ${f.title}` }; };
   return `<section class="cast is-dark" data-cast aria-labelledby="cast-title">
   <div class="cast__film" aria-hidden="true">
-    <img class="cast__still" data-cast-still src="${r}assets/img/film-stills/people-sm.webp" srcset="${r}assets/img/film-stills/people-sm.webp 1200w, ${r}assets/img/film-stills/people.webp 2400w" sizes="(max-width: 760px) 200vw, 100vw" alt="" width="2400" height="960" fetchpriority="high" decoding="async">
+    <img class="cast__still" data-cast-still src="${r}assets/img/film-stills/people-sm.webp" srcset="${r}assets/img/film-stills/people-sm.webp 1200w, ${r}assets/img/film-stills/people.webp 2400w" sizes="100vw" alt="" width="2400" height="960" fetchpriority="high" decoding="async">
     <video data-cast-film muted loop playsinline preload="none" tabindex="-1"><source media="(max-width: 760px)" src="/media/people-small.mp4" type="video/mp4"><source src="/media/people-wide-av1.mp4" type='video/mp4; codecs="av01.0.12M.08"'><source src="/media/people-wide.mp4" type="video/mp4"></video>
     <canvas data-cast-canvas></canvas>
   </div>
@@ -86,13 +89,13 @@ export function filmWall(r) {
     ${sectionHead({ label: 'AI video projects', title: '<span id="ai-projects-title">Stories brought to life with AI.</span>', lead: 'Every cover below starts as noise and develops into a frame. Choose one to watch the film.' })}
     <p class="fp-links"><a class="link-arrow" href="${r}films.html">Five films with their own page ${icon('arrowRight')}</a></p>
     <a class="wall__reel" ${play(reel, r)} data-develop-cover>
-      <img src="${r}${reel.thumbnail}" alt="${esc(reel.title)} — video cover" width="${reel.width}" height="${reel.height}" loading="lazy" decoding="async">
+      <img src="${r}${reel.thumbnail}"${small(r, reel.thumbnail, '(max-width: 760px) 94vw, 92vw')} alt="${esc(reel.title)} — video cover" width="${reel.width}" height="${reel.height}" loading="lazy" decoding="async">
       <span class="wall__caption"><span>Featured film</span><b>${esc(reel.title)}</b></span><span class="wall__play" aria-hidden="true">${icon('play')}</span>
     </a>
     <div class="wall__filters" data-wall-filters role="group" aria-label="Filter films"><button type="button" class="chip is-active" data-kind="all" aria-pressed="true">All films</button>${Object.entries(KINDS).map(([k, t]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
     <div class="wall" data-wall>
       ${rest.map((p, i) => `<a class="wall__item${i > 9 ? ' is-later' : ''}${TITLED.test(p.title) ? ' is-titled' : ''}" ${play(p, r)} data-kind="${kindOf(p.title)}" data-develop-cover>
-        <img src="${r}${p.thumbnail}" alt="${esc(p.title)} — video cover" width="${p.width}" height="${p.height}" loading="lazy" decoding="async">
+        <img src="${r}${p.thumbnail}"${small(r, p.thumbnail, '(max-width: 760px) 94vw, 46vw')} alt="${esc(p.title)} — video cover" width="${p.width}" height="${p.height}" loading="lazy" decoding="async">
         <span class="wall__caption"><b>${esc(p.title)}</b></span><span class="wall__play" aria-hidden="true">${icon('play')}</span>
       </a>`).join('\n      ')}
     </div>

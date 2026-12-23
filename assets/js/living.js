@@ -114,7 +114,7 @@ void main(){
     }
     name(.7);
     if (!calm) {
-      if (!saving) { film.addEventListener('loadedmetadata', () => { film.currentTime = .7; }, { once: true }); gl = living(canvas, film, still); if (d.readyState === 'complete') start(); else addEventListener('load', start, { once: true }); film.addEventListener('timeupdate', () => { if (!gl) name(film.currentTime); }); }
+      if (!saving) { film.addEventListener('loadedmetadata', () => { film.currentTime = .7; }, { once: true }); gl = living(canvas, film, still); const soon = () => setTimeout(start, 350); if (d.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true }); /* first the picture, then the film */ film.addEventListener('timeupdate', () => { if (!gl) name(film.currentTime); }); }
       if (gl) {
         const fit = () => { measure(); gl?.size(w, h, density(w, h, 2.4e6)); wake(); }; new ResizeObserver(fit).observe(box); fit();
         const settle = () => { stretch = performance.now() + 1100; wake(); };
