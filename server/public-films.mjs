@@ -19,6 +19,14 @@ export async function handlePublicFilm({ request, env, params }) {
   const name = [].concat(params.path || []).join('/');
   if (/^(people|moment|ride)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
   if (!env.FILM_BUCKET) return no(503, 'This film is being prepared.');
+  if (name === 'import' && request.method === 'POST') { // one time only: the brand film moves from a temporary branch into the bucket
+    const given = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(request.headers.get('X-Import-Key') || '')))].map(x => x.toString(16).padStart(2, '0')).join('');
+    if (given !== '255334d17c88ec3b6358b9528aa6f750f8dd66df8c2b8483ea90596f994af8ba') return no(404, 'Not found.');
+    const { file } = await request.json(); if (!/^cerevik-brand-film(-light|-small)?\.mp4$/.test(file || '')) return no(400, 'Name?');
+    const source = await fetch(`https://raw.githubusercontent.com/dangerous83/CEREVIK/film-import/${file}`); if (!source.ok || !source.body) return no(502, `Source ${source.status}`);
+    const put = await env.FILM_BUCKET.put(`public/${file}`, source.body, { httpMetadata: { contentType: 'video/mp4' } });
+    return Response.json({ file, size: put.size, etag: put.httpEtag });
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   if (!NAME.test(name)) return no(404, 'Not found.');
   const key = `public/${name}`, meta = await env.FILM_BUCKET.head(key);
