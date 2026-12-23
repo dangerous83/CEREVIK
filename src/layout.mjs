@@ -370,7 +370,7 @@ function footer(r) {
       </form>
       <ul class="footer__contact">
         <li>${icon('mail')}<a href="mailto:${SITE.email}">${esc(SITE.email)}</a></li>
-        ${SITE.phones.map(p => `<li>${icon('call')}<a href="tel:${p.href}">${p.label} · ${esc(p.number)}</a></li>`).join('\n        ')}
+        ${SITE.phones.map(p => `<li>${flag(p.region, 'footer__flag', 20, 15)}<a href="tel:${p.href}">${p.label} · ${esc(p.number)}</a></li>`).join('\n        ')}
         <li>${icon('pin')}<span>${esc(SITE.location)}</span></li>
       </ul>
     </div>
@@ -397,10 +397,10 @@ const WA_IDEAS = [
   ['Price', 'Hi CEREVIK, how much would my project cost?']
 ];
 // The flags are drawn inside the page itself, so they show on every page and address, with nothing to load.
-const waFlag = region => {
+const flag = (region, name = 'wa__flag', width = 48, height = 36) => {
   const svg = readFileSync(new URL(`../assets/img/flags/${region.toLowerCase()}.svg`, import.meta.url), 'utf8');
   const inner = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1];
-  return `<svg class="wa__flag" viewBox="0 0 640 480" width="48" height="36" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${inner}</svg>`;
+  return `<svg class="${name}" viewBox="0 0 640 480" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${inner}</svg>`;
 };
 const WA_LINES = [['AE', 'United Arab Emirates', 'Asia/Dubai'], ['PH', 'Philippines', 'Asia/Manila']];
 function whatsApp(r) {
@@ -419,7 +419,7 @@ function whatsApp(r) {
     </div>
     <p class="wa__pick">Choose where to send it</p>
     <ul class="wa__lines">${lines.map(p => `
-      <li><a data-wa-line="${p.href.replace('+', '')}" data-region="${p.region}" href="https://wa.me/${p.href.replace('+', '')}?text=${encodeURIComponent(WA_HELLO)}" target="_blank" rel="noopener noreferrer">${waFlag(p.region)}<span class="wa__who"><b>${esc(p.country)}</b><span class="wa__num" dir="ltr">${esc(p.number)}</span><small><span data-wa-time="${p.zone}"></span><em data-wa-near hidden>Nearest to you</em></small></span><span class="wa__go">${icon('send')}</span></a></li>`).join('')}
+      <li><a data-wa-line="${p.href.replace('+', '')}" data-region="${p.region}" href="https://wa.me/${p.href.replace('+', '')}?text=${encodeURIComponent(WA_HELLO)}" target="_blank" rel="noopener noreferrer">${flag(p.region)}<span class="wa__who"><b>${esc(p.country)}</b><span class="wa__num" dir="ltr">${esc(p.number)}</span><small><span data-wa-time="${p.zone}"></span><em data-wa-near hidden>Nearest to you</em></small></span><span class="wa__go">${icon('send')}</span></a></li>`).join('')}
     </ul>
     <p class="wa__note">WhatsApp opens with your message. You press send there.</p>
   </div>

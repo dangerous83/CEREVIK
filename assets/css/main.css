@@ -1040,7 +1040,8 @@ html.has-bookview { overflow: hidden; }
 .mini-form__msg.is-error { color: #FF8A84; }
 .footer__contact { display: grid; gap: 10px; margin-top: 40px; font-size: 14.5px; color: var(--ink-2); }
 .footer__contact li { display: flex; align-items: center; gap: 10px; }
-.footer__contact .ico { width: 16px; height: 16px; color: var(--mint); }
+.footer__contact .ico { width: 16px; height: 16px; margin-inline: 2px; color: var(--mint); }
+.footer__flag { display: block; flex: none; width: 20px; height: 15px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(120, 150, 140, .45); }
 .footer__contact a:hover { color: var(--ink); }
 .footer__films { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 34px; padding-block: 22px; border-top: 1px solid var(--line); } .footer__films .footer__heading { margin: 0; } .footer__films ul { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14.5px; } .footer__films a { color: var(--ink-2); transition: color .3s; } .footer__films a:hover { color: var(--ink); }
 .footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 26px calc(96px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
