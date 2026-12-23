@@ -53,6 +53,8 @@
   position: absolute; left: 50%; top: 36%; translate: -50% -50%;
   width: min(50vw,32svh);
 }
+/* When the opening leaves, its lower edge melts into the section below. */
+[data-theme="dark"] .studio__stage::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(0deg, #010f0b, transparent); opacity: 0; transition: opacity .5s; pointer-events: none; } [data-theme="dark"] .studio.is-leaving .studio__stage::after { opacity: 1; }
 /* A small light waits in the middle from the first moment. When the scene is ready it hands over to the living one. */
 .is-scrubbing .studio__still { top: 50%; width: min(68vw,50svh); opacity: 0; filter: blur(7px); }
 .studio__seed { display: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(80svh,111.3vw); max-width: none; height: auto; } /* the same size as the living one: 3.33 times its unit */

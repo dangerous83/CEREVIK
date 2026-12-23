@@ -1,3 +1,4 @@
+import { BRAND_FILM, brandFilmData } from './brand-film.mjs';
 import { SERVICE_AR_FLOW, FAQ_AR_REGION } from './locales/ar-services.mjs';
 import { SERVICE_AR, SERVICE_DETAILS } from './locales/ar.mjs';
 import { translate, pageURL } from './i18n.mjs';
@@ -277,6 +278,7 @@ export function schemaFor(page, seo) {
     graph.push(...list);
     webpage.mainEntity = list.length > 1 ? list.map(v => ({ '@id': v['@id'] })) : { '@id': list[0]['@id'] };
   }
+  if (page.brandFilm) graph.push({ ...brandFilmData(), publisher: { '@id': ORG }, creator: { '@id': ORG }, ...(lang === 'ar' ? { name: translate(BRAND_FILM.title), description: translate(BRAND_FILM.description) } : {}) });
   if (page.path === 'films.html') graph.push(itemList(lang === 'ar' ? 'أفلام CEREVIK' : 'Films by CEREVIK', FILMS.map(f => ({ '@type': 'WebPage', '@id': `${U(`films/${f.slug}.html`)}#webpage`, name: lang === 'ar' ? translate(f.title) : f.title, url: U(`films/${f.slug}.html`) }))));
   if (page.guide) {
     graph.push({

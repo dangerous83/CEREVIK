@@ -6,6 +6,7 @@ import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petal
 import { phoneMock, browserCard } from '../components.mjs';
 import { filmCard, filmOf } from '../films.mjs';
 import { SERVICE_LINKS } from '../film-services.mjs';
+import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
 
 const STEPS = [
   ['Brief', 'We start with your audience, your message and the feeling you want to leave behind.', 'target'],
@@ -90,7 +91,7 @@ function studioHero(r) {
       <button class="studio__audio" type="button" data-song-quick aria-pressed="false" aria-label="Play or pause the CEREVIK theme song" aria-keyshortcuts="M">
         <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-song-label>Play our theme song</span>
       </button>
-      <a class="studio__scroll" href="#ai-films" data-next>
+      <a class="studio__scroll" href="#brand-film" data-next>
         <span class="studio__dial">${icon('arrowUp')}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1" data-progress-ring/></svg></span>
         <span data-cue>Scroll to explore</span>
       </a>
@@ -105,8 +106,9 @@ function studioHero(r) {
 
 export default {
   path: 'index.html',
-  styles: ['studio.css', 'film-cards.css', ...WORLD_FILES.styles],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'petal-sound.js', 'studio.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
+  brandFilm: true, films: [brandFilmEntry],
+  styles: ['studio.css', 'brand-film.css', 'film-cards.css', ...WORLD_FILES.styles],
+  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'petal-sound.js', 'studio.js', 'brand-film.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -114,6 +116,8 @@ export default {
   bodyClass: 'page-home',
   body: r => `
 ${studioHero(r)}
+
+${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay.', lead: 'One minute about your brand, our work, and why people remember. Best with the sound on.' })}
 
 <section class="section films-home is-dark" id="ai-films" aria-labelledby="ai-films-title">
   <div class="container">

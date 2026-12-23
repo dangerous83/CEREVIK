@@ -1454,3 +1454,20 @@ Object.assign(AR,{
 Object.assign(AR,{
  'Contact CEREVIK':'تواصل مع CEREVIK',
 });
+// The brand film
+Object.assign(AR,{
+ 'The CEREVIK film':'فيلم CEREVIK',
+ 'We make the things that stay.':'نصنع ما يبقى.',
+ 'One minute about your brand, our work, and why people remember. Best with the sound on.':'دقيقة واحدة عن علامتك التجارية وعملنا ولماذا يتذكر الناس. الأفضل مع تشغيل الصوت.',
+ 'Our film':'فيلمنا',
+ 'Some things stay.':'بعض الأشياء تبقى.',
+ 'What we believe, in one minute: the tools are intelligent, the judgement is human. Best with the sound on.':'ما نؤمن به في دقيقة واحدة: الأدوات ذكية، والحكم إنساني. الأفضل مع تشغيل الصوت.',
+ 'Play with sound':'شغّل مع الصوت',
+ '1 minute':'دقيقة واحدة',
+ 'Watch again':'شاهد مرة أخرى',
+ 'Let’s make something worth remembering.':'لنصنع شيئاً يستحق أن يُتذكر.',
+ 'The CEREVIK brand film, one minute':'فيلم علامة CEREVIK، دقيقة واحدة',
+ 'CEREVIK Brand Film: Some Things Stay':'فيلم علامة CEREVIK: بعض الأشياء تبقى',
+ 'The one-minute brand film of CEREVIK: why most ads are forgotten, and how ideas, intelligent tools and human judgement make brands, websites and AI films that people remember.':'فيلم علامة CEREVIK في دقيقة واحدة: لماذا تُنسى معظم الإعلانات، وكيف تصنع الأفكار والأدوات الذكية والحكم الإنساني علامات ومواقع وأفلام ذكاء اصطناعي يتذكرها الناس.',
+ 'Right now, someone is forgetting your brand. They saw the ad. They saw the logo. They kept scrolling. And just like that, gone. But some things stay. CEREVIK. We make the things that stay. It starts with an idea. Sharpened by intelligence. Built for impact. Brands people recognise. Websites people feel. Motion and 3D that stop the scroll. Films made with AI. The tools are intelligent. The judgement is human. When everything else fades, yours is the one they remember. Let’s make something worth remembering.':'الآن، هناك من ينسى علامتك التجارية. رأوا الإعلان. رأوا الشعار. ثم تابعوا التمرير. وهكذا اختفى. لكن بعض الأشياء تبقى. CEREVIK. نصنع ما يبقى. يبدأ الأمر بفكرة، يصقلها الذكاء، وتُبنى لتؤثر. علامات يتعرف عليها الناس. مواقع يشعرون بها. حركة وأعمال ثلاثية الأبعاد توقف التمرير. أفلام صُنعت بالذكاء الاصطناعي. الأدوات ذكية. والحكم إنساني. وعندما يتلاشى كل شيء آخر، علامتك هي التي يتذكرونها. لنصنع شيئاً يستحق أن يُتذكر.',
+});

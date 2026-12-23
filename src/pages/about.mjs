@@ -1,6 +1,7 @@
 import { SITE } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, label, petalMark } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
+import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
 
 export default {
   path: 'about.html',
@@ -8,6 +9,7 @@ export default {
   description: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
   nav: 'about',
   bodyClass: 'page-about',
+  brandFilm: true, films: [brandFilmEntry], styles: ['brand-film.css'], scripts: ['brand-film.js'],
   body: r => `
 ${pageHero({
   r, artwork: 'agency-team', crumbs: [['', 'About']], label: 'About CEREVIK',
@@ -16,7 +18,9 @@ ${pageHero({
   actions: `${btn({ href: `${r}contact.html`, text: 'Work with us' })}${btn({ href: '#careers', text: 'Join the team', variant: 'ghost', ico: 'arrowRight' })}`
 })}
 
-<section class="section section--flush-top name-story" id="name">
+${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we believe, in one minute: the tools are intelligent, the judgement is human. Best with the sound on.' })}
+
+<section class="section name-story" id="name">
   <div class="container">
     <div data-reveal>${label('The name, the reason', '01')}</div>
     <div class="name-split">
