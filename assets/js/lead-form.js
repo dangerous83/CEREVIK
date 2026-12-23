@@ -160,7 +160,8 @@
   const FILM = [['film_kind', 'Film'], ['film_where', 'People see it'], ['film-countries', 'Countries']];
   const showAsk = () => { if (ask && film) ask.hidden = !film.checked; };
   if (film) { film.addEventListener('change', showAsk); showAsk(); }
-  const filmLines = () => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = clean(form.elements.namedItem(n).value, 120); return v ? `${t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
+  const say = window.CEREVIK_TRANSLATE || (text => text);
+  const filmLines = onScreen => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = option(n, onScreen); return v ? `${onScreen ? say(t) : t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
 
   /* ---------- Step navigation ------------------------------------------ */
   function goTo(i, focus = true) {
@@ -192,18 +193,19 @@
   });
 
   /* ---------- Review --------------------------------------------------- */
-  function collect() {
+  // The studio gets every choice in English. The review shows the same choices in the language of the page.
+  const chosen = (n, onScreen) => $$(`input[name="${n}"]:checked`).map(i => (onScreen ? i.dataset.label : i.dataset.en) || i.value);
+  function option(n, onScreen) { const f = form.elements.namedItem(n); return clean(onScreen && f.value && f.selectedOptions ? f.selectedOptions[0].text : f.value, 120); }
+  function collect(onScreen = false) {
     const fd = new FormData(form);
-    const services = $$('input[name="services"]:checked').map(b => b.dataset.label || b.value);
-    const labelOf = n => { const r = $(`input[name="${n}"]:checked`); return r ? r.closest('label').querySelector('b').textContent : ''; };
     return {
       name: clean(fd.get('name'), 80), email: clean(fd.get('email'), 120), company: clean(fd.get('company'), 100), phone: clean(fd.get('phone'), 24),
-      services, message: [filmLines(), clean(fd.get('message'), 2000)].filter(Boolean).join('\n\n').slice(0, 2000), links: clean(fd.get('links'), 300),
-      budget: labelOf('budget'), timeline: labelOf('timeline'), source: clean(fd.get('source'), 60)
+      services: chosen('services', onScreen), message: [filmLines(onScreen), clean(fd.get('message'), 2000)].filter(Boolean).join('\n\n').slice(0, 2000), links: clean(fd.get('links'), 300),
+      budget: chosen('budget', onScreen).join(), timeline: chosen('timeline', onScreen).join(), source: option('source', onScreen)
     };
   }
   function buildReview() {
-    const d = collect(), dl = $('[data-review]');
+    const d = collect(true), dl = $('[data-review]');
     dl.textContent = '';
     [['Name', d.name], ['Email', d.email], ['Company', d.company], ['Phone', d.phone], ['Services', d.services.join(', ')], ['Project', d.message.length > 420 ? d.message.slice(0, 420) + '…' : d.message], ['Reference', d.links], ['Budget', d.budget], ['Timeline', d.timeline], ['Source', d.source]]
       .filter(([, v]) => v).forEach(([k, v]) => {

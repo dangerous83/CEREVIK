@@ -583,7 +583,9 @@
   /* ---------- Sending a form -------------------------------------------
      1. Our own server keeps the enquiry and tells the studio by pop-up.
      2. The email to the studio leaves from the visitor's browser, because the mail service refuses shared server addresses.
-     3. If our server cannot be reached, the mail service alone is the second way. */
+     3. If our server cannot be reached, the mail service alone is the second way.
+     The owner has switched this address on for https://www.cerevik.com/. Another address or `_url` would stop every email until it is
+     switched on again (see server/mail.mjs). */
   const MAIL = 'https://formsubmit.co/ajax/7d4ed1d15b323d91cdf65005d1ab49a0';
   const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
   const within = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const stop = new AbortController(); setTimeout(() => stop.abort(), ms); return stop.signal; };
@@ -592,12 +594,21 @@
     const { requestId, type, consent, website, page, submitted_at, ...fields } = data, r = await postJSON(MAIL, { ...fields, _replyto: data.email, _subject: type === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${data.name}`, _template: 'table', _url: 'https://www.cerevik.com/' }, 25000), result = await r.json().catch(() => ({}));
     return { status: r.status, success: result.success, message: result.message || '', ok: r.ok && String(result.success) === 'true' && !/activat|check your email/i.test(result.message || '') };
   }
+  /** Sends the email of a saved enquiry and tells our server how it went. If the mail service is busy, the page tries twice more while it stays open. */
+  async function relay(endpoint, data, { reference, ticket }) {
+    for (const pause of [0, 10000, 45000]) {
+      if (pause) await new Promise(r => setTimeout(r, pause));
+      const { status, success, message, ok } = await mail(data).catch(() => ({ status: 0 }));
+      postJSON(endpoint, { type: 'relay', id: reference, ticket, status, success, message }, 15000).catch(() => {});
+      if (ok || /activat/i.test(message || '')) return;
+    }
+  }
   /** Resolves when the enquiry is safe. Throws an error with a short `reason` when it is not. */
   window.CEREVIK.deliver = async (endpoint, data) => {
     let r, result = {}, reason = 'offline';
     try { r = await postJSON(endpoint, data, 20000); result = await r.json().catch(() => ({})); } catch (e) { reason = /abort|timeout/i.test(e.name + e.message) ? 'timeout' : 'offline'; }
     if (r?.ok && result.success) {
-      if (result.ticket) mail(data).catch(() => ({ status: 0 })).then(({ status, success, message }) => postJSON(endpoint, { type: 'relay', id: result.reference, ticket: result.ticket, status, success, message }, 15000)).catch(() => {});
+      if (result.ticket) relay(endpoint, data, result);
       return result;
     }
     // The details need a correction: only the visitor can do that.

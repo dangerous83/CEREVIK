@@ -131,15 +131,11 @@ Brand artwork lives in `assets/brand/`. The untouched originals are in `assets/b
 
 ## Connecting the lead form
 
-The contact form and the home-page quick brief work straight away. While `formEndpoint` is empty, a completed brief opens the visitor's email app, already filled in and addressed to `SITE.email`.
+The contact form and the newsletter post to `/api/forms` (`formEndpoint` in `src/site.mjs`); the quick brief on the home page hands over to the contact form. The server keeps every enquiry in the admin panel, and an email with the details goes to `info@cerevik.com`. How that email travels, and what to do when one is missing, is in `docs/audience-panel.md` under *Enquiries and email*.
 
-To receive briefs directly in your inbox:
+FormSubmit is switched on for exactly one address and one website. Keep both as they are in `assets/js/main.js` and `server/mail.mjs`: a new pair sends nothing until ACTIVATE FORM is pressed in the email from FormSubmit.
 
-1. Create a free form at **[Formspree](https://formspree.io)** (or [Web3Forms](https://web3forms.com)).
-2. Copy its endpoint, for example `https://formspree.io/f/abcdwxyz`, into `formEndpoint` in `src/site.mjs`.
-3. Run `node tools/build.mjs`.
-
-Both services are already allowed by the Content-Security-Policy. If you use another provider, add its domain to `connect-src` and `form-action` in `src/layout.mjs` and in `_headers` / `.htaccess`.
+While `formEndpoint` is empty, a completed brief opens the visitor's email app, already filled in and addressed to `SITE.email`. If you use another mail service, add its domain to `connect-src` and `form-action` in `src/layout.mjs` and in `_headers` / `.htaccess`.
 
 ---
 

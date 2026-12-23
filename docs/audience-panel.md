@@ -25,9 +25,14 @@ A private panel that shows who is on the website, how many people came on each d
 ## Enquiries and email
 
 1. `functions/api/forms.js` saves the enquiry and raises a pop-up.
-2. Without a mail key, the visitor's browser sends the email through FormSubmit and reports back (`relay`). FormSubmit answers 429 to the shared address of our server, so the server only tries when no report came within three minutes (`retryEnquiries`). On 22 December 2026 it answered 429 to a normal browser too: treat FormSubmit as a spare way and connect Resend. The thank-you screen of the form also offers WhatsApp with the brief already written.
-3. With a Resend key (saved in the panel under Alerts, or as the secret `RESEND_API_KEY`), the server sends every email itself.
+2. Without a mail key, the visitor's browser sends the email through FormSubmit and reports back (`relay`). If FormSubmit is busy, the page tries twice more while it stays open. FormSubmit answers 429 to the shared address of our server, so the server only tries when no report came within three minutes (`retryEnquiries`). On 22 December 2026 it answered 429 to a normal browser too: connect Resend to be independent of it. The thank-you screen of the form also offers WhatsApp with the brief already written.
+3. With a Resend key (saved in the panel under Alerts, or as the secret `RESEND_API_KEY`), the server sends every email itself, with the same rows. The Resend account has to be opened with info@cerevik.com. Until cerevik.com is verified at Resend, the emails come from `onboarding@resend.dev`, which reaches only the address of the account.
 4. If our server cannot be reached, the browser sends the email alone. If both fail, the page offers WhatsApp and the visitor's email app.
+5. Emails that did not go out leave by themselves when the owner opens the panel, from that computer. A late email has a `received` row with the time the client really wrote.
+
+**FormSubmit needs one click for every pair of address and website.** Before that click it sends only its own "Activate FormSubmit" email, without the details of the client. This happened in December 2026, until the owner made the click. Keep the FormSubmit address and `_url` in `assets/js/main.js` and `server/mail.mjs` as they are: a new pair needs a new click. An enquiry that waited for the click is tried again once a later email went out.
+
+Budgets on the form are in UAE dirhams (AED). The studio gets every choice in English, also from the Arabic pages (`data-en` and the `value` of the options in `src/pages/contact.mjs`); the visitor sees the Arabic words.
 
 ## Alerts
 

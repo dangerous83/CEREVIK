@@ -330,7 +330,7 @@
     const open = new Set($$('details[open]', box).map(d => d.dataset.id));
     fill(box, inbox.map(item => {
       const p = item.payload, news = item.kind === 'newsletter', [mail, tone] = MAIL[item.delivery] || [item.delivery, 'wait'];
-      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const answer = await api('enquiry', { id: item.id, action: name }), sent = name === 'retry' && answer.ticket ? await sendFromHere(item, answer.ticket) : null; await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
+      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const sent = name === 'retry' ? await retryMail(item.id) : (await api('enquiry', { id: item.id, action: name }), null); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
       return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
         el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
         el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && k !== 'type').map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
@@ -338,13 +338,27 @@
           el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action('Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
     }));
   }
-  /* The mail service refuses the shared address of our server, so this computer sends the email itself. */
-  async function sendFromHere(item, ticket) {
+  /* Sends one email again: true when it went out, false when it was refused, null when our server does it (Resend).
+     Without Resend it leaves from this computer, because FormSubmit refuses the shared address of our server. */
+  async function retryMail(id) {
+    const { ticket, url, body } = await api('enquiry', { id, action: 'retry' }); if (!ticket) return null;
     let status = 0, result = {};
-    try { const { type, ...fields } = item.payload, r = await fetch('https://formsubmit.co/ajax/7d4ed1d15b323d91cdf65005d1ab49a0', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...fields, _replyto: fields.email, _subject: item.kind === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${fields.name}`, _template: 'table', _url: 'https://www.cerevik.com/' }) }); status = r.status; result = await r.json().catch(() => ({})); } catch { /* reported below as 0 */ }
-    await fetch('/api/forms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'relay', id: item.id, ticket, status, success: result.success, message: result.message || '' }) });
+    try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }); status = r.status; result = await r.json().catch(() => ({})); } catch { /* reported below as 0 */ }
+    await fetch('/api/forms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'relay', id, ticket, status, success: result.success, message: result.message || '' }) });
     return status === 200 && String(result.success) === 'true' && !/activat|check your email/i.test(result.message || '');
   }
+  /* Client emails that never arrived go out by themselves when the panel opens, the newest first. After a refusal the next try waits an hour. */
+  let resending = false;
+  async function sendWaiting() {
+    const late = inbox.filter(e => ['deferred', 'activation-required'].includes(e.delivery)).slice(0, 8);
+    if (resending || inboxView !== 'inbox' || !late.length || now() - store.get('cerevik-ops-refused', 0) < 3600000) return;
+    resending = true; let gone = 0;
+    try { for (const item of late) { if (await retryMail(item.id) === false) { store.set('cerevik-ops-refused', now()); break; } gone++; } } catch { /* The next visit tries again. */ }
+    resending = false; if (!data) return;
+    await loadInbox(); renderSignals();
+    if (gone) toast({ tone: 'good', jump: 'inbox', title: gone === 1 ? 'A waiting email is on its way' : `${gone} waiting emails are on their way`, text: 'They bring you client messages that had not reached your email yet.' }, 12000);
+  }
+  document.addEventListener('cerevik:mail', () => { store.set('cerevik-ops-refused', 0); sendWaiting().catch(() => {}); });
   async function loadInbox() { inbox = (await api(`enquiries?view=${inboxView}`)).enquiries; renderInbox(); }
   $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));
   // Looking at the inbox for two seconds marks everything in it as seen.
@@ -381,6 +395,7 @@
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
       pickDay(day, true);
       if (first) { first = false; const fresh = renderBell(), pick = [fresh.find(s => s.jump === 'inbox'), fresh.find(s => s.tone === 'strong'), fresh.find(s => s.tone === 'weak' && s.page)].filter(Boolean).slice(0, 2); pick.forEach((s, i) => setTimeout(() => { if (data) toast(s, 9000); }, 1500 + i * 900)); }
+      sendWaiting().catch(() => {});
     } catch (e) { fail(e); if (ops.dataset.state !== 'open') throw e; } finally { ops.classList.remove('is-loading'); }
   }
   $$('[data-days]').forEach(b => b.addEventListener('click', () => { days = Number(b.dataset.days); $$('[data-days]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); load().catch(() => {}); }));

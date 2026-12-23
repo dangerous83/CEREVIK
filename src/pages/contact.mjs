@@ -12,8 +12,12 @@ const field = ({ id, label, type = 'text', req = false, auto = '', max = 120, ph
   <p class="field__msg" id="${id}-msg">${hint}</p>
 </div>`;
 
+/* The Arabic pages translate data-label and the words of an option. data-en and value stay English, so the studio can read every email. */
+const choice = text => `data-label="${esc(text)}" data-en="${esc(text)}"`;
+const options = list => `<option value="">Select…</option>${list.map(text => `<option value="${esc(text)}">${esc(text)}</option>`).join('')}`;
+
 const radioCards = (name, items) => `<div class="radio-cards" role="radiogroup">
-  ${items.map(([v, t, s], i) => `<label class="radio-card"><input type="radio" name="${name}" value="${esc(v)}"${i === items.length - 1 ? '' : ''}><span class="radio-card__box"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></label>`).join('\n  ')}
+  ${items.map(([v, t, s]) => `<label class="radio-card"><input type="radio" name="${name}" value="${esc(v)}" ${choice(t)}><span class="radio-card__box"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></label>`).join('\n  ')}
 </div>`;
 
 export default {
@@ -63,19 +67,19 @@ export default {
           <legend class="brief-form__legend"><span>Step 2 of 4</span>What would you like to make?</legend>
           <p class="field__label" id="lf-services-label">Pick everything that applies <span class="req" aria-hidden="true">*</span></p>
           <div class="check-chips" role="group" aria-labelledby="lf-services-label" aria-describedby="lf-services-msg">
-            ${SERVICES.map(s => `<label class="check-chip"><input type="checkbox" name="services" value="${s.slug}" data-label="${esc(s.title)}"><span>${icon(s.icon)}${esc(s.title)}</span></label>`).join('\n            ')}
-            <label class="check-chip"><input type="checkbox" name="services" value="platform" data-label="Digital Platform"><span>${icon('phone')}Digital Platform</span></label>
-            <label class="check-chip"><input type="checkbox" name="services" value="other" data-label="Something else"><span>${icon('sparkles')}Something else</span></label>
+            ${SERVICES.map(s => `<label class="check-chip"><input type="checkbox" name="services" value="${s.slug}" ${choice(s.title)}><span>${icon(s.icon)}${esc(s.title)}</span></label>`).join('\n            ')}
+            <label class="check-chip"><input type="checkbox" name="services" value="platform" ${choice('Digital Platform')}><span>${icon('phone')}Digital Platform</span></label>
+            <label class="check-chip"><input type="checkbox" name="services" value="other" ${choice('Something else')}><span>${icon('sparkles')}Something else</span></label>
           </div>
           <p class="field__msg" id="lf-services-msg"></p>
           <div class="film-ask" data-film-ask hidden>
             <p class="field__label">About your film <span class="opt">optional</span></p>
             <div class="field-grid">
               <div class="field"><label for="lf-film-kind">What kind of film?</label><div class="field__wrap"><select id="lf-film-kind" name="film_kind">
-                <option value="">Select…</option><option>Brand or founder film</option><option>Commercial or social ad</option><option>Product film</option><option>Film for an event or a screen</option><option>Short film or series</option>
+                ${options(['Brand or founder film', 'Commercial or social ad', 'Product film', 'Film for an event or a screen', 'Short film or series'])}
               </select></div></div>
               <div class="field"><label for="lf-film-where">Where will people see it?</label><div class="field__wrap"><select id="lf-film-where" name="film_where">
-                <option value="">Select…</option><option>Social media</option><option>Our website</option><option>Television or cinema</option><option>Event, showroom or exhibition</option><option>Several places</option>
+                ${options(['Social media', 'Our website', 'Television or cinema', 'Event, showroom or exhibition', 'Several places'])}
               </select></div></div>
             </div>
             ${field({ id: 'lf-film-countries', label: 'For which countries?', max: 120, ph: 'UAE, Saudi Arabia' })}
@@ -92,8 +96,8 @@ export default {
 
         <fieldset class="brief-form__step" data-form-step="2" hidden>
           <legend class="brief-form__legend"><span>Step 3 of 4</span>Budget and timing</legend>
-          <p class="field__label">Estimated budget (USD) <span class="req" aria-hidden="true">*</span></p>
-          ${radioCards('budget', [['under-5k', 'Under 5k', 'A focused piece'], ['5k-15k', '5k to 15k', 'Campaign or website'], ['15k-50k', '15k to 50k', 'Integrated project'], ['50k-plus', '50k +', 'Programme or retainer'], ['not-sure', 'Not sure yet', 'Help me scope it']])}
+          <p class="field__label">Estimated budget in UAE dirhams (AED) <span class="req" aria-hidden="true">*</span></p>
+          ${radioCards('budget', [['under-5k', 'Under AED 5k', 'A focused piece'], ['5k-15k', 'AED 5k to 15k', 'Campaign or website'], ['15k-50k', 'AED 15k to 50k', 'Integrated project'], ['50k-plus', 'AED 50k +', 'Programme or retainer'], ['not-sure', 'Not sure yet', 'Help me scope it']])}
           <p class="field__msg" data-group-msg="budget"></p>
           <p class="field__label">When would you like to launch? <span class="req" aria-hidden="true">*</span></p>
           ${radioCards('timeline', [['asap', 'As soon as possible', 'Within 2 weeks'], ['1-month', 'Within a month', ''], ['1-3-months', 'In 1 to 3 months', ''], ['flexible', 'Flexible', 'No fixed date']])}
@@ -101,7 +105,7 @@ export default {
           <div class="field">
             <label for="lf-source">How did you hear about us? <span class="opt">optional</span></label>
             <div class="field__wrap"><select id="lf-source" name="source">
-              <option value="">Select…</option><option>Search engine</option><option>Instagram</option><option>LinkedIn</option><option>YouTube or TikTok</option><option>A friend or colleague</option><option>Event</option><option>Other</option>
+              ${options(['Search engine', 'Instagram', 'LinkedIn', 'YouTube or TikTok', 'A friend or colleague', 'Event', 'Other'])}
             </select></div>
           </div>
         </fieldset>

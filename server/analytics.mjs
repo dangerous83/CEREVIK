@@ -1,4 +1,4 @@
-import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayTicket } from './enquiries.mjs';
+import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayFor } from './enquiries.mjs';
 import { ALERTS_SCHEMA, alertsAction, alertsState, noticed, runDue } from './alerts.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
@@ -220,13 +220,13 @@ export async function handleAnalytics(context) {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
       const data=await bodyJSON(request);
       if(!/^[a-f0-9-]{36}$/.test(data.id||'')||!['trash','restore','retry'].includes(data.action))return json({error:'Invalid action.'},400);
-      const exists=await db.prepare('SELECT id,trashed,delivery FROM enquiries WHERE id=?').bind(data.id).first();
+      const exists=await db.prepare('SELECT id,trashed,kind,payload,created FROM enquiries WHERE id=?').bind(data.id).first();
       if(!exists)return json({error:'Enquiry not found.'},404);
       if(data.action==='retry'){
         if(exists.trashed)return json({error:'Restore this enquiry before retrying email.'},400);
         if(!await limit(db,'email-retry:'+await digest(cookieValue(request))+':'+Math.floor(now/600000),10,now+600000))return json({error:'Please wait before retrying more emails.'},429);
-        const ticket=await relayTicket(env,data.id);
-        if(ticket)return json({ok:true,ticket});
+        const relay=await relayFor(env,exists);
+        if(relay)return json({ok:true,...relay});
         context.waitUntil(deliverEnquiry(env,data.id));
       }else await db.prepare('UPDATE enquiries SET trashed=? WHERE id=?').bind(data.action==='trash'?now:0,data.id).run();
       return json({ok:true});

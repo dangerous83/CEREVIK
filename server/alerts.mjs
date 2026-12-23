@@ -4,7 +4,7 @@ import '../assets/js/admin-signals.js';
 import { CATALOGUE, TARGETS } from './catalogue.mjs';
 import { DAY, dayOf, dayReport, dayStart, summary } from './audience.mjs';
 import { retryEnquiries } from './enquiries.mjs';
-import { STUDIO, mailKey, meta, sendMail, setMeta } from './mail.mjs';
+import { STUDIO, esc, mailKey, meta, sendMail, setMeta } from './mail.mjs';
 import { addDevice, devices, pushAll, pushKey, removeDevice } from './push.mjs';
 
 export const ALERTS_SCHEMA = "CREATE TABLE IF NOT EXISTS alerts (id TEXT PRIMARY KEY, created INTEGER NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', devices INTEGER NOT NULL DEFAULT 0, mail TEXT NOT NULL DEFAULT '', tries INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0)";
@@ -56,7 +56,6 @@ export async function noticed(env, db, now, { event, session, country, path, tar
 }
 
 // ── The report ──
-const esc = value => String(value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const listed = (rows, name, most = 4) => rows.slice(0, most).map(r => `${name(r)} ${r.audience ?? r.count}`).join(', ');
 export async function buildReport(db, now, day, weekly = false) {
   const month = await summary(db, now, 30), week = weekly ? await summary(db, now, 7) : null, one = weekly ? null : await dayReport(db, now, day);
