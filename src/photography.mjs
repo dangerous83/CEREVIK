@@ -27,15 +27,18 @@ function clientProject(r, category, project) {
   </section>`;
 }
 
+/** Weddings are what visitors see first; the other collections follow in their usual order. */
+const SHOWN = [...PHOTOGRAPHY].sort((a, b) => (b.slug === 'weddings') - (a.slug === 'weddings'));
+
 export function photographyGallery(r) {
   return `<section class="section photo-portfolio" id="photography-portfolio" data-photo-portfolio>
   <div class="container">
-    ${sectionHead({ label: 'Photography portfolio', title: 'A different story in every frame.', lead: 'Food, beverages, products, family and weddings. Explore each collection, then open an image for a closer look.' })}
+    ${sectionHead({ label: 'Photography portfolio', title: 'A different story in every frame.', lead: 'Weddings, food, beverages, products and family. Explore each collection, then open an image for a closer look.' })}
     <nav class="photo-categories" aria-label="Photography collections">
-      ${PHOTOGRAPHY.map(g => `<a href="#photos-${g.slug}" data-photo-category="${g.slug}" class="photo-category">${esc(g.title)}<span>${String(collectionCount(g)).padStart(2, '0')}</span></a>`).join('\n      ')}
+      ${SHOWN.map(g => `<a href="#photos-${g.slug}" data-photo-category="${g.slug}" class="photo-category">${esc(g.title)}<span>${String(collectionCount(g)).padStart(2, '0')}</span></a>`).join('\n      ')}
     </nav>
     <p class="photo-total">${PHOTOGRAPHY_COUNT} images · ${PHOTOGRAPHY.length} collections</p>
-    ${PHOTOGRAPHY.map(g => `<section class="photo-collection" id="photos-${g.slug}" data-photo-collection="${g.slug}" aria-labelledby="photo-heading-${g.slug}">
+    ${SHOWN.map(g => `<section class="photo-collection" id="photos-${g.slug}" data-photo-collection="${g.slug}" aria-labelledby="photo-heading-${g.slug}">
       <div class="photo-collection__head"><div><h2 class="h3" id="photo-heading-${g.slug}">${esc(g.title)}</h2><p>${esc(g.description)}</p></div><span>${collectionCount(g)} images</span></div>
       ${(g.projects || []).map(p => clientProject(r, g.slug, p)).join('\n')}<div data-photo-set data-photo-set-title="${esc(g.title)}">
         ${g.projects?.length ? `<div class="photo-selected-head"><h3 class="h3">More food photography</h3><span>${g.photos.length} photographs</span></div>` : ''}<div class="photo-grid">${photoCards(r, g.slug, g.photos, g.title)}</div>

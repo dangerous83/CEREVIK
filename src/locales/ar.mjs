@@ -1471,3 +1471,7 @@ Object.assign(AR,{
  'The one-minute brand film of CEREVIK: why most ads are forgotten, and how ideas, intelligent tools and human judgement make brands, websites and AI films that people remember.':'فيلم علامة CEREVIK في دقيقة واحدة: لماذا تُنسى معظم الإعلانات، وكيف تصنع الأفكار والأدوات الذكية والحكم الإنساني علامات ومواقع وأفلام ذكاء اصطناعي يتذكرها الناس.',
  'Right now, someone is forgetting your brand. They saw the ad. They saw the logo. They kept scrolling. And just like that, gone. But some things stay. CEREVIK. We make the things that stay. It starts with an idea. Sharpened by intelligence. Built for impact. Brands people recognise. Websites people feel. Motion and 3D that stop the scroll. Films made with AI. The tools are intelligent. The judgement is human. When everything else fades, yours is the one they remember. Let’s make something worth remembering.':'الآن، هناك من ينسى علامتك التجارية. رأوا الإعلان. رأوا الشعار. ثم تابعوا التمرير. وهكذا اختفى. لكن بعض الأشياء تبقى. CEREVIK. نصنع ما يبقى. يبدأ الأمر بفكرة، يصقلها الذكاء، وتُبنى لتؤثر. علامات يتعرف عليها الناس. مواقع يشعرون بها. حركة وأعمال ثلاثية الأبعاد توقف التمرير. أفلام صُنعت بالذكاء الاصطناعي. الأدوات ذكية. والحكم إنساني. وعندما يتلاشى كل شيء آخر، علامتك هي التي يتذكرونها. لنصنع شيئاً يستحق أن يُتذكر.',
 });
+// Photography: weddings first
+Object.assign(AR,{
+ 'Weddings, food, beverages, products and family. Explore each collection, then open an image for a closer look.':'حفلات الزفاف والطعام والمشروبات والمنتجات والعائلة. استكشف كل مجموعة، ثم افتح صورة لتراها عن قرب.',
+});
