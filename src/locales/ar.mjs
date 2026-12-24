@@ -1579,7 +1579,7 @@ Object.assign(AR, {
  'Live moments.':'لحظات حيّة.','No second take.':'لا تتكرر.',
  'A runway does not wait for the camera. These seven films show how we follow a fashion show, an event and a talk in the studio.':'منصة العرض لا تنتظر الكاميرا. تُظهر هذه الأفلام السبعة كيف نواكب عروض الأزياء والفعاليات والتصوير داخل الاستوديو.',
  'What we filmed':'ماذا صوّرنا','Fashion shows, events and a studio talk':'عروض أزياء وفعاليات وحديث في الاستوديو','Length':'المدة','About one minute each':'نحو دقيقة لكل فيلم',
- 'Press a film and it plays right here, with sound.':'اضغط على أي فيلم ليعمل هنا في الصفحة، مع الصوت.',
+ 'Press a film to watch it right here, with sound.':'اضغط على أي فيلم لتشاهده هنا في الصفحة، مع الصوت.',
  'Some films show the name of Cabilo. This is the studio where we worked when we made them.':'يظهر اسم Cabilo في بعض الأفلام، وهو الاستوديو الذي كنا نعمل فيه عندما صنعناها.',
  'Event film':'فيلم فعالية','Fashion show':'عرض أزياء','Studio film':'فيلم من الاستوديو',
  'A Sheikha Visits the Exhibition':'شيخة تزور المعرض','She meets the exhibitors and stops beside a car in turquoise.':'تلتقي بالعارضين وتتوقف عند سيارة باللون الفيروزي.',

@@ -50,6 +50,6 @@ export const films = r => handmadeFilms(r, {
   films: FILMS.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })),
   lead: 'A runway does not wait for the camera. These seven films show how we follow a fashion show, an event and a talk in the studio.',
   keys: [[WHEN[0], WHEN[1]], ['What we filmed', 'Fashion shows, events and a studio talk'], ['Length', 'About one minute each']],
-  work: 'Press a film and it plays right here, with sound.',
+  work: 'Press a film to watch it right here, with sound.',
   note: 'Some films show the name of Cabilo. This is the studio where we worked when we made them.'
 });
