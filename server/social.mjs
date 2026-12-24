@@ -19,8 +19,8 @@ export const SOCIAL_SCHEMA = [
 const BUFFER = 'https://api.buffer.com', UPLOADS = 'https://uploads.buffer.com/uploads';
 const MINUTE = 60000, HOUR = 3600000, DAY = 86400000;
 const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: 1000 * MB }; // The free storage has about 2 GB left beside the films. Buffer takes 100 MB in one go.
-/* A day. Looking takes about 30 neurons for the pictures and 47 for each minute of sound, writing about 16 for each try (three at most):
-   about 3,300 on the fullest day. The free 10,000 are shared with the assistant (server/chat.mjs), which takes about 5,300 on its fullest day. */
+/* A day. Looking takes about 42 neurons for the pictures and 47 for each minute of sound, writing about 12 for each try (three at most):
+   under 4,000 on the fullest day. The free 10,000 are shared with the assistant (server/chat.mjs), which takes about 5,300 on its fullest day. */
 const SUGGESTIONS = 30, WATCHES = 25;
 const SHOTS = 12, SHOT = 220000, SOUND = 2000000; // Small pictures the AI may look at in one go, the letters each may take, and the letters of the sound (90 seconds).
 
