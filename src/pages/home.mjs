@@ -65,7 +65,7 @@ function studioHero(r) {
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
-      <img class="studio__seed" src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" fetchpriority="high">
+      <picture><source media="(min-width: 761px)" srcset="${r}assets/img/scenes/seed-lg.webp" width="780" height="780"><img class="studio__seed" src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" fetchpriority="high"></picture>
       <video class="studio__wait" data-wait muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video>
       <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="">
       <canvas class="studio__word" data-word></canvas>
