@@ -70,7 +70,7 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 Headlines about social media, design and AI creative work, and a form with which the team reports a trend to the owner.
 
 - **Two doors.** The team signs in at `/trends` with its own password. That sign-in has its own cookie and its own table and works for `/api/trends` only; every address under `/api/admin` asks for the sign-in of the panel. The owner sets the password in the panel (Trends, *Page for your team*). Only a salted hash (PBKDF2) is kept in the database. A new password, or *Close the page*, signs everybody out.
-- **Sources:** `SOURCES` in `server/trends.mjs`. Each allows showing its headlines with its name and a link: TechCrunch and Digital Information World by their RSS terms, the GDELT Project for any use when it is named and linked. Only headline, source and link are kept, for 21 days. Never add a source without reading its terms.
+- **Sources:** `SOURCES` in `server/trends.mjs`. Each allows showing its headlines with its name and a link: TechCrunch and Digital Information World by their RSS terms, the GDELT Project for any use when it is named and linked. GDELT often refuses Cloudflare's shared addresses, so it is an extra: the page is complete without it. Only headline, source and link are kept, for 60 days. Never add a source without reading its terms.
 - **Refresh:** each source at most every two hours, started by somebody opening Trends or by `/api/pulse`. No AI is used, so nothing is taken from the free amount of the assistant.
 - **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.
 
