@@ -7,7 +7,7 @@ import { raise } from './alerts.mjs';
 import { adminLock, pack, unpack } from './lock.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, MINUTE = 60000;
-const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, KEEP = 21 * DAY, STAY = 30 * DAY; // STAY: how long a team member stays signed in.
+const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, SOON = 30000, KEEP = 21 * DAY, STAY = 30 * DAY; // STAY: how long a team member stays signed in.
 const ROUNDS = 25000, SHORTEST = 10, REPORTS_A_DAY = 60;
 export const TEAM_COOKIE = '__Host-cerevik_team';
 const LOCK = 'trends:lock';
@@ -32,15 +32,17 @@ function prepare(db) {
 const AI = /\b(ai|a\.i\.|artificial intelligence|generative|midjourney|sora|runway|veo|openai|chatgpt|gemini|claude|muse)\b/i;
 const CRAFT = /\b(image|photo|video|film|movie|design|designer|creative|creator|art|artist|music|animation|3d|advert\w*|ads?|brand\w*|marketing|canva|figma|adobe|photoshop|midjourney|sora|runway|veo|edits)s?\b/i;
 const SOCIAL = /\b(social media|instagram|tiktok|youtube|facebook|threads|linkedin|pinterest|snapchat|reddit|whatsapp|x\.com|twitter|influencers?|creators?|reels|shorts|hashtags?|viral|meta)\b/i;
-const gdelt = query => `https://api.gdeltproject.org/api/v2/doc/doc?${new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: '40', timespan: '7d', sort: 'datedesc' })}`;
+// The index searches whole articles, so its headlines have to be about the subject themselves.
+const MOVES = /\b(trends?|trending|viral|algorithms?|creators?|influencers?|reels|shorts|marketing|brands?|campaigns?|hashtags?|features?|audience|engagement|content)\b/i;
+const gdelt = query => `https://api.gdeltproject.org/api/v2/doc/doc?${new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: '100', timespan: '7d', sort: 'datedesc' })}`;
 const DESIGN_PRESS = ['creativeboom.com', 'itsnicethat.com', 'creativebloq.com', 'dezeen.com', 'designboom.com', 'thedieline.com', 'printmag.com', 'designweek.co.uk', 'abduzeedo.com', 'underconsideration.com'];
 export const SOURCES = [
   { id: 'techcrunch-social', name: 'TechCrunch', host: 'techcrunch.com', url: 'https://techcrunch.com/category/social/feed/', topic: () => 'social' },
   { id: 'gdelt-design', gdelt: true, url: gdelt(`(${DESIGN_PRESS.map(d => `domainis:${d}`).join(' OR ')})`), topic: () => 'design' },
   { id: 'techcrunch-ai', name: 'TechCrunch', host: 'techcrunch.com', url: 'https://techcrunch.com/category/artificial-intelligence/feed/', topic: text => CRAFT.test(text) ? 'ai' : '' },
-  { id: 'gdelt-social', gdelt: true, url: gdelt('("instagram trend" OR "tiktok trend" OR "social media trend" OR "social media trends" OR "viral trend")'), topic: () => 'social' },
+  { id: 'gdelt-social', gdelt: true, url: gdelt('(instagram OR tiktok OR youtube OR "social media") (trend OR trends OR algorithm OR creators OR reels)'), topic: text => SOCIAL.test(text) && MOVES.test(text) ? 'social' : '' },
   { id: 'diw', name: 'Digital Information World', host: 'digitalinformationworld.com', url: 'https://www.digitalinformationworld.com/feeds/posts/default/?alt=rss&max-results=15', topic: text => AI.test(text) && CRAFT.test(text) ? 'ai' : SOCIAL.test(text) ? 'social' : '' },
-  { id: 'gdelt-ai', gdelt: true, url: gdelt('("AI video" OR "AI film" OR "AI design" OR "AI advertising" OR "AI image generator")'), topic: () => 'ai' }
+  { id: 'gdelt-ai', gdelt: true, url: gdelt('("AI video" OR "AI film" OR "AI design" OR "AI advertising" OR "AI images" OR "AI generated")'), topic: text => AI.test(text) && CRAFT.test(text) ? 'ai' : '' }
 ];
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
@@ -80,7 +82,8 @@ export function readGdelt(text) {
 const markOf = title => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 70);
 
 async function collect(db, now, source) {
-  const note = (text, good) => db.prepare('UPDATE trend_sources SET next = ?, note = ?, good = CASE WHEN ? THEN ? ELSE good END WHERE id = ?').bind(now + (good ? FRESH : AGAIN), text, good ? 1 : 0, now, source.id).run();
+  // The index often answers 429: many websites share Cloudflare's addresses, and all of them together may ask once in five seconds.
+  const note = (text, good) => db.prepare('UPDATE trend_sources SET next = ?, note = ?, good = CASE WHEN ? THEN ? ELSE good END WHERE id = ?').bind(now + (good ? FRESH : source.gdelt ? SOON : AGAIN), text, good ? 1 : 0, now, source.id).run();
   try {
     const response = await fetch(source.url, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: source.gdelt ? 'application/json' : 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(12000) });
     if (!response.ok) { await note(`answered ${response.status}`, false); return; }
