@@ -169,7 +169,7 @@ function wall(r, { id, list, w, h, name, title, words }) {
       ${words.map(t => `<p>${t}</p>`).join('\n      ')}
     </div>
     <ul class="sd__row" data-sd-row>
-      ${list.map(([file, client, text, alt]) => `<li><button type="button" class="sd-card" data-sd-card="${pic}${file}.webp" aria-haspopup="dialog"><i class="sd-card__glow" style="background-image:url(${pic}${file}-glow.webp)" aria-hidden="true"></i><span class="sd-card__pic"><img src="${pic}${file}-sm.webp" srcset="${pic}${file}-sm.webp 640w, ${pic}${file}.webp ${w}w" sizes="(max-width: 760px) 74vw, 30vw" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false"></span><span class="sd-card__name"><small>${esc(client)}</small><b>${esc(text)}</b></span></button></li>`).join('\n      ')}
+      ${list.map(([file, client, text, alt], i) => `<li${(i - list.length % 3) % 3 ? '' : ' class="is-first"'}><button type="button" class="sd-card" data-sd-card="${pic}${file}.webp" aria-haspopup="dialog"><i class="sd-card__glow" style="background-image:url(${pic}${file}-glow.webp)" aria-hidden="true"></i><span class="sd-card__pic"><img src="${pic}${file}-sm.webp" srcset="${pic}${file}-sm.webp 640w, ${pic}${file}.webp ${w}w" sizes="(max-width: 760px) 74vw, 30vw" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false"></span><span class="sd-card__name"><small>${esc(client)}</small><b>${esc(text)}</b></span></button></li>`).join('\n      ')}
     </ul>
   </div>
   <dialog class="sd__box" data-sd-box aria-label="${name}"><img alt="" width="${w}" height="${h}" data-sd-large><button type="button" class="op__close" data-sd-close aria-label="Close">${icon('close')}</button></dialog>

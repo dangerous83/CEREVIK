@@ -82,7 +82,7 @@
 .sd__head { grid-column: 1 / -1; } .sd__head .label { color: #51D9B8; } .sd__head .h2 { margin: 14px 0 18px; color: #fff; text-wrap: balance; } .sd__head p:not(.label) { max-width: 46ch; margin: 0 0 8px; color: #cfe5dc; font-size: 17px; line-height: 1.6; }
 .sd__row { display: contents; list-style: none; } .sd__row li { display: grid; justify-items: center; min-width: 0; }
 .sd-card { position: relative; display: block; width: var(--w); padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: zoom-in; perspective: 1100px; z-index: 0; }
-.sd-card__glow { position: absolute; z-index: -1; inset: 2% -4% 12%; border-radius: 40px; background-size: 100% 100%; filter: blur(38px) saturate(1.9) brightness(1.5); opacity: 0; translate: calc(var(--x, 0) * -26px) calc(var(--y, 0) * -26px + 14px); transition: opacity .5s, translate .3s var(--ease-out); }
+.sd-card__glow { position: absolute; z-index: -1; inset: 2% -4% 12%; border-radius: 40px; background-size: 100% 100%; filter: blur(40px) saturate(2) brightness(2.6); opacity: 0; translate: calc(var(--x, 0) * -26px) calc(var(--y, 0) * -26px + 14px); transition: opacity .5s, translate .3s var(--ease-out); }
 .sd-card__pic { display: block; aspect-ratio: var(--ar, 9 / 16); overflow: hidden; border-radius: clamp(18px, 1.8vw, 28px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .13), 0 30px 60px -34px #000; transform: rotateX(calc(var(--y, 0) * -11deg)) rotateY(calc(var(--x, 0) * 14deg)) translateZ(0) scale(1); transition: transform .35s var(--ease-out), box-shadow .5s; will-change: transform; }
 .sd-card__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sd-card__name { display: block; margin-top: 18px; transition: translate .5s var(--ease-out); } .sd-card__name small { display: block; color: #b9d3c9; font-size: 14px; line-height: 1.4; } .sd-card__name b { display: block; font-size: clamp(18px, 1.45vw, 22px); font-weight: 400; line-height: 1.3; color: #fff; }
@@ -90,7 +90,7 @@
 @media (hover: hover) and (min-width: 761px) {
   .sd-card:is(:hover, :focus-visible) { z-index: 3; } .sd-card:is(:hover, :focus-visible) .sd-card__glow { opacity: .85; } .sd-card:is(:hover, :focus-visible) .sd-card__name { translate: 0 12px; }
   .sd-card:is(:hover, :focus-visible) .sd-card__pic { transform: rotateX(calc(var(--y, 0) * -11deg)) rotateY(calc(var(--x, 0) * 14deg)) translateZ(34px) scale(1.035); box-shadow: 0 0 0 1px rgba(255, 255, 255, .34), calc(var(--x, 0) * -34px) calc(var(--y, 0) * -24px + 44px) 80px -30px #000; }
-  .sd__row li:has(+ li .sd-card:hover) .sd-card__pic { transform: rotateY(-9deg) scale(.965); } .sd__row li:has(.sd-card:hover) + li .sd-card__pic { transform: rotateY(9deg) scale(.965); }
+  .sd__row li:has(+ li:not(.is-first) .sd-card:hover) .sd-card__pic { transform: rotateY(-9deg) scale(.965); } .sd__row li:has(.sd-card:hover) + li:not(.is-first) .sd-card__pic { transform: rotateY(9deg) scale(.965); }
 }
 .sd--text .sd__head { grid-column: 3; grid-row: 1; align-self: center; }
 .sd__box { margin: auto; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: none; width: min(94vw, calc(94dvh * var(--ar, 9 / 16))); max-width: none; max-height: none; } .sd__box img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 9 / 16); } .sd__box::backdrop { background: #000d; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
