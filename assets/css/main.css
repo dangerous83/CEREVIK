@@ -1425,17 +1425,11 @@ html.has-bookview { overflow: hidden; }
 .mega__inline .ico { width: 15px; height: 15px; color: var(--accent); }
 
 /* ---------- 28. Widgets ------------------------------------------------ */
-/* Cursor follower (fine pointers only) */
-.cursor { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .3s; }
-.cursor.is-on { opacity: 1; }
-.cursor__dot { display: none; }
-.cursor__ring { position: absolute; display: grid; place-items: center; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 1.5px solid var(--accent); background: transparent; transition: width .45s var(--ease-out), height .45s var(--ease-out), margin .45s var(--ease-out), background-color .35s, border-color .35s, scale .3s var(--ease); }
-.cursor.is-hover .cursor__ring { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: color-mix(in srgb, var(--mint) 20%, transparent); border-color: transparent; }
-.cursor.is-label .cursor__ring { width: 88px; height: 88px; margin: -44px 0 0 -44px; background: var(--mint); border-color: var(--mint); box-shadow: 0 16px 40px -12px rgba(5, 145, 111, .55); }
-.cursor.is-down .cursor__ring { scale: .85; }
-.cursor__label { font-size: 13px; font-weight: 600; color: var(--evergreen); opacity: 0; transform: scale(.6); transition: opacity .25s, transform .4s var(--spring); }
-.cursor.is-label .cursor__label { opacity: 1; transform: none; }
-@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+/* The pointer: the light from the opening of the homepage (assets/js/cursor.js). The arrow stays until the light shows. */
+.pointer-light { position: fixed; top: 0; left: 0; right: auto; bottom: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
+.has-pointer-light, .has-pointer-light * { cursor: none !important; }
+.has-pointer-light :is(textarea, [contenteditable=""], [contenteditable="true"], input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"], [type="color"])) { cursor: text !important; }
+@media print { .pointer-light { display: none !important; } }
 
 /* The theme song: one round button. Its drawer opens under the hand and shows the waveform of the song. */
 .song { position: fixed; left: 20px; bottom: 20px; z-index: 70; display: flex; align-items: center; direction: ltr; height: 54px; padding: 0 6px; border-radius: 99px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: var(--shadow); transition: opacity .4s, transform .5s var(--ease), border-color .3s, visibility 0s; }

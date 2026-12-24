@@ -35,7 +35,7 @@ export const servicesOverview = {
     ${SERVICE_GROUPS.map((g, gi) => `<div class="svc-group" id="${g.id}">
       <div class="svc-group__title" data-reveal>${label(g.title, `0${gi + 1}`)}</div>
       <ul class="svc-rows" data-stagger>
-        ${featuredFirst(SERVICES.filter(s => s.group === g.id)).map(s => `<li data-reveal><a class="svc-row${s.featured ? ' svc-row--star' : ''}" href="${r}services/${s.slug}.html" data-preview="${esc(s.title)}" data-cursor="Open">
+        ${featuredFirst(SERVICES.filter(s => s.group === g.id)).map(s => `<li data-reveal><a class="svc-row${s.featured ? ' svc-row--star' : ''}" href="${r}services/${s.slug}.html" data-preview="${esc(s.title)}">
           <span class="svc-row__ico">${icon(s.icon)}</span>
           <span class="svc-row__title">${esc(s.title)}${s.badge ? ` <em class="badge badge--new">${esc(s.badge)}</em>` : ''}</span>
           <span class="svc-row__desc">${esc(s.menu)}</span>

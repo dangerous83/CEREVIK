@@ -107,7 +107,7 @@ const pic = (v, r, { sizes, eager = false, cls = '', alt = '' }) => { const tall
 const POSTER = Object.fromEntries(FILMS.flatMap(f => f.videos).map(v => [v.file, v.h > v.w ? [720, 1280] : { 'cyber-knuckle': [1600, 768], 'two-souls': [1600, 788] }[v.file] || [1280, 720]]));
 
 /** One film as a card. It rests in our greens, shows its real colours under the hand and plays there without sound. */
-export const filmCard = (f, r, { sizes = '(max-width: 760px) 92vw, 50vw', note = '', cls = '', eager = false } = {}) => { const v = f.videos[0]; return `<a class="fc${f.tall ? ' fc--tall' : ''}${cls ? ` ${cls}` : ''}" href="${r}films/${f.slug}.html" data-film-card data-clip="/media/${v.file}.mp4" data-cursor="Watch">
+export const filmCard = (f, r, { sizes = '(max-width: 760px) 92vw, 50vw', note = '', cls = '', eager = false } = {}) => { const v = f.videos[0]; return `<a class="fc${f.tall ? ' fc--tall' : ''}${cls ? ` ${cls}` : ''}" href="${r}films/${f.slug}.html" data-film-card data-clip="/media/${v.file}.mp4">
   <span class="fc__pic">${pic(v, r, { sizes, eager, alt: v.description })}</span>
   <span class="fc__play" aria-hidden="true">${icon('play')}<i>${f.videos.length > 1 ? `${f.videos.length} films` : time(total(f))}</i></span>
   <span class="fc__text"><b>${esc(f.title)}</b><small>${esc(madeFor(f))}</small>${note ? `<em>${esc(note)}</em>` : ''}</span>
@@ -117,7 +117,7 @@ export const filmCard = (f, r, { sizes = '(max-width: 760px) 92vw, 50vw', note =
 export const serviceDoor = (to, film, title, line, r) => { const f = filmOf(film), v = f.videos[0]; return `<a class="fc fc--door${f.tall ? ' fc--tall' : ''}" href="${r}services/${to}.html" data-film-card data-clip="/media/${v.file}.mp4"><span class="fc__pic">${pic(v, r, { sizes: '(max-width: 760px) 92vw, 33vw' })}</span><span class="fc__text"><b>${esc(title)}</b><em>${esc(line)}</em></span><span class="fc__go" aria-hidden="true">${icon('arrowRight')}</span></a>`; };
 
 /** A campaign of vertical films: every version stands beside the others, like phones on a shelf. */
-export const filmStrip = (f, r) => `<a class="fs" href="${r}films/${f.slug}.html" data-film-card data-cursor="Watch"><span class="fs__pics">${f.videos.map(v => `<span>${pic(v, r, { sizes: '(max-width: 900px) 44vw, 17vw', alt: v.description })}</span>`).join('')}</span><span class="fs__text"><b>${esc(f.title)}</b><small>${esc(madeFor(f))}</small><em>${esc(f.line)}</em></span></a>`;
+export const filmStrip = (f, r) => `<a class="fs" href="${r}films/${f.slug}.html" data-film-card><span class="fs__pics">${f.videos.map(v => `<span>${pic(v, r, { sizes: '(max-width: 900px) 44vw, 17vw', alt: v.description })}</span>`).join('')}</span><span class="fs__text"><b>${esc(f.title)}</b><small>${esc(madeFor(f))}</small><em>${esc(f.line)}</em></span></a>`;
 
 /** A dark opening picture from one of our films. The hand is a lamp: where it points, the green picture becomes the real one. */
 export function lampHero({ r, film, crumbs, kind, title, lead, actions, focus = '50% 50%' }) {

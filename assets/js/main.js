@@ -1,6 +1,6 @@
 /* ==========================================================================
    CEREVIK — core interactions
-   Theme · navigation · drawer · reveals · cursor · magnetic / tilt / depth ·
+   Theme · navigation · drawer · reveals · magnetic / tilt / depth ·
    symbol story · showreel · process pin · rails ·
    marquee · compare · filters · forms
    ========================================================================== */
@@ -250,31 +250,10 @@
     el._sw.forEach((s, i) => s.classList.toggle('is-lit', i < lit));
   }));
 
-  /* ---------- Pointer craft: cursor, magnetic, tilt, depth --------------- */
+  /* ---------- Pointer craft: magnetic, tilt, depth ----------------------- */
   const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
   if (fine && !reduce) {
-    const cursor = $('[data-cursor-ui]'), cLabel = cursor && $('[data-cursor-label]', cursor);
-    let cx = mouse.x, cy = mouse.y, craf = 0, curLabel = '';
-    const cLoop = () => {
-      cx = lerp(cx, mouse.x, 0.2); cy = lerp(cy, mouse.y, 0.2);
-      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      craf = Math.abs(mouse.x - cx) + Math.abs(mouse.y - cy) > 0.3 ? requestAnimationFrame(cLoop) : 0;
-    };
-    d.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      mouse.x = e.clientX; mouse.y = e.clientY;
-      if (!cursor) return;
-      cursor.classList.add('is-on');
-      const t = e.target.closest ? e.target : null;
-      const labelEl = t && t.closest('[data-cursor]');
-      const lbl = labelEl ? labelEl.dataset.cursor : '';
-      if (lbl !== curLabel) { curLabel = lbl; if (lbl) cLabel.textContent = lbl; cursor.classList.toggle('is-label', !!lbl); }
-      cursor.classList.toggle('is-hover', !lbl && !!(t && t.closest('a, button, label, select, summary, input[type="range"], [data-tilt]')));
-      if (!craf) craf = requestAnimationFrame(cLoop);
-    }, { passive: true });
-    d.addEventListener('pointerdown', () => cursor && cursor.classList.add('is-down'));
-    d.addEventListener('pointerup', () => cursor && cursor.classList.remove('is-down'));
-    d.documentElement.addEventListener('pointerleave', () => cursor && cursor.classList.remove('is-on'));
+    d.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; } }, { passive: true });
 
     $$('.btn--magnetic, [data-magnetic]').forEach(el => {
       el.addEventListener('pointermove', e => {

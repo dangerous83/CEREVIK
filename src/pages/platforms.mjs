@@ -28,7 +28,7 @@ ${pageHero({
     ${sectionHead({ index: '01', label: 'Live platforms', title: 'Built, launched and running.', lead: 'Each platform below is live. Open any of them to see it working.' })}
     <div class="live-grid" data-stagger>
       ${LIVE_PLATFORMS.map(p => `<article class="live-card" data-reveal data-tilt>
-        <a class="live-card__link" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(p.name)} (opens in a new tab)" data-cursor="Visit">
+        <a class="live-card__link" href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(p.name)} (opens in a new tab)">
           <div class="live-card__top"><span class="live-card__ico">${icon(p.icon)}</span><span class="badge">Live</span></div>
           <h3 class="live-card__title">${esc(p.name)}</h3>
           <p class="live-card__tag">${esc(p.tagline)}</p>

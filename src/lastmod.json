@@ -1,10 +1,10 @@
 {
  "index.html": {
-  "hash": "9904536730ba2d84",
+  "hash": "ba9bde56842c83d0",
   "date": "2026-12-24"
  },
  "services.html": {
-  "hash": "6a917f5a58d4fd79",
+  "hash": "ecf8ffd9d3fc179e",
   "date": "2026-12-24"
  },
  "services/brand-identity.html": {
@@ -40,15 +40,15 @@
   "date": "2026-12-25"
  },
  "services/ai-brand-films.html": {
-  "hash": "edc2f55b629c0f5d",
+  "hash": "e29c28e4deceddf8",
   "date": "2026-12-23"
  },
  "services/ai-commercials.html": {
-  "hash": "3a1b5346ef2a829e",
+  "hash": "ca1ea23f71668750",
   "date": "2026-12-23"
  },
  "services/ai-video-dubai.html": {
-  "hash": "5701d83a3d8ea6d4",
+  "hash": "48ba5c9983398623",
   "date": "2026-12-23"
  },
  "services/social-media.html": {
@@ -72,27 +72,27 @@
   "date": "2026-12-24"
  },
  "films.html": {
-  "hash": "2fb22d090394c3ff",
+  "hash": "9667c02cf7ffa49e",
   "date": "2026-12-23"
  },
  "films/securevisa-licensing-ads.html": {
-  "hash": "1754452c3c844c7e",
+  "hash": "b37c5000a706f9e5",
   "date": "2026-12-23"
  },
  "films/crypto-platform-ads.html": {
-  "hash": "779b186c03697229",
+  "hash": "6f59f3959ab53439",
   "date": "2026-12-23"
  },
  "films/alcon-mobile.html": {
-  "hash": "ac23dd3d342c9b2d",
+  "hash": "c67d9bdd9861c010",
   "date": "2026-12-23"
  },
  "films/two-souls-one-heartbeat.html": {
-  "hash": "7db3026754599c55",
+  "hash": "9228ddf11dc2127b",
   "date": "2026-12-23"
  },
  "films/cyber-knuckle.html": {
-  "hash": "cd1c7fc31b44283a",
+  "hash": "9f416517bd16845a",
   "date": "2026-12-23"
  },
  "guides/ai-video-production-cost.html": {
@@ -104,7 +104,7 @@
   "date": "2026-12-23"
  },
  "platforms.html": {
-  "hash": "32cab10c8ac68cae",
+  "hash": "10db5d867181fdb3",
   "date": "2026-12-24"
  },
  "platforms/studio.html": {
@@ -124,7 +124,7 @@
   "date": "2026-12-24"
  },
  "client-websites.html": {
-  "hash": "c9f84287ae490095",
+  "hash": "3c35bded15d41485",
   "date": "2026-12-23"
  },
  "work.html": {
@@ -160,11 +160,11 @@
   "date": "2026-12-23"
  },
  "ar/index.html": {
-  "hash": "5138c0a15c6dfc2a",
+  "hash": "d070082f3aba1f70",
   "date": "2026-12-24"
  },
  "ar/services.html": {
-  "hash": "500c441de78690c1",
+  "hash": "a189a9e749f4c314",
   "date": "2026-12-24"
  },
  "ar/services/brand-identity.html": {
@@ -200,15 +200,15 @@
   "date": "2026-12-25"
  },
  "ar/services/ai-brand-films.html": {
-  "hash": "6d4b68af03b2aca2",
+  "hash": "d25dba9301906388",
   "date": "2026-12-23"
  },
  "ar/services/ai-commercials.html": {
-  "hash": "cea86115b385dbbd",
+  "hash": "c7eaf12e246ea8e6",
   "date": "2026-12-23"
  },
  "ar/services/ai-video-dubai.html": {
-  "hash": "dece9ebc39083a82",
+  "hash": "f714a5bfd8065436",
   "date": "2026-12-23"
  },
  "ar/services/social-media.html": {
@@ -232,31 +232,31 @@
   "date": "2026-12-23"
  },
  "ar/films.html": {
-  "hash": "680cc52284cc6da5",
+  "hash": "a0e09bc23e9b8623",
   "date": "2026-12-23"
  },
  "ar/films/securevisa-licensing-ads.html": {
-  "hash": "1259b52aaa74033f",
+  "hash": "aef5b220165ef6d0",
   "date": "2026-12-23"
  },
  "ar/films/crypto-platform-ads.html": {
-  "hash": "bc459b5de764eed3",
+  "hash": "7a6e27513357f1b6",
   "date": "2026-12-23"
  },
  "ar/films/alcon-mobile.html": {
-  "hash": "2ec92f470eb8b6f2",
+  "hash": "188fa33d1a291cde",
   "date": "2026-12-23"
  },
  "ar/films/two-souls-one-heartbeat.html": {
-  "hash": "e96bd94e6921b670",
+  "hash": "900cde003de302f2",
   "date": "2026-12-23"
  },
  "ar/films/cyber-knuckle.html": {
-  "hash": "8d5d8b799c57c2e5",
+  "hash": "96746b1345362a74",
   "date": "2026-12-23"
  },
  "ar/platforms.html": {
-  "hash": "524add30656dfbd2",
+  "hash": "08607cb5db7b8842",
   "date": "2026-12-24"
  },
  "ar/platforms/studio.html": {
@@ -276,7 +276,7 @@
   "date": "2026-12-23"
  },
  "ar/client-websites.html": {
-  "hash": "d5c13d406a71634e",
+  "hash": "35548b3298f57eea",
   "date": "2026-12-23"
  },
  "ar/work.html": {

@@ -115,7 +115,7 @@ export function platformMock(kind, r) {
 
 export function browserCard(site, r, { headingTag = 'h3' } = {}) {
   return `<article class="site-card" data-cat="${site.category}" data-reveal>
-  <a class="site-card__link" href="${site.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(site.name)} (opens in a new tab)" data-cursor="Visit">
+  <a class="site-card__link" href="${site.url}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${esc(site.name)} (opens in a new tab)">
     <div class="browser">
       <div class="browser__bar"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url">${esc(site.domain)}</span></div>
       ${site.shot ? `<figure class="ph ph--16x10 ph--filled browser__shot"><img src="${r}assets/img/sites/${site.shot}-sm.webp" srcset="${r}assets/img/sites/${site.shot}-sm.webp 640w, ${r}assets/img/sites/${site.shot}.webp 1372w" sizes="(max-width: 760px) 92vw, 470px" alt="Homepage of the ${esc(site.name)} website" width="1372" height="857" loading="lazy" decoding="async"></figure>`

@@ -35,7 +35,7 @@ const HOME_FAQ = [
 const CLIENT_NAMES = ['INOW', 'CREAIVA', 'ITSEC', 'SecureVisa', 'Malath', 'Global Harvest', 'UHUD', 'ILS', 'Koll', 'MTS GmbH', 'Arcane', 'Habit Mahshi', 'Bake Point', 'Al Masar'];
 
 // Real work. A piece opens in the hand on the Work page; a photo collection opens on its own page.
-const workCard = (p, r) => `<a class="work-card work-card--rail" href="${r}${p.open === 'page' ? p.url : `work.html#${p.id}`}" data-cursor="View">
+const workCard = (p, r) => `<a class="work-card work-card--rail" href="${r}${p.open === 'page' ? p.url : `work.html#${p.id}`}">
   <figure class="ph ph--4x5 work-card__pic"><img src="${r}assets/img/work/rail-${p.id}.webp" alt="${esc(p.alt || `${p.title}: ${p.what}`)}" width="640" height="800" loading="lazy" decoding="async"></figure>
   <span class="work-card__meta"><span class="work-card__cat">${esc(p.what)}</span><span class="work-card__title">${esc(p.title)}</span><span class="work-card__client">${esc(p.who || '')}</span></span>
 </a>`;
@@ -173,7 +173,7 @@ ${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay
       </div>
     </header>
   </div>
-  <div class="rail" data-rail="work" data-cursor="Drag">
+  <div class="rail" data-rail="work">
     <div class="rail__track">
       ${RAIL.map(p => workCard(p, r)).join('\n      ')}
     </div>
@@ -318,7 +318,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
       </div>
     </header>
   </div>
-  <div class="rail" data-rail="sites" data-cursor="Drag">
+  <div class="rail" data-rail="sites">
     <div class="rail__track">
       ${CLIENT_SITES.map(s => browserCard(s, r)).join('\n      ')}
     </div>
