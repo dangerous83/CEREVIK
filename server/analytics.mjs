@@ -14,11 +14,9 @@ const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'f
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
 const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays on a device that has opened the panel: its visits never count.
 /* New or returning: this cookie holds the day of the last visit and nothing else. No number, no name, so nobody can be followed with it.
-   It leaves 90 days after the last visit. In most countries below a website has to ask before it keeps
-   anything in a browser (the UK allows some counting, with conditions). This website does not ask, so there (and where the country is unknown) it is never set and those visitors are "cannot tell". */
+   It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
+   message); everybody else is "cannot tell", and a cookie from before is taken away. */
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
-const ASK_FIRST = new Set(('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH GB GG JE IM GI ' +
-  'AX GF GP MQ RE YT MF BL PM NC PF WF TF SJ BV FO GL AD MC SM VA').split(' '));
 const SCHEMA_VERSION = '7';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
@@ -132,14 +130,16 @@ export async function chatAllowed(request, db, now, { burst, daily, everyone }) 
 
 const seenCookie = (value, days) => ({ 'Set-Cookie': `${SEEN}=${value}; Path=/; Secure; SameSite=Lax; Max-Age=${days * 86400}` });
 /** What the cookie says about this visitor, and the header that keeps it up to date once a person has touched the page. */
-function lastVisit(request, now) {
-  const code = countryOf(request), kept = cookieValue(request, SEEN), today = dayOf(now);
-  if (!code || ASK_FIRST.has(code)) return { prior: '', header: () => kept ? seenCookie('', 0) : {} };
+function lastVisit(request, now, agreed) {
+  const kept = cookieValue(request, SEEN), today = dayOf(now);
+  if (!agreed) return { prior: '', header: () => kept ? seenCookie('', 0) : {} };
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(kept) && kept >= dayOf(now - (SEEN_DAYS + 1) * DAY);
   return { prior: !valid ? 'new' : kept < today ? kept : 'same', header: () => kept === today ? {} : seenCookie(today, SEEN_DAYS) };
 }
 
 const uuid = value => /^[a-f0-9-]{36}$/.test(value || '');
+/** Before the cookie question is answered the browser keeps no number of the visit, so the pages of the last half hour are joined by the code of the day. */
+const visitOf = async (db, code, now) => (await db.prepare('SELECT session FROM analytics_events WHERE visitor = ? AND ts > ? AND MAX(ts, seen) > ? ORDER BY ts DESC LIMIT 1').bind(code, now - 7200000, now - 1800000).first())?.session;
 const whole = (value, maximum) => Math.max(0, Math.min(maximum, Math.round(Number(value) || 0)));
 
 async function collect({ request, env, waitUntil }, db, now) {
@@ -147,27 +147,32 @@ async function collect({ request, env, waitUntil }, db, now) {
   if (cookieValue(request) || cookieValue(request, OWN) || cookieValue(request, TEAM_COOKIE) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
   const data = await bodyJSON(request), checkIn = CHECK_INS.has(data.event);
   if (!checkIn && !EVENTS.has(data.event) || !validPath(data.path) || !uuid(data.session) || !uuid(data.id)) return json({ error: 'Invalid event' }, 400);
-  const last = lastVisit(request, now);
+  const agreed = data.agreed === 1, last = lastVisit(request, now, agreed);
   // One place can never use up the free writes of a day, which the forms need too.
   if (!await limit(db, `collect:${await digest(`${networkOf(request)}:${dayOf(now)}`)}`, 3000, now + DAY)) return json({ error: 'Too many events' }, 429);
   if (checkIn) {
+    if (!agreed) data.session = (await db.prepare("SELECT session FROM analytics_events WHERE id = ? AND event = 'page_view'").bind(data.id).first())?.session || data.session;
     // The time can never be longer than the page has really been open.
     await db.prepare(`UPDATE analytics_events SET seconds = MAX(seconds, MIN(?1, CAST((?2 - ts) / 1000 AS INTEGER) + 3)), depth = MAX(depth, ?3), seen = ?4, parts = MAX(parts, ?8)
       WHERE id = ?5 AND session = ?6 AND event = 'page_view' AND ts > ?7`).bind(whole(data.seconds, 3600), now, whole(data.depth, 100), data.event === 'page_ping' ? now : 0, data.id, data.session, now - DAY, whole(data.parts, 100)).run();
     const awake = data.human === 1 && await wake(db, data.session, now);
+    // A yes on this page: from here on the visit is a new or a returning one.
+    if (agreed && data.human === 1 && last.prior && last.prior !== 'same') await db.prepare("UPDATE analytics_events SET prior = ? WHERE id = ? AND session = ? AND event = 'page_view' AND prior = ''").bind(last.prior, data.id, data.session).run();
     if (data.human === 1) waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, awake }).catch(() => {}));
-    return json({ ok: true }, 200, awake ? last.header() : {});
+    return json({ ok: true }, 200, data.human === 1 ? last.header() : {});
   }
   const target = typeof data.target === 'string' && /^[a-z0-9_./:-]{0,100}$/i.test(data.target) ? data.target : '';
   const referrer = typeof data.referrer === 'string' && /^[a-z0-9.-]{0,150}$/i.test(data.referrer) ? data.referrer.toLowerCase() : '';
   // A page counts once somebody touches it: moves, scrolls, taps or types. Anything else a visitor does is a touch in itself.
+  const code = await visitorCode(request, db, now);
+  if (!agreed) data.session = await visitOf(db, code, now) || data.session;
   const view = data.event === 'page_view', known = view && await db.prepare('SELECT 1 AS yes FROM analytics_events WHERE session = ? AND human = 1 AND ts > ? LIMIT 1').bind(data.session, now - DAY).first();
   await db.prepare('INSERT OR IGNORE INTO analytics_events (id, ts, event, session, path, target, referrer, country, device, visitor, seen, human, prior) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(data.id, now, data.event, data.session, data.path, target, referrer, countryOf(request), deviceOf(request), await visitorCode(request, db, now), view ? now : 0, view && !known ? 0 : 1,
+    .bind(data.id, now, data.event, data.session, data.path, target, referrer, countryOf(request), deviceOf(request), code, view ? now : 0, view && !known ? 0 : 1,
       // A visit that is still going on after midnight is no return.
       !view ? '' : known && /^\d/.test(last.prior) ? 'same' : last.prior).run();
   if (!view) { await wake(db, data.session, now); waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, target }).catch(() => {})); }
-  return json({ ok: true }, 200, view && !known ? {} : last.header());
+  return json(agreed ? { ok: true } : { ok: true, session: data.session }, 200, view && !known ? {} : last.header());
 }
 
 /** The first touch turns the whole visit into a person. True when it was the first one. */

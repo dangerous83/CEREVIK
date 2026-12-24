@@ -4,9 +4,9 @@ Public English and Arabic pages load `assets/js/google-tag-manager.js` from the 
 
 The bootstrap is an external same-origin script, so no inline-script or eval exception is required. Matching CSP rules in the page template, Cloudflare `_headers` and Apache `.htaccess` allow Tag Manager and the Analytics collection endpoints.
 
-The loader runs on `cerevik.com` and `www.cerevik.com`, respects Do Not Track, Global Privacy Control and the existing site-analytics preference, and omits admin/private legacy/error pages. Advertising storage, ad personalisation and ad user-data consent default to denied. Page-location and referrer parameters supplied to Google omit query strings and fragments. Do not configure tags to collect form values or credentials.
+The loader runs on `cerevik.com` and `www.cerevik.com`, respects Do Not Track and Global Privacy Control, waits for **Accept** on the cookie question (`docs/audience-panel.md`), and omits admin/private legacy/error pages. All consent types start as denied. Accept grants analytics storage only; Decline denies it again, switches the property off (`ga-disable-…`) and removes the `_ga` cookies. Page-location and referrer parameters supplied to Google omit query strings and fragments. Do not configure tags to collect form values or credentials.
 
-The existing Privacy page explains the addition in both languages. Its analytics toggle also controls this loader, and reloads to apply preference changes to the active tag instance.
+The Privacy page explains this in both languages. "Cookie settings" in the footer and on the Privacy page opens the question again.
 
 Verification:
 
