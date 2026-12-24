@@ -36,8 +36,8 @@ const SERVICE_SEO = {
 const PAGE_SEO = {
   'index.html': {
     title: 'CEREVIK | AI Film & Video Production, Ads & Branding',
-    description: 'CEREVIK makes AI films, video ads, brands and websites for companies in the UAE, Singapore, Australia, Canada, the USA and beyond. Watch our films.',
-    keywords: ['AI video production company', 'AI creative agency', 'AI commercials', 'AI advertising agency Dubai', 'brand identity design', 'web design', 'graphic design', 'animation studio', 'digital platforms', 'video production', 'creative agency']
+    description: 'AI video production, advertising, branding and web design for Dubai and the UAE, Singapore, Australia, New Zealand, Canada and the USA. Watch our films.',
+    keywords: ['AI video production company', 'AI creative agency', 'AI commercials', 'AI video production Dubai', 'AI advertising agency Dubai', 'AI video production Singapore', 'AI video production Australia', 'AI video production New Zealand', 'AI video production Canada', 'AI commercials USA', 'brand identity design', 'web design', 'graphic design', 'animation studio', 'digital platforms', 'video production', 'creative agency']
   },
   'services.html': {
     title: 'Advertising Services: AI Video, Branding & Web Design',
@@ -164,7 +164,7 @@ const AR_PAGE_DESCRIPTIONS = {
  'platforms/creative-lab.html':'مختبر CEREVIK لإنتاج الصور والفيديو والصوت بالذكاء الاصطناعي، مع أنظمة توجيه وتثبيت الأسلوب ومراجعة بشرية.',
  'platforms/brand-hub.html':'نظم شعارات علامتك وأدلة الهوية والقوالب وملفات الحملات المعتمدة في بوابة أصول خاصة من CEREVIK.',
  'platforms/insights.html':'اربط النسخ الإبداعية بنتائج الحملات ولوحات الأداء لتطوير المحتوى القادم باستخدام تحليلات CEREVIK.',
- 'index.html':'CEREVIK: إنتاج أفلام وإعلانات بالذكاء الاصطناعي وتصميم هوية بصرية ومواقع ومنصات رقمية لعملاء دبي والإمارات والفلبين. تواصل معنا لبدء مشروعك.',
+ 'index.html':'CEREVIK: إنتاج أفلام وإعلانات بالذكاء الاصطناعي وتصميم هوية بصرية ومواقع لدبي والإمارات والسعودية وقطر وسنغافورة وأستراليا ونيوزيلندا وكندا وأمريكا. شاهد أفلامنا.',
  'contact.html':'ابدأ مشروعك مع CEREVIK في التصميم أو أفلام الذكاء الاصطناعي أو المواقع. تواصل عبر info@cerevik.com أو رقم الإمارات +971561643886.',
  'services.html':'اكتشف خدمات CEREVIK: الهوية البصرية والمواقع والموشن جرافيك والرسوم ثلاثية الأبعاد وأفلام الذكاء الاصطناعي والتصوير والمونتاج.',
  'where-we-work.html':'استوديو يعمل عن بُعد في فيديو الذكاء الاصطناعي والهوية البصرية وتصميم المواقع لعملاء الإمارات والسعودية وقطر وسنغافورة وأستراليا ونيوزيلندا وكندا وأمريكا وإسبانيا والفلبين.',

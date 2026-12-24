@@ -27,7 +27,7 @@ const HOME_FAQ = [
   ['What does an AI advertising specialist media studio do?', 'We combine advertising strategy, design and AI-powered production. That means campaign ideas, AI films and video, graphic design, brand identities, and the websites and platforms that carry them, all under one creative direction.'],
   ['Is AI replacing the creative team?', 'No. AI is part of how we produce. The idea, the direction and the final finish stay human, and our team reviews and refines every frame and layout.'],
   ['How do projects start?', 'Send us a short brief. A strategist replies within one business day to arrange a call, then we share a proposal with scope, timeline and investment.'],
-  ['Do you work with brands outside your region?', 'Yes. We are a remote-first studio based in the Philippines, and we take on projects from the Gulf, Asia, the Pacific, North America and Europe.'],
+  ['Do you make AI videos for companies in Dubai, Singapore, Australia, New Zealand or Canada?', 'Yes. We are a remote-first studio based in the Philippines. We take on AI video, advertising, branding and web design projects from the Gulf, Singapore, Australia, New Zealand, Canada, the USA and Europe, including the UK, Ireland and Germany.'],
   ['Can you work alongside our in-house team or agency?', 'Of course. We often join in-house teams and agencies as their AI production and design partner.']
 ];
 
@@ -336,8 +336,8 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
 <section class="section markets" aria-labelledby="markets-title">
   <div class="container">
     <header class="markets__head">
-      <h2 class="h2" id="markets-title" data-reveal="words">One studio, ten countries.</h2>
-      <p class="lead" data-reveal>We work remotely from the Philippines. Pick your country and see what we do there and how our days overlap.</p>
+      <h2 class="h2" id="markets-title" data-reveal="words">AI video, branding and web design for ten countries.</h2>
+      <p class="lead" data-reveal>One remote studio in the Philippines, open to brands in Dubai, Singapore, Australia, New Zealand, Canada, the USA and more. Pick your country to see what we can do for you.</p>
     </header>
     <ul class="markets__list">
       ${MARKETS.map(m => `<li><a href="${r}where-we-work.html#${m.id}"><span class="markets__name">${esc(m.name)}</span><span class="markets__line">${esc(m.line)}</span><span class="markets__time"><time data-zone="${m.zone}"></time> <small>${esc(m.city)}</small></span>${icon('arrowUpRight')}</a></li>`).join('\n      ')}
