@@ -1536,3 +1536,22 @@ Object.assign(AR, {
  'We only count visits in which somebody uses the page, and we never record what you type. Analytics is processed on Cloudflare, which also measures how fast our pages load, without cookies and whatever you choose. Detailed records are kept for up to 90 days. After that only daily totals remain, and they say nothing about individual visitors. When your browser sends a supported Do Not Track or Global Privacy Control signal, we take it as a no and do not ask.':'لا نحتسب إلا الزيارات التي يستخدم فيها شخص الصفحة، ولا نسجل أبداً ما تكتبه. تُعالَج التحليلات على Cloudflare، التي تقيس أيضاً سرعة تحميل صفحاتنا دون ملفات تعريف ارتباط ومهما كان اختيارك. وتُحفظ السجلات التفصيلية لمدة تصل إلى 90 يوماً، ثم لا يبقى سوى المجاميع اليومية التي لا تكشف شيئاً عن الزوار كأفراد. وعندما يرسل متصفحك إشارة عدم التتبع أو التحكم العالمي بالخصوصية نعدّها رفضاً ولا نسألك.',
  "We use Google Analytics through Google Tag Manager (GTM-TCFV9DXW) to understand visits and website usage, and only after you press Accept. Until then nothing is loaded from Google Analytics. It uses cookies and processes device, browser, page and usage information on Google's systems. Our installation sends the address of a page without its query string, except for the names of our own campaigns (utm). It also tells Google when a brief was sent, a film was watched or a contact link was clicked, never with names, contact details or texts. Advertising storage, advertising personalisation and advertising user-data consent stay denied.":'نستخدم تحليلات Google عبر Google Tag Manager (GTM-TCFV9DXW) لفهم الزيارات واستخدام الموقع، وفقط بعد أن تضغط «أوافق». وقبل ذلك لا يُحمَّل شيء من تحليلات Google. وهي تستخدم ملفات تعريف ارتباط وتعالج معلومات الجهاز والمتصفح والصفحة والاستخدام على أنظمة Google. يرسل إعدادنا عنوان الصفحة دون معاملات الاستعلام، باستثناء أسماء حملاتنا (utm). كما يخبر Google عند إرسال موجز أو مشاهدة فيلم أو النقر على رابط تواصل، دون أسماء أو بيانات تواصل أو نصوص. ويبقى تخزين الإعلانات وتخصيصها والموافقة على استخدام بيانات المستخدم للإعلانات مرفوضة.'
 });
+
+// 2D Animation: the films made by hand. Where a film shows its own Arabic title, that title stands here.
+Object.assign(AR, {
+ 'Handmade animation':'تحريك مصنوع يدوياً',
+ 'Made by hand.':'صُنعت يدوياً.','Before AI.':'قبل الذكاء الاصطناعي.',
+ 'We set every movement in these eight films ourselves, one keyframe at a time. We use AI today, and we can still make yours completely by hand.':'ضبطنا كل حركة في هذه الأفلام الثمانية بأنفسنا، إطاراً بعد إطار. نستخدم الذكاء الاصطناعي اليوم، وما زال بإمكاننا أن نصنع فيلمك يدوياً بالكامل.',
+ 'When we made them':'متى صنعناها','How we made them':'كيف صنعناها','AI used':'الذكاء الاصطناعي',
+ 'About 5 to 6 years ago':'قبل نحو 5 إلى 6 سنوات','By hand, in After Effects':'يدوياً، في After Effects','None. It was before AI':'لم نستخدمه، كان ذلك قبل الذكاء الاصطناعي',
+ 'Government project work, mostly in Abu Dhabi, United Arab Emirates.':'أعمال لمشاريع حكومية، معظمها في أبوظبي، الإمارات العربية المتحدة.',
+ 'Government project · Abu Dhabi, UAE':'مشروع حكومي · أبوظبي، الإمارات',
+ 'How to Protect Your House from Ants':'كيف تحمي منزلك من النمل','Two ants bring the music, a pest control team brings the answer.':'نملتان تعزفان الموسيقى، وفريق مكافحة الآفات يأتي بالحل.',
+ 'Farm Waste and Pests':'مخلفات المزارع والآفات','A hand sketches a farm, and the drawing turns into the real place.':'يدٌ ترسم مزرعة، فيتحول الرسم إلى المكان الحقيقي.',
+ 'Recycling Centers':'مراكز تجميع المواد القابلة لإعادة التدوير','Where do old batteries and devices go? A couple finds out.':'أين تذهب البطاريات والأجهزة القديمة؟ زوجان يكتشفان الجواب.',
+ 'Pest Adventures':'مغامرات الآفات','A family comes home from a trip, and somebody has moved in.':'تعود الأسرة من رحلتها لتجد ضيوفاً لم تدعُهم.',
+ 'Out with the Old Furniture':'وداعاً للأثاث القديم','Abu Salem learns the easy way to let go of an old sofa.':'أبو سالم يتعلم الطريقة السهلة للتخلص من أريكة قديمة.',
+ 'Protect Your Family and Home from Pests':'احمِ عائلتك ومنزلك من الآفات','One house, one garden and every place where pests hide.':'منزل واحد وحديقة واحدة وكل مكان تختبئ فيه الآفات.',
+ 'The Safe Use of Pesticides':'الاستخدام الآمن للمبيدات','Clear rules for a product that can harm you.':'قواعد واضحة لمنتج قد يضر بصحتك.',
+ 'Safety at Work':'السلامة والصحة في مكان العمل','Chemicals, electricity, heavy loads and summer heat, explained for the crew.':'المواد الكيميائية والكهرباء والأحمال الثقيلة وحر الصيف، بشرح مبسّط لفريق العمل.'
+});

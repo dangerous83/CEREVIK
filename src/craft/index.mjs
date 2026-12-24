@@ -47,8 +47,8 @@ ${shelf(r)}
     top: (s, group, r) => `${motionDesign.hero(s, group, r)}\n\n${motionDesign.sting(s, r)}\n\n${brandFilmSection(r).replace('section section--flush-top', 'section')}`
   },
   '2d-animation': {
-    styles: ['craft.css', 'animation-2d.css'], scripts: ['kit.js', 'bo.js', 'animation-2d.js'],
-    top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.passes(s)}`
+    styles: ['craft.css', 'ai-projects.css', 'animation-2d.css'], scripts: ['kit.js', 'bo.js', 'animation-2d.js', 'ai-projects.js'],
+    top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.handmade(r)}\n\n${animation2d.passes(s)}`
   },
   '3d-animation': {
     styles: ['craft.css', 'animation-3d.css'], scripts: ['kit.js', 'animation-3d.js'],
