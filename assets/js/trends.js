@@ -19,7 +19,8 @@
   let state = null, topic = 'all', timer = 0, looks = 0;
 
   function headlines() {
-    const list = $('[data-trend-news]'), rows = state.news.filter(n => topic === 'all' || n.topic === topic).sort((a, b) => b.published - a.published);
+    // News about a design tool that is really about its AI belongs to both groups.
+    const list = $('[data-trend-news]'), rows = state.news.filter(n => topic === 'all' || n.topic === topic || topic === 'ai' && n.topic === 'design' && /\bAI\b/.test(n.title)).sort((a, b) => b.published - a.published);
     $$('[data-trend-topic]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendTopic === topic)));
     list.replaceChildren(...(rows.length ? rows.map(n => el('li', {}, el('div', {}, out(n.url, { class: 'ops-trend__title', text: n.title }), el('p', { class: 'ops-small', text: `${n.source}, ${ago(n.published)}${topic === 'all' ? `, ${TOPIC[n.topic]}` : ''}` })),
       !owner && el('button', { type: 'button', class: 'ops-link', 'aria-label': `Report to Alvin: ${n.title}`, text: 'Report', onclick: () => suggest(n) })))

@@ -42,6 +42,7 @@ export const SOURCES = [
   techcrunch('social', 'category/social', () => 'social'),
   techcrunch('design', 'tag/design', () => 'design'),
   techcrunch('ai', 'category/artificial-intelligence', text => CRAFT.test(text) ? 'ai' : ''),
+  techcrunch('generative', 'tag/generative-ai', text => CRAFT.test(text) ? 'ai' : ''), techcrunch('runway', 'tag/runway', () => 'ai'), techcrunch('midjourney', 'tag/midjourney', () => 'ai'),
   techcrunch('adobe', 'tag/adobe', () => 'design'), techcrunch('canva', 'tag/canva', () => 'design'), techcrunch('figma', 'tag/figma', () => 'design'),
   diw('social', 'Social-Media', () => 'social'),
   diw('ai', 'artificial-intelligence', text => CRAFT.test(text) ? 'ai' : ''),
@@ -159,7 +160,7 @@ async function state(db, now, owner) {
     ...['social', 'design', 'ai'].map(topic => db.prepare('SELECT url, title, source, topic, published FROM trend_news WHERE topic = ? ORDER BY published DESC LIMIT 40').bind(topic))
   ])).map(r => r.results);
   const lock = owner ? await lockOf(db) : null;
-  return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: SOURCES.some(({ id }) => { const s = sources.find(x => x.id === id); return !s || s.next <= now && !s.good; }), news: news.flat(), reports,
+  return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: SOURCES.some(({ id }) => { const s = sources.find(x => x.id === id); return !s || s.next <= now; }), news: news.flat(), reports,
     ...(owner ? { lock: lock ? { since: lock.since, devices: Number(sessions[0].n) } : null, sources } : {}) };
 }
 
