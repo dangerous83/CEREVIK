@@ -250,9 +250,12 @@
     else if (pace > .045) { fx.clear(); fx = swap(); flat = true; store.set('cerevik-stage', 'flat'); size(); }
   }
   function wake() { if (!raf && visible && !document.hidden && fx) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  // A recording of the waiting light plays until now (wait.js): the living one starts at the same moment of the movement.
+  let wait = C.wait;
   function loop(stamp) {
     raf = 0;
     if (!visible || document.hidden) { fx.clear(); return; }
+    const over = wait; if (wait) { wait = null; const t = over.at(); if (t) { time = t; pulse = .19 * t; } last = stamp; }
     const dt = Math.min(.05, Math.max(.001, (stamp - last) / 1000)); last = stamp; time += dt; since += dt;
     watch(dt);
     if (P !== goal) {
@@ -302,6 +305,7 @@
       figure: { name: active < 0 ? '' : links[active].dataset.figure, x: w / 2, y: top - R * 1.16 - 10, r: R },
       text: { top, bottom: foot, half } }) : { data: null, count: 0 };
     fx.frame({ ...scene, data: points.data, count: points.count, heads: sparks?.heads });
+    over?.done();
     raf = requestAnimationFrame(loop);
   }
 

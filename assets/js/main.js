@@ -39,6 +39,11 @@
   }));
 
   requestAnimationFrame(() => html.classList.add('is-ready'));
+  // Whatever loops in a section far from the screen stands still, so the device rests.
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('is-far', !e.isIntersecting)), { rootMargin: '240px 0px' });
+    document.querySelectorAll('main > :not([data-hero]), .site-footer').forEach(s => near.observe(s));
+  }
   $$('[data-year]').forEach(y => { y.textContent = new Date().getFullYear(); });
 
   /* ---------- Scroll hub ------------------------------------------------ */

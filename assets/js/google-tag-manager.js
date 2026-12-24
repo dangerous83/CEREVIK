@@ -18,10 +18,21 @@
     window.gtag('set', {page_location:safeURL(location.href), page_referrer:safeURL(document.referrer), allow_google_signals:false, allow_ad_personalization_signals:false});
     window.gtag('js', new Date());
     window.dataLayer.push({'gtm.start':Date.now(), event:'gtm.js'});
-    const tag = document.createElement('script');
-    tag.async = true;
-    tag.src = `https://www.googletagmanager.com/gtm.js?id=${container}`;
-    document.head.appendChild(tag);
+    // The page comes first: the tag itself is fetched after the first sign of a visitor, or after a few seconds. Everything until then waits in the list.
+    const signs = ['pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'pointermove'];
+    let fetched = false;
+    const fetchTag = () => {
+      if (fetched) return;
+      fetched = true;
+      signs.forEach(type => window.removeEventListener(type, soon, true));
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = `https://www.googletagmanager.com/gtm.js?id=${container}`;
+      document.head.appendChild(tag);
+    };
+    const soon = () => setTimeout(fetchTag, 1200);
+    signs.forEach(type => window.addEventListener(type, soon, {capture:true, passive:true, once:true}));
+    window.addEventListener('load', () => setTimeout(fetchTag, 9000), {once:true});
   }
   document.addEventListener('cerevik:analytics-preference', () => {
     if (!started) { start(); return; }

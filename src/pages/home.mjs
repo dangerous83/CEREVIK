@@ -66,6 +66,7 @@ function studioHero(r) {
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
       <img class="studio__seed" src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" fetchpriority="high">
+      <video class="studio__wait" data-wait muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video>
       <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="">
       <canvas class="studio__word" data-word></canvas>
     </div>
@@ -107,8 +108,10 @@ function studioHero(r) {
 export default {
   path: 'index.html',
   brandFilm: true, films: [brandFilmEntry],
-  styles: ['studio.css', 'brand-film.css', 'film-cards.css', ...WORLD_FILES.styles],
-  scripts: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'petal-sound.js', 'studio.js', 'brand-film.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
+  styles: ['studio.css'], lateStyles: ['brand-film.css', 'film-cards.css', ...WORLD_FILES.styles],
+  // The opening engine is heavy. wait.js brings it when somebody is there; until then a light recording of it plays.
+  engine: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js'],
+  scripts: ['petal-sound.js', 'wait.js', 'brand-film.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -116,6 +119,7 @@ export default {
   bodyClass: 'page-home',
   body: r => `
 ${studioHero(r)}
+<!-- late styles -->
 
 ${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay.', lead: 'One minute about your brand, our work, and why people remember. Best with the sound on.' })}
 
@@ -240,7 +244,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label'
     </header>
   </div>
   <div class="showreel__stage" data-reel-scale>
-    <button class="showreel__frame" type="button" data-reel-open data-follow-area aria-label="Play the CEREVIK showreel">
+    <button class="showreel__frame" type="button" data-reel-open data-follow-area aria-label="Play showreel">
       <figure class="ph ph--21x9 ph--video" data-ph="video">
         <img src="${r}assets/img/showreel-cover.webp" alt="Animator shaping an emerald ribbon in a 3D studio, cover of the CEREVIK showreel 2026" width="1672" height="941" loading="lazy" decoding="async" data-reel-thumb>
       </figure>

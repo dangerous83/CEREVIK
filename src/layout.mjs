@@ -1,19 +1,9 @@
 import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { asset } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
 import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
-
-// Changed styles and scripts get a new URL so returning visitors receive the current layout.
-const versions = new Map();
-function version(file) {
-  if (!versions.has(file)) {
-    const data = readFileSync(new URL(`../assets/${file}`, import.meta.url));
-    versions.set(file, createHash('sha256').update(data).digest('hex').slice(0, 12));
-  }
-  return versions.get(file);
-}
 
 const CSP = [
   "default-src 'self'",
@@ -55,7 +45,7 @@ function head(page, r) {
 <meta http-equiv="Content-Security-Policy" content="${page.mediaOrigin ? CSP.replace("media-src 'self' blob:", `media-src 'self' blob: ${page.mediaOrigin}`) : CSP}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 ${hasArabic(page) || page.englishOnly ? `<!-- Google Tag Manager: GTM-TCFV9DXW -->
-<script src="${r}assets/js/google-tag-manager.js?v=${version('js/google-tag-manager.js')}" data-gtm-id="GTM-TCFV9DXW"></script>` : ''}
+<script src="${r}${asset('js/google-tag-manager.js')}" data-gtm-id="GTM-TCFV9DXW"></script>` : ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(seo.description)}">
 <meta name="author" content="${SITE.name}">
@@ -89,15 +79,15 @@ ${hasArabic(page) ? `<meta property="og:locale:alternate" content="${page.lang =
 <link rel="icon" type="image/png" sizes="16x16" href="${r}favicon-16x16.png">
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="manifest" href="${r}${page.manifest || 'site.webmanifest'}">
-<script src="${r}assets/js/theme-init.js?v=${version('js/theme-init.js')}"></script>
+<script src="${r}${asset('js/theme-init.js')}"></script>
 ${page.nav === 'home' || page.localFonts ? `<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">`}
-<link rel="stylesheet" href="${r}assets/css/main.css?v=${version('css/main.css')}">
+<link rel="stylesheet" href="${r}${asset('css/main.css')}">
 ${page.lang === 'ar' ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="${r}assets/css/arabic.css?v=${version('css/arabic.css')}">` : ''}
-<link rel="stylesheet" href="${r}assets/css/language.css?v=${version('css/language.css')}">
-${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}assets/css/${file}?v=${version('css/' + file)}">\n`).join('')}
+<link rel="stylesheet" href="${r}${asset('css/arabic.css')}">` : ''}
+<link rel="stylesheet" href="${r}${asset('css/language.css')}">
+${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}${asset('css/' + file)}">\n`).join('')}
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>`;
 }
@@ -252,7 +242,7 @@ const topbar = () => `<div class="topbar">
       <p class="topbar__line">Intelligent Brand Experiences</p>
       <ul class="topbar__list" aria-label="Contact CEREVIK">
         ${SITE.phones.map(p => `<li><a href="tel:${p.href}">${flag(p.region, 'topbar__flag', 20, 15)}<span class="sr-only">${p.region === 'PH' ? 'Philippines' : 'United Arab Emirates'}: </span><span dir="ltr">${esc(p.number)}</span></a></li>`).join('\n        ')}
-        <li><a href="mailto:${SITE.email}">${icon('mail')}<span class="topbar__mail" dir="ltr">${SITE.email}</span></a></li>
+        <li><a href="mailto:${SITE.email}" aria-label="${SITE.email}">${icon('mail')}<span class="topbar__mail" dir="ltr">${SITE.email}</span></a></li>
       </ul>
     </div>
   </div>`;
@@ -447,7 +437,7 @@ const SONG = JSON.parse(readFileSync(new URL('./theme-song.json', import.meta.ur
 const WAVE = SONG.wave.map((v, i) => `M${i * 4 + 1.5} ${(18 - v * 16).toFixed(1)}V${(18 + v * 16).toFixed(1)}`).join('');
 function themeSong(r) {
   const wave = cls => `<svg class="${cls}" viewBox="0 0 ${SONG.wave.length * 4 - 1} 36" preserveAspectRatio="none" aria-hidden="true"><path d="${WAVE}"/></svg>`;
-  return `<section class="song" data-song="${r}assets/audio/cerevik-theme.mp3?v=${version('audio/cerevik-theme.mp3')}" aria-label="CEREVIK theme song">
+  return `<section class="song" data-song="${r}${asset('audio/cerevik-theme.mp3')}" aria-label="CEREVIK theme song">
   <button class="song__btn" type="button" data-song-toggle aria-pressed="false" aria-label="Play the CEREVIK theme song"><span class="song__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="song__ico" aria-hidden="true">${icon('play')}${icon('pause')}</span></button>
   <div class="song__more">
     <p class="song__name"><b>CEREVIK theme song</b><span data-song-state>Off</span></p>
@@ -520,11 +510,11 @@ ${head(page, r)}
 <body class="${page.bodyClass || ''}">
 ${page.minimal ? '' : header(page, r)}
 <main id="main" tabindex="-1">
-${page.body(r)}
+${page.body(r).replace('<!-- late styles -->', () => (page.lateStyles || []).map(file => `<link rel="stylesheet" href="${r}${asset('css/' + file)}">`).join('\n'))}
 </main>
 ${page.minimal ? '' : footer(r)}
 ${page.minimal ? '' : widgets(r)}
-${scripts.map(s => `<script src="${r}assets/js/${s}?v=${version('js/' + s)}" defer></script>`).join('\n')}
+${scripts.map(s => `<script src="${r}${asset('js/' + s)}" defer${s === 'wait.js' ? ` data-engine="${page.engine.map(f => r + asset('js/' + f)).join(' ')}"` : ''}></script>`).join('\n')}
 </body>
 </html>
 `, page);

@@ -1772,3 +1772,6 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 @media (max-width: 760px) { .topbar { font-size: 12.5px; } .topbar__line, .topbar__mail { display: none; } .topbar__inner { justify-content: center; } .topbar__list li + li::before { margin-inline: clamp(8px, 3vw, 14px); } .topbar__list a { gap: 7px; } .topbar__list li:last-child a { padding-inline: 6px; } }
 @media (max-width: 359px) { .topbar__list li:last-child { display: none; } .topbar { font-size: 12px; } }
 @media (max-height: 520px) { :root { --bar-h: 0px; } .topbar { display: none; } }
+
+/* Loops in sections far from the screen stand still (assets/js/main.js) */
+.is-far, .is-far::before, .is-far::after, .is-far *, .is-far *::before, .is-far *::after { animation-play-state: paused !important; }

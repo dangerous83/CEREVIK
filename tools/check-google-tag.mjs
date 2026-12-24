@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 const code=readFileSync('assets/js/google-tag-manager.js','utf8');
 function boot({host='www.cerevik.com',dnt='0',gpc=false,off=false,href='https://www.cerevik.com/contact?email=test%40example.com#section'}={}){
  const tags=[],events={};const storage=new Map(off?[['cerevik-analytics-off','1']]:[]);
- const context={window:{},location:{hostname:host,href,reload(){}},navigator:{doNotTrack:dnt,globalPrivacyControl:gpc},localStorage:{getItem:k=>storage.get(k)},URL,URLSearchParams,Date,document:{currentScript:{dataset:{gtmId:'GTM-TCFV9DXW'}},referrer:'https://example.com/page?secret=test#private',head:{appendChild:t=>tags.push(t)},createElement:()=>({}),addEventListener:(n,fn)=>events[n]=fn}};
+ const context={setTimeout:f=>f(),window:{addEventListener:(t,f)=>{if(t==='load')f();},removeEventListener(){}},location:{hostname:host,href,reload(){}},navigator:{doNotTrack:dnt,globalPrivacyControl:gpc},localStorage:{getItem:k=>storage.get(k)},URL,URLSearchParams,Date,document:{currentScript:{dataset:{gtmId:'GTM-TCFV9DXW'}},referrer:'https://example.com/page?secret=test#private',head:{appendChild:t=>tags.push(t)},createElement:()=>({}),addEventListener:(n,fn)=>events[n]=fn}};
  runInNewContext(code,context);return {context,tags,events,storage};
 }
 const active=boot();assert.equal(active.tags.length,1);assert.equal(active.tags[0].src,'https://www.googletagmanager.com/gtm.js?id=GTM-TCFV9DXW');assert.equal(active.tags[0].async,true);const queue=active.context.window.dataLayer;

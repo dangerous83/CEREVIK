@@ -16,11 +16,13 @@ const SAFETY = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com; media-src 'self' blob: https://www.alvinjampazar.com; connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://formspree.io https://api.web3forms.com https://formsubmit.co; frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; form-action 'self' mailto: https://formspree.io https://api.web3forms.com https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 };
+/* "no-transform" keeps Cloudflare from adding its own old statistics script to the pages. Our own numbers and Google's do not need it. */
 function guard(response) {
-  const missing = Object.keys(SAFETY).filter(name => !response.headers.has(name));
-  if (!missing.length) return response;
+  const missing = Object.keys(SAFETY).filter(name => !response.headers.has(name)), cache = response.headers.get('Cache-Control') || '', page = /^text\/html/.test(response.headers.get('Content-Type') || '') && !/no-transform/.test(cache);
+  if (!missing.length && !page) return response;
   const out = new Response(response.body, response);
   for (const name of missing) out.headers.set(name, SAFETY[name]);
+  if (page) out.headers.set('Cache-Control', cache ? `${cache}, no-transform` : 'public, max-age=0, must-revalidate, no-transform');
   return out;
 }
 /* Tricks such as %73rc or //src must not reach the workshop files either. */

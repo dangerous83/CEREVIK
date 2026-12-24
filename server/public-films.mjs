@@ -31,7 +31,7 @@ async function clip(request, env, name) {
 
 export async function handlePublicFilm({ request, env, params }) {
   const name = [].concat(params.path || []).join('/');
-  if (/^(people|moment|ride|social)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
+  if (/^(people|moment|ride|social|wait)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
   if (!env.FILM_BUCKET) return no(503, 'This film is being prepared.');
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   if (!NAME.test(name)) return no(404, 'Not found.');
