@@ -215,7 +215,7 @@
   let ref = '', follow = '';
   /** Says what became of a post that was sent right now. */
   function followed() {
-    const p = follow && state.posts.find(p => p.id === follow); if (!p || p.state === 'working') return; follow = '';
+    const p = follow && state.posts.find(p => p.id === follow); if (!p || p.to.some(t => t.state === 'working' || t.state === 'scheduled' && !t.hold)) return; follow = '';
     const out = p.to.filter(t => t.state === 'published').map(t => netOf(channels().find(c => c.id === t.channel))), no = p.to.filter(t => t.state !== 'published').map(t => `${netOf(channels().find(c => c.id === t.channel))}: ${t.error || STATES[t.state] || ''}`);
     say(`${out.length ? `It is out on ${out.join(' and ')}. ` : ''}${no.length ? `Not out. ${no.join(' ')}` : ''}`.trim(), no.length ? 'bad' : 'good');
   }
