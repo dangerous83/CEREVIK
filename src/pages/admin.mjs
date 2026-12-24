@@ -119,13 +119,14 @@ export const admin = {
             <div class="ops-post__time"><span><label for="ops-post-day">Day</label><input id="ops-post-day" name="day" type="date" required></span><span><label for="ops-post-time">Time</label><input id="ops-post-time" name="time" type="time" required></span><p data-post-when></p></div>
             <label class="ops-post__check" data-post-ai><input type="checkbox" name="ai"><span>Tell Instagram that this was made with AI</span></label>
             <div class="ops-post__go"><button type="button" class="ops-button ops-button--main" data-post-as="schedule">${icon('clock')}Schedule</button><button type="button" class="ops-button" data-post-as="draft">Save draft</button><button type="button" class="ops-button" data-post-as="now">Post now</button></div>
+            <div class="ops-post__sure" data-post-sure hidden><b></b><button type="button" class="ops-button ops-button--main" data-post-as="now">Yes, post now</button><button type="button" class="ops-button" data-post-sure-no>Not yet</button></div>
+            <p class="ops-notify__say" role="status" aria-live="polite" data-post-say="form"></p>
           </form>
           <figure class="ops-post__look" aria-label="How the post will look"><figcaption class="ops-label">How it will look</figcaption><div class="ops-post__tabs" role="group" aria-label="Look at it on" data-post-tabs hidden></div><div class="ops-post__phone"><p>${symbol}<b data-post-name></b></p><div class="ops-post__stage" data-post-stage></div><div class="ops-post__dots" data-post-dots hidden></div><div class="ops-post__caption" data-post-caption></div></div></figure>
           <div class="ops-post__plan"><div class="ops-post__row"><h3 data-post-month></h3><span class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-post-step="-1" aria-label="Month before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><button type="button" class="ops-icon ops-icon--sm" data-post-step="1" aria-label="Month after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></span></div>
             <p class="ops-post__week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p><ol class="ops-post__days" data-post-days></ol>
-            <h3 class="ops-post__next">Your posts</h3><ol class="ops-post__list" data-post-list></ol></div>
+            <h3 class="ops-post__next">Your posts</h3><p class="ops-notify__say" role="status" aria-live="polite" data-post-say="list"></p><ol class="ops-post__list" data-post-list></ol></div>
         </div>
-        <p class="ops-notify__say" role="status" aria-live="polite" data-post-say></p>
         <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
       </div>` })}
 

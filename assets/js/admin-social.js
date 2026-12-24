@@ -6,7 +6,8 @@
   const $ = (s, c = box) => c.querySelector(s), $$ = (s, c = box) => [...c.querySelectorAll(s)];
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter(Boolean)); return n; };
   const ask = async (data, path = '') => { const r = await fetch(`/api/admin/social${path}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' }), result = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? 'Your session ended. Please sign in again.' : result.error || 'Please try again.'); return result; };
-  const say = (text, tone = '') => { const line = $('[data-post-say]'); line.textContent = text; line.dataset.tone = tone; };
+  /** Answers stand where the eye is: under the buttons of the form, or above the list. */
+  const say = (text, tone = '', where = 'form') => { for (const line of $$('[data-post-say]')) { const here = line.dataset.postSay === where; line.textContent = here ? text : ''; line.dataset.tone = tone; if (here && text && tone) { const r = line.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) line.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } };
   /** About the connection: beside the key, where the eye is, and below as well, for when that box closes. */
   const tell = (text, tone = '') => { const line = $('[data-post-link-say]'); line.textContent = text; line.dataset.tone = tone; say(text, tone); };
   const form = $('[data-post-form]'), field = name => form.elements[name];
@@ -53,7 +54,8 @@
   /** The shape a picture is sent in. "As it is" follows the first file, because the pictures of one post share one shape. */
   const target = () => { if (shape) return value(shape); const own = media[0]?.own || media[0]?.ratio || LOW; return strict() ? Math.min(HIGH, Math.max(LOW, own)) : Math.min(2, Math.max(.5, own)); };
   const whole = m => !shape || m.fit;
-  const recipe = m => { const r = target(); return near(m.own || r, r) && (whole(m) || m.z === 1) ? `${r.toFixed(3)}` : whole(m) ? `${r.toFixed(3)} whole` : `${r.toFixed(3)} ${m.x.toFixed(3)} ${m.y.toFixed(3)} ${m.z.toFixed(2)}`; };
+  const inside = m => !strict() || !m.image || m.image.width / m.image.height >= .8 && m.image.width / m.image.height <= 1.91;
+  const recipe = m => { const r = target(); return near(m.own || r, r) && (whole(m) || m.z === 1) && inside(m) ? `${r.toFixed(3)}` : whole(m) ? `${r.toFixed(3)} whole` : `${r.toFixed(3)} ${m.x.toFixed(3)} ${m.y.toFixed(3)} ${m.z.toFixed(2)}`; };
   const clock = s => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`, shapeName = r => (SHAPES.slice(1).find(([id]) => near(value(id), r)) || [r > 1 ? 'wider than high' : 'higher than wide'])[0];
 
   /** What does not work, or works differently than one may think. `bad` stops the planning. */
@@ -68,6 +70,7 @@
         if (most && m.seconds > most + .5) bad(`this video is ${clock(m.seconds)} long. ${kind === 'post' || !kind ? 'The limit is' : `A ${kind} takes`} ${most < 120 ? `${most} seconds` : `${most / 60} minutes`}${kind === 'post' || !kind ? '' : ' at most'}. Please shorten it first.`);
         if (service === 'facebook' && m.ratio && (kind === 'reel' && (m.ratio < .52 || m.ratio > 1.95) || kind === 'story' && (m.ratio < .25 || m.ratio > 4))) bad(`this video is too ${m.ratio > 1 ? 'wide' : 'narrow'} for a ${kind}.`);
         else if ((tall(t) || service === 'instagram' && alone) && m.ratio && !near(m.ratio, 9 / 16)) note(`this video is ${shapeName(m.ratio)}, not 9:16, so it does not fill the screen. Videos cannot be cut here.`);
+        else if (service === 'instagram' && kind === 'post' && media.length > 1 && m.ratio && (m.ratio < .795 || m.ratio > 1.785)) bad('a video beside other files has to be between 4:5 and 16:9, or it does not go out by itself. Post it alone as a reel.');
         else if (service === 'instagram' && kind === 'post' && media.length > 1 && m.ratio && !near(m.ratio, target())) note('it cuts a video in a set to the shape of the first file.');
       }
       if (service === 'instagram' && kind === 'post' && alone) note('a single video always goes out as a reel there.');
@@ -102,9 +105,11 @@
   /** Makes the files that go out. Only pictures that were changed are made and sent again. */
   async function finish() {
     for (const m of media) {
-      if (m.type !== 'image') continue; await wake(m); const now = recipe(m), r = target(); if (m.made === now && m.id) continue;
-      const { width: w, height: h } = m.image, need = whole(m) ? Math.max(w, h * r) : Math.min(w, h * r) / m.z, wide = Math.min(r < .7 ? 1080 : 1440, Math.max(640, need)), c = canvasOf(wide, wide / r); paint(c, m);
-      m.thumb = small(c, c.width, c.height); m.id = near(m.own, r) && now === r.toFixed(3) && w <= 1440 ? m.src : await send({ type: 'image', key: m.key, blob: await jpeg(c, .92) }); m.made = now;
+      if (m.type !== 'image') continue; await wake(m); const now = `${recipe(m)} b`, r = target(); if (m.made === now && m.id) continue;
+      const { width: w, height: h } = m.image, need = whole(m) ? Math.max(w, h * r) : Math.min(w, h * r) / m.z, wide = Math.min(r < .7 ? 1080 : 1440, Math.max(640, need)), size = Math.round(wide / 4) * 4;
+      // Instagram counts exactly: 0.7998 is not 4:5 any more, and Buffer would then only send a reminder. So the height is rounded to the inner side.
+      let high = Math.round(size / r); if (r > .79 && r < 1.92) { if (size / high < .8) high = Math.floor(size / .8); if (size / high > 1.91) high = Math.ceil(size / 1.91); } const c = canvasOf(size, high); paint(c, m);
+      m.thumb = small(c, c.width, c.height); m.id = near(m.own, r) && now === `${r.toFixed(3)} b` && w <= 1440 ? m.src : await send({ type: 'image', key: m.key, blob: await jpeg(c, .92) }); m.made = now;
     }
   }
   function video(file) {
@@ -194,7 +199,7 @@
   }
   field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });
   function buttons() { const still = busy > 0 || media.some(m => !m.id); $$('[data-post-as]').forEach(b => { b.disabled = still || b.dataset.wait === '1'; }); $('[data-post-new]').hidden = !editing && !media.length && !caption() && !field('topic').value; $('[data-post-mode]').textContent = editing ? 'Change this post' : 'New post'; }
-  form.addEventListener('input', draw); form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', () => { $('[data-post-sure]').hidden = true; draw(); }); form.addEventListener('submit', e => e.preventDefault());
 
   // ── The words ──
   $('[data-post-suggest]').addEventListener('click', async event => {
@@ -207,7 +212,14 @@
   form.addEventListener('input', e => grow(e.target));
 
   // ── Save, plan, post ──
-  function empty() { editing = ''; media = []; seen = ''; shown = 0; to = usual(); locked = new Set(); shape = ''; picked = false; view = ''; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
+  let ref = '', follow = '';
+  /** Says what became of a post that was sent right now. */
+  function followed() {
+    const p = follow && state.posts.find(p => p.id === follow); if (!p || p.state === 'working') return; follow = '';
+    const out = p.to.filter(t => t.state === 'published').map(t => netOf(channels().find(c => c.id === t.channel))), no = p.to.filter(t => t.state !== 'published').map(t => `${netOf(channels().find(c => c.id === t.channel))}: ${t.error || STATES[t.state] || ''}`);
+    say(`${out.length ? `It is out on ${out.join(' and ')}. ` : ''}${no.length ? `Not out. ${no.join(' ')}` : ''}`.trim(), no.length ? 'bad' : 'good');
+  }
+  function empty() { ref = crypto.randomUUID(); $('[data-post-sure]').hidden = true; editing = ''; media = []; seen = ''; shown = 0; to = usual(); locked = new Set(); shape = ''; picked = false; view = ''; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
   function open(p) {
     editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb }));
     to = Object.fromEntries(p.to.filter(t => channels().some(c => c.id === t.channel)).map(t => [t.channel, t.type])); if (!Object.keys(to).length && !p.to.length) to = usual(); locked = new Set(p.to.filter(t => t.state === 'published').map(t => t.channel)); shape = SHAPES.some(([id]) => id === p.shape) ? p.shape : ''; picked = true; view = ''; shown = 0; seen = p.hook; field('topic').value = '';
@@ -215,24 +227,26 @@
     if (p.due) { field('day').value = dayOf(p.due); field('time').value = timeOf(p.due); }
     draw(); say('Change what you like, then plan it again.'); form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  async function save(as, button) {
-    if (as === 'now' && !button.dataset.sure) { button.dataset.sure = '1'; const text = button.textContent; button.textContent = 'Press again to post it now'; setTimeout(() => { delete button.dataset.sure; button.textContent = text; }, 5000); return; }
+  async function save(as, sured) {
     const due = toTime(field('day').value, field('time').value), stop = as === 'draft' ? null : !channels().length ? null : !open4().length ? { text: 'Tick where this post should go.' } : notes().find(n => n.tone === 'bad'); if (stop) { say(stop.text, 'bad'); return; }
     const names = open4().map(t => `${netOf(t.c)}${t.type && t.type !== 'post' ? ` (${t.type})` : ''}`), listing = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
-    $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
+    const sure = $('[data-post-sure]');
+    if (as === 'now' && !sured) { $('b', sure).textContent = `Post it on ${listing || 'Instagram'} right now?`; sure.hidden = false; say(''); $('button', sure).focus(); return; }
+    sure.hidden = true; $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
     try {
       await finish();
-      const r = await ask({ action: 'save', as, id: editing || undefined, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
+      const r = await ask({ action: 'save', as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
-      if (r.bad?.length) { empty(); await load(); say(`Not everything arrived. ${r.bad.join(' ')} The rest is planned. See Your posts below.`, 'bad'); return; }
-      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? `On its way to ${listing}. A picture takes some seconds, a video some minutes.` : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Planned for ${dayName(due)}, ${hour(due)}, on ${listing}. It waits in Buffer and goes out by itself.`, r.unsure ? '' : 'good'); empty(); await load();
+      if (r.bad?.length) { empty(); await load(); say(`Not everything is in order. ${r.bad.join(' ')} Look at Your posts.`, 'bad'); return; }
+      if (as === 'now') follow = r.id;
+      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? `On its way to ${listing}. A picture takes some seconds, a video some minutes.` : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Done. It goes out by itself on ${dayName(due)} at ${hour(due)}, on ${listing}. There is nothing to press in Buffer.`, r.unsure ? '' : 'good'); empty(); await load();
     } catch (e) { say(e.message, 'bad'); } finally { $$('[data-post-as]').forEach(b => { delete b.dataset.wait; }); buttons(); }
   }
-  $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, b)));
+  $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, Boolean(b.closest('[data-post-sure]'))))); $('[data-post-sure-no]').addEventListener('click', () => { $('[data-post-sure]').hidden = true; });
   $('[data-post-new]').addEventListener('click', () => { empty(); say(''); });
 
   // ── The planner ──
-  const STATES = { draft: 'Draft', scheduled: 'Waiting in Buffer', working: 'On its way', published: 'Sent', failed: 'Failed' };
+  const STATES = { draft: 'Draft', scheduled: 'Goes out by itself', working: 'On its way', published: 'Sent', failed: 'Failed' };
   const at = p => p.state === 'published' ? p.published : p.due;
   function planner() {
     const [y, m] = month.split('-').map(Number), first = Date.UTC(y, m - 1, 1), start = first - ((new Date(first).getUTCDay() + 6) % 7) * DAY, weeks = Math.ceil((new Date(Date.UTC(y, m, 0)).getUTCDate() + (first - start) / DAY) / 7), today = dayOf(Date.now()), chosen = field('day').value;
@@ -246,8 +260,8 @@
   }
   function listed() {
     const rank = { failed: 0, working: 1, scheduled: 2, draft: 3, published: 4 }, posts = [...state.posts].sort((a, b) => rank[a.state] - rank[b.state] || (a.state === 'published' ? at(b) - at(a) : (at(a) || Infinity) - (at(b) || Infinity))).slice(0, 40);
-    $('[data-post-list]').replaceChildren(...(posts.length ? posts.map(p => el('li', { 'data-id': p.id, 'data-state': p.state }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'ops-post__none' }), el('div', {}, el('b', { text: (p.hook || p.body || 'No words yet').split('\n')[0].slice(0, 90) }), el('small', {}, el('em', { text: STATES[p.state] }), at(p) ? ` · ${dayName(at(p))}, ${hour(at(p))}` : ''), p.error && el('p', { text: p.error }), p.to.map(t => { const c = channels().find(c => c.id === t.channel); return el('p', { class: 'ops-post__at', 'data-state': t.state || 'draft' }, el('b', { text: `${netOf(c)}${t.type && t.type !== 'post' ? ` ${t.type}` : ''}` }), p.state !== 'draft' && ` ${STATES[t.state || 'draft']}`, t.link && [' ', el('a', { class: 'ops-link', href: t.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' })], t.error && el('span', { text: t.error })); })),
-      el('span', { class: 'ops-post__acts' }, !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays online.' : p.to.some(t => t.state === 'published') ? 'Removed here and in Buffer. What is already out stays online.' : 'Removed, in Buffer too. It will not go out.'); return load(); }).catch(x => say(x.message, 'bad')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
+    $('[data-post-list]').replaceChildren(...(posts.length ? posts.map(p => el('li', { 'data-id': p.id, 'data-state': p.state }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'ops-post__none' }), el('div', {}, el('b', { text: (p.hook || p.body || 'No words yet').split('\n')[0].slice(0, 90) }), el('small', {}, el('em', { text: p.to.some(t => t.hold) ? 'Needs a repair' : STATES[p.state] }), at(p) ? ` · ${dayName(at(p))}, ${hour(at(p))}` : ''), p.error && el('p', { text: p.error }), p.to.map(t => { const c = channels().find(c => c.id === t.channel); return el('p', { class: 'ops-post__at', 'data-state': t.hold || t.state === 'scheduled' && c?.problem ? 'failed' : t.state || 'draft' }, el('b', { text: `${netOf(c)}${t.type && t.type !== 'post' ? ` ${t.type}` : ''}` }), p.state !== 'draft' && ` ${t.hold ? 'Would not go out by itself' : t.state === 'scheduled' && c?.problem ? 'Cannot go out'  : t.state === 'scheduled' && !t.sure ? 'Planned, still to be checked with Buffer' : STATES[t.state || 'draft']}`, t.state === 'scheduled' && c?.problem && el('span', { text: c.problem }), t.link && [' ', el('a', { class: 'ops-link', href: t.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' })], t.error && el('span', { text: t.error })); })),
+      el('span', { class: 'ops-post__acts' }, p.to.some(t => t.hold) && el('button', { type: 'button', class: 'ops-button', text: 'Repair', onclick: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Repairing…'; try { await ask({ action: 'repair', id: p.id }); await load(); say(`Repaired. It goes out by itself on ${dayName(p.due)} at ${hour(p.due)}.`, 'good', 'list'); } catch (x) { await load(); say(x.message, 'bad', 'list'); } } }), !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays online.' : p.to.some(t => t.state === 'published') ? 'Removed here and in Buffer. What is already out stays online.' : 'Removed, in Buffer too. It will not go out.', 'good', 'list'); return load(); }).catch(x => say(x.message, 'bad', 'list')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
   }
   for (const b of $$('[data-post-step]')) b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + Number(b.dataset.postStep), 1)).toISOString().slice(0, 7); planner(); });
 
@@ -260,7 +274,7 @@
     if (all) { planner(); listed(); }
   }
   let watch = 0;
-  async function load(fresh) { try { state = await ask(null, fresh ? '?fresh=1' : ''); render(); draw(); clearTimeout(watch); if (state.posts.some(p => p.state === 'working' || p.state === 'scheduled' && p.due - Date.now() < 60000)) watch = setTimeout(() => load(), 7000); } catch (e) { say(e.message, 'bad'); } }
+  async function load(fresh) { try { state = await ask(null, fresh ? '?fresh=1' : ''); render(); draw(); followed(); clearTimeout(watch); if (state.posts.some(p => p.state === 'working' || p.state === 'scheduled' && p.due - Date.now() < 60000)) watch = setTimeout(() => load(), 7000); } catch (e) { say(e.message, 'bad'); } }
 
   $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; b.textContent = 'Saving…'; tell('Checking the key with Buffer. This can take a moment.'); try { const r = await ask({ action: 'key', key: input.value }); input.value = ''; await load(); tell(`Connected through Buffer: ${r.names.join(', ')}. Nothing was posted.`, 'good'); } catch (e) { tell(e.message, 'bad'); } finally { b.disabled = false; b.textContent = 'Save'; } });
   $('[data-post-off]').addEventListener('click', async event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect Buffer'; }, 5000); return; } try { await ask({ action: 'disconnect' }); say('The key is removed here. Posts that are already waiting in Buffer still go out from there.'); await load(); } catch (e) { say(e.message, 'bad'); } });

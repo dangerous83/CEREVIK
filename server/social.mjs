@@ -66,7 +66,7 @@ async function change(key, query, variables) {
   if (result.message) throw fault(result.__typename === 'LimitReachedError' ? `Buffer has reached its limit: ${hide(result.message, key)} On the free plan 10 posts can wait at a time in each place. Save this one as a draft and plan it later.` : `Buffer said: ${hide(result.message, key)}`, { missing: result.__typename === 'NotFoundError' });
   return result;
 }
-const NODE = 'id status dueAt sentAt externalLink error { message }', RESULT = `{ __typename ... on PostActionSuccess { post { ${NODE} } } ... on MutationError { message } }`;
+const NODE = 'id status dueAt sentAt externalLink schedulingType notificationStatus error { message }', RESULT = `{ __typename ... on PostActionSuccess { post { ${NODE} } } ... on MutationError { message } }`;
 const WHERE = 'In Buffer click your profile picture at the bottom left, then API, then + New Key.';
 
 const CHANNELS = 'query ($id: OrganizationId!) { channels(input: { organizationId: $id }) { id name displayName service type isDisconnected isLocked isQueuePaused } }';
@@ -139,11 +139,17 @@ function sum(P, post) {
 }
 const set = (db, id, fields, more = '', values = []) => { const keys = Object.keys(fields); return db.prepare(`UPDATE social_posts SET ${keys.map(k => `${k} = ?`).join(', ')} WHERE id = ?${more}`).bind(...keys.map(k => fields[k]), id, ...values).run(); };
 
+/** Why Buffer would not send this post by itself, or nothing when it will. */
+const held = node => ['draft', 'needs_approval'].includes(node?.status) ? 'Buffer keeps it as a draft, so it would not go out.' : node?.status === 'scheduled' && node.schedulingType === 'notification' ? 'Buffer would only send a reminder to your phone and not post it.' : '';
 /** Takes over what Buffer says about one place. `node` is null when Buffer does not have the post any more. Gives back a message for the owner, if there is one. */
 function learn(now, post, c, t, node) {
   const net = c ? nameOf(c) : 'Buffer', at = `social:${post.id}:${c?.id || ''}`, url = '/admin#instagram';
   if (!node) { Object.assign(t, { id: '', state: '', error: 'Removed in Buffer, so it does not go out.' }); return null; }
-  Object.assign(t, { id: String(node.id), due: Date.parse(node.dueAt || '') || t.due || post.due, error: '' });
+  Object.assign(t, { id: String(node.id), due: Date.parse(node.dueAt || '') || t.due || post.due, error: '', hold: 0, sure: 0 });
+  if (node.status === 'sent' && node.schedulingType === 'notification' && node.notificationStatus !== 'markedAsPublished') {
+    Object.assign(t, { state: 'failed', error: `Buffer only sent a reminder to your phone. It is not on ${net}. Press Change and plan it again.` });
+    return { id: `${at}:${post.updated}`, kind: 'problem', title: `A post did not go out on ${net}`, body: `${titleOf(post)}\nBuffer only sent a reminder.`, url, urgent: true };
+  }
   if (node.status === 'sent') {
     Object.assign(t, { state: 'published', sent: Date.parse(node.sentAt || '') || now, link: /^https:\/\/[^\s"<>]+$/.test(node.externalLink || '') ? node.externalLink : '' });
     return { id: `${at}:out`, kind: 'report', title: `Your post is out on ${net}`, body: titleOf(post), url };
@@ -154,7 +160,9 @@ function learn(now, post, c, t, node) {
   }
   if (node.status === 'sending') { t.state = 'working'; return null; }
   t.state = 'scheduled';
-  if (node.status !== 'scheduled') { t.error = 'Only a draft in Buffer, so it does not go out. Press Change and plan it again.'; return null; }
+  const why = held(node);
+  if (why) { Object.assign(t, { hold: 1, error: `${why} Press Repair.` }); return { id: `${at}:held:${post.updated}`, kind: 'problem', title: `A post would not go out by itself on ${net}`, body: `${titleOf(post)}\nOpen the planner and press Repair.`, url, urgent: true }; }
+  t.sure = 1; // Buffer has it as planned and automatic.
   if (now - Math.max(t.due, post.updated) <= 15 * MINUTE) return null;
   t.error = 'Its time has passed, but Buffer has not sent it yet. Is the queue paused there?';
   return { id: `${at}:late:${t.due}`, kind: 'problem', title: `A post is late on ${net}`, body: `${titleOf(post)}\nBuffer has not sent it yet.`, url, urgent: true };
@@ -277,7 +285,7 @@ async function state(env, db, now, fresh) {
   await Promise.race([Promise.allSettled([refresh(env, db, now, fresh ? 2 * MINUTE : HOUR), socialDue(env, db, now, { panel: fresh ? 2 * MINUTE : 45 * MINUTE })]), new Promise(done => setTimeout(done, 5000))]);
   const mine = await account(db);
   const posts = (await db.prepare("SELECT id, created, due, state, hook, body, cta, tags, media, thumb, ai, error, link, published, container FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 200").all()).results;
-  return { now, account: mine ? { broken: mine.broken || '', channels: mine.channels } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(({ container, ...p }) => { const P = planOf({ ...p, container }, mine); return { ...p, media: list(p.media), ai: Boolean(p.ai), shape: P.shape, to: Object.entries(P.to).map(([channel, t]) => ({ channel, type: t.type || '', state: t.state || '', due: t.due || 0, link: t.link || '', error: t.error || '' })) }; }) };
+  return { now, account: mine ? { broken: mine.broken || '', channels: mine.channels } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(({ container, ...p }) => { const P = planOf({ ...p, container }, mine); return { ...p, media: list(p.media), ai: Boolean(p.ai), shape: P.shape, to: Object.entries(P.to).map(([channel, t]) => ({ channel, type: t.type || '', state: t.state || '', due: t.due || 0, link: t.link || '', error: t.error || '', hold: Boolean(t.hold), sure: Boolean(t.sure) })) }; }) };
 }
 const GONE = 'This post is not here any more.', BUSY = 'This post is on its way right now, so it cannot be changed.';
 async function takeBack(mine, id) {
@@ -301,6 +309,8 @@ function refuse(c, type, text, media) {
   if (c.problem) return say(c.problem);
   if (type === 'story') return !media.length ? say('A story needs a picture or a video.') : c.service === 'facebook' && media.length > 1 ? say('A story takes one picture or one video.') : media.length > 10 ? say('A story takes ten files at most.') : '';
   if (type === 'reel' && (media.length !== 1 || !films)) return say('A reel is one video, without pictures.');
+  if (c.service === 'instagram' && media.some(m => m.type === 'video' && m.seconds > (type === 'story' ? 60.5 : 900.5))) return say(type === 'story' ? 'A video in a story takes 60 seconds at most.' : 'A video takes 15 minutes at most.');
+  if (c.service === 'instagram' && type === 'post' && media.length > 1 && media.some(m => m.type === 'video' && m.ratio && (m.ratio < .795 || m.ratio > 1.785))) return say('A video beside other files has to be between 4:5 and 16:9, or it does not go out by itself.');
   if (net.need && !media.length) return say('Add a picture or a video. Posts with words only do not exist there.');
   if (!text && !media.length) return say('There is nothing to post yet.');
   if (net.one && films && media.length > 1) return say('Pictures or one video, not both in one post.');
@@ -323,6 +333,8 @@ async function filesOf(db, wanted) {
 async function save(env, db, now, data) {
   const old = uuid(data.id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(data.id).first() : null;
   if (data.id && !old) return { error: GONE };
+  // Every new post brings its own number, so pressing twice never makes two.
+  const own = !old && uuid(data.ref) ? data.ref : ''; if (own && await db.prepare('SELECT 1 FROM social_posts WHERE id = ?').bind(own).first()) return { error: 'This post is already saved. You find it under Your posts.' };
   const post = { hook: clean(data.hook, 300), body: clean(data.body, 4500), cta: clean(data.cta, 400), tags: clean(data.tags, 600), ai: data.ai === true ? 1 : 0, thumb: typeof data.thumb === 'string' && data.thumb.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data.thumb) ? data.thumb : '' };
   const go = data.as === 'now' || data.as === 'schedule', due = data.as === 'now' ? now : Number.isSafeInteger(data.due) && data.due > 0 && data.due < now + 366 * DAY ? data.due : 0, caption = captionOf(post), mine = await account(db);
   const media = await filesOf(db, data.media), P = old ? planOf(old, mine) : { shape: '', to: {} };
@@ -334,7 +346,7 @@ async function save(env, db, now, data) {
     const no = targets.map(t => refuse(t.c, t.type, caption, media)).filter(Boolean); if (no.length) return { error: no.join(' ') };
     if (data.as === 'schedule' && due < now + 60000) return { error: 'Choose a time that is still ahead.' };
   } else if (!caption && !media.length) return { error: 'There is nothing to save yet.' };
-  const id = old?.id || crypto.randomUUID(), row = { ...post, media: JSON.stringify(media), due, updated: now, tries: 0, error: '' };
+  const id = old?.id || own || crypto.randomUUID(), row = { ...post, media: JSON.stringify(media), due, updated: now, tries: 0, error: '' };
   const write = async fields => {
     if (old) { if (!(await set(db, id, fields, " AND state NOT IN ('working', 'published')")).meta?.changes) throw fault(BUSY); return; }
     const all = { id, created: now, ...fields }, keys = Object.keys(all); await db.prepare(`INSERT INTO social_posts (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).bind(...keys.map(k => all[k])).run();
@@ -352,12 +364,17 @@ async function save(env, db, now, data) {
     const had = Object.values(P.to).some(t => t.id && t.state === 'scheduled') ? new Map(list(old.parts)) : new Map(), parts = await Promise.all(media.map(async m => [m.id, had.get(m.id) || await asset(env, mine, m)]));
     const film = media.length === 1 && media[0].type === 'video', when = data.as === 'now' ? { mode: 'shareNow' } : { mode: 'customScheduled', dueAt: new Date(due).toISOString() }, waits = data.as === 'now' ? 'working' : 'scheduled';
     const url = media.length ? '' : (caption.match(/https?:\/\/\S+/)?.[0] || '').replace(/[.,;:!?)\]'"]+$/, ''), card = { linkAttachment: url ? { url } : null }; // Words with a link show a card of that page.
-    const input = ({ c, type }) => ({ text: textFor(post, type), schedulingType: 'automatic', ...when, assets: media.map((m, i) => ({ [m.type]: { id: parts[i][1] } })),
+    const input = ({ c, type }) => ({ text: textFor(post, type), schedulingType: 'automatic', saveToDraft: false, ...when, assets: media.map((m, i) => ({ [m.type]: { id: parts[i][1] } })),
       ...(c.service === 'instagram' ? { metadata: { instagram: { type: type === 'post' && film ? 'reel' : type, shouldShareToFeed: type !== 'story', isAiGenerated: Boolean(post.ai) } } } : c.service === 'facebook' ? { metadata: { facebook: { type, ...card } } } : ['linkedin', 'threads', 'bluesky'].includes(c.service) ? { metadata: { [c.service]: card } } : c.service === 'tiktok' ? { metadata: { tiktok: { isAiGenerated: Boolean(post.ai) } } } : {}) });
     // Marked before Buffer hears of it. If an answer gets lost, socialDue looks for the post there instead of sending it twice.
     const since = Date.now(), before = JSON.parse(JSON.stringify(P.to)), bad = [], fail = (c, e) => { if (e.out) throw e; bad.push(`${nameOf(c)}: ${e.message}`); }; let good = 0, unsure = false;
     for (const t of targets) if (!(P.to[t.c.id]?.id && P.to[t.c.id].state === 'scheduled')) P.to[t.c.id] = { type: t.type, id: '', gone: P.to[t.c.id]?.id || '', state: 'working', since, due };
     await write({ ...row, parts: JSON.stringify(parts), container: JSON.stringify(P), state: 'working', lease: since + 150000 });
+    /* Buffer can turn a post into a phone reminder or a draft without an error. So its answer is read, and set right once. */
+    const check = async (own, t, node) => {
+      if (held(node)) node = await automatic(mine, own.id, when);
+      own.hold = held(node) ? 1 : 0; own.sure = own.hold || data.as === 'now' ? 0 : 1; if (own.hold) { own.state = 'scheduled'; own.error = held(node); bad.push(`${nameOf(t.c)}: ${held(node)}`); }
+    };
     const mark = () => set(db, id, { container: JSON.stringify(P) });
     try {
       for (const t of targets) {
@@ -365,12 +382,12 @@ async function save(env, db, now, data) {
         try {
           if (own.id) { // Planned there already: the same post gets the new words, files and time.
             const { post: node } = await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${RESULT} }`, { input: { id: own.id, ...input(t) } });
-            Object.assign(own, { type: t.type, id: String(node?.id || own.id), state: waits, due, error: '' });
+            Object.assign(own, { type: t.type, id: String(node?.id || own.id), state: waits, due, error: '' }); await check(own, t, node);
           } else {
             if (own.gone) await takeBack(mine, own.gone).catch(() => {}); delete own.gone; // One that failed is replaced by a new one.
             const { post: node } = await change(mine.key, `mutation ($input: CreatePostInput!) { createPost(input: $input) ${RESULT} }`, { input: { channelId: t.c.id, ...input(t) } });
             if (!node?.id) throw fault('Buffer did not answer.', { lost: true });
-            Object.assign(own, { id: String(node.id), state: waits, error: '' });
+            Object.assign(own, { id: String(node.id), state: waits, error: '' }); await mark(); await check(own, t, node).catch(e => { if (e.out) throw e; Object.assign(own, { hold: 1, sure: 0, state: 'scheduled', error: `${held(node)} Press Repair.` }); bad.push(`${nameOf(t.c)}: ${held(node)}`); });
           }
           good++;
         } catch (e) {
@@ -403,6 +420,24 @@ async function save(env, db, now, data) {
     return { error: e.lost ? 'Buffer did not answer, so nothing was changed. Please try again.' : e.message };
   }
 }
+/** Tells Buffer to send a post by itself. Words, files and time stay as they are. */
+const automatic = async (mine, id, when) => (await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${RESULT} }`, { input: { id, schedulingType: 'automatic', saveToDraft: false, ...when } })).post;
+/** For a post that Buffer keeps as a draft or a reminder: makes it go out by itself, at the time that is planned here. Never before that time, never a second one. */
+async function repair(env, db, now, id) {
+  const old = uuid(id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(id).first() : null, mine = await account(db); if (!old) return { error: GONE };
+  if (!mine) return { error: 'Save your Buffer key first.' };
+  try {
+    const P = planOf(old, mine), no = await free(env, db, now, mine, old, P); if (no) return { error: no };
+    const bad = [], news = [];
+    for (const [ch, t] of Object.entries(P.to).filter(([, t]) => t.id && t.hold)) {
+      const c = mine.channels.find(c => c.id === ch) || { service: 'Buffer' };
+      if (t.due < now + MINUTE) { bad.push(`${nameOf(c)}: its time has passed. Press Change and choose a new time.`); continue; }
+      const node = await automatic(mine, t.id, { mode: 'customScheduled', dueAt: new Date(t.due).toISOString() }); news.push(learn(now, old, c, t, node)); if (t.hold) bad.push(`${nameOf(c)}: ${held(node)} Press Change, look at the picture and plan it again.`);
+    }
+    await set(db, id, { ...sum(P, old), lease: 0 }, ' AND updated = ?', [old.updated]);
+    return bad.length ? { error: bad.join(' ') } : { ok: true };
+  } catch (e) { return { error: e.lost ? 'Buffer did not answer. Please try again.' : e.message }; }
+}
 async function remove(env, db, now, id) {
   const old = uuid(id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(id).first() : null; if (!old) return { error: GONE };
   try {
@@ -430,6 +465,7 @@ export async function handleSocial({ request, env, waitUntil }, db, now, route) 
   if (data.action === 'disconnect') { await forget(db, 'social:account'); return { ok: true }; }
   if (data.action === 'suggest') return suggest(env, db, now, data);
   if (data.action === 'remove') return remove(env, db, now, data.id);
+  if (data.action === 'repair') return repair(env, db, now, data.id);
   if (data.action === 'save') return save(env, db, now, data);
   return { error: 'Unknown action.' };
 }
