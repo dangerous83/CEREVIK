@@ -13,7 +13,7 @@ export const SOCIAL_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS social_media (id TEXT PRIMARY KEY, created INTEGER NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL)'
 ];
 
-const COMPOSIO = 'https://backend.composio.dev/api/v3.1', GRAPH = 'https://graph.instagram.com', VERSION = 'v26.0', SITE = 'https://www.cerevik.com';
+const COMPOSIO = 'https://backend.composio.dev/api/v3.1', CONNECT = 'https://connect.composio.dev/mcp', GRAPH = 'https://graph.instagram.com', VERSION = 'v26.0', SITE = 'https://www.cerevik.com';
 const MINUTE = 60000, HOUR = 3600000, DAY = 86400000;
 const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: 1000 * MB }; // The free storage has about 2 GB left beside the films.
 const EARLY = 5 * MINUTE;   // Instagram gets the files this long before, so the post itself is ready on the minute.
@@ -48,11 +48,48 @@ async function composio(key, path, body, method = body ? 'POST' : 'GET') {
   }
   return data || {};
 }
+/* Composio has two sides. A key of a developer project (ak_) speaks to its REST address, above. The key of a personal account (ck_, on its page
+   "Sessions & API Key") only opens the MCP address, below: the same tools, asked for with JSON-RPC. Instagram gets the same question either way. */
+const personal = key => key.startsWith('ck_');
+const rooms = new Map(); // One opened session for each key, while this Worker stays awake.
+async function mcp(key, body, room = '') {
+  let response, text;
+  try {
+    response = await fetch(CONNECT, { method: 'POST', headers: { 'x-consumer-api-key': key, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', ...(room ? { 'Mcp-Session-Id': room } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', ...body }), signal: AbortSignal.timeout(28000) });
+    text = await response.text();
+  } catch { throw Object.assign(new Error('Composio did not answer.'), { lost: true }); }
+  if (response.status === 401 || response.status === 403) throw Object.assign(new Error('Composio does not accept the key any more.'), { composio: 401, code: 190 });
+  if (!response.ok) throw Object.assign(new Error(`Composio answered ${response.status}.`), { composio: response.status, code: response.status, lost: true });
+  // The answer is plain JSON or a stream of events; in a stream, the one with our number is the answer.
+  const answers = /event-stream/.test(response.headers.get('Content-Type') || '') ? text.split(/\r?\n\r?\n/).map(e => e.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('\n')) : [text];
+  const answer = answers.map(t => { try { return JSON.parse(t); } catch { return null; } }).find(x => x && x.id === body.id) || {};
+  if (body.id && !answer.result) throw Object.assign(new Error(hide(answer.error?.message || 'Composio gave no answer.', key)), { lost: true });
+  return { result: answer.result || {}, room: response.headers.get('Mcp-Session-Id') || room };
+}
+async function enter(key, fresh) {
+  if (!fresh && rooms.has(key)) return rooms.get(key);
+  const { room } = await mcp(key, { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'cerevik-planner', version: '1.0' } } });
+  if (room) await mcp(key, { method: 'notifications/initialized' }, room);
+  rooms.clear(); rooms.set(key, room);
+  return room;
+}
+/** Runs one of Composio's tools with a personal key. A session that ended is opened again: it was refused before anything ran. */
+async function tool(key, name, args) {
+  const call = async fresh => mcp(key, { id: 2, method: 'tools/call', params: { name, arguments: args } }, await enter(key, fresh));
+  let answer; try { answer = await call(false); } catch (e) { if (![400, 404].includes(e.composio)) throw e; answer = await call(true); }
+  const text = (answer.result.content || []).map(c => c.text || '').join(''); let data;
+  try { data = JSON.parse(text.slice(text.indexOf('{'))); } catch { data = null; }
+  if (!data || data.successful === false || answer.result.isError) {
+    const words = hide(data?.error || text || 'Composio gave no answer.', key), out = /no active connection|expired|revoked|not connected/i.test(words);
+    throw Object.assign(new Error(out ? 'Instagram is not connected in Composio.' : words), { code: out ? 190 : 0, lost: !out });
+  }
+  return data.data || {};
+}
 /** One question to Instagram. Composio adds the sign-in of the connected account and passes it on once, without repeating it. */
 async function graph(who, path, params = {}, method = 'GET') {
   who.asked = (who.asked || 0) + 1;
-  const query = method === 'GET' ? { parameters: Object.entries(params).map(([name, value]) => ({ name, value: String(value), type: 'query' })) } : { body: params };
-  const { status = 200, data } = await composio(who.key, 'tools/execute/proxy', { endpoint: `${GRAPH}/${path}`, method, connected_account_id: who.conn, user_id: who.user, ...query });
+  const question = { endpoint: `${GRAPH}/${path}`, method, ...(method === 'GET' ? { parameters: Object.entries(params).map(([name, value]) => ({ name, value: String(value), type: 'query' })) } : { body: params }) };
+  const { status = 200, data } = personal(who.key) ? await tool(who.key, 'COMPOSIO_PROXY_EXECUTE', { toolkit_slug: 'instagram', ...question }) : await composio(who.key, 'tools/execute/proxy', { ...question, connected_account_id: who.conn, user_id: who.user });
   if (status >= 400 || !data || typeof data !== 'object' || data.error) {
     const e = data?.error || {};
     throw Object.assign(new Error(hide(e.error_user_msg || e.message || `Instagram answered ${status}.`, who.key)), { code: Number(e.code) || status, lost: status >= 500 });
@@ -61,23 +98,32 @@ async function graph(who, path, params = {}, method = 'GET') {
 }
 const signedOut = error => error.code === 190;
 
-/** Step 1, once: the key of the owner's Composio project. */
+const WHERE = 'In Composio open Settings, then Sessions & API Key, press Copy, and paste it here.';
+/** Step 1, once: the owner's Composio key. */
 async function saveKey(db, value) {
   const key = String(value || '').trim();
-  if (!/^[A-Za-z0-9_-]{12,300}$/.test(key)) return { error: 'That does not look like a Composio key. Please copy the whole key.' };
+  if (!/^[A-Za-z0-9_-]{12,300}$/.test(key)) return { error: `That does not look like a Composio key. ${WHERE}` };
   try {
+    if (personal(key)) { await enter(key, true); await setMeta(db, 'social:composio', JSON.stringify({ key })); return { ok: true }; }
     // Uses the Instagram connection the project already has; without one, or when the list does not open, it makes one.
     const found = await composio(key, 'auth_configs?toolkit_slug=instagram&is_composio_managed=true').catch(e => { if (e.composio === 401 || e.lost) throw e; return {}; });
     const config = (found.items || []).find(c => c.id && c.status !== 'DISABLED')?.id || (await composio(key, 'auth_configs', { toolkit: { slug: 'instagram' }, auth_config: { type: 'use_composio_managed_auth', credentials: {}, restrict_to_following_tools: [] } })).auth_config?.id;
     if (!config) return { error: 'Composio did not open its Instagram connection. Please try again.' };
     await setMeta(db, 'social:composio', JSON.stringify({ key, config: String(config) }));
     return { ok: true };
-  } catch (e) { return { error: e.composio === 401 ? 'Composio does not accept this key. It has to be a project key: in Composio open Settings, Project Settings, API Keys, create a new key and copy it with the copy button.' : e.composio === 403 ? 'This key is not allowed to connect apps. Please create a new key in Composio with full access.' : `Composio said: ${e.message}` }; }
+  } catch (e) { return { error: e.composio === 401 ? `Composio does not accept this key. It may have been replaced by a newer one. ${WHERE}` : e.composio === 403 ? 'This key is not allowed to connect apps.' : `Composio said: ${e.message}` }; }
 }
 /** Step 2: the address of Instagram's own login. The owner logs in and allows it there; nothing of that passes through this site. */
 async function link(db, now) {
   const own = await saved(db, 'social:composio'); if (!own) return { error: 'Save your Composio key first.' };
   try {
+    if (personal(own.key)) {
+      const answer = await tool(own.key, 'COMPOSIO_MANAGE_CONNECTIONS', { toolkits: [{ name: 'instagram', action: 'add' }] });
+      const url = JSON.stringify(answer).match(/https:\/\/(?:[a-z0-9-]+\.)*composio\.dev\/[^\s"\\)]+/)?.[0];
+      if (!url) return { error: 'Composio did not open the Instagram login. Please try again.' };
+      await setMeta(db, 'social:pending', JSON.stringify({ at: now }));
+      return { ok: true, url, tab: true };
+    }
     const user = `cerevik-${crypto.randomUUID().slice(0, 8)}`, door = await composio(own.key, 'connected_accounts/link', { auth_config_id: own.config, user_id: user, callback_url: `${SITE}/admin?instagram=back` });
     let url; try { url = new URL(door.redirect_url); } catch { /* No address came. */ }
     if (url?.protocol !== 'https:' || !/(^|\.)composio\.dev$/.test(url.hostname) || !door.connected_account_id) return { error: 'Composio did not open the Instagram login. Please try again.' };
@@ -91,11 +137,13 @@ async function link(db, now) {
 /** Step 3, after the way back: which account is it, and may this site post there? Nothing is posted. */
 async function finish(db, now) {
   const own = await saved(db, 'social:composio'), door = await saved(db, 'social:pending');
-  if (!own || !door) return { error: 'Press Connect Instagram first.' };
+  if (!own || !door && !personal(own.key)) return { error: 'Press Connect Instagram first.' };
   try {
-    const { status, status_reason: why } = await composio(own.key, `connected_accounts/${encodeURIComponent(door.conn)}`);
-    if (status !== 'ACTIVE') { if (now - door.at > 15 * MINUTE || /FAILED|EXPIRED/.test(status || '')) await forget(db, 'social:pending'); return { error: `Instagram is not connected yet. ${why ? `${hide(why, own.key)} ` : ''}Press Connect Instagram to try again.` }; }
-    const mine = { key: own.key, conn: door.conn, user: door.user, since: now, checked: now, broken: false }, me = await graph(mine, `${VERSION}/me`, { fields: 'user_id,username,account_type' });
+    if (!personal(own.key)) {
+      const { status, status_reason: why } = await composio(own.key, `connected_accounts/${encodeURIComponent(door.conn)}`);
+      if (status !== 'ACTIVE') { if (now - door.at > 15 * MINUTE || /FAILED|EXPIRED/.test(status || '')) await forget(db, 'social:pending'); return { error: `Instagram is not connected yet. ${why ? `${hide(why, own.key)} ` : ''}Press Connect Instagram to try again.` }; }
+    }
+    const mine = { key: own.key, conn: door?.conn, user: door?.user, since: now, checked: now, broken: false }, me = await graph(mine, `${VERSION}/me`, { fields: 'user_id,username,account_type' });
     if (!/business|creator/i.test(me.account_type || '')) { await forget(db, 'social:pending'); return { error: `@${me.username || 'This account'} is a personal account. Instagram lets websites post only for Business and Creator accounts. Switch it in the Instagram app, it is free, then connect again.` }; }
     Object.assign(mine, { id: String(me.user_id || me.id), username: String(me.username || ''), type: String(me.account_type) });
     await graph(mine, `${VERSION}/${mine.id}/content_publishing_limit`, { fields: 'quota_usage' }); // Refuses an account that may not post.
@@ -103,11 +151,12 @@ async function finish(db, now) {
     await saveAccount(db, mine); await forget(db, 'social:pending');
     if (before?.conn && before.conn !== mine.conn) await composio(before.key, `connected_accounts/${encodeURIComponent(before.conn)}`, null, 'DELETE').catch(() => {});
     return { ok: true, username: mine.username };
-  } catch (e) { return { error: `Instagram said: ${e.message}` }; }
+  } catch (e) { return signedOut(e) ? { error: e.composio === 401 ? `${e.message} ${WHERE}` : 'Instagram is not connected yet. Press Connect Instagram.', wait: true } : { error: `Instagram said: ${e.message}` }; }
 }
 async function disconnect(db) {
   const mine = await account(db);
   await forget(db, 'social:account'); await forget(db, 'social:pending');
+  if (personal(mine?.key || '')) await forget(db, 'social:composio'); // Its login stays in the owner's Composio account.
   if (mine?.conn) await composio(mine.key, `connected_accounts/${encodeURIComponent(mine.conn)}`, null, 'DELETE').catch(() => {});
   return { ok: true };
 }
