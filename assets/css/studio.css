@@ -1,9 +1,9 @@
 /* Homepage: the first screen, then the light and its journey. */
 .opening { position: relative; isolation: isolate; overflow: hidden; display: grid; min-height: 100vh; min-height: 100svh; background: #010908; }
-.opening__film { position: absolute; z-index: -1; inset: 0 0 auto; height: max(74svh, 46vw); max-height: 100%; }
+.opening__film { position: absolute; z-index: -1; inset: 0 0 auto; height: max(80svh, 46vw); max-height: 100%; }
 .opening__film :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 44% 40%; }
 .opening__film video { opacity: 0; transition: opacity .9s linear; } .opening__film video.is-on { opacity: 1; }
-.opening__film::after { content: ''; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, #010908 1%, #010908d9 22%, #01090861 46%, #01090800 68%), linear-gradient(180deg, #010908b8, #01090800 30%), linear-gradient(90deg, #010908a6, #01090800 56%); }
+.opening__film::after { content: ''; position: absolute; inset: 0 0 -1px; background: linear-gradient(0deg, #010908 1%, #010908cc 20%, #01090840 44%, #01090800 62%), linear-gradient(180deg, #01090896, #01090800 26%), linear-gradient(90deg, #01090873, #01090800 50%); }
 .opening::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 62%; background: radial-gradient(ellipse 46% 74% at 84% 88%, #0068543d, transparent), radial-gradient(ellipse 60% 60% at 12% 104%, #04816c2e, transparent); pointer-events: none; }
 .opening__in { --container: clamp(1320px, 96vw, 1900px); --gutter: clamp(24px, 5vw, 94px); display: grid; grid-template: 'copy light' auto 'credit light' auto / minmax(0, 1fr) auto; align-content: end; align-items: end; gap: clamp(16px, 2.6svh, 28px) 4vw; padding-top: calc(var(--nav-h) + var(--bar-h) + 30svh); padding-bottom: clamp(24px, 4.4svh, 46px); }
 .opening__copy { grid-area: copy; }
@@ -17,7 +17,7 @@
 .opening__light { grid-area: light; position: relative; display: grid; justify-items: center; width: clamp(150px, 13vw, 220px); margin-inline-end: clamp(40px, 5vw, 90px); padding-top: clamp(150px, 13vw, 220px); font-size: 14px; letter-spacing: .04em; color: var(--ink-2); white-space: nowrap; transition: color .3s; }
 .opening__light img { position: absolute; left: 50%; top: clamp(75px, 6.5vw, 110px); width: 250%; max-width: none; height: auto; translate: -50% -50%; mix-blend-mode: screen; pointer-events: none; transition: scale .8s var(--ease-out); -webkit-mask: radial-gradient(closest-side, #000 40%, #0000); mask: radial-gradient(closest-side, #000 40%, #0000); }
 .opening__light span { position: relative; padding: 10px 0; } .opening__light:is(:hover, :focus-visible) { color: var(--ink); } .opening__light:is(:hover, :focus-visible) img { scale: 1.16; }
-[dir="rtl"] .opening__line { letter-spacing: 0; line-height: 1.2; } [dir="rtl"] .opening h1 small { letter-spacing: 0; } [dir="rtl"] .opening__film::after { background: linear-gradient(0deg, #010908 1%, #010908d9 22%, #01090861 46%, #01090800 68%), linear-gradient(180deg, #010908b8, #01090800 30%), linear-gradient(270deg, #010908a6, #01090800 56%); }
+[dir="rtl"] .opening__line { letter-spacing: 0; line-height: 1.2; } [dir="rtl"] .opening h1 small { letter-spacing: 0; } [dir="rtl"] .opening__film::after { background: linear-gradient(0deg, #010908 1%, #010908cc 20%, #01090840 44%, #01090800 62%), linear-gradient(180deg, #01090896, #01090800 26%), linear-gradient(270deg, #01090873, #01090800 50%); }
 @media (prefers-reduced-motion: no-preference) { .opening__light img { animation: lightWaits 5.4s ease-in-out infinite; } @keyframes lightWaits { 50% { opacity: .66; } } }
 @media (max-width: 700px) {
   .opening__film { height: 62svh; } .opening__film :is(img, video) { object-position: 50% 30%; }

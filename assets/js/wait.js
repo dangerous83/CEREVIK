@@ -37,7 +37,7 @@
   // The header is dark over the film. Below it, in the light theme, it follows the page again.
   new IntersectionObserver(([e]) => header.classList.toggle('is-dark', e.isIntersecting), { rootMargin: '0px 0px -88% 0px' }).observe(opening);
   if (!calm && !thin) {
-    const begin = () => rest(() => { film.addEventListener('playing', () => film.classList.add('is-on'), { once: true }); film.src = `/media/ride-home${narrow ? '-phone' : film.canPlayType('video/mp4; codecs="av01.0.05M.10"') === 'probably' ? '-av1' : ''}.mp4?v=1`; roll(); });
+    const begin = () => rest(() => { film.addEventListener('playing', () => film.classList.add('is-on'), { once: true }); film.src = `/media/ride-home${narrow ? '-phone' : film.canPlayType('video/mp4; codecs="av01.0.05M.10"') === 'probably' ? '-av1' : ''}.mp4?v=2`; roll(); });
     if (d.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true });
   }
   /** A press on the small light: the page glides to the large one and it opens, with its sound. */
