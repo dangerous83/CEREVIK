@@ -146,15 +146,20 @@
     box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a;
     const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Connect again' : `@${a.username}` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
     $('[data-post-link-title]').textContent = a?.broken ? 'Instagram asks you to connect again' : 'Instagram is not connected yet';
+    if (!rekey) { $('[data-post-key]').hidden = state.key; $('[data-post-join]').hidden = !state.key; }
     $('[data-post-clock]').hidden = state.clock;
     $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $('[data-post-suggest]').hidden = !state.ai;
     if (all) { planner(); listed(); }
   }
-  let watch = 0;
+  let watch = 0, rekey = false;
   async function load() { try { state = await ask(); render(); draw(); clearTimeout(watch); if (state.posts.some(p => p.state === 'working' || p.state === 'scheduled' && p.due - Date.now() < 60000)) watch = setTimeout(load, 7000); } catch (e) { say(e.message, 'bad'); } }
 
-  $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; say('Asking Instagram…'); try { const r = await ask({ action: 'connect', key: input.value }); input.value = ''; say(`Connected to @${r.username}. Nothing was posted.`, 'good'); await load(); } catch (e) { say(e.message, 'bad'); } finally { b.disabled = false; } });
+  $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; say('Asking Composio…'); try { await ask({ action: 'key', key: input.value }); input.value = ''; rekey = false; await load(); say('The key is saved. Now press Connect Instagram.', 'good'); } catch (e) { say(e.message, 'bad'); } finally { b.disabled = false; } });
+  $('[data-post-rekey]').addEventListener('click', () => { rekey = true; $('[data-post-key]').hidden = false; $('[data-post-join]').hidden = true; $('#ops-post-key').focus(); });
+  $('[data-post-connect]').addEventListener('click', async event => { const b = event.currentTarget; b.disabled = true; say('Opening the Instagram login…'); try { location.assign((await ask({ action: 'link' })).url); } catch (e) { say(e.message, 'bad'); await load(); } finally { b.disabled = false; } });
+  /** Back from Instagram: the address says so, and the server looks at what came of it. */
+  async function back() { const here = new URL(location.href); if (!here.searchParams.has('instagram')) return false; history.replaceState(null, '', '/admin#instagram'); if (!state?.waiting) return true; say('Asking Instagram…'); try { const r = await ask({ action: 'finish' }); await load(); say(`Connected to @${r.username}. Nothing was posted.`, 'good'); } catch (e) { say(e.message, 'bad'); } return true; }
   $('[data-post-off]').addEventListener('click', async event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect Instagram'; }, 5000); return; } try { await ask({ action: 'disconnect' }); say('Instagram is disconnected. Planned posts stay here but cannot go out.'); await load(); } catch (e) { say(e.message, 'bad'); } });
   empty(); let opened = false;
-  document.addEventListener('cerevik:panel', () => { if (opened) { load(); return; } opened = true; load().then(() => { if (location.hash === '#instagram') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); setInterval(() => { if (!document.hidden) load(); }, 60000); });
+  document.addEventListener('cerevik:panel', () => { if (opened) { load(); return; } opened = true; load().then(back).then(() => { if (location.hash === '#instagram') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); setInterval(() => { if (!document.hidden) load(); }, 60000); });
 })();
