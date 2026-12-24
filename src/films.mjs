@@ -1,5 +1,6 @@
 import { icon, esc, btn, label } from './helpers.mjs';
 import { SITE } from './site.mjs';
+import { watchAttrs } from './ai-projects.mjs';
 
 /* The films with a page of their own. Everything written here can be seen or heard in the film itself.
    The files live in the film bucket and stream from /media/<file>.mp4 (server/public-films.mjs).
@@ -113,8 +114,14 @@ export const filmCard = (f, r, { sizes = '(max-width: 760px) 92vw, 50vw', note =
   <span class="fc__text"><b>${esc(f.title)}</b><small>${esc(madeFor(f))}</small>${note ? `<em>${esc(note)}</em>` : ''}</span>
 </a>`; };
 
-/** The way to a service page, with a film of ours as its picture. */
-export const serviceDoor = (to, film, title, line, r) => { const f = filmOf(film), v = f.videos[0]; return `<a class="fc fc--door${f.tall ? ' fc--tall' : ''}" href="${r}services/${to}.html" data-film-card data-clip="/media/${v.file}.mp4"><span class="fc__pic">${pic(v, r, { sizes: '(max-width: 760px) 92vw, 33vw' })}</span><span class="fc__text"><b>${esc(title)}</b><em>${esc(line)}</em></span><span class="fc__go" aria-hidden="true">${icon('arrowRight')}</span></a>`; };
+/** A reason to look for a film. The card plays its film in the window on the same page; the round arrow is the way to the service page. */
+export const serviceDoor = ({ to, title, line, film }, r) => `<div class="fc fc--door" data-film-card${film.type === 'site' ? ` data-clip="${film.url}"` : ''}>
+  <span class="fc__pic"><img src="${r}assets/img/films/${film.cover}.webp" srcset="${r}assets/img/films/${film.cover}-sm.webp 800w, ${r}assets/img/films/${film.cover}.webp 1280w" sizes="(max-width: 640px) 92vw, (max-width: 900px) 46vw, 33vw" alt="" width="1280" height="720" loading="lazy" decoding="async"></span>
+  <span class="fc__play" aria-hidden="true">${icon('play')}<i>${time(film.seconds)}</i></span>
+  <span class="fc__text"><b>${esc(title)}</b><em>${esc(line)}</em></span>
+  <a class="fc__hit" ${watchAttrs({ ...film, title: film.name, poster: `${r}assets/img/films/${film.cover}.webp` })} data-cursor="Watch" aria-label="Watch ${esc(film.name)}"></a>
+  <a class="fc__go" href="${r}services/${to}.html" aria-label="More about ${esc(title)}">${icon('arrowRight')}</a>
+</div>`;
 
 /** A campaign of vertical films: every version stands beside the others, like phones on a shelf. */
 export const filmStrip = (f, r) => `<a class="fs" href="${r}films/${f.slug}.html" data-film-card data-cursor="Watch"><span class="fs__pics">${f.videos.map(v => `<span>${pic(v, r, { sizes: '(max-width: 900px) 44vw, 17vw', alt: v.description })}</span>`).join('')}</span><span class="fs__text"><b>${esc(f.title)}</b><small>${esc(madeFor(f))}</small><em>${esc(f.line)}</em></span></a>`;

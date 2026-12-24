@@ -3,6 +3,7 @@ import { icon, esc, label, btn, sectionHead } from '../helpers.mjs';
 import { crumbs, pick, act } from '../craft.mjs';
 import { PIECES, KINDS, PETAL, COLLECTIONS, count } from '../work-data.mjs';
 import { bookAttrs } from './shelf.mjs';
+import { watchAttrs } from '../ai-projects.mjs';
 
 /* The Work page: every card is a real piece of work, and together the cards are the CEREVIK symbol.
    Pictures: tools/work-art.py. Scene: assets/js/work.js. */
@@ -110,7 +111,8 @@ function row(p, r) {
   const tag = p.open === 'book' ? `<button type="button" class="wl-open" data-open ${bookAttrs(r, p.book, p.label)}${name}>${inside}</button>`
     : p.open === 'private' ? `<button type="button" class="wl-open" data-open data-private-film="${p.film}" data-film-title="${esc(p.title)}" data-poster="${r}${p.cover}" aria-haspopup="dialog"${name}>${inside}</button>`
     : p.open === 'page' ? `<a class="wl-open" data-open href="${r}${p.url}"${name}>${inside}</a>`
-    : `<a class="wl-open" data-open href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"${p.open === 'link' ? '' : ` data-ai-project data-player-type="${p.open}" data-title="${esc(p.title)}" data-poster="${r}${p.cover}" aria-haspopup="dialog"`}${name}>${inside}</a>`;
+    : p.open === 'link' ? `<a class="wl-open" data-open href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"${name}>${inside}</a>`
+    : `<a class="wl-open" data-open ${watchAttrs({ id: p.id, type: p.open, url: p.url, title: p.title, poster: `${r}${p.cover}` })}${name}>${inside}</a>`;
   return `<li class="wl-row" id="list-${p.id}">${tag}</li>`;
 }
 const FIRST = 6;

@@ -1051,6 +1051,8 @@ Object.assign(AR,{
  'Dubai & UAE':'دبي والإمارات',
  'Watch films':'شاهد الأفلام',
  'Watch the film':'شاهد الفيلم',
+ 'More about Brand films':'المزيد عن أفلام العلامات', 'More about Commercials and product films':'المزيد عن الإعلانات وأفلام المنتجات', 'More about For Dubai and the UAE':'المزيد عن أفلام دبي والإمارات',
+ 'This film could not load. Please try again in a moment.':'تعذّر تحميل هذا الفيلم. يُرجى المحاولة بعد قليل.',
  'What should your film do?':'ماذا تريد من فيلمك؟',
  'The story of a company, a founder or a launch, told like cinema.':'قصة شركة أو مؤسس أو إطلاق، تُروى بلغة السينما.',
  'Commercials and product films':'إعلانات وأفلام منتجات',

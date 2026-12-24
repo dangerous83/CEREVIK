@@ -488,7 +488,7 @@ ${whatsApp(r)}
   <div class="reel__inner">
     <button class="icon-btn reel__close" type="button" data-reel-close aria-label="Close showreel">${icon('close')}</button>
     <div class="ph ph--16x9 ph--video reel__media">
-      <iframe title="CEREVIK showreel 2026" data-reel-frame data-src="https://drive.google.com/file/d/${SITE.showreelDriveId}/preview" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+      <iframe title="CEREVIK showreel 2026" data-reel-frame data-src="https://drive.google.com/file/d/${SITE.showreelDriveId}/preview" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
     </div>
   </div>
 </dialog>`;

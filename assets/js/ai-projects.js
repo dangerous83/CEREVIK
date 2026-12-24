@@ -1,64 +1,78 @@
-/* Enhance real project links with an accessible, on-demand video dialog. */
+/* Our films play in a window on the page itself. Nothing here opens another tab. */
 (() => {
   'use strict';
   const dialog = document.querySelector('[data-ai-player]');
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const media = dialog.querySelector('[data-ai-player-media]');
   const title = dialog.querySelector('[data-ai-player-title]');
-  const original = dialog.querySelector('[data-ai-player-original]');
   const status = dialog.querySelector('[data-ai-player-status]');
+  const closeButton = dialog.querySelector('[data-ai-player-close]');
+  const say = text => window.CEREVIK_AR && document.documentElement.lang === 'ar' && window.CEREVIK_AR[text] || text;
   let trigger;
 
-  document.querySelectorAll('[data-ai-project]').forEach(link => {
-    link.addEventListener('click', event => {
-      // Keep new-tab and modified-click behaviour available.
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const url = new URL(link.href);
-      const drive = link.dataset.playerType === 'drive' && url.origin === 'https://drive.google.com' && /^\/file\/d\/[\w-]+\/view$/.test(url.pathname);
-      const video = link.dataset.playerType === 'video' && url.origin === 'https://www.alvinjampazar.com' && url.pathname.startsWith('/__l5e/assets-v1/') && url.pathname.endsWith('.mp4');
-      if (!drive && !video) return;
-      event.preventDefault();
-      trigger = link;
-      title.textContent = link.dataset.title;
-      original.href = url.href;
-      status.textContent = 'If the player cannot load, open the original video.';
-      if (link.dataset.unavailable) {
-        const message = document.createElement('p');
-        message.className = 'ai-player__unavailable';
-        message.textContent = 'This video is currently unavailable. Please check back soon.';
-        media.replaceChildren(message);
-        status.textContent = 'The original video link is currently unavailable.';
-        dialog.showModal();
-        return;
-      }
-      const player = document.createElement(drive ? 'iframe' : 'video');
-      player.title = link.dataset.title;
-      if (drive) {
-        player.src = url.href.replace(/\/view$/, '/preview');
-        player.allow = 'autoplay; fullscreen; encrypted-media';
-        player.allowFullscreen = true;
-      } else {
-        player.controls = true;
-        player.playsInline = true;
-        player.preload = 'metadata';
-        player.poster = link.dataset.poster || link.querySelector('img').src;
-        player.addEventListener('error', () => {
-          status.textContent = 'This video could not load here. Please open the original video.';
-        }, { once: true });
-        player.src = url.href;
-      }
-      media.replaceChildren(player);
-      dialog.showModal();
-      if (video) player.play().catch(() => {});
-    });
-  });
-  dialog.querySelector('[data-ai-player-close]').addEventListener('click', () => dialog.close());
+  /* The three places our films come from. Any other address is refused. */
+  const KNOWN = {
+    drive: url => url.origin === 'https://drive.google.com' && /^\/file\/d\/[\w-]+\/view$/.test(url.pathname),
+    video: url => url.origin === 'https://www.alvinjampazar.com' && url.pathname.startsWith('/__l5e/assets-v1/') && url.pathname.endsWith('.mp4'),
+    site: url => url.origin === location.origin && /^\/media\/[a-z0-9-]+\.mp4$/.test(url.pathname)
+  };
+
+  function frame(url) {
+    const player = document.createElement('iframe');
+    // Without "allow-popups" Drive's own corner button cannot open another tab.
+    player.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+    player.allow = 'autoplay; fullscreen; encrypted-media';
+    player.allowFullscreen = true;
+    player.src = url.href.replace(/\/view$/, '/preview');
+    return player;
+  }
+  function screen(url, link) {
+    const player = document.createElement('video');
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'auto';
+    player.poster = link.dataset.poster || link.querySelector('img')?.src || '';
+    player.addEventListener('error', () => { if (dialog.open) status.textContent = say('This film could not load. Please try again in a moment.'); }, { once: true });
+    player.src = url.href;
+    return player;
+  }
+
+  function open(link) {
+    let url; try { url = new URL(link.dataset.filmUrl, location.href); } catch { return false; }
+    const type = link.dataset.playerType;
+    if (!Object.hasOwn(KNOWN, type) || !KNOWN[type](url)) return false;
+    trigger = link;
+    title.textContent = link.dataset.title;
+    status.textContent = '';
+    const player = type === 'drive' ? frame(url) : screen(url, link);
+    player.title = link.dataset.title;
+    media.replaceChildren(player);
+    dialog.showModal();
+    if (type !== 'drive') player.play().catch(() => {});
+    return true;
+  }
+
+  const links = [...document.querySelectorAll('[data-ai-project]')];
+  links.forEach(link => link.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (open(link)) event.preventDefault();
+  }));
+  // A press before this script was ready, or a shared address, still opens the film.
+  if (location.hash.startsWith('#watch-')) {
+    const link = links.find(a => a.getAttribute('href') === location.hash);
+    if (link) { history.replaceState(null, '', location.pathname + location.search); open(link); }
+  }
+
+  closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  // After a press inside Drive's player the keys belong to Drive. They come back to the window, so Esc closes it.
+  addEventListener('blur', () => setTimeout(() => {
+    if (dialog.open && !document.fullscreenElement && document.activeElement?.tagName === 'IFRAME' && media.matches(':hover')) closeButton.focus({ preventScroll: true });
+  }, 400));
   dialog.addEventListener('close', () => {
     const video = media.querySelector('video');
     if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
     media.replaceChildren();
-    original.removeAttribute('href');
     if (trigger) trigger.focus({ preventScroll: true });
   });
 })();
