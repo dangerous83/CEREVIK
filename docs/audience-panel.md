@@ -8,6 +8,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Password of the panel | `server/lock.mjs`, `server/admin-seal.mjs`, `tools/seal-admin.mjs` |
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
+| Instagram planner | `server/social.mjs`, `assets/js/admin-social.js`, clock in `server/clock` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
 | Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
@@ -38,7 +39,17 @@ Budgets on the form are in UAE dirhams (AED). The studio gets every choice in En
 
 `server/alerts.mjs` decides what is worth a pop-up: enquiries, form problems, a tap on WhatsApp, phone or email, a started form, the first visitor from a target country, and a visitor who stays four minutes. The report goes out after 8:00 Philippine time, every morning or every Monday. `server/push.mjs` encrypts pop-ups (Web Push, no outside account); `sw.js` shows them. On an iPhone the panel must be added to the Home Screen first.
 
-Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waiting; visitors, the open panel and the GitHub workflow `pulse.yml` (twice an hour) all call it.
+Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waiting; visitors, the open panel, the clock Worker (`server/clock`) and the GitHub workflow `pulse.yml` all call it.
+
+## Instagram planner
+
+Write a post, let the AI suggest the hook, description, call to action and hashtags, and plan the day and time (Philippine time).
+
+- **Key:** made in the Meta app dashboard for a Business or Creator account and pasted into the panel once. It is kept in the database (`social:account`), never sent to a browser, and renewed every week. Never put it in this repository.
+- **Clock:** `server/clock` is a small Cloudflare Worker (`cerevik-clock`) that opens `/api/pulse?from=clock` every minute. The GitHub job runs only every few hours in practice, so it is no clock for posts. The panel says when the exact clock is off. A post that is more than three hours late is not sent; it is marked as missed.
+- **Never twice:** a post is prepared at Instagram up to five minutes early (a "container") and sent once. When an answer gets lost, the next knock first asks Instagram what became of it.
+- **Files** wait in the film bucket under `social/` (at most 1 GB together) at a long random address, and are removed a day after the post is out.
+- **AI:** 20 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Without the AI, everything works by hand.
 
 ## Strong and weak pages
 

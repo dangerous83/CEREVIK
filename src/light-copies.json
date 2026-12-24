@@ -1,5 +1,5 @@
 {
- "css/admin.css": "fd271a9d2547",
+ "css/admin.css": "2653bad46555",
  "css/ai-projects.css": "7c1e464fb6e3",
  "css/ai-video.css": "b4164e8ae331",
  "css/animation-2d.css": "adeb19923fc7",
@@ -33,6 +33,7 @@
  "js/admin-globe.js": "4a38e46b4a1f",
  "js/admin-map.js": "0961a8bfea81",
  "js/admin-signals.js": "32366e5dfb86",
+ "js/admin-social.js": "3191744650dc",
  "js/admin.js": "e9cd19a55abe",
  "js/ai-projects.js": "3411c119e0cb",
  "js/ai-video.js": "2382484e44be",

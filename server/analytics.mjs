@@ -3,12 +3,13 @@ import { ALERTS_SCHEMA, alertsAction, alertsState, noticed, runDue } from './ale
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
+import { SOCIAL_SCHEMA, clockKnock, handleSocial, socialCare, socialDue } from './social.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
 const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays on a device that has opened the panel: its visits never count.
-const SCHEMA_VERSION = '4';
+const SCHEMA_VERSION = '5';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -18,7 +19,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS admin_access (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, result TEXT NOT NULL, country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS analytics_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS analytics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
-  PUSH_SCHEMA, ALERTS_SCHEMA,
+  PUSH_SCHEMA, ALERTS_SCHEMA, ...SOCIAL_SCHEMA,
   `INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('installed_at', datetime('now'))`
 ];
 // Added after the first release: who (a daily code), time on the page, how far down, the last check-in, whether a person
@@ -186,7 +187,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/social', '/api/admin/social/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -205,11 +206,17 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM enquiries WHERE created < ? OR (trashed > 0 AND trashed < ?)').bind(now - 90 * DAY, now - 30 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
-      ])));
+      ])).then(() => socialCare(env, db, now)).catch(() => {}));
     }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
     context.waitUntil(runDue(env, db, now).catch(() => {}));
-    if (route === '/api/pulse' && request.method === 'GET') return json({ ok: true });
+    if (route === '/api/pulse' && request.method === 'GET') {
+      // The clock (server/clock) knocks every minute and waits, so a planned post is finished in the same knock.
+      if (url.searchParams.get('from') === 'clock') await clockKnock(db, now);
+      await socialDue(env, db, now, { patient: true }).catch(() => {});
+      return json({ ok: true });
+    }
+    context.waitUntil(socialDue(env, db, now).catch(() => {}));
     if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now);
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
@@ -218,6 +225,11 @@ export async function handleAnalytics(context) {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       if (request.method === 'GET') return json(await alertsState(env, db));
       const done = await alertsAction(env, db, now, await bodyJSON(request));
+      return json(done, done.error ? 400 : 200);
+    }
+    if (route === '/api/admin/social' || route === '/api/admin/social/file') {
+      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      const done = await handleSocial({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route);
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {

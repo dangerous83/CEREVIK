@@ -16,7 +16,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -48,7 +48,7 @@ export const admin = {
   <div class="ops-room" data-admin-dashboard hidden>
     <header class="ops-bar">
       <a class="ops-bar__brand" href="index.html" aria-label="CEREVIK, back to the website">${symbol}<span><b>CEREVIK</b><i>Audience command</i></span></a>
-      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['alerts', 'Alerts'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : ''}</a>`).join('')}</nav>
+      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['instagram', 'Instagram'], ['alerts', 'Alerts'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : ''}</a>`).join('')}</nav>
       <div class="ops-bar__side">
         <div class="ops-seg" role="group" aria-label="Period">${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
         <p class="ops-clock"><span class="ops-live" data-live aria-hidden="true"></span><time data-clock>--:--:--</time><i>Philippines</i></p>
@@ -95,6 +95,33 @@ export const admin = {
         <div class="ops-signals__col" data-tone="news"><h3>${icon('bolt')}Good to know</h3><ul data-signals="news"></ul></div>
       </div>
     </section>
+
+    ${panel({ id: 'instagram', cls: 'ops-post', title: 'Instagram planner', note: 'Write it, choose the day, and it goes out by itself', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post>
+        <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Instagram is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out once the Instagram key is in. It needs a Business or Creator account.</p></div>
+          <form class="ops-notify__key" data-post-key><label for="ops-post-key">Instagram key</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="600" required><button type="submit" class="ops-button">Connect</button></span></form></div>
+        <p class="ops-post__clock" data-post-clock hidden>${icon('clock')}<span><b>The exact clock is off.</b> A planned post goes out the next time somebody opens your website, so it can be late. After three hours it waits for you instead.</span></p>
+        <div class="ops-post__grid">
+          <form class="ops-post__write" data-post-form>
+            <div class="ops-post__row"><h3 data-post-mode>New post</h3><button type="button" class="ops-link" data-post-new hidden>Start empty</button></div>
+            <div class="ops-post__drop" data-post-drop><ul data-post-media></ul><label><input type="file" data-post-files accept="image/*,video/mp4,video/quicktime" multiple>${icon('plus')}<span><b>Add pictures or a video</b><i>Up to 10 files. Videos up to 95 MB.</i></span></label></div>
+            <div class="ops-post__ai"><label for="ops-post-topic">What is this post about?</label><textarea id="ops-post-topic" name="topic" rows="2" maxlength="600" placeholder="Example: our new AI film for a perfume brand, made without a camera"></textarea><p><button type="button" class="ops-button" data-post-suggest>${icon('sparkles')}Suggest the words</button><small data-post-left></small></p></div>
+            <label for="ops-post-hook">Hook title</label><input id="ops-post-hook" name="hook" maxlength="300" placeholder="The first line that makes people stop">
+            <label for="ops-post-body">Description</label><textarea id="ops-post-body" name="body" rows="4" maxlength="2200"></textarea>
+            <label for="ops-post-cta">Call to action</label><input id="ops-post-cta" name="cta" maxlength="400" placeholder="What should people do next?">
+            <label for="ops-post-tags">Hashtags</label><input id="ops-post-tags" name="tags" maxlength="600" placeholder="#cerevik">
+            <p class="ops-post__count" data-post-count></p>
+            <div class="ops-post__time"><span><label for="ops-post-day">Day</label><input id="ops-post-day" name="day" type="date" required></span><span><label for="ops-post-time">Time</label><input id="ops-post-time" name="time" type="time" required></span><p data-post-when></p></div>
+            <label class="ops-post__check"><input type="checkbox" name="ai"><span>Tell Instagram that this was made with AI</span></label>
+            <div class="ops-post__go"><button type="button" class="ops-button ops-button--main" data-post-as="schedule">${icon('clock')}Schedule</button><button type="button" class="ops-button" data-post-as="draft">Save draft</button><button type="button" class="ops-button" data-post-as="now">Post now</button></div>
+          </form>
+          <figure class="ops-post__look" aria-label="How the post will look"><figcaption class="ops-label">How it will look</figcaption><div class="ops-post__phone"><p>${symbol}<b data-post-name></b></p><div class="ops-post__stage" data-post-stage></div><div class="ops-post__dots" data-post-dots hidden></div><div class="ops-post__caption" data-post-caption></div></div></figure>
+          <div class="ops-post__plan"><div class="ops-post__row"><h3 data-post-month></h3><span class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-post-step="-1" aria-label="Month before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><button type="button" class="ops-icon ops-icon--sm" data-post-step="1" aria-label="Month after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></span></div>
+            <p class="ops-post__week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p><ol class="ops-post__days" data-post-days></ol>
+            <h3 class="ops-post__next">Your posts</h3><ol class="ops-post__list" data-post-list></ol></div>
+        </div>
+        <p class="ops-notify__say" role="status" aria-live="polite" data-post-say></p>
+        <button type="button" class="ops-link" data-post-off hidden>Disconnect Instagram</button>
+      </div>` })}
 
     ${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this panel', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
         <section class="ops-notify__device"><h3>${BELL}<span data-notify-state>Checking this device</span></h3><p data-notify-note></p><button type="button" class="ops-button ops-button--main" data-notify-on hidden>Switch on alerts</button><ul class="ops-notify__devices" data-notify-devices></ul></section>
