@@ -58,7 +58,8 @@
   function light(marks, a) {
     for (let k = path.length - 1; k > 0; k--) { const q = k / TRAIL; put(marks.trail[floor((1 - q) * (HUES - .01))], path[k][0], path[k][1], 5.2 * (1 - q) ** 1.3 + .8, (1 - q) ** 2 * .3 * a); }
     const swell = 1 + .55 * hot; // a quiet answer over whatever can be pressed
-    put(marks.wide, x, y, 104, .26 * a); put(marks.near, x, y, 30 * swell, .42 * a); put(marks.core, x, y, 7 * (1 + .3 * hot), .95 * a);
+    put(marks.wide, x, y, 104, .26 * a); put(marks.near, x, y, 30 * swell, .42 * a * (marks === bright ? 1 - .6 * max(0, hot) : 1)); // words on a button stay readable
+    put(marks.core, x, y, 7 * (1 + .3 * hot), .95 * a);
   }
   function draw() {
     if (box) pen.clearRect(...box); box = null;

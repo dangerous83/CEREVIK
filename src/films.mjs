@@ -119,7 +119,7 @@ export const serviceDoor = ({ to, title, line, film }, r) => `<div class="fc fc-
   <span class="fc__pic"><img src="${r}assets/img/films/${film.cover}.webp" srcset="${r}assets/img/films/${film.cover}-sm.webp 800w, ${r}assets/img/films/${film.cover}.webp 1280w" sizes="(max-width: 640px) 92vw, (max-width: 900px) 46vw, 33vw" alt="" width="1280" height="720" loading="lazy" decoding="async"></span>
   <span class="fc__play" aria-hidden="true">${icon('play')}<i>${time(film.seconds)}</i></span>
   <span class="fc__text"><b>${esc(title)}</b><em>${esc(line)}</em></span>
-  <a class="fc__hit" ${watchAttrs({ ...film, title: film.name, poster: `${r}assets/img/films/${film.cover}.webp` })} data-cursor="Watch" aria-label="Watch ${esc(film.name)}"></a>
+  <a class="fc__hit" ${watchAttrs({ ...film, title: film.name, poster: `${r}assets/img/films/${film.cover}.webp` })} aria-label="Watch ${esc(film.name)}"></a>
   <a class="fc__go" href="${r}services/${to}.html" aria-label="More about ${esc(title)}">${icon('arrowRight')}</a>
 </div>`;
 
