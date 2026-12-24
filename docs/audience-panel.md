@@ -8,7 +8,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Password of the panel | `server/lock.mjs`, `server/admin-seal.mjs`, `tools/seal-admin.mjs` |
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
-| Instagram planner | `server/social.mjs`, `assets/js/admin-social.js` |
+| Post planner | `server/social.mjs`, `assets/js/admin-social.js` |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
@@ -55,11 +55,16 @@ The emails hold only the names and sizes of the files, never the files.
 
 Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waiting; visitors, the open panel and the GitHub workflow `pulse.yml` all call it.
 
-## Instagram planner
+## Post planner
 
-Write a post, let the AI suggest the hook, description, call to action and hashtags, and plan the day and time (Philippine time).
+Write a post, let the AI suggest the hook, description, call to action and hashtags, tick where it goes, and plan the day and time (Philippine time).
 
-- **Buffer:** posts go out through the owner's [Buffer](https://developers.buffer.com/) account, which holds the planned ones and sends them on the minute. No Meta developer account and no clock of our own. The owner makes a personal key in Buffer (profile picture, API, New Key, every permission ticked, one year at most) and pastes it into the panel once. It is kept in the database (`social:account`) and never sent to a browser. Never put it in this repository. The panel picks the Instagram channel by itself and never touches the other channels.
+- **Where it goes:** the panel reads the channels from Buffer (`refresh`, at most every two minutes), so one that is connected there later appears by itself. Instagram is ticked for a new post; every other place is ticked by hand. `NETS` holds what each network takes (length of the text, pictures or video, number of files), in `server/social.mjs` and, for the preview, in `assets/js/admin-social.js`. Facebook groups and personal Instagram accounts cannot be used.
+- **Types:** post, reel and story for Instagram and Facebook. A story goes out without words: text, links, music and stickers cannot be sent through Buffer automatically.
+- **Shapes:** pictures are cut in the browser, never stretched, and the cut can be moved. The whole picture is stored too, so the cut can still be moved in a saved post. Videos are not cut; the panel says when their shape or length does not suit the type.
+- **Each place on its own:** `container` keeps the state, number and link for each channel. When one place refuses, the others stay planned. What is already out in one place is never changed or sent again.
+
+- **Buffer:** posts go out through the owner's [Buffer](https://developers.buffer.com/) account, which holds the planned ones and sends them on the minute. No Meta developer account and no clock of our own. The owner makes a personal key in Buffer (profile picture, API, New Key, every permission ticked, one year at most) and pastes it into the panel once. It is kept in the database (`social:account`) and never sent to a browser. Never put it in this repository.
 - **Free plan:** 10 waiting posts for each channel, and 1,000 questions in 30 days for each channel. So `socialDue` asks only when a post is due, or the open panel wants news (at most every 45 minutes).
 - **Changes:** a new text, time or file, a removal and "back to draft" are made in Buffer first and written here only when Buffer agreed. What the owner changes in Buffer itself (a moved time, a deleted post) comes back here too.
 - **Never twice:** a post is marked before Buffer hears of it. When the answer gets lost, the planner looks for it in Buffer and never sends it again by itself.

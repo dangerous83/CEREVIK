@@ -1,5 +1,5 @@
-/* The "Instagram" part of the panel: write a post, let the AI suggest the words, and plan the day and time.
-   Pictures are made ready for Instagram in this browser, before they are sent. */
+/* The post planner of the panel: write a post, let the AI suggest the words, tick where it goes, and plan the day and time.
+   Pictures are cut to the chosen shape in this browser, before they are sent. The whole picture is kept, so the cut can still be moved later. */
 (() => {
   'use strict';
   const box = document.querySelector('[data-post]'); if (!box) return;
@@ -17,28 +17,102 @@
   const words = (options, zone = 'Asia/Manila') => { const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, ...options }); return ts => f.format(ts); };
   const dayName = words({ weekday: 'short', day: 'numeric', month: 'short' }), monthName = words({ month: 'long', year: 'numeric' }), hour = words({ hour: '2-digit', minute: '2-digit' }), dubai = words({ weekday: 'short', hour: '2-digit', minute: '2-digit' }, 'Asia/Dubai');
 
-  let state = null, media = [], editing = '', month = dayOf(Date.now()).slice(0, 7), busy = 0, seen = '';
+  let state = null, media = [], editing = '', month = dayOf(Date.now()).slice(0, 7), busy = 0, seen = '', to = null, shape = '', picked = false, view = '', locked = new Set();
+
+  // ── Where it goes ──
+  const plain = t => t.length, points = t => [...t].length;
+  const NETS = {
+    instagram: { name: 'Instagram', types: ['post', 'reel', 'story'], text: 2200, count: t => t.length + (t.match(/\n/g) || []).length }, facebook: { name: 'Facebook', types: ['post', 'reel', 'story'], text: 5000, count: plain, above: true },
+    linkedin: { name: 'LinkedIn', text: 3000, count: t => t.replace(/https?:\/\/\S+/g, 'x'.repeat(24)).length, above: true }, threads: { name: 'Threads', text: 500, count: points, above: true }, bluesky: { name: 'Bluesky', text: 300, count: points, above: true }, tiktok: { name: 'TikTok', text: 2200, count: plain }, twitter: { name: 'X', text: 25000, count: plain, above: true }
+  };
+  const TYPES = { post: 'Post', reel: 'Reel', story: 'Story' };
+  const OTHER = { googlebusiness: 'Google Business', youtube: 'YouTube', pinterest: 'Pinterest', mastodon: 'Mastodon' };
+  const channels = () => state?.account?.channels || [], netOf = c => NETS[c?.service]?.name || OTHER[c?.service] || c?.service || 'Buffer', first = c => NETS[c.service]?.types ? 'post' : '';
+  const targets = () => channels().filter(c => to && c.id in to).map(c => ({ c, type: to[c.id] })), open4 = () => targets().filter(t => !locked.has(t.c.id));
+  /** A new post goes to Instagram. Every other place is ticked by hand. */
+  const usual = () => { if (!channels().length) return null; const c = channels().find(c => c.service === 'instagram' && !c.problem); return c ? { [c.id]: 'post' } : {}; };
+  const waiting = c => (state?.posts || []).filter(p => p.id !== editing && p.to.some(t => t.channel === c.id && t.state === 'scheduled')).length;
+  function places() {
+    const all = channels(), where = $('[data-post-where]'); where.hidden = !all.length; if (all.length && !to) to = usual();
+    const now = JSON.stringify([all, to, [...locked], all.map(waiting)]); if (where.dataset.now === now) return; where.dataset.now = now;
+    const at = document.activeElement?.dataset?.place;
+    $('ul', where).replaceChildren(...all.map(c => { const on = Boolean(to && c.id in to), out = locked.has(c.id), n = waiting(c); return el('li', { class: on ? 'is-on' : '' },
+      el('label', { class: 'ops-post__check' }, el('input', { type: 'checkbox', 'data-place': c.id, checked: on, disabled: out || Boolean(c.problem) && !on, onchange: e => { if (e.target.checked) { to[c.id] = first(c); view = c.id; } else delete to[c.id]; fitShape(); draw(); } }), el('span', {}, el('b', { text: netOf(c) }), el('i', { text: out ? 'Already out' : c.problem || `${c.name}${n ? ` · ${n} of 10 waiting` : ''}` }))),
+      on && NETS[c.service]?.types && el('span', { class: 'ops-post__types', role: 'group', 'aria-label': `What to make on ${netOf(c)}` }, NETS[c.service].types.map(t => el('button', { type: 'button', 'data-place': `${c.id}:${t}`, 'aria-pressed': String(to[c.id] === t), disabled: out, text: TYPES[t], onclick: () => { to[c.id] = t; view = c.id; fitShape(); draw(); } })))); }));
+    if (at) $(`[data-place="${at}"]`)?.focus();
+  }
+
+  // ── Shapes ──
+  const SHAPES = [['', 'As it is'], ['4:5', 'Portrait'], ['1:1', 'Square'], ['1.91:1', 'Wide'], ['16:9', 'Film'], ['9:16', 'Tall']], LOW = 4 / 5, HIGH = 1.91;
+  const value = id => { const [w, h] = id.split(':').map(Number); return w / h; }, near = (a, b) => Math.abs(a / b - 1) < .02;
+  const tall = t => t.type === 'story' || t.type === 'reel';
+  /** Does this shape suit every place that is ticked? */
+  const suits = id => open4().every(t => tall(t) ? id === '9:16' : t.c.service === 'instagram' ? id !== '9:16' : t.c.service === 'linkedin' ? id !== '9:16' : true);
+  function fitShape() { if (!picked || !suits(shape)) shape = suits('') ? '' : open4().some(tall) && !strict() ? '9:16' : ''; }
+  const strict = () => open4().some(t => t.c.service === 'instagram' && t.type === 'post');
+  /** The shape a picture is sent in. "As it is" follows the first file, because the pictures of one post share one shape. */
+  const target = () => { if (shape) return value(shape); const own = media[0]?.own || media[0]?.ratio || LOW; return strict() ? Math.min(HIGH, Math.max(LOW, own)) : Math.min(2, Math.max(.5, own)); };
+  const whole = m => !shape || m.fit;
+  const recipe = m => { const r = target(); return near(m.own || r, r) && (whole(m) || m.z === 1) ? `${r.toFixed(3)}` : whole(m) ? `${r.toFixed(3)} whole` : `${r.toFixed(3)} ${m.x.toFixed(3)} ${m.y.toFixed(3)} ${m.z.toFixed(2)}`; };
+  const clock = s => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`, shapeName = r => (SHAPES.slice(1).find(([id]) => near(value(id), r)) || [r > 1 ? 'wider than high' : 'higher than wide'])[0];
+
+  /** What does not work, or works differently than one may think. `bad` stops the planning. */
+  function notes() {
+    const list = [], films = media.filter(m => m.type === 'video'), alone = media.length === 1 && films.length === 1, add = (tone, t, text) => list.push({ tone, text: `${netOf(t.c)}: ${text}` });
+    for (const t of open4()) {
+      const { service } = t.c, kind = t.type, bad = text => add('bad', t, text), note = text => add('', t, text), most = kind === 'story' && service === 'instagram' ? 60 : service === 'instagram' ? 900 : service === 'facebook' ? kind === 'reel' ? 90 : kind === 'story' ? 60 : 14400 : service === 'linkedin' ? 1800 : 0;
+      if (kind === 'reel' && media.length && !alone) bad('a reel is one video, without pictures.');
+      if (kind === 'story' && service === 'facebook' && media.length > 1) bad('a story takes one picture or one video.');
+      if (['facebook', 'linkedin', 'bluesky', 'tiktok'].includes(service) && kind !== 'reel' && kind !== 'story' && films.length && media.length > 1) bad('pictures or one video, not both in one post.');
+      for (const m of films) {
+        if (most && m.seconds > most + .5) bad(`this video is ${clock(m.seconds)} long. ${kind === 'post' || !kind ? 'The limit is' : `A ${kind} takes`} ${most < 120 ? `${most} seconds` : `${most / 60} minutes`}${kind === 'post' || !kind ? '' : ' at most'}. Please shorten it first.`);
+        if (service === 'facebook' && m.ratio && (kind === 'reel' && (m.ratio < .52 || m.ratio > 1.95) || kind === 'story' && (m.ratio < .25 || m.ratio > 4))) bad(`this video is too ${m.ratio > 1 ? 'wide' : 'narrow'} for a ${kind}.`);
+        else if ((tall(t) || service === 'instagram' && alone) && m.ratio && !near(m.ratio, 9 / 16)) note(`this video is ${shapeName(m.ratio)}, not 9:16, so it does not fill the screen. Videos cannot be cut here.`);
+        else if (service === 'instagram' && kind === 'post' && media.length > 1 && m.ratio && !near(m.ratio, target())) note('it cuts a video in a set to the shape of the first file.');
+      }
+      if (service === 'instagram' && kind === 'post' && alone) note('a single video always goes out as a reel there.');
+      if (service === 'instagram' && kind === 'post' && shape === '9:16' && media.some(m => m.type === 'image')) bad('a post cannot be 9:16. Choose another shape, or make it a story.');
+      if (kind === 'story' && media.some(m => m.type === 'image') && !near(target(), 9 / 16)) note('a story fills the screen only in 9:16.');
+      if (service === 'linkedin' && shape === '9:16' && media.some(m => m.type === 'image')) note('it may cut a 9:16 picture in the feed.');
+      if (kind === 'story') note('a story goes out without your words. Text, links, music and stickers have to be in the picture already.');
+      if (waiting(t.c) >= 10) note('ten posts are waiting there. Free Buffer accounts may not take more until one is out.');
+    }
+    return list;
+  }
 
   // ── Pictures and videos ──
-  const LOW = 4 / 5, HIGH = 1.91;
   const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
   const jpeg = (canvas, quality) => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('This picture could not be read.')), 'image/jpeg', quality));
   function small(source, w, h) { const c = canvasOf(150, Math.min(188, Math.max(80, 150 * h / w))), k = Math.max(c.width / w, c.height / h), x = c.getContext('2d'); x.drawImage(source, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k); return c.toDataURL('image/jpeg', .66); }
-  /** Instagram takes 4:5 to 1.91:1, and every picture of a set has the shape of the first. Nothing is cut off: a picture that does not fit rests on a soft copy of itself. */
-  async function picture(file, shape) {
-    const image = await createImageBitmap(file).catch(() => { throw new Error(`${file.name} could not be opened. Please use JPG, PNG or WebP.`); });
-    const own = image.width / image.height, ratio = shape || Math.min(HIGH, Math.max(LOW, own)), fits = Math.abs(own - ratio) < .012, width = Math.max(320, Math.min(1440, fits ? image.width : Math.max(image.width, image.height * ratio))), c = canvasOf(width, width / ratio), x = c.getContext('2d');
+  /** Draws a picture in its shape: cut where the owner wants it, or whole on a soft copy of itself. It is never stretched. */
+  function paint(c, m) {
+    const { width: w, height: h } = m.image, x = c.getContext('2d'), at = (k, px, py) => x.drawImage(m.image, (c.width - w * k) * px, (c.height - h * k) * py, w * k, h * k), cover = Math.max(c.width / w, c.height / h);
     x.fillStyle = '#010F0B'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
-    if (!fits) { const k = Math.max(c.width / image.width, c.height / image.height) * 1.12; x.filter = `blur(${Math.round(width / 28)}px) brightness(.72)`; x.drawImage(image, (c.width - image.width * k) / 2, (c.height - image.height * k) / 2, image.width * k, image.height * k); x.filter = 'none'; }
-    const k = fits ? Math.max(c.width / image.width, c.height / image.height) : Math.min(c.width / image.width, c.height / image.height); x.drawImage(image, (c.width - image.width * k) / 2, (c.height - image.height * k) / 2, image.width * k, image.height * k); image.close();
-    return { type: 'image', blob: await jpeg(c, .92), thumb: small(c, c.width, c.height), ratio, padded: !fits };
+    if (!whole(m)) return at(cover * m.z, m.x, m.y);
+    if (near(m.own, c.width / c.height)) return at(cover, .5, .5);
+    x.filter = `blur(${Math.round(c.width / 28)}px) brightness(.72)`; at(cover * 1.12, .5, .5); x.filter = 'none'; at(Math.min(c.width / w, c.height / h), .5, .5);
+  }
+  async function picture(file) {
+    const image = await createImageBitmap(file).catch(() => { throw new Error(`${file.name || 'This picture'} could not be opened. Please use JPG, PNG or WebP.`); });
+    const k = Math.min(1, 2400 / Math.max(image.width, image.height)), c = canvasOf(image.width * k, image.height * k), x = c.getContext('2d'); x.fillStyle = '#010F0B'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(image, 0, 0, c.width, c.height); image.close();
+    return { image: c, own: c.width / c.height };
+  }
+  /** The whole picture of a post that was saved before. */
+  const wake = m => m.type !== 'image' || m.image ? Promise.resolve() : m.waking ||= fetch(`/media/post/${m.src || m.id}.jpg`).then(r => { if (!r.ok) throw new Error('A picture of this post is not here any more. Please add it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(m, p); draw(); }).finally(() => { m.waking = null; });
+  /** Makes the files that go out. Only pictures that were changed are made and sent again. */
+  async function finish() {
+    for (const m of media) {
+      if (m.type !== 'image') continue; await wake(m); const now = recipe(m), r = target(); if (m.made === now && m.id) continue;
+      const { width: w, height: h } = m.image, need = whole(m) ? Math.max(w, h * r) : Math.min(w, h * r) / m.z, wide = Math.min(r < .7 ? 1080 : 1440, Math.max(640, need)), c = canvasOf(wide, wide / r); paint(c, m);
+      m.thumb = small(c, c.width, c.height); m.id = near(m.own, r) && now === r.toFixed(3) && w <= 1440 ? m.src : await send({ type: 'image', key: m.key, blob: await jpeg(c, .92) }); m.made = now;
+    }
   }
   function video(file) {
     return new Promise((ok, no) => {
       const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), url = URL.createObjectURL(file), fail = text => { clearTimeout(timer); URL.revokeObjectURL(url); no(new Error(text)); }, timer = setTimeout(() => finish(''), 12000);
-      const finish = thumb => { clearTimeout(timer); ok({ type: 'video', blob: file, thumb, ratio: v.videoWidth ? v.videoWidth / v.videoHeight : 9 / 16, url }); };
+      const finish = thumb => { clearTimeout(timer); ok({ type: 'video', blob: file, thumb, ratio: v.videoWidth ? v.videoWidth / v.videoHeight : 0, seconds: Number.isFinite(v.duration) ? v.duration : 0, url }); };
       v.onerror = () => fail(`${file.name} could not be opened. Please export it as MP4.`);
-      v.onloadedmetadata = () => { if (v.duration < 3) return fail('A video needs at least 3 seconds.'); if (v.duration > 900) return fail('Instagram takes videos up to 15 minutes.'); v.currentTime = Math.min(1, v.duration / 3); };
+      v.onloadedmetadata = () => { if (v.duration < 3) return fail('A video needs at least 3 seconds.'); v.currentTime = Math.min(1, v.duration / 3); };
       v.onseeked = () => { try { finish(small(v, v.videoWidth, v.videoHeight)); } catch { finish(''); } };
       v.src = url;
     });
@@ -53,14 +127,15 @@
   }
   async function add(files) {
     for (const file of files) {
-      if (media.length >= 10) { say('Instagram takes ten pictures or videos in one post.', 'bad'); break; }
+      if (media.length >= 10) { say('One post takes ten pictures or videos.', 'bad'); break; }
       const moving = file.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(file.name);
       if (!moving && !file.type.startsWith('image/')) { say(`${file.name} is not a picture or a video.`, 'bad'); continue; }
       if (moving && file.size > 95 * 1048576) { say(`${file.name} is over 95 MB. Please export it a little smaller.`, 'bad'); continue; }
       busy++; say('Getting the file ready…'); buttons(); let item;
       try {
-        const first = media[0]; item = moving ? await video(file) : await picture(file, first ? Math.min(HIGH, Math.max(LOW, first.ratio)) : 0); item.key = Math.random().toString(36).slice(2); item.url ||= URL.createObjectURL(item.blob); media.push(item); draw();
-        item.id = await send(item); say(item.padded ? 'Ready. The shape did not fit Instagram, so the whole picture rests on a soft copy of itself.' : 'Ready.', 'good');
+        if (moving) { item = await video(file); item.key = Math.random().toString(36).slice(2); media.push(item); draw(); item.id = await send(item); }
+        else { item = { type: 'image', key: Math.random().toString(36).slice(2), x: .5, y: .5, z: 1, fit: false, ...await picture(file) }; item.thumb = small(item.image, item.image.width, item.image.height); media.push(item); draw(); item.src = await send({ type: 'image', key: item.key, blob: await jpeg(item.image, .93) }); item.id = item.src; }
+        say(moving ? 'Ready.' : 'Ready. Choose a shape below if you like.', 'good');
       } catch (e) { media = media.filter(m => m !== item); say(e.message, 'bad'); }
       busy--; draw();
     }
@@ -74,21 +149,50 @@
   // ── The post as it will look ──
   const caption = () => ['hook', 'body', 'cta', 'tags'].map(n => field(n).value.trim()).filter(Boolean).join('\n\n');
   const address = m => m.url || `/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
-  let shown = 0;
+  let shown = 0, frame = null;
   function draw() {
-    const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, size = text.length + (text.match(/\n/g) || []).length;
-    $('[data-post-media]').replaceChildren(...media.map(m => el('li', { 'data-file': m.key || m.id }, m.thumb ? el('img', { src: m.thumb, alt: '' }) : m.type === 'image' ? el('img', { src: address(m), alt: '' }) : el('span', { text: 'Video' }), !m.id && el('i', {}), el('button', { type: 'button', 'aria-label': 'Remove this file', text: '×', onclick: () => { media = media.filter(x => x !== m); shown = 0; draw(); } }))));
+    places(); const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, all = targets(), worded = all.filter(t => t.type !== 'story' && NETS[t.c.service]);
+    $('[data-post-media]').replaceChildren(...media.map((m, i) => el('li', { 'data-file': m.key || m.id, class: i === shown && media.length > 1 ? 'is-on' : '' }, m.thumb ? el('img', { src: m.thumb, alt: '' }) : m.type === 'image' ? el('img', { src: address(m), alt: '' }) : el('span', { text: 'Video' }), !m.id && el('i', {}), el('button', { type: 'button', 'aria-label': 'Remove this file', text: '×', onclick: () => { media = media.filter(x => x !== m); shown = 0; draw(); } }))));
     drop.classList.toggle('has-files', media.length > 0);
-    $('[data-post-count]').textContent = `${size.toLocaleString('en')} of 2,200 characters${tags ? ` · ${tags} ${tags === 1 ? 'hashtag' : 'hashtags'}${tags > 5 ? ', Instagram may count only 5' : ''}` : ''}`; $('[data-post-count]').dataset.tone = size > 2200 || tags > 5 ? 'bad' : '';
+    const sizes = worded.map(t => [netOf(t.c), NETS[t.c.service].count(text), NETS[t.c.service].text]), many = tags > 5 && all.some(t => t.c.service === 'instagram' && t.type !== 'story');
+    $('[data-post-count]').textContent = `${sizes.length ? sizes.map(([n, a, b]) => `${n} ${a.toLocaleString('en')} of ${b.toLocaleString('en')}`).join(' · ') : `${text.length.toLocaleString('en')} characters`}${tags ? ` · ${tags} ${tags === 1 ? 'hashtag' : 'hashtags'}${many ? ', Instagram may count only 5' : ''}` : ''}`; $('[data-post-count]').dataset.tone = many || sizes.some(([, a, b]) => a > b) ? 'bad' : '';
     $('[data-post-when]').textContent = due ? `${dayName(due)}, ${hour(due)} in the Philippines · ${dubai(due)} in Dubai` : 'Choose a day and a time.';
-    shown = Math.min(shown, Math.max(0, media.length - 1)); const m = media[shown], stage = $('[data-post-stage]'), now = m ? `${address(m)}` : '';
-    if (stage.dataset.now !== now) { stage.dataset.now = now; stage.replaceChildren(!m ? el('p', { text: 'Your picture or video' }) : m.type === 'video' ? el('video', { src: now, controls: true, muted: true, playsinline: true, preload: 'metadata' }) : el('img', { src: now, alt: 'The picture of this post' })); }
-    stage.style.aspectRatio = m?.ratio ? String(m.ratio) : '4 / 5';
+    $('[data-post-ai]').hidden = all.length > 0 && !all.some(t => ['instagram', 'tiktok'].includes(t.c.service));
+    shown = Math.min(shown, Math.max(0, media.length - 1)); const m = media[shown];
+    // Shapes: only for pictures.
+    const cut = $('[data-post-cut]'), pictures = media.some(x => x.type === 'image'); cut.hidden = !media.length; $('[data-post-shapes]').hidden = !pictures;
+    if (pictures) $('[data-post-shapes]').replaceChildren(...[...SHAPES].sort((a, b) => suits(b[0]) - suits(a[0])).map(([id, name]) => el('button', { type: 'button', 'aria-pressed': String(shape === id), 'data-shape': id, class: suits(id) ? '' : 'is-off', title: suits(id) ? '' : 'Does not suit every place you ticked', onclick: () => { shape = id; picked = true; draw(); $(`[data-shape="${id}"]`).focus(); } }, el('i', { style: `aspect-ratio:${id ? value(id) : m?.own || .8}` }), el('span', { text: name }), id && el('small', { text: id }))));
+    const movable = m?.type === 'image' && shape !== ''; $('[data-post-zoom]').hidden = !movable; if (movable) { field('fit').checked = Boolean(m.fit); field('zoom').value = m.z; field('zoom').disabled = Boolean(m.fit); }
+    $('[data-post-film]').textContent = m?.type === 'video' && m.ratio ? `This video is ${shapeName(m.ratio)}${m.seconds ? `, ${clock(m.seconds)} long` : ''}. A video keeps its own shape here.` : movable ? m.fit ? 'The whole picture shows, on a soft copy of itself.' : 'Drag the picture in the preview to choose what shows.' : '';
+    $('[data-post-notes]').replaceChildren(...(media.length || all.some(t => t.type === 'story') ? notes() : []).map(n => el('li', { 'data-tone': n.tone, text: n.text })));
+    // The preview, one place at a time.
+    if (!all.some(t => t.c.id === view)) view = all[0]?.c.id || ''; const now = all.find(t => t.c.id === view), tabs = $('[data-post-tabs]'); tabs.hidden = all.length < 2;
+    tabs.replaceChildren(...all.map(t => el('button', { type: 'button', 'aria-pressed': String(t.c.id === view), text: netOf(t.c), onclick: () => { view = t.c.id; draw(); } })));
+    const stage = $('[data-post-stage]'), story = now?.type === 'story', r = target(); $('.ops-post__phone').dataset.look = story ? 'story' : NETS[now?.c.service]?.above ? 'above' : '';
+    if (m?.type === 'image' && !m.image) wake(m).catch(e => say(e.message, 'bad'));
+    const key = !m ? '' : m.type === 'video' ? address(m) : m.image ? `${m.key || m.id} ${recipe(m)}` : `wait ${m.id}`;
+    if (stage.dataset.now !== key) {
+      stage.dataset.now = key; const live = m?.image && frame?.isConnected && frame.item === m ? frame : null;
+      if (m?.image) { frame = live || el('canvas', { role: 'img', 'aria-label': 'The picture of this post' }); frame.width = 640; frame.height = Math.round(640 / r); frame.item = m; paint(frame, m); if (!live) { stage.replaceChildren(frame); hold(frame, m); } }
+      else stage.replaceChildren(!m ? el('p', { text: 'Your picture or video' }) : m.type === 'video' ? el('video', { src: key, controls: true, muted: true, playsinline: true, preload: 'metadata' }) : el('p', { text: 'Opening the picture…' }));
+    }
+    stage.classList.toggle('is-movable', Boolean(movable && !m.fit)); stage.hidden = !m && NETS[now?.c.service]?.above === true && !tall(now); stage.style.aspectRatio = now && tall(now) ? '9 / 16' : String(m ? m.type === 'video' ? m.ratio || LOW : r : LOW);
     const dots = $('[data-post-dots]'); dots.hidden = media.length < 2; dots.replaceChildren(...media.map((x, i) => el('button', { type: 'button', 'aria-label': `Show file ${i + 1}`, 'aria-pressed': String(i === shown), onclick: () => { shown = i; draw(); } })));
-    const name = state?.account?.username || 'your account'; $('[data-post-name]').textContent = name;
-    $('[data-post-caption]').replaceChildren(...(text ? [el('b', { text: name }), ` ${text}`] : [el('span', { text: 'Your words appear here.' })]));
+    const name = now?.c.name || 'your account'; $('[data-post-name]').textContent = name;
+    $('[data-post-caption]').replaceChildren(...(story ? [el('span', { text: 'A story shows no words under it.' })] : text ? NETS[now?.c.service]?.above ? [text] : [el('b', { text: name }), ` ${text}`] : [el('span', { text: 'Your words appear here.' })]));
     buttons();
   }
+  /** Moves the cut with a finger or the mouse, or with the arrow keys. */
+  const bound = n => Math.min(1, Math.max(0, n));
+  function hold(c, m) {
+    let last = null; const room = () => { const k = Math.max(c.width / m.image.width, c.height / m.image.height) * m.z, b = c.getBoundingClientRect(), s = Math.min(b.width / c.width, b.height / c.height) || 1; return [(m.image.width * k - c.width) * s, (m.image.height * k - c.height) * s]; };
+    const by = (dx, dy) => { const [w, h] = room(); if (w > 1) m.x = bound(m.x - dx / w); if (h > 1) m.y = bound(m.y - dy / h); draw(); }, free = () => shape !== '' && !m.fit;
+    c.tabIndex = 0; c.addEventListener('pointerdown', e => { if (!free()) return; last = [e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { /* not needed */ } e.preventDefault(); c.focus(); });
+    c.addEventListener('pointermove', e => { if (!last) return; const [x, y] = last; last = [e.clientX, e.clientY]; by(e.clientX - x, e.clientY - y); });
+    for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { last = null; });
+    c.addEventListener('keydown', e => { const go = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key]; if (go && free()) { e.preventDefault(); by(...go); } });
+  }
+  field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });
   function buttons() { const still = busy > 0 || media.some(m => !m.id); $$('[data-post-as]').forEach(b => { b.disabled = still || b.dataset.wait === '1'; }); $('[data-post-new]').hidden = !editing && !media.length && !caption() && !field('topic').value; $('[data-post-mode]').textContent = editing ? 'Change this post' : 'New post'; }
   form.addEventListener('input', draw); form.addEventListener('submit', e => e.preventDefault());
 
@@ -96,28 +200,32 @@
   $('[data-post-suggest]').addEventListener('click', async event => {
     const b = event.currentTarget, topic = field('topic').value.trim(); if (topic.length < 4) { say('Tell the AI in a few words what this post is about.', 'bad'); field('topic').focus(); return; }
     b.disabled = true; say('Thinking of a hook…');
-    try { const { idea, left } = await ask({ action: 'suggest', topic, before: seen }); seen = idea.hook; for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = idea[n]; grow(field(n)); } state.left = left; render(false); draw(); say('Change anything you like. Press it again for another idea.', 'good'); }
+    try { const { idea, left } = await ask({ action: 'suggest', topic, before: seen, wider: targets().some(t => t.c.service !== 'instagram') }); seen = idea.hook; for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = idea[n]; grow(field(n)); } state.left = left; render(false); draw(); say('Change anything you like. Press it again for another idea.', 'good'); }
     catch (e) { say(e.message, 'bad'); } finally { b.disabled = false; }
   });
   const grow = n => { if (n.tagName !== 'TEXTAREA') return; n.style.height = 'auto'; n.style.height = `${Math.min(340, n.scrollHeight + 2)}px`; };
   form.addEventListener('input', e => grow(e.target));
 
   // ── Save, plan, post ──
-  function empty() { editing = ''; media = []; seen = ''; shown = 0; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
+  function empty() { editing = ''; media = []; seen = ''; shown = 0; to = usual(); locked = new Set(); shape = ''; picked = false; view = ''; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
   function open(p) {
-    editing = p.id; media = p.media.map((m, i) => ({ ...m, thumb: i ? '' : p.thumb })); shown = 0; seen = p.hook; field('topic').value = '';
+    editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb }));
+    to = Object.fromEntries(p.to.filter(t => channels().some(c => c.id === t.channel)).map(t => [t.channel, t.type])); if (!Object.keys(to).length && !p.to.length) to = usual(); locked = new Set(p.to.filter(t => t.state === 'published').map(t => t.channel)); shape = SHAPES.some(([id]) => id === p.shape) ? p.shape : ''; picked = true; view = ''; shown = 0; seen = p.hook; field('topic').value = '';
     for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); } field('ai').checked = p.ai;
     if (p.due) { field('day').value = dayOf(p.due); field('time').value = timeOf(p.due); }
     draw(); say('Change what you like, then plan it again.'); form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   async function save(as, button) {
     if (as === 'now' && !button.dataset.sure) { button.dataset.sure = '1'; const text = button.textContent; button.textContent = 'Press again to post it now'; setTimeout(() => { delete button.dataset.sure; button.textContent = text; }, 5000); return; }
-    const due = toTime(field('day').value, field('time').value);
+    const due = toTime(field('day').value, field('time').value), stop = as === 'draft' ? null : !channels().length ? null : !open4().length ? { text: 'Tick where this post should go.' } : notes().find(n => n.tone === 'bad'); if (stop) { say(stop.text, 'bad'); return; }
+    const names = open4().map(t => `${netOf(t.c)}${t.type && t.type !== 'post' ? ` (${t.type})` : ''}`), listing = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
     $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
     try {
-      const r = await ask({ action: 'save', as, id: editing || undefined, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, media: media.map(m => m.id), thumb: media[0]?.thumb || '' });
+      await finish();
+      const r = await ask({ action: 'save', as, id: editing || undefined, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
-      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? 'On its way. A picture takes some seconds, a video some minutes.' : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Planned for ${dayName(due)}, ${hour(due)}. It waits in Buffer and goes out by itself.`, r.unsure ? '' : 'good'); empty(); await load();
+      if (r.bad?.length) { empty(); await load(); say(`Not everything arrived. ${r.bad.join(' ')} The rest is planned. See Your posts below.`, 'bad'); return; }
+      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? `On its way to ${listing}. A picture takes some seconds, a video some minutes.` : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Planned for ${dayName(due)}, ${hour(due)}, on ${listing}. It waits in Buffer and goes out by itself.`, r.unsure ? '' : 'good'); empty(); await load();
     } catch (e) { say(e.message, 'bad'); } finally { $$('[data-post-as]').forEach(b => { delete b.dataset.wait; }); buttons(); }
   }
   $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, b)));
@@ -138,24 +246,24 @@
   }
   function listed() {
     const rank = { failed: 0, working: 1, scheduled: 2, draft: 3, published: 4 }, posts = [...state.posts].sort((a, b) => rank[a.state] - rank[b.state] || (a.state === 'published' ? at(b) - at(a) : (at(a) || Infinity) - (at(b) || Infinity))).slice(0, 40);
-    $('[data-post-list]').replaceChildren(...(posts.length ? posts.map(p => el('li', { 'data-id': p.id, 'data-state': p.state }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'ops-post__none' }), el('div', {}, el('b', { text: (p.hook || p.body || 'No words yet').split('\n')[0].slice(0, 90) }), el('small', {}, el('em', { text: STATES[p.state] }), at(p) ? ` · ${dayName(at(p))}, ${hour(at(p))}` : ''), p.error && el('p', { text: p.error })),
-      el('span', { class: 'ops-post__acts' }, p.link && el('a', { class: 'ops-link', href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' }), !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays on Instagram.' : 'Removed, in Buffer too. It will not go out.'); return load(); }).catch(x => say(x.message, 'bad')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
+    $('[data-post-list]').replaceChildren(...(posts.length ? posts.map(p => el('li', { 'data-id': p.id, 'data-state': p.state }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'ops-post__none' }), el('div', {}, el('b', { text: (p.hook || p.body || 'No words yet').split('\n')[0].slice(0, 90) }), el('small', {}, el('em', { text: STATES[p.state] }), at(p) ? ` · ${dayName(at(p))}, ${hour(at(p))}` : ''), p.error && el('p', { text: p.error }), p.to.map(t => { const c = channels().find(c => c.id === t.channel); return el('p', { class: 'ops-post__at', 'data-state': t.state || 'draft' }, el('b', { text: `${netOf(c)}${t.type && t.type !== 'post' ? ` ${t.type}` : ''}` }), p.state !== 'draft' && ` ${STATES[t.state || 'draft']}`, t.link && [' ', el('a', { class: 'ops-link', href: t.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' })], t.error && el('span', { text: t.error })); })),
+      el('span', { class: 'ops-post__acts' }, !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays online.' : p.to.some(t => t.state === 'published') ? 'Removed here and in Buffer. What is already out stays online.' : 'Removed, in Buffer too. It will not go out.'); return load(); }).catch(x => say(x.message, 'bad')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
   }
   for (const b of $$('[data-post-step]')) b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + Number(b.dataset.postStep), 1)).toISOString().slice(0, 7); planner(); });
 
   function render(all = true) {
     const a = state.account, link = $('[data-post-link]');
     box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a;
-    const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `@${a.username}` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
-    $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Instagram is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
+    const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `${a.channels.filter(c => !c.problem).length} connected` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
+    $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Buffer is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
     $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $('[data-post-suggest]').hidden = !state.ai;
     if (all) { planner(); listed(); }
   }
   let watch = 0;
-  async function load() { try { state = await ask(); render(); draw(); clearTimeout(watch); if (state.posts.some(p => p.state === 'working' || p.state === 'scheduled' && p.due - Date.now() < 60000)) watch = setTimeout(load, 7000); } catch (e) { say(e.message, 'bad'); } }
+  async function load(fresh) { try { state = await ask(null, fresh ? '?fresh=1' : ''); render(); draw(); clearTimeout(watch); if (state.posts.some(p => p.state === 'working' || p.state === 'scheduled' && p.due - Date.now() < 60000)) watch = setTimeout(() => load(), 7000); } catch (e) { say(e.message, 'bad'); } }
 
-  $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; b.textContent = 'Saving…'; tell('Checking the key with Buffer. This can take a moment.'); try { const r = await ask({ action: 'key', key: input.value }); input.value = ''; await load(); tell(`Connected to @${r.username} through Buffer. Nothing was posted.`, 'good'); } catch (e) { tell(e.message, 'bad'); } finally { b.disabled = false; b.textContent = 'Save'; } });
+  $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; b.textContent = 'Saving…'; tell('Checking the key with Buffer. This can take a moment.'); try { const r = await ask({ action: 'key', key: input.value }); input.value = ''; await load(); tell(`Connected through Buffer: ${r.names.join(', ')}. Nothing was posted.`, 'good'); } catch (e) { tell(e.message, 'bad'); } finally { b.disabled = false; b.textContent = 'Save'; } });
   $('[data-post-off]').addEventListener('click', async event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect Buffer'; }, 5000); return; } try { await ask({ action: 'disconnect' }); say('The key is removed here. Posts that are already waiting in Buffer still go out from there.'); await load(); } catch (e) { say(e.message, 'bad'); } });
   empty(); let opened = false;
-  document.addEventListener('cerevik:panel', () => { if (opened) { load(); return; } opened = true; load().then(() => { if (location.hash === '#instagram') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); setInterval(() => { if (!document.hidden) load(); }, 60000); });
+  document.addEventListener('cerevik:panel', () => { if (opened) { load(); return; } opened = true; load(true).then(() => { if (location.hash === '#instagram') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); setInterval(() => { if (!document.hidden) load(); }, 60000); });
 })();
