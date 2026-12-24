@@ -149,12 +149,20 @@
   }
   const part = (r, all) => percent(all ? r.count / all : 0);
 
+  /** "8 new, 3 returning, 2 cannot tell", or nothing while there is nothing to say. */
+  const split = t => [t.fresh && `${count(t.fresh)} new`, t.back && `${count(t.back)} returning`, t.unsure && `${count(t.unsure)} we cannot tell`].filter(Boolean).join(', ');
+  function renderReturns() {
+    const p = data.people, box = $('[data-return]'); box.hidden = !p?.since; if (box.hidden) return;
+    fill($('[data-return-facts]'), [['New visitors', p.fresh], ['Returning visitors', p.back], ['Cannot tell', p.unsure], ['Different people', p.different]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: count(v) }))));
+    $('[data-return-note]').textContent = `Counted since ${dateYear(noon(p.since))}. ${p.since > data.range.from ? 'Earlier days cannot be split, and people from before that day count as new once. ' : ''}Returning: was here on an earlier day, counted once a day. Different people: everybody once, without the ones we cannot tell. Cannot tell: mostly the UK and Europe, where your website does not remember visitors.`;
+  }
   function renderHeadline() {
     const { today, yesterday, total } = data.headline;
     number($('[data-today]'), today.audience || 0); $('[data-today-unit]').textContent = today.audience === 1 ? 'person' : 'people';
     delta($('[data-today-delta]'), today.audience || 0, yesterday ? yesterday.audience || 0 : null, { words: 'yesterday by this time', none: 'Yesterday was not measured yet' });
     $('[data-skipped-note]').textContent = data.skipped ? `${one(data.skipped, 'visit')} by robots or your own devices left out` : '';
     number($('[data-total]'), total.audience); $('[data-total-note]').textContent = `Since ${dateYear(noon(data.since))}`;
+    $('[data-today-split]').textContent = split(today); $('[data-different-note]').textContent = data.people?.since && total.fresh ? `${one(total.fresh, 'different person', 'different people')} since ${dateYear(noon(data.people.since))}` : '';
     renderOnline();
   }
   function renderOnline() {
@@ -266,9 +274,9 @@
     const rows = dayRows(), box = $('[data-chart="days"]'), total = data.totals.audience, n = rows.length, full = rows.filter(r => r.measured && r.day !== data.today), average = full.length >= 5 ? full.reduce((t, r) => t + r.audience, 0) / full.length : 0, narrow = box.clientWidth < 520;
     const every = n <= 7 ? 1 : n <= 30 ? (narrow ? 7 : 5) : (narrow ? 30 : 14);
     if (!box.hidden) columns(box, { height: narrow ? 210 : 268, selected: rows.findIndex(r => r.day === day), average, every: n > 7, items: rows.map((r, i) => ({ ...r, value: r.audience, tick: i === n - 1 ? 'Today' : (n - 1 - i) % every === 0 && (n - 1 - i) >= every * (n > 7 ? .6 : 0) ? (n <= 7 ? zoned({ weekday: 'short' })(noon(r.day)) : dateShort(noon(r.day))) : '' })),
-      rows: r => [[people(r.audience), r.day === data.today ? 'today so far' : dateWeek(noon(r.day))], ...(r.measured ? [[one(r.visits, 'visit'), one(r.views, 'page') + ' opened'], ...(r.enquiries ? [[one(r.enquiries, 'enquiry', 'enquiries'), '']] : [])] : [['', 'not measured yet']])], onPick: i => pickDay(rows[i].day) });
+      rows: r => [[people(r.audience), r.day === data.today ? 'today so far' : dateWeek(noon(r.day))], ...(r.measured ? [[one(r.visits, 'visit'), one(r.views, 'page') + ' opened'], ...(split(r) ? [[split(r), '']] : []), ...(r.enquiries ? [[one(r.enquiries, 'enquiry', 'enquiries'), '']] : [])] : [['', 'not measured yet']])], onPick: i => pickDay(rows[i].day) });
     if (!total && !box.hidden) box.append(el('p', { class: 'ops-chart__empty', text: 'Your first visitors will appear here.' }));
-    table('days', ['Day', 'People', 'Visits', 'Pages opened', 'Enquiries'], [...rows].reverse().map(r => [dateWeek(noon(r.day)), count(r.audience), count(r.visits), count(r.views), count(r.enquiries)]));
+    table('days', ['Day', 'People', 'New', 'Returning', 'Visits', 'Pages opened', 'Enquiries'], [...rows].reverse().map(r => [dateWeek(noon(r.day)), count(r.audience), ...['fresh', 'back'].map(k => data.people?.since && r.day >= data.people.since ? count(r[k]) : '–'), count(r.visits), count(r.views), count(r.enquiries)]));
     number($('[data-period-total]'), total);
     fill($('[data-period-sum]'), `${total === 1 ? 'person' : 'people'} in the last ${n} days`, data.before && data.before.audience ? el('em', { class: total >= data.before.audience ? 'is-up' : 'is-down', text: `${total >= data.before.audience ? '+' : '−'}${percent(Math.abs(total - data.before.audience) / data.before.audience)} against the ${n} days before` }) : null);
     $('[data-days-note]').textContent = `${dateShort(noon(data.range.from))} to ${dateShort(noon(data.today))}`;
@@ -299,7 +307,7 @@
     const d = dayData, t = d.totals, title = d.current ? `Today, ${dateLong(noon(d.day)).replace(/^\w+,? /, '')}` : dateLong(noon(d.day));
     $('[data-day-title]').textContent = title; number($('[data-day-audience]'), t.audience || 0); $('[data-day-unit]').textContent = t.audience === 1 ? 'person' : 'people';
     delta($('[data-day-delta]'), t.audience || 0, d.before ? d.before.audience || 0 : null, { words: d.current ? 'yesterday by this time' : 'the day before', none: 'The day before was not measured' });
-    fill($('[data-day-facts]'), [['Visits', count(t.visits)], ['Pages opened', count(t.views)], ['Time per visit', t.timed ? brief(t.seconds / t.timed) : '–'], ['Enquiries', count(t.submissions)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+    fill($('[data-day-facts]'), [...(d.people?.since && d.day >= d.people.since ? [['New', count(t.fresh)], ['Returning', count(t.back)]] : []), ['Visits', count(t.visits)], ['Pages opened', count(t.views)], ['Time per visit', t.timed ? brief(t.seconds / t.timed) : '–'], ['Enquiries', count(t.submissions)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
     bars($('[data-day-pages]'), d.pages.map(p => ({ label: p.page, count: p.audience })), { name: r => pageName(r.label), empty: 'No pages opened.', max: 5 });
     bars($('[data-day-countries]'), d.countries, { name: r => country(r.label), empty: 'No visitors.', max: 5 });
     $('[data-day-key]').textContent = d.current ? 'Today' : 'This day'; $('.ops-legend .is-before').hidden = !d.before;
@@ -398,7 +406,7 @@
     try {
       const [summary, mail] = await Promise.all([api(`summary?days=${days}`), api(`enquiries?view=${inboxView}`)]);
       data = summary; inbox = mail.enquiries; offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
-      showRoom(); renderHeadline(); renderCountries(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); drawDays(); drawHeat(); tick();
+      showRoom(); renderHeadline(); renderCountries(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
       pickDay(day, true);
@@ -416,8 +424,8 @@
     try {
       const r = await api(`live?after=${newest}`); if (!data) return;
       if (r.today !== data.today || Date.now() - loadedAt > 600000) { cache.clear(); if (day === data.today) day = r.today; await load(); return; }
-      offset = r.now - Date.now(); data.online = r.online; const t = data.headline.today, grown = (r.totals.audience || 0) - (t.audience || 0);
-      if (grown > 0) { data.headline.total.audience += grown; } Object.assign(t, r.totals); renderHeadline();
+      offset = r.now - Date.now(); data.online = r.online; const t = data.headline.today, grown = (r.totals.audience || 0) - (t.audience || 0), met = (r.totals.fresh || 0) - (t.fresh || 0);
+      if (grown > 0) { data.headline.total.audience += grown; } if (met > 0) data.headline.total.fresh += met; Object.assign(t, r.totals); renderHeadline();
       if (r.feed.length) {
         newest = r.feed[0].ts; const box = $('[data-feed]'); box.querySelector('.ops-empty')?.remove(); if (!box.querySelector('.ops-feed__day') || box.querySelector('.ops-feed__day').textContent !== 'Today') box.prepend(el('li', { class: 'ops-feed__day', text: 'Today' }));
         const head = box.querySelector('.ops-feed__day'); head.after(...r.feed.map(e => feedLine(e, true))); data.feed.unshift(...r.feed); data.feed.length = Math.min(data.feed.length, 80); while (box.children.length > 90) box.lastElementChild.remove();

@@ -3,6 +3,9 @@
   'use strict';
   if (!['cerevik.com', 'www.cerevik.com', 'cerevik.pages.dev', 'localhost', '127.0.0.1'].includes(location.hostname) || /^\/admin(?:\/|\.|$)/.test(location.pathname)) return;
   const optedOut = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || (() => { try { return localStorage.getItem('cerevik-analytics-off') === '1'; } catch { return false; } })();
+  // The day of the last visit (server/analytics.mjs) is forgotten as soon as somebody does not want to be counted.
+  const forget = () => { document.cookie = '__Host-cerevik_seen=; Path=/; Secure; SameSite=Lax; Max-Age=0'; };
+  if (optedOut()) forget();
   // Older phones do not know randomUUID.
   const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
   let fallbackSession;
@@ -86,7 +89,7 @@
     const status = document.querySelector('[data-analytics-preference-status]');
     const update = () => { const browserPreference = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true; preference.disabled = browserPreference; preference.textContent = browserPreference ? 'Analytics disabled by browser preference' : optedOut() ? 'Enable site analytics' : 'Turn off site analytics'; status.textContent = optedOut() ? 'Analytics is off in this browser.' : 'Site analytics is on.'; };
     preference.addEventListener('click', () => {
-      try { if (optedOut()) localStorage.removeItem('cerevik-analytics-off'); else { localStorage.setItem('cerevik-analytics-off', '1'); sessionStorage.removeItem('cerevik-analytics-session'); } update(); document.dispatchEvent(new CustomEvent('cerevik:analytics-preference')); } catch { status.textContent = 'Your browser controls storage preferences. You can also use Do Not Track.'; }
+      try { if (optedOut()) localStorage.removeItem('cerevik-analytics-off'); else { localStorage.setItem('cerevik-analytics-off', '1'); sessionStorage.removeItem('cerevik-analytics-session'); forget(); } update(); document.dispatchEvent(new CustomEvent('cerevik:analytics-preference')); } catch { status.textContent = 'Your browser controls storage preferences. You can also use Do Not Track.'; }
     });
     update();
   }

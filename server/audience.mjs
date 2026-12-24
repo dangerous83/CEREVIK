@@ -15,6 +15,16 @@ const PAGE = `'/' || trim(replace(replace(CASE WHEN path = '/ar' OR path LIKE '/
 // A visitor counts as "on the site now" while their page keeps checking in (every 45 seconds).
 const PRESENT = 80000;
 
+/* New and returning visitors by day, from the day of the visit before (prior, see analytics.mjs). A visitor who was already counted
+   that day on another connection is in none of the groups. "earlier" had been here before the period began, so fresh + earlier are
+   different people. Needs: from, until, first day of the period. */
+const RETURNS = `SELECT day, SUM(last <> '') AS back, SUM(last = '' AND fresh) AS fresh, SUM(last = '' AND NOT fresh AND NOT same) AS unsure, SUM(last <> '' AND last < ?3) AS earlier
+  FROM (SELECT ${SQL_DAY} AS day, MAX(CASE WHEN prior < 'a' THEN prior ELSE '' END) AS last, MAX(prior = 'new') AS fresh, MAX(prior = 'same') AS same
+    FROM analytics_people WHERE event = 'page_view' AND ts >= ?1 AND ts < ?2 AND ts >= (SELECT CAST(value AS INTEGER) FROM analytics_meta WHERE key = 'returning_since') GROUP BY day, ${WHO}) GROUP BY day`;
+const SPLIT_SINCE = "SELECT value FROM analytics_meta WHERE key = 'returning_since'";
+const splitDay = rows => Number(rows[0]?.value) ? dayOf(Number(rows[0].value)) : null;
+const split = row => ({ fresh: Number(row?.fresh || 0), back: Number(row?.back || 0), unsure: Number(row?.unsure || 0) });
+
 const numbers = row => Object.fromEntries(Object.entries(row || {}).map(([k, v]) => [k, Number(v || 0)]));
 
 const TOTALS = `COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS visits, SUM(event = 'page_view') AS views,
@@ -59,6 +69,7 @@ export async function rollup(db, now) {
   await db.prepare(`INSERT OR IGNORE INTO analytics_daily (day, audience, visits, views, enquiries)
     SELECT ${SQL_DAY} AS day, COUNT(DISTINCT ${WHO}), COUNT(DISTINCT session), SUM(event = 'page_view'), SUM(event = 'form_submit')
     FROM analytics_people WHERE ts < ? AND ${SQL_DAY} NOT IN (SELECT day FROM analytics_daily) GROUP BY day`).bind(dayStart(today)).run();
+  await db.prepare(`UPDATE analytics_daily SET fresh = r.fresh, back = r.back FROM (${RETURNS}) AS r WHERE analytics_daily.day = r.day AND analytics_daily.fresh IS NULL`).bind(0, dayStart(today), today).run();
   rolled.set(db, today);
 }
 
@@ -67,7 +78,7 @@ export async function summary(db, now, requested) {
   const today = dayOf(now), midnight = dayStart(today);
   const from = midnight - (days - 1) * DAY, until = now + 1;
   const earlier = [from - days * DAY, until - days * DAY];
-  const [totals, daily, dailyBefore, pages, pagesBefore, grouped, actions, feed, online, headline, all, installed, hours, skipped] = (await db.batch([
+  const [totals, daily, dailyBefore, pages, pagesBefore, grouped, actions, feed, online, headline, all, installed, hours, skipped, returns, splitSince] = (await db.batch([
     db.prepare(`SELECT ts >= ?1 AS current, ${TOTALS} FROM analytics_people WHERE (ts >= ?1 AND ts < ?2) OR (ts >= ?3 AND ts < ?4) GROUP BY current`).bind(from, until, ...earlier),
     db.prepare(`SELECT ${SQL_DAY} AS day, COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS visits, SUM(event = 'page_view') AS views, SUM(event = 'form_submit') AS enquiries FROM analytics_people WHERE ts >= ? AND ts < ? GROUP BY day ORDER BY day`).bind(from, until),
     db.prepare(`SELECT SUM(audience) AS audience FROM (SELECT COUNT(DISTINCT ${WHO}) AS audience FROM analytics_people WHERE ts >= ? AND ts < ? GROUP BY ${SQL_DAY})`).bind(...earlier),
@@ -78,26 +89,31 @@ export async function summary(db, now, requested) {
     db.prepare(`${FEED} ORDER BY ts DESC LIMIT 40`),
     db.prepare(ONLINE).bind(now - DAY / 4, now - PRESENT),
     db.prepare(`SELECT ts >= ?1 AS current, ${TOTALS} FROM analytics_people WHERE ts >= ?1 OR (ts >= ?2 AND ts < ?3) GROUP BY current`).bind(midnight, midnight - DAY, now - DAY),
-    db.prepare('SELECT SUM(audience) AS audience, SUM(visits) AS visits, SUM(views) AS views, SUM(enquiries) AS enquiries, MIN(day) AS since FROM analytics_daily'),
+    db.prepare('SELECT SUM(audience) AS audience, SUM(visits) AS visits, SUM(views) AS views, SUM(enquiries) AS enquiries, SUM(fresh) AS fresh, MIN(day) AS since FROM analytics_daily'),
     db.prepare(INSTALLED),
     db.prepare(`SELECT CAST(strftime('%w', (ts + ${HOME}) / 1000, 'unixepoch') AS INTEGER) AS weekday, ${SQL_HOUR} AS hour, COUNT(DISTINCT session) AS visits FROM analytics_people WHERE ts >= ? AND ts < ? AND event = 'page_view' GROUP BY weekday, hour`).bind(from, until),
-    db.prepare('SELECT COUNT(DISTINCT session) AS visits FROM analytics_events WHERE human = 0 AND ts >= ? AND ts < ?').bind(from, until)
+    db.prepare('SELECT COUNT(DISTINCT session) AS visits FROM analytics_events WHERE human = 0 AND ts >= ? AND ts < ?').bind(from, until),
+    db.prepare(RETURNS).bind(from, until, dayOf(from)),
+    db.prepare(SPLIT_SINCE)
   ])).map(r => r.results);
   const era = (rows, current) => numbers(rows.find(r => Number(r.current) === current));
   const now24 = era(headline, 1), before = era(headline, 0), past = all[0] || {}, start = installedAt(installed, now);
   const since = past.since && past.since < dayOf(start) ? past.since : dayOf(start);
   const comparable = start <= earlier[0] && earlier[0] >= now - 90 * DAY;
+  const byDay = new Map(returns.map(r => [r.day, r])), now24split = split(byDay.get(today));
+  const add = key => returns.reduce((total, r) => total + Number(r[key] || 0), 0);
   const sum = daily.reduce((total, d) => total + Number(d.audience), 0);
   return {
     now, today, since, range: { days, from: dayOf(from), to: today },
     online,
     headline: {
-      today: now24, yesterday: start <= midnight - DAY ? before : null,
-      total: { audience: Number(past.audience || 0) + (now24.audience || 0), visits: Number(past.visits || 0) + (now24.visits || 0), views: Number(past.views || 0) + (now24.views || 0) }
+      today: { ...now24, ...now24split }, yesterday: start <= midnight - DAY ? before : null,
+      total: { audience: Number(past.audience || 0) + (now24.audience || 0), visits: Number(past.visits || 0) + (now24.visits || 0), views: Number(past.views || 0) + (now24.views || 0), fresh: Number(past.fresh || 0) + now24split.fresh }
     },
     // People are counted once a day, so a period is the sum of its days.
     totals: { ...era(totals, 1), audience: sum }, before: comparable ? { ...era(totals, 0), audience: Number(dailyBefore[0]?.audience || 0) } : null,
-    daily: daily.map(d => ({ ...numbers({ audience: d.audience, visits: d.visits, views: d.views, enquiries: d.enquiries }), day: d.day })),
+    people: { since: splitDay(splitSince), fresh: add('fresh'), back: add('back'), unsure: add('unsure'), different: add('fresh') + add('earlier') },
+    daily: daily.map(d => ({ ...split(byDay.get(d.day)), ...numbers({ audience: d.audience, visits: d.visits, views: d.views, enquiries: d.enquiries }), day: d.day })),
     pages: pages.map(({ page, ...rest }) => ({ page, ...numbers(rest) })),
     pagesBefore: comparable ? pagesBefore.map(r => ({ page: r.page, audience: Number(r.audience) })) : null,
     ...groups(grouped), actions, feed, hours: hours.map(numbers), skipped: Number(skipped[0]?.visits || 0)
@@ -109,18 +125,21 @@ export async function dayReport(db, now, date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || Number.isNaN(Date.parse(date)) || date > today || dayStart(date) < now - 91 * DAY) return null;
   const from = dayStart(date), until = Math.min(from + DAY, now + 1), current = date === today;
   // While a day is still running, compare it with the same hours of the day before.
-  const [totals, hours, pages, grouped, installed] = (await db.batch([
+  const [totals, hours, pages, grouped, installed, returns, splitSince] = (await db.batch([
     db.prepare(`SELECT ts >= ?1 AS current, ${TOTALS} FROM analytics_people WHERE (ts >= ?1 AND ts < ?2) OR (ts >= ?3 AND ts < ?4) GROUP BY current`).bind(from, until, from - DAY, until - DAY),
     db.prepare(`SELECT ts >= ?1 AS current, ${SQL_HOUR} AS hour, COUNT(DISTINCT ${WHO}) AS audience FROM analytics_people WHERE ts >= ?2 AND ts < ?3 GROUP BY current, hour`).bind(from, from - DAY, until),
     db.prepare(`SELECT ${PAGE} AS page, COUNT(DISTINCT ${WHO}) AS audience, COUNT(*) AS views FROM analytics_people WHERE ts >= ? AND ts < ? AND event = 'page_view' GROUP BY page ORDER BY audience DESC, views DESC, page LIMIT 6`).bind(from, until),
     db.prepare(GROUPS).bind(from, until),
-    db.prepare(INSTALLED)
+    db.prepare(INSTALLED),
+    db.prepare(RETURNS).bind(from, until, date),
+    db.prepare(SPLIT_SINCE)
   ])).map(r => r.results);
   const line = era => Array.from({ length: 24 }, (_, hour) => Number(hours.find(h => Number(h.current) === era && Number(h.hour) === hour)?.audience || 0));
   const { countries, sources } = groups(grouped);
   return {
     now, day: date, current, hour: current ? Math.floor((now - from) / 3600000) : 23,
-    totals: numbers(totals.find(r => Number(r.current) === 1) || {}),
+    totals: { ...numbers(totals.find(r => Number(r.current) === 1) || {}), ...split(returns[0]) },
+    people: { since: splitDay(splitSince) },
     before: installedAt(installed, now) <= from - DAY ? numbers(totals.find(r => Number(r.current) === 0) || {}) : null,
     hours: line(1), hoursBefore: line(0),
     pages: pages.map(r => ({ page: r.page, audience: Number(r.audience), views: Number(r.views) })), countries: countries.slice(0, 6), sources: sources.slice(0, 6)
@@ -130,11 +149,12 @@ export async function dayReport(db, now, date) {
 /** The small update the open panel asks for every few seconds. It only touches today's rows. */
 export async function live(db, now, after) {
   const midnight = dayStart(dayOf(now)), since = Math.max(Number(after) || 0, now - DAY);
-  const [online, today, feed, inbox] = (await db.batch([
+  const [online, today, feed, inbox, returns] = (await db.batch([
     db.prepare(ONLINE).bind(now - DAY / 4, now - PRESENT),
     db.prepare(`SELECT COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS visits, SUM(event = 'page_view') AS views FROM analytics_people WHERE ts >= ?`).bind(midnight),
     db.prepare(`${FEED} WHERE ts > ? ORDER BY ts DESC LIMIT 40`).bind(since),
-    db.prepare('SELECT COUNT(*) AS fresh FROM enquiries WHERE created > ? AND trashed = 0').bind(since)
+    db.prepare('SELECT COUNT(*) AS fresh FROM enquiries WHERE created > ? AND trashed = 0').bind(since),
+    db.prepare(RETURNS).bind(midnight, now + 1, dayOf(now))
   ])).map(r => r.results);
-  return { now, today: dayOf(now), online, totals: numbers(today[0]), feed, enquiries: Number(inbox[0]?.fresh || 0) };
+  return { now, today: dayOf(now), online, totals: { ...numbers(today[0]), ...split(returns[0]) }, feed, enquiries: Number(inbox[0]?.fresh || 0) };
 }

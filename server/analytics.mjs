@@ -10,7 +10,13 @@ const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'f
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
 const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays on a device that has opened the panel: its visits never count.
-const SCHEMA_VERSION = '5';
+/* New or returning: this cookie holds the day of the last visit and nothing else. No number, no name, so nobody can be followed with it.
+   It leaves 90 days after the last visit. In most countries below a website has to ask before it keeps
+   anything in a browser (the UK allows some counting, with conditions). This website does not ask, so there (and where the country is unknown) it is never set and those visitors are "cannot tell". */
+const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
+const ASK_FIRST = new Set(('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH GB GG JE IM GI ' +
+  'AX GF GP MQ RE YT MF BL PM NC PF WF TF SJ BV FO GL AD MC SM VA').split(' '));
+const SCHEMA_VERSION = '6';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -25,7 +31,9 @@ const SCHEMA = [
 ];
 // Added after the first release: who (a daily code), time on the page, how far down, the last check-in, whether a person
 // touched the page, and how many of its parts were reached.
-const COLUMNS = { visitor: "TEXT NOT NULL DEFAULT ''", seconds: 'INTEGER NOT NULL DEFAULT 0', depth: 'INTEGER NOT NULL DEFAULT 0', seen: 'INTEGER NOT NULL DEFAULT 0', human: 'INTEGER NOT NULL DEFAULT 1', parts: 'INTEGER NOT NULL DEFAULT 0' };
+const COLUMNS = { visitor: "TEXT NOT NULL DEFAULT ''", seconds: 'INTEGER NOT NULL DEFAULT 0', depth: 'INTEGER NOT NULL DEFAULT 0', seen: 'INTEGER NOT NULL DEFAULT 0', human: 'INTEGER NOT NULL DEFAULT 1', parts: 'INTEGER NOT NULL DEFAULT 0', prior: "TEXT NOT NULL DEFAULT ''" };
+// prior, on a page view: '' cannot tell, 'new' first visit, a date = the day of the visit before, 'same' = already counted today.
+const DAILY_COLUMNS = { fresh: 'INTEGER', back: 'INTEGER' };
 const PEOPLE = 'CREATE VIEW IF NOT EXISTS analytics_people AS SELECT * FROM analytics_events WHERE human = 1';
 /* The first two days also held robots (one page from a data centre), the owner's own computer and the tests of the form.
    Nothing is deleted; those visits are only marked, and the daily totals are counted again. */
@@ -43,13 +51,19 @@ async function prepare(db) {
   try { version = (await db.prepare("SELECT value FROM analytics_meta WHERE key = 'schema'").first())?.value || ''; } catch { /* First run: the tables do not exist yet. */ }
   if (version === SCHEMA_VERSION) return;
   await db.batch(SCHEMA.map(sql => db.prepare(sql)));
-  const existing = (await db.prepare('PRAGMA table_info(analytics_events)').all()).results.map(c => c.name);
-  const cleaning = existing.includes('visitor') && !existing.includes('human');
-  for (const [name, definition] of Object.entries(COLUMNS)) {
-    if (existing.includes(name)) continue;
-    try { await db.prepare(`ALTER TABLE analytics_events ADD COLUMN ${name} ${definition}`).run(); }
-    catch (error) { if (!/duplicate column/i.test(error.message)) throw error; }
-  }
+  const extend = async (table, columns) => {
+    const existing = (await db.prepare(`PRAGMA table_info(${table})`).all()).results.map(c => c.name);
+    for (const [name, definition] of Object.entries(columns)) {
+      if (existing.includes(name)) continue;
+      try { await db.prepare(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`).run(); }
+      catch (error) { if (!/duplicate column/i.test(error.message)) throw error; }
+    }
+    return existing;
+  };
+  const existing = await extend('analytics_events', COLUMNS), cleaning = existing.includes('visitor') && !existing.includes('human');
+  await extend('analytics_daily', DAILY_COLUMNS);
+  // New and returning visitors can only be told apart from this moment on.
+  await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('returning_since', ?)").bind(String(Date.now())).run();
   await db.batch([PEOPLE, ...(cleaning ? FIRST_DAYS : [])].map(sql => db.prepare(sql)));
   await db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('schema', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(SCHEMA_VERSION).run();
 }
@@ -123,6 +137,15 @@ export async function chatAllowed(request, db, now, { burst, daily, everyone }) 
   return await limit(db, `chat:${who}:${slot}`, burst, now + 600000) && await limit(db, `chat:${who}:${today}`, daily, now + DAY) && await limit(db, `chat:everyone:${today}`, everyone, now + DAY);
 }
 
+const seenCookie = (value, days) => ({ 'Set-Cookie': `${SEEN}=${value}; Path=/; Secure; SameSite=Lax; Max-Age=${days * 86400}` });
+/** What the cookie says about this visitor, and the header that keeps it up to date once a person has touched the page. */
+function lastVisit(request, now) {
+  const code = countryOf(request), kept = cookieValue(request, SEEN), today = dayOf(now);
+  if (!code || ASK_FIRST.has(code)) return { prior: '', header: () => kept ? seenCookie('', 0) : {} };
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(kept) && kept >= dayOf(now - (SEEN_DAYS + 1) * DAY);
+  return { prior: !valid ? 'new' : kept < today ? kept : 'same', header: () => kept === today ? {} : seenCookie(today, SEEN_DAYS) };
+}
+
 const uuid = value => /^[a-f0-9-]{36}$/.test(value || '');
 const whole = (value, maximum) => Math.max(0, Math.min(maximum, Math.round(Number(value) || 0)));
 
@@ -131,7 +154,7 @@ async function collect({ request, env, waitUntil }, db, now) {
   if (cookieValue(request) || cookieValue(request, OWN) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
   const data = await bodyJSON(request), checkIn = CHECK_INS.has(data.event);
   if (!checkIn && !EVENTS.has(data.event) || !validPath(data.path) || !uuid(data.session) || !uuid(data.id)) return json({ error: 'Invalid event' }, 400);
-  const minute = Math.floor(now / 60000);
+  const minute = Math.floor(now / 60000), last = lastVisit(request, now);
   const addressKey = await digest(`${request.headers.get('CF-Connecting-IP') || 'unknown'}:${minute}`);
   if (!await limit(db, `collect:${addressKey}`, 120, now + 120000)) return json({ error: 'Too many events' }, 429);
   if (checkIn) {
@@ -140,16 +163,18 @@ async function collect({ request, env, waitUntil }, db, now) {
       WHERE id = ?5 AND session = ?6 AND event = 'page_view' AND ts > ?7`).bind(whole(data.seconds, 3600), now, whole(data.depth, 100), data.event === 'page_ping' ? now : 0, data.id, data.session, now - DAY, whole(data.parts, 100)).run();
     const awake = data.human === 1 && await wake(db, data.session, now);
     if (data.human === 1) waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, awake }).catch(() => {}));
-    return json({ ok: true });
+    return json({ ok: true }, 200, awake ? last.header() : {});
   }
   const target = typeof data.target === 'string' && /^[a-z0-9_./:-]{0,100}$/i.test(data.target) ? data.target : '';
   const referrer = typeof data.referrer === 'string' && /^[a-z0-9.-]{0,150}$/i.test(data.referrer) ? data.referrer.toLowerCase() : '';
   // A page counts once somebody touches it: moves, scrolls, taps or types. Anything else a visitor does is a touch in itself.
   const view = data.event === 'page_view', known = view && await db.prepare('SELECT 1 AS yes FROM analytics_events WHERE session = ? AND human = 1 AND ts > ? LIMIT 1').bind(data.session, now - DAY).first();
-  await db.prepare('INSERT OR IGNORE INTO analytics_events (id, ts, event, session, path, target, referrer, country, device, visitor, seen, human) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(data.id, now, data.event, data.session, data.path, target, referrer, countryOf(request), deviceOf(request), await visitorCode(request, db, now), view ? now : 0, view && !known ? 0 : 1).run();
+  await db.prepare('INSERT OR IGNORE INTO analytics_events (id, ts, event, session, path, target, referrer, country, device, visitor, seen, human, prior) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(data.id, now, data.event, data.session, data.path, target, referrer, countryOf(request), deviceOf(request), await visitorCode(request, db, now), view ? now : 0, view && !known ? 0 : 1,
+      // A visit that is still going on after midnight is no return.
+      !view ? '' : known && /^\d/.test(last.prior) ? 'same' : last.prior).run();
   if (!view) { await wake(db, data.session, now); waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, target }).catch(() => {})); }
-  return json({ ok: true });
+  return json({ ok: true }, 200, view && !known ? {} : last.header());
 }
 
 /** The first touch turns the whole visit into a person. True when it was the first one. */
