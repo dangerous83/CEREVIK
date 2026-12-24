@@ -1555,3 +1555,20 @@ Object.assign(AR, {
  'The Safe Use of Pesticides':'الاستخدام الآمن للمبيدات','Clear rules for a product that can harm you.':'قواعد واضحة لمنتج قد يضر بصحتك.',
  'Safety at Work':'السلامة والصحة في مكان العمل','Chemicals, electricity, heavy loads and summer heat, explained for the crew.':'المواد الكيميائية والكهرباء والأحمال الثقيلة وحر الصيف، بشرح مبسّط لفريق العمل.'
 });
+
+// 3D Animation: the films made by hand.
+Object.assign(AR, {
+ 'Handmade 3D':'أعمال ثلاثية الأبعاد مصنوعة يدوياً',
+ 'We made the storyboards and everything else in these seven films ourselves. Your project can be made the same way: custom, by hand, without depending on AI.':'أعددنا القصص المصورة وكل ما في هذه الأفلام السبعة بأنفسنا. ويمكننا أن ننفّذ مشروعك بالطريقة نفسها: مصمَّماً خصيصاً لك، ويدوياً، دون الاعتماد على الذكاء الاصطناعي.',
+ 'Storyboards':'القصص المصورة','Made by us, for each project':'أعددناها بأنفسنا لكل مشروع',
+ 'Project work for large companies in the United Arab Emirates, mostly government.':'أعمال لمشاريع شركات كبرى في الإمارات العربية المتحدة، معظمها حكومية.',
+ 'Some films show the name of Excel Pixels or Cabilo Media Production. These are the studios where we worked when we made them.':'يظهر في بعض الأفلام اسم Excel Pixels أو Cabilo Media Production، وهما الاستوديوهان اللذان كنا نعمل فيهما عند إنتاجها.',
+ 'Real estate · Dubai, UAE':'عقارات · دبي، الإمارات','Virtual event space':'قاعة فعاليات افتراضية','Office tour · Abu Dhabi, UAE':'جولة في مكتب · أبوظبي، الإمارات','Office tour · Dubai, UAE':'جولة في مكتب · دبي، الإمارات',
+ 'Dubai in 3D':'دبي بالأبعاد الثلاثية','The skyline, the metro and the sea, in a film for 3R Real Estate.':'أفق المدينة والمترو والبحر، في فيلم لشركة 3R Real Estate.',
+ 'A Day at the Exhibition':'يوم في المعرض','Plants, displays and visitors share one bright hall.':'نباتات ومعروضات وزوار في قاعة واحدة مضيئة.',
+ 'The Virtual Event Hall':'قاعة الفعاليات الافتراضية','A main event, a conference hall and a photo gallery under rings of light.':'فعالية رئيسية وقاعة مؤتمرات ومعرض صور تحت حلقات من الضوء.',
+ 'The Environment Exhibition':'معرض البيئة','A walk past every display in a hall about nature.':'جولة بين المعروضات في قاعة مخصصة للطبيعة.',
+ 'Inside a Creative Agency':'داخل وكالة إبداعية','The office of Excel Pixels, from the front desk to the last room.':'مكتب Excel Pixels، من الاستقبال إلى آخر غرفة.',
+ 'Explore the Myth':'استكشف الأسطورة','The exhibition hall lights up and the visitors arrive.':'تضيء قاعة المعرض ويصل الزوار.',
+ 'Inside a Media Production Office':'داخل مكتب للإنتاج الإعلامي','Cabilo Media Production, one room after another.':'مكتب Cabilo Media Production، غرفة بعد غرفة.'
+});

@@ -1,5 +1,5 @@
-import { icon, esc, label } from '../helpers.mjs';
-import { playerDialog, watchAttrs } from '../ai-projects.mjs';
+import { icon, label } from '../helpers.mjs';
+import { handmadeFilms, WHEN, HOW, NO_AI } from './handmade.mjs';
 import { serviceCopy, range, pick, text, act, stepList } from '../craft.mjs';
 
 /* 2D Animation: the visitor directs Bo, an original character drawn new for every frame (assets/js/bo.js). */
@@ -40,37 +40,12 @@ const HANDMADE = [
   ['pesticides', '1SDhe1_LZ42ZvEBjP7X5mjRYyLFu5GbZt', 111, 'The Safe Use of Pesticides', 'Clear rules for a product that can harm you.'],
   ['work-safety', '1JIK7cnpoaL5wBkLpNk05nrsnfumOtcLR', 298, 'Safety at Work', 'Chemicals, electricity, heavy loads and summer heat, explained for the crew.']
 ];
-const KEYS = [['When we made them', 'About 5 to 6 years ago'], ['How we made them', 'By hand, in After Effects'], ['AI used', 'None. It was before AI']];
-const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-
-export function handmade(r) {
-  const card = ([file, id, seconds, title, line], i) => {
-    const pic = `${r}assets/img/handmade/${file}`;
-    return `<li class="hm-card" data-reveal>
-        <a class="hm-card__link" ${watchAttrs({ id: file, type: 'drive', url: `https://drive.google.com/file/d/${id}/view`, title })} aria-label="Watch ${esc(title)}">
-          <span class="hm-card__pic"><img src="${pic}.webp" srcset="${pic}-sm.webp 640w, ${pic}.webp 1200w" sizes="(max-width: 700px) 92vw, ${i < 2 ? '48vw' : '31vw'}" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play">${icon('play')}</span><span class="hm-card__time">${clock(seconds)}</span></span>
-          <span class="hm-card__place">${PLACE}</span>
-          <strong>${esc(title)}</strong>
-          <span class="hm-card__line">${esc(line)}</span>
-        </a>
-      </li>`;
-  };
-  return `<section class="hm is-dark" id="handmade" aria-labelledby="hm-title">
-  <div class="container">
-    ${label('Handmade animation')}
-    <div class="hm__head">
-      <h2 class="display" id="hm-title"><span>Made by hand.</span> <em>Before AI.</em></h2>
-      <p class="lead">We set every movement in these eight films ourselves, one keyframe at a time. We use AI today, and we can still make yours completely by hand.</p>
-    </div>
-    <dl class="hm-track">${KEYS.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="hm__gov">Government project work, mostly in Abu Dhabi, United Arab Emirates.</p>
-    <ul class="hm-grid" data-stagger>
-      ${HANDMADE.map(card).join('\n      ')}
-    </ul>
-  </div>
-</section>
-${playerDialog()}`;
-}
+export const handmade = r => handmadeFilms(r, {
+  label: 'Handmade animation', folder: 'handmade', films: HANDMADE.map(([file, id, seconds, title, line]) => ({ file, id, seconds, title, line, place: PLACE })),
+  lead: 'We set every movement in these eight films ourselves, one keyframe at a time. We use AI today, and we can still make yours completely by hand.',
+  keys: [WHEN, HOW, NO_AI],
+  work: 'Government project work, mostly in Abu Dhabi, United Arab Emirates.'
+});
 
 export function passes(s) {
   return `<section class="lt is-dark" data-lt aria-labelledby="lt-title">

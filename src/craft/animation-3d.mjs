@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { icon, label } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
+import { handmadeFilms, WHEN, HOW, NO_AI } from './handmade.mjs';
 
 /* 3D Animation: a villa on a floating island that does not exist yet. All pictures are rendered in advance (assets/img/house). */
 // The villa is seen from 67 sides, 1.5 degrees apart. Until the odd ones are rendered, the script uses every second side.
@@ -37,3 +38,23 @@ export function story(s, r) {
   </div>
 </section>`;
 }
+
+/* Films from before AI. A name of a client or a studio stands here only when the film itself shows it. Covers: frames of the films.
+   The words say what the work was made for, never that a client or an authority recommends us. */
+const GOV = 'Government project · Abu Dhabi, UAE';
+const HANDMADE = [
+  ['dubai', '1upvPoSRKxQEkt7dy98w_jBEJ-phUee_r', 60, 'Dubai in 3D', 'Real estate · Dubai, UAE', 'The skyline, the metro and the sea, in a film for 3R Real Estate.'],
+  ['visitors', '1c25hUjzucomlg-LNZG4hzyDipOsPjfLv', 174, 'A Day at the Exhibition', GOV, 'Plants, displays and visitors share one bright hall.'],
+  ['event-hall', '1amAN93Go1xXYBNI5iFnzveWopQy2JIKm', 235, 'The Virtual Event Hall', 'Virtual event space', 'A main event, a conference hall and a photo gallery under rings of light.'],
+  ['environment', '1YnM7kzbow4RP8A8_qqv0dfI-7qYPWX9G', 409, 'The Environment Exhibition', GOV, 'A walk past every display in a hall about nature.'],
+  ['agency', '1BewX14NSqdQq5mL1TR8-LsDU1bWuZtWg', 211, 'Inside a Creative Agency', 'Office tour · Abu Dhabi, UAE', 'The office of Excel Pixels, from the front desk to the last room.'],
+  ['myth', '1ZqRuYwGH-r9FrC66U7ZHrYte14yeN2dU', 156, 'Explore the Myth', GOV, 'The exhibition hall lights up and the visitors arrive.'],
+  ['media-office', '1N45GamoFY7gdD-JkEPGo03tP-aaZXy44', 60, 'Inside a Media Production Office', 'Office tour · Dubai, UAE', 'Cabilo Media Production, one room after another.']
+];
+export const handmade = r => handmadeFilms(r, {
+  label: 'Handmade 3D', folder: 'handmade-3d', films: HANDMADE.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })),
+  lead: 'We made the storyboards and everything else in these seven films ourselves. Your project can be made the same way: custom, by hand, without depending on AI.',
+  keys: [WHEN, HOW, ['Storyboards', 'Made by us, for each project'], NO_AI],
+  work: 'Project work for large companies in the United Arab Emirates, mostly government.',
+  note: 'Some films show the name of Excel Pixels or Cabilo Media Production. These are the studios where we worked when we made them.'
+});
