@@ -154,7 +154,9 @@
   drop.addEventListener('drop', e => add([...e.dataTransfer.files]));
 
   // ── The post as it will look ──
-  const caption = () => ['hook', 'body', 'cta', 'tags'].map(n => field(n).value.trim()).filter(Boolean).join('\n\n');
+  const CONTACT = box.dataset.contact, own = () => ['hook', 'body', 'cta', 'tags'].map(n => field(n).value.trim());
+  /** The contact lines stand above the hashtags, unless they are switched off or already written by hand. Alone they are no post. */
+  const caption = () => { const [hook, body, cta, tags] = own(), any = [hook, body, cta, tags].some(Boolean); return [hook, body, cta, any && field('contact').checked && !/info@cerevik\.com/i.test([hook, body, cta, tags].join(' ')) ? CONTACT : '', tags].filter(Boolean).join('\n\n'); };
   const address = m => m.url || `/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
   let shown = 0, frame = null;
   function draw() {
@@ -200,7 +202,7 @@
     c.addEventListener('keydown', e => { const go = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key]; if (go && free()) { e.preventDefault(); by(...go); } });
   }
   field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });
-  function buttons() { const still = busy > 0 || media.some(m => !m.id); $$('[data-post-as]').forEach(b => { b.disabled = still || b.dataset.wait === '1'; }); $('[data-post-new]').hidden = !editing && !media.length && !caption() && !field('topic').value; $('[data-post-mode]').textContent = editing ? 'Change this post' : 'New post'; }
+  function buttons() { const still = busy > 0 || media.some(m => !m.id); $$('[data-post-as]').forEach(b => { b.disabled = still || b.dataset.wait === '1'; }); $('[data-post-new]').hidden = !editing && !media.length && !caption() && !field('topic').value; $('[data-post-mode]').textContent = editing ? 'Change this post' : 'New post'; lock(); }
   form.addEventListener('input', () => { $('[data-post-sure]').hidden = true; draw(); }); form.addEventListener('submit', e => e.preventDefault());
 
   // ── The words ──
@@ -215,46 +217,90 @@
     const k = Math.min(1, side / Math.max(w, h)), c = canvasOf(Math.max(1, w * k), Math.max(1, h * k)); c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
     for (const q of [.76, .6, .45, .3]) { const url = c.toDataURL('image/jpeg', q); if (url.length < 215000) return url; } return '';
   }
-  /** Moments from the whole length of a video, first to last. */
+  /** Up to `many` moments of a video, first to last. Many small looks are taken over the whole length; of each stretch the clearest one stays (words
+      that have finished appearing have the most edges), what repeats is left out, and the free places go to the moments that differ most. */
   async function frames(m, many) {
-    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), list = [];
+    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), all = [], tiny = canvasOf(36, 36), eye = tiny.getContext('2d', { willReadFrequently: true });
     try {
-      const ready = wait(v, 'loadeddata', 15000); v.src = address(m); await ready; const long = Number.isFinite(v.duration) ? v.duration : 0;
-      for (let i = 0; i < many; i++) { if (long) { const there = wait(v, 'seeked'); v.currentTime = long * (many === 1 ? .4 : .04 + .9 * i / (many - 1)); await there; } list.push(shot(v, v.videoWidth, v.videoHeight, 640)); if (!long) break; }
-    } catch (e) { if (!list.length) throw e; } finally { v.removeAttribute('src'); v.load(); }
-    return list.filter(Boolean);
+      const ready = wait(v, 'loadeddata', 20000); v.src = address(m); await ready; const long = Number.isFinite(v.duration) ? v.duration : 0, looks = long ? Math.max(many, Math.min(36, Math.round(long * 1.3))) : 1, k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+      for (let i = 0; i < looks; i++) {
+        if (long) { const there = wait(v, 'seeked'); v.currentTime = long * (looks === 1 ? .4 : .02 + .96 * i / (looks - 1)); await there; }
+        const c = canvasOf(Math.max(1, v.videoWidth * k), Math.max(1, v.videoHeight * k)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); eye.drawImage(c, 0, 0, 36, 36);
+        const px = eye.getImageData(0, 0, 36, 36).data, grey = Array.from({ length: 1296 }, (_, j) => (px[j * 4] * 3 + px[j * 4 + 1] * 6 + px[j * 4 + 2]) / 10); let edges = 0; for (let j = 1; j < 1296; j++) if (j % 36) edges += Math.abs(grey[j] - grey[j - 1]); all.push({ i, c, grey, edges });
+      }
+    } catch (e) { if (!all.length) throw e; } finally { v.removeAttribute('src'); v.load(); }
+    const apart = (a, b) => a.grey.reduce((sum, g, j) => sum + Math.abs(g - b.grey[j]), 0) / 1296, kept = [], parts = Math.min(all.length, Math.max(1, Math.round(many * .75)));
+    for (let p = 0; p < parts; p++) { const best = all.slice(Math.floor(p * all.length / parts), Math.floor((p + 1) * all.length / parts)).sort((a, b) => b.edges - a.edges)[0]; if (best && !kept.some(x => apart(x, best) < 1.2)) kept.push(best); }
+    while (kept.length < many) { const next = all.filter(x => !kept.includes(x)).map(x => ({ x, far: Math.min(...kept.map(y => apart(x, y))) })).sort((a, b) => b.far - a.far)[0]; if (!next || next.far < 1.2) break; kept.push(next.x); }
+    return kept.sort((a, b) => a.i - b.i).map(x => shot(x.c, x.c.width, x.c.height, 640)).filter(Boolean);
   }
   async function shots() {
-    const some = media.slice(0, 8), films = some.filter(m => m.type === 'video').length, each = some.length === 1 ? 6 : Math.max(1, Math.min(3, Math.floor((8 - (some.length - films)) / (films || 1)))), list = [];
+    const some = media.slice(0, 10), films = some.filter(m => m.type === 'video').length, each = some.length === 1 ? 12 : Math.max(1, Math.min(5, Math.floor((12 - (some.length - films)) / (films || 1)))), list = [];
     for (const m of some) { if (m.type === 'video') list.push(...await frames(m, each)); else { await wake(m); list.push(shot(m.image, m.image.width, m.image.height, some.length === 1 ? 896 : 640)); } }
-    return list.filter(Boolean).slice(0, 8);
+    return list.filter(Boolean).slice(0, 12);
+  }
+  /** The first 90 seconds of the sound, small enough to send. Nothing when the video is silent. */
+  async function sound(m) {
+    try {
+      if (m.seconds > 600) return ''; const file = m.blob || await fetch(address(m)).then(r => r.blob()), heard = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await file.arrayBuffer()), n = Math.min(heard.length, 90 * 16000), out = new Uint8Array(44 + n), d = new DataView(out.buffer), a = heard.getChannelData(0), b = heard.numberOfChannels > 1 ? heard.getChannelData(1) : a; let loud = 0;
+      const word = (at, t) => [...t].forEach((c, i) => { out[at + i] = c.charCodeAt(0); }); word(0, 'RIFF'); d.setUint32(4, 36 + n, true); word(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 16000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); word(36, 'data'); d.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) { const x = (a[i] + b[i]) / 2; loud = Math.max(loud, Math.abs(x)); out[44 + i] = Math.max(0, Math.min(255, Math.round(128 + x * 127))); }
+      if (loud < .02) return ''; const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(new Blob([out])); }); return url.slice(url.indexOf(',') + 1);
+    } catch { return ''; } // No sound in the file, or a kind this browser cannot open.
   }
   const put = (n, text) => { field(n).value = text; grow(field(n)); typed.delete(n); };
   function choices() {
     const box = $('[data-post-offer]'), names = offer ? Object.keys(offer) : []; box.hidden = !names.length; if (names.length) $('b', box).textContent = `You wrote this yourself: ${names.map(n => CALLED[n]).join(', ')}. Replace it with the idea of the AI?`;
     $('[data-post-undo]').hidden = !back;
   }
-  /** `only` is one field, or nothing for all of them. `alone` means that nobody pressed: the AI starts by itself when a file is added. */
-  async function think({ only = '', alone = false } = {}) {
-    const mine = ++turn, topic = typed.has('topic') || only || !media.length ? field('topic').value.trim() : '', see = media.length > 0 && !(only && topic.length > 3), film = media.length === 1 && media[0].type === 'video';
-    if (!see && topic.length < 4) { tellAI('Add a picture or a video, or say in a few words what this post is about.', 'bad'); field('topic').focus(); return; }
-    offer = null; choices(); $$('[data-post-suggest], [data-post-again]').forEach(b => { b.disabled = true; }); $('[data-post-think]').dataset.busy = '1'; tellAI(see ? `The AI is looking at your ${film ? 'video' : media.length > 1 ? 'files' : media[0].type === 'video' ? 'video' : 'picture'}…` : 'Thinking of an idea…');
+  /* What the AI understood about these very files. The words are written from that, or from the line of the owner, never from the look of the post.
+     Until one of the two is there, every button that writes is locked. */
+  let brief = null, briefOf = '', asks = false, works = '';
+  const files = () => media.map(m => m.key || m.id).join(' '), told = () => typed.has('topic') && field('topic').value.trim().length > 3 ? field('topic').value.trim() : '', knows = () => media.length > 0 && brief && briefOf === files();
+  function lock() {
+    if (!state) return; const free = !works && (Boolean(told()) || knows()), first = !works && !free && media.length > 0 && !asks; // A saved post that was opened again: the button starts the look.
+    $('[data-post-suggest]').disabled = !(free || first); $$('[data-post-again]').forEach(b => { b.disabled = !free; });
+    const line = $('[data-post-state]'), film = media.some(m => m.type === 'video'); line.dataset.state = works || (asks && !told() ? 'ask' : free ? 'ready' : 'idle'); line.hidden = !state.ai || !media.length && !works && !free;
+    line.textContent = works === 'watch' ? film ? 'Watching your video…' : 'Reading your picture…' : works === 'write' ? 'Writing the words…' : asks && !told() ? 'Tell me in one short line' : free ? 'Ready' : `The AI has not looked at ${film ? 'this video' : 'this picture'} yet`;
+    $('[data-post-think]').dataset.busy = works ? '1' : '';
+  }
+  const question = why => { asks = true; tellAI(`${why} What is this post for? Write one short line above, for example "Promo for our website service", and press Enter.`, 'bad'); };
+  /** Looks at everything first: the whole length of a video, the words on the screen and the voice. Gives back whether the purpose is clear. */
+  async function understand(mine) {
+    works = 'watch'; asks = false; brief = null; const which = files(), film = media.length === 1 && media[0].type === 'video'; lock(); tellAI(film ? 'The AI looks at the whole video, reads the words on the screen and listens to the voice. This can take half a minute.' : 'The AI reads what the post says.');
+    let pictures = [], heard = ''; try { [pictures, heard] = await Promise.all([shots(), film ? sound(media[0]) : '']); } catch { /* Asked below. */ }
+    if (mine !== turn) return false; let r = {}; if (pictures.length) try { r = await ask({ action: 'watch', pictures, sound: heard, video: film }); } catch (e) { r = { said: e.message }; }
+    if (mine !== turn) return false; works = '';
+    if (which !== files()) { look(); return false; }
+    if (!r.brief) { question(r.unclear ? 'I looked at all of it, but there are no words or voice that tell me.' : r.said || 'The AI could not look into this file.'); lock(); field('topic').focus({ preventScroll: true }); return false; }
+    brief = r.brief; briefOf = which; if (!told()) put('topic', brief.about); lock(); return true;
+  }
+  /** `only` is one field, or nothing for all of them. */
+  async function think({ only = '' } = {}) {
+    const mine = ++turn; offer = null; choices();
+    if (!told() && !knows()) { if (!media.length) { tellAI('Add a picture or a video, or say in a few words what this post is for.', 'bad'); field('topic').focus(); return; } if (!await understand(mine)) return; }
+    works = 'write'; asks = false; lock(); tellAI('');
     try {
-      let pictures = []; if (see) try { pictures = await shots(); } catch { /* Said below. */ }
-      if (mine !== turn) return; if (see && !pictures.length && topic.length < 4) throw new Error('The AI could not look into this file. Say in a few words what the post is about, then press the button.');
-      const low = Math.min(...targets().map(t => NETS[t.c.service]?.text || 9999), 9999), so = WORDS.map(n => field(n).value.trim()).filter(Boolean).join('\n');
-      const { idea, left } = await ask({ action: 'suggest', topic, pictures, video: film, lang: tongue, only: only ? KEYS[only] : '', before: only ? field(only).value : seen, words: only ? so : '', wider: targets().some(t => t.c.service !== 'instagram'), room: low < 2000 ? low : 0 });
+      const low = Math.min(...targets().map(t => NETS[t.c.service]?.text || 9999), 9999), line = told();
+      const { idea, safe, left } = await ask({ action: 'suggest', told: line, brief: knows() ? brief : null, lang: tongue, only, before: only ? field(only).value : seen, few: targets().some(t => t.c.service === 'instagram'), room: low < 2000 ? Math.max(120, low - (field('contact').checked ? CONTACT.length : 0) - 60) : 0 });
       state.left = left; if (mine !== turn) { render(false); return; } // A new post was started in the meantime.
       const was = Object.fromEntries(['topic', ...WORDS].map(n => [n, field(n).value])), own = [...typed]; let kept = {};
-      if (only) put(only, idea[only]);
-      else { seen = idea.hook; for (const n of ['topic', ...WORDS]) { const text = n === 'topic' ? idea.about : idea[n]; if (!text) continue; if (typed.has(n) && field(n).value.trim()) { if (n !== 'topic') kept[n] = text; } else put(n, text); } }
-      back = Object.values(was).some(t => t.trim()) ? { was, own } : null; offer = Object.keys(kept).length ? kept : null;
-      render(false); draw(); choices(); tellAI(only ? 'Here is another one.' : `${see ? 'Written from what the AI sees. Please read it before it goes out.' : 'Change anything you like.'}`, 'good');
-    } catch (e) { if (mine === turn) tellAI(e.message, 'bad'); } finally { if (mine === turn) { delete $('[data-post-think]').dataset.busy; $$('[data-post-suggest], [data-post-again]').forEach(b => { b.disabled = false; }); } }
+      if (only) put(only, idea[only]); else { seen = idea.hook; for (const n of WORDS) { if (!idea[n]) continue; if (typed.has(n) && field(n).value.trim()) kept[n] = idea[n]; else put(n, idea[n]); } }
+      back = WORDS.some(n => was[n].trim()) ? { was, own } : null; offer = Object.keys(kept).length ? kept : null;
+      render(false); draw(); choices(); tellAI(safe ? 'The AI drifted away from the subject, so this is a safe text about the service. Press again for another one.' : only ? 'Here is another one.' : line ? 'Written from your line. Please read it before it goes out.' : 'Written from what your post is for. Is the line above not right? Correct it and press Enter, and I write it again.', 'good');
+    } catch (e) { if (mine === turn) tellAI(e.message, 'bad'); } finally { if (mine === turn) { works = ''; lock(); } }
   }
-  /** A file was added: the AI looks at it by itself, unless the owner has written something already. */
-  function look() { if (!state?.ai || state.left < 1) return; if (WORDS.some(n => typed.has(n))) { tellAI('Press the button and the AI looks at your files. Your own words stay.'); return; } think({ alone: true }); }
-  function calm() { turn++; typed.clear(); offer = back = null; choices(); tellAI(''); delete $('[data-post-think]').dataset.busy; $$('[data-post-suggest], [data-post-again]').forEach(b => { b.disabled = false; }); }
+  /** A file was added: the AI looks at it by itself. It writes only when the owner has not written anything yet. */
+  async function look() {
+    if (!state?.ai) return; const own = WORDS.some(n => typed.has(n)); if (told()) { if (!own) think(); return; }
+    if (own) { const mine = ++turn; if (await understand(mine)) tellAI('Your own words stay. Press the button if you want the AI to write.'); return; }
+    think();
+  }
+  function calm() { turn++; typed.clear(); offer = back = brief = null; briefOf = works = ''; asks = false; choices(); tellAI(''); lock(); }
+  // The line of the owner wins: a corrected purpose writes the words again.
+  let lineWas = ''; field('topic').addEventListener('focus', e => { lineWas = e.target.value.trim(); });
+  field('topic').addEventListener('change', e => { const line = e.target.value.trim(); if (state?.ai && line.length > 3 && line !== lineWas && (media.length || WORDS.some(n => field(n).value.trim()))) { lineWas = line; think(); } });
+  field('topic').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const was = lineWas, line = e.target.value.trim(); e.target.blur(); if (line.length > 3 && line === was && !works) think(); } });
   $('[data-post-suggest]').addEventListener('click', () => think());
   for (const b of $$('[data-post-again]')) b.addEventListener('click', () => think({ only: b.dataset.postAgain }));
   $('[data-post-offer-yes]').addEventListener('click', () => { for (const [n, text] of Object.entries(offer || {})) put(n, text); offer = null; choices(); draw(); });
@@ -262,7 +308,7 @@
   $('[data-post-undo]').addEventListener('click', () => { if (!back) return; for (const [n, text] of Object.entries(back.was)) put(n, text); back.own.forEach(n => typed.add(n)); back = offer = null; choices(); draw(); tellAI('The words from before are back.'); });
   const tongues = () => $$('[data-post-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.postLang === tongue))); tongues();
   for (const b of $$('[data-post-lang]')) b.addEventListener('click', () => { tongue = b.dataset.postLang; try { localStorage.setItem('cerevik-post-lang', tongue); } catch { /* Private window. */ } tongues(); });
-  form.addEventListener('input', e => { const n = e.target.name; if (n !== 'topic' && !WORDS.includes(n)) return; if (e.target.value.trim()) typed.add(n); else typed.delete(n); });
+  form.addEventListener('input', e => { const n = e.target.name; if (n !== 'topic' && !WORDS.includes(n)) return; if (e.target.value.trim()) typed.add(n); else typed.delete(n); lock(); });
   const grow = n => { if (n.tagName !== 'TEXTAREA') return; n.style.height = 'auto'; n.style.height = `${Math.min(340, n.scrollHeight + 2)}px`; };
   form.addEventListener('input', e => grow(e.target));
 
@@ -278,7 +324,7 @@
   function open(p) {
     calm(); editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb }));
     to = Object.fromEntries(p.to.filter(t => channels().some(c => c.id === t.channel)).map(t => [t.channel, t.type])); if (!Object.keys(to).length && !p.to.length) to = usual(); locked = new Set(p.to.filter(t => t.state === 'published').map(t => t.channel)); shape = SHAPES.some(([id]) => id === p.shape) ? p.shape : ''; picked = true; view = ''; shown = 0; seen = p.hook; field('topic').value = '';
-    for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); if (p[n]) typed.add(n); } field('ai').checked = p.ai;
+    for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); if (p[n]) typed.add(n); } field('ai').checked = p.ai; field('contact').checked = p.contact || !WORDS.some(n => p[n]);
     if (p.due) { field('day').value = dayOf(p.due); field('time').value = timeOf(p.due); }
     draw(); say('Change what you like, then plan it again.'); form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -290,7 +336,7 @@
     sure.hidden = true; $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
     try {
       await finish();
-      const r = await ask({ action: 'save', as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
+      const r = await ask({ action: 'save', as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, contact: field('contact').checked, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
       if (r.bad?.length) { empty(); await load(); say(`Not everything is in order. ${r.bad.join(' ')} Look at Your posts.`, 'bad'); return; }
       if (as === 'now') follow = r.id;

@@ -19,7 +19,7 @@ const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays 
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
 const ASK_FIRST = new Set(('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH GB GG JE IM GI ' +
   'AX GF GP MQ RE YT MF BL PM NC PF WF TF SJ BV FO GL AD MC SM VA').split(' '));
-const SCHEMA_VERSION = '6';
+const SCHEMA_VERSION = '7';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -65,6 +65,7 @@ async function prepare(db) {
   };
   const existing = await extend('analytics_events', COLUMNS), cleaning = existing.includes('visitor') && !existing.includes('human');
   await extend('analytics_daily', DAILY_COLUMNS);
+  await extend('social_posts', { contact: 'INTEGER NOT NULL DEFAULT 0' });
   // New and returning visitors can only be told apart from this moment on.
   await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('returning_since', ?)").bind(String(Date.now())).run();
   await db.batch([PEOPLE, ...(cleaning ? FIRST_DAYS : [])].map(sql => db.prepare(sql)));
