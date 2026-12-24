@@ -35,10 +35,11 @@ export const trendsBlock = owner => `<div class="ops-trend" data-trends="${owner
         <div class="ops-trend__news"><div class="ops-trend__top"><h3>News for your work</h3><div class="ops-chips" role="group" aria-label="Show headlines">${TOPICS.map(([k, t]) => `<button type="button" data-trend-topic="${k}" aria-pressed="${k === 'all'}">${t}</button>`).join('')}</div></div>
           <div class="ops-trend__talk" data-trend-talk hidden><span>Most talked about this week</span><div class="ops-chips" role="group" aria-label="Show one subject"></div></div>
           <ol class="ops-trend__list ops-trend__cards" data-trend-news tabindex="0" aria-label="Headlines"></ol>
-          <p class="ops-small ops-trend__credit"><span data-trend-checked></span> Headlines open the original article. They come from <a href="https://techcrunch.com/" target="_blank" rel="noopener noreferrer">TechCrunch</a>, <a href="https://www.digitalinformationworld.com/" target="_blank" rel="noopener noreferrer">Digital Information World</a> and the news index of <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">The GDELT Project</a>.</p></div>
+          <p class="ops-small ops-trend__credit"><span data-trend-checked></span> Each story names and links its source. They come from <a href="https://techcrunch.com/" target="_blank" rel="noopener noreferrer">TechCrunch</a>, <a href="https://www.digitalinformationworld.com/" target="_blank" rel="noopener noreferrer">Digital Information World</a> and the news index of <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">The GDELT Project</a>.</p></div>
         <div class="ops-trend__side">${owner ? '' : reportForm}
           <section class="ops-trend__reports"><h3>${owner ? 'From your team' : 'What the team reported'}</h3><ol data-trend-reports></ol></section>
           ${owner ? teamAccess : ''}</div>
+        <dialog class="ops-story" data-trend-story aria-labelledby="trend-story-title"><div class="ops-story__box"><button type="button" class="ops-icon ops-story__close" data-story-close aria-label="Close this story">${icon('close')}</button><div data-story-body></div></div></dialog>
       </div>`;
 
 export const trends = {

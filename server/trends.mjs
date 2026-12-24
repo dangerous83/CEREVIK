@@ -2,7 +2,8 @@
    The team opens /trends with a password of its own. Its sign-in lives in another cookie and another table than the one of the
    panel, so nothing under /api/admin ever accepts it: the team cannot reach enquiries, numbers or settings.
    What people search for comes with its search volume from Google Trends, one public feed for each market.
-   Only headline, name of the source, link and the address of the preview picture are kept. No text and no picture is stored:
+   Only headline, name of the source, link, the address of the preview picture and, where the source allows it, the one-sentence
+   summary of its feed are kept. No article and no picture is stored:
    the picture is fetched for a signed-in viewer when it is shown (see `picture`), so no other website sees who looks. */
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
@@ -21,6 +22,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS trend_reports (id TEXT PRIMARY KEY, created INTEGER NOT NULL, name TEXT NOT NULL, title TEXT NOT NULL, link TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'new')",
   "CREATE TABLE IF NOT EXISTS trend_pictures (url TEXT PRIMARY KEY, picture TEXT NOT NULL DEFAULT '', asked INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS trend_searches (id TEXT PRIMARY KEY, geo TEXT NOT NULL, title TEXT NOT NULL, volume INTEGER NOT NULL, started INTEGER NOT NULL, seen INTEGER NOT NULL, headline TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', picture TEXT NOT NULL DEFAULT '')",
+  'CREATE TABLE IF NOT EXISTS trend_summaries (url TEXT PRIMARY KEY, summary TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS trend_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)'
 ];
 const ready = new WeakMap();
@@ -32,7 +34,10 @@ function prepare(db) {
 // ── Where the headlines come from ──
 /* Every source allows this use. TechCrunch (techcrunch.com/rss-terms-of-use) and Digital Information World (its page "RSS feed
    terms of use") allow showing their feeds with their name and a link, unchanged and without advertising. The GDELT Project is
-   open for any use when it is named and linked. Ask for the terms before adding another one. */
+   open for any use when it is named and linked. Ask for the terms before adding another one.
+   Summaries (`summary: true`) come from TechCrunch only: its terms allow showing "the content that is provided in the feed", which is
+   one sentence. The feed of Digital Information World holds whole articles and must not be changed, so not even a part of it is
+   shown. The GDELT index has headlines only. */
 const AI = /\b(ai|a\.i\.|artificial intelligence|generative|midjourney|sora|runway|veo|openai|chatgpt|gemini|claude|muse)\b/i;
 const CRAFT = /\b(image|photo|video|film|movie|design|designer|creative|creator|art|artist|music|animation|3d|advert\w*|ads?|brand\w*|marketing|canva|figma|adobe|photoshop|midjourney|sora|runway|veo|edits)s?\b/i;
 const SOCIAL = /\b(social media|instagram|tiktok|youtube|facebook|threads|linkedin|pinterest|snapchat|reddit|whatsapp|x\.com|twitter|influencers?|creators?|reels|shorts|hashtags?|viral|meta)\b/i;
@@ -40,7 +45,7 @@ const SOCIAL = /\b(social media|instagram|tiktok|youtube|facebook|threads|linked
 const MOVES = /\b(trends?|trending|viral|algorithms?|creators?|influencers?|reels|shorts|marketing|brands?|campaigns?|hashtags?|features?|audience|engagement|content)\b/i;
 const gdelt = query => `https://api.gdeltproject.org/api/v2/doc/doc?${new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: '50', timespan: '7d', sort: 'datedesc' })}`;
 const DESIGN_PRESS = ['creativeboom.com', 'itsnicethat.com', 'creativebloq.com', 'dezeen.com', 'designboom.com', 'thedieline.com', 'printmag.com', 'designweek.co.uk', 'abduzeedo.com', 'underconsideration.com'];
-const techcrunch = (id, path, topic) => ({ id: `techcrunch-${id}`, name: 'TechCrunch', host: 'techcrunch.com', url: `https://techcrunch.com/${path}/feed/`, topic });
+const techcrunch = (id, path, topic) => ({ id: `techcrunch-${id}`, name: 'TechCrunch', host: 'techcrunch.com', url: `https://techcrunch.com/${path}/feed/`, topic, summary: true });
 const diw = (id, label, topic) => ({ id: `diw-${id}`, name: 'Digital Information World', host: 'digitalinformationworld.com', url: `https://www.digitalinformationworld.com/feeds/posts/default/-/${label}?alt=rss&max-results=15`, topic });
 /** The markets of CEREVIK. The feed is the one behind "Export, RSS feed" on trends.google.com/trending; Google Trends is named under the list. */
 export const MARKETS = ['PH', 'AE', 'SG', 'AU', 'NZ', 'CA', 'US'];
@@ -72,7 +77,7 @@ export function webAddress(value) {
 }
 const belongs = (url, host) => { const h = new URL(url).hostname; return h === host || h.endsWith(`.${host}`); };
 
-/** An RSS feed as a list of { title, link, at, about }. Everything in it is a stranger's text and is only ever shown as text. */
+/** An RSS feed as a list of { title, link, at, about, summary }. Everything in it is a stranger's text and is only ever shown as text. */
 export function readFeed(xml) {
   const items = [];
   for (const [, item] of String(xml).slice(0, 1500000).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)) {
@@ -80,7 +85,9 @@ export function readFeed(xml) {
     const title = line(entities((all('title')[0] || '').replace(/<\/?[a-z][^>]*>/gi, '')), 220), link = webAddress(all('link')[0]), at = Date.parse(all('pubDate')[0] || '');
     // Blogger names a tiny square. The same address with another size gives a picture that fills a card.
     const small = webAddress(entities((/<media:(?:thumbnail|content)\b[^>]*\burl=["']([^"']+)["']/i.exec(item) || [])[1] || '')).replace(/([/=])s72(?:-[a-z0-9-]+)?(?=\/|$)/, '$1s640');
-    if (title && link && at) items.push({ title, link, at, picture: small, about: `${title} ${all('category').join(' ')}` });
+    // A summary is shown whole or not at all: a longer text is an article, and cutting it would change it.
+    const said = line(entities((all('description')[0] || '').replace(/<\/?[a-z][^>]*>/gi, ' ')), 601), summary = said.length <= 600 ? said : '';
+    if (title && link && at) items.push({ title, link, at, picture: small, summary, about: `${title} ${all('category').join(' ')}` });
     if (items.length >= 40) break;
   }
   return items;
@@ -134,11 +141,13 @@ async function collect(db, now, source) {
       await note(`${found.length} searches`, true); return;
     }
     const text = await response.text(), items = source.gdelt ? readGdelt(text) : readFeed(text);
-    const rows = items.filter(i => i.at > now - KEEP && i.at < now + DAY && (source.gdelt || belongs(i.link, source.host))).map(i => ({ url: i.link, mark: markOf(i.title), title: i.title, source: i.source || source.name, topic: source.topic(i.about), at: Math.min(i.at, now), picture: i.picture })).filter(r => r.topic && r.mark);
+    const rows = items.filter(i => i.at > now - KEEP && i.at < now + DAY && (source.gdelt || belongs(i.link, source.host))).map(i => ({ url: i.link, mark: markOf(i.title), title: i.title, source: i.source || source.name, topic: source.topic(i.about), at: Math.min(i.at, now), picture: i.picture, summary: source.summary ? i.summary : '' })).filter(r => r.topic && r.mark);
     // One question for the whole list: a free Worker may ask the database only 50 times in one go.
     if (rows.length) await db.prepare("INSERT OR IGNORE INTO trend_news (url, mark, title, source, topic, published) SELECT value ->> 'url', value ->> 'mark', value ->> 'title', value ->> 'source', value ->> 'topic', value ->> 'at' FROM json_each(?)").bind(JSON.stringify(rows)).run();
     const seen = rows.filter(r => r.picture);
     if (seen.length) await db.prepare("INSERT INTO trend_pictures (url, picture, asked) SELECT value ->> 'url', value ->> 'picture', ?1 FROM json_each(?2) WHERE true ON CONFLICT(url) DO UPDATE SET picture = excluded.picture WHERE trend_pictures.picture = ''").bind(now, JSON.stringify(seen)).run();
+    const told = rows.filter(r => r.summary);
+    if (told.length) await db.prepare("INSERT INTO trend_summaries (url, summary) SELECT value ->> 'url', value ->> 'summary' FROM json_each(?) WHERE true ON CONFLICT(url) DO UPDATE SET summary = excluded.summary").bind(JSON.stringify(told.map(({ url, summary }) => ({ url, summary })))).run();
     await note(`${rows.length} of ${items.length}`, true);
   } catch (error) { await note(String(error.message).slice(0, 120), false); }
 }
@@ -197,7 +206,7 @@ export async function trendsDue(db, now) {
   await Promise.all(picked.map(async source => {
     if (await db.prepare('UPDATE trend_sources SET next = ? WHERE id = ? AND next <= ? RETURNING id').bind(now + AGAIN, source.id, now).first()) await collect(db, now, source);
   }));
-  await db.batch([db.prepare('DELETE FROM trend_news WHERE published < ?').bind(now - KEEP), db.prepare('DELETE FROM trend_pictures WHERE asked < ? AND url NOT IN (SELECT url FROM trend_news)').bind(now - DAY)]);
+  await db.batch([db.prepare('DELETE FROM trend_news WHERE published < ?').bind(now - KEEP), db.prepare('DELETE FROM trend_pictures WHERE asked < ? AND url NOT IN (SELECT url FROM trend_news)').bind(now - DAY), db.prepare('DELETE FROM trend_summaries WHERE url NOT IN (SELECT url FROM trend_news)')]);
   await illustrate(db, now);
 }
 
@@ -243,7 +252,7 @@ async function state(db, now, owner) {
     db.prepare('SELECT id, next, good, note FROM trend_sources'),
     db.prepare('SELECT COUNT(*) AS n FROM trend_sessions WHERE expires > ?').bind(now),
     db.prepare("SELECT id, geo, title, volume, started, headline, source, link, picture <> '' AS picture FROM trend_searches WHERE seen > ? ORDER BY volume DESC, started DESC").bind(now - DAY),
-    ...['social', 'design', 'ai'].map(topic => db.prepare("SELECT n.url, n.title, n.source, n.topic, n.published, COALESCE(p.picture, '') <> '' AS picture FROM trend_news n LEFT JOIN trend_pictures p ON p.url = n.url WHERE n.topic = ? ORDER BY n.published DESC LIMIT 40").bind(topic))
+    ...['social', 'design', 'ai'].map(topic => db.prepare("SELECT n.url, n.title, n.source, n.topic, n.published, COALESCE(p.picture, '') <> '' AS picture, COALESCE(s.summary, '') AS summary FROM trend_news n LEFT JOIN trend_pictures p ON p.url = n.url LEFT JOIN trend_summaries s ON s.url = n.url WHERE n.topic = ? ORDER BY n.published DESC LIMIT 40").bind(topic))
   ])).map(r => r.results);
   const lock = owner ? await lockOf(db) : null;
   return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: SOURCES.some(({ id }) => { const s = sources.find(x => x.id === id); return !s || s.next <= now; }), searches,

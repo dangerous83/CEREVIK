@@ -18,10 +18,37 @@
 
   let state = null, topic = 'all', timer = 0, looks = 0;
 
+  // ── One story in a box on this page. Only its source link leads to another website. ──
+  const story = $('[data-trend-story]'), long = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', day: 'numeric', month: 'long', year: 'numeric' });
+  let from = null;
+  /** `card`: the button that was pressed. `query` names the picture, `label` stands above the headline. */
+  function read(card, { label, title, picture, query, by, at, summary, link, source, credit }) {
+    from = { card, list: card.closest('ol'), key: card.dataset.story };
+    const img = picture && el('img', { src: `/api/trends/picture?${new URLSearchParams(query)}`, alt: '', decoding: 'async', onload: event => { shot.dataset.size = event.currentTarget.naturalWidth < 480 ? 'small' : 'full'; }, onerror: () => shot.remove() });
+    const shot = img ? el('div', { class: 'ops-story__art' }, img) : '';
+    $('[data-story-body]').replaceChildren(shot, el('div', { class: 'ops-story__text' }, label && el('p', { class: 'ops-trend__hot', text: label }), el('h3', { id: 'trend-story-title', text: title }), el('p', { class: 'ops-story__by', text: [by, at].filter(Boolean).join(', ') }),
+      summary ? el('p', { class: 'ops-story__summary', text: summary }) : link && el('p', { class: 'ops-story__none', text: 'No short summary comes with this story.' }),
+      el('p', { class: 'ops-story__source' }, link && out(link, { text: `Source: ${source}` }), credit && el('span', { text: credit }))));
+    const root = document.documentElement, bar = innerWidth - root.clientWidth;
+    story.showModal(); story.scrollTop = 0; if (bar) root.style.paddingRight = `${bar}px`; root.classList.add('story-open'); $('[data-story-close]').focus({ preventScroll: true });
+  }
+  $('[data-story-close]').addEventListener('click', () => story.close());
+  // Pressing beside the box closes it. The press has to start there too, so marking text and letting go outside does not.
+  let beside = false; story.addEventListener('pointerdown', event => { beside = event.target === story; }); story.addEventListener('click', event => { if (beside && event.target === story) story.close(); });
+  story.addEventListener('close', () => {
+    document.documentElement.classList.remove('story-open'); document.documentElement.style.paddingRight = ''; $('[data-story-body]').replaceChildren();
+    // The lists may have been drawn again meanwhile: then the same story is another button.
+    const card = from?.card.isConnected ? from.card : from && $$('[data-story]', from.list).find(b => b.dataset.story === from.key); card?.focus({ preventScroll: true }); from = null;
+  });
+  const reader = (key, words) => { const b = el('button', { type: 'button', class: 'ops-trend__card', 'aria-haspopup': 'dialog', 'data-story': key, onclick: () => read(b, words()) }); return b; };
+  const readNews = n => ({ label: n.sites?.size > 1 && `On ${n.sites.size} websites`, title: n.title, picture: n.picture, query: { news: n.shot || n.url }, by: n.source, at: long.format(n.published), summary: n.summary, link: n.url, source: n.source });
+  const readSearch = s => ({ label: `People search for “${s.title}”${s.volume > 0 ? `, ${number.format(s.volume)}+ searches` : ''}`, title: s.headline || s.title, picture: s.picture, query: { search: s.id }, by: s.headline && s.source, at: `trending since ${long.format(s.started)}`, link: s.link, source: s.source || 'the article', credit: 'Found with Google Trends' });
+
   const PLACE = { PH: 'Philippines', AE: 'UAE', SG: 'Singapore', AU: 'Australia', NZ: 'New Zealand', CA: 'Canada', US: 'USA' };
   let place = 'all', wide = false, subject = '';
   const number = new Intl.NumberFormat('en-US', { notation: 'compact' });
   const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const withCard = (card, ...kids) => { card.append(...kids.filter(Boolean)); return card; };
   /** The picture, or a quiet tile with a letter when there is none. */
   function art(n, query) {
     const frame = el('span', { class: 'ops-trend__art', 'data-letter': (n.source || n.title).slice(0, 1).toUpperCase() });
@@ -44,7 +71,7 @@
     $$('[data-trend-place]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendPlace === place)));
     more.hidden = rows.length <= 10; more.textContent = wide ? 'Show less' : `Show all ${rows.length}`;
     fill($('[data-trend-searches]'), JSON.stringify([place, shown.map(s => [s.id, s.volume, s.picture, s.places, ago(s.started)]), state.more]), () => shown.length ? shown.map((s, i) => el('li', {},
-      out(s.link, { class: 'ops-trend__card' }, art(s, { search: s.id }), el('b', { class: 'ops-trend__rank', text: i + 1 }), s.volume > 0 && el('span', { class: 'ops-trend__hot', text: `${number.format(s.volume)}+ searches` }),
+      withCard(reader(`search:${s.id}`, () => readSearch(s)), art(s, { search: s.id }), el('b', { class: 'ops-trend__rank', text: i + 1 }), s.volume > 0 && el('span', { class: 'ops-trend__hot', text: `${number.format(s.volume)}+ searches` }),
         el('strong', { class: 'ops-trend__title', text: s.title }), s.headline && el('span', { class: 'ops-trend__why', text: s.headline })),
       el('p', { class: 'ops-small', text: `${place === 'all' ? `${s.places.length > 3 ? `${s.places.length} markets` : s.places.map(p => PLACE[p]).join(', ')}, ` : ''}started ${ago(s.started)}` }), tell({ title: s.title, url: s.link })))
       : [el('li', { class: 'ops-empty', text: state.more ? 'Fetching what people search for…' : 'Nothing here right now. It is checked again every hour.' })]);
@@ -75,7 +102,7 @@
     const rows = stories(subject ? week.filter(n => about(n, subject)) : inTopic).sort((a, b) => recent(b) - recent(a) || b.published - a.published);
     $$('[data-trend-topic]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendTopic === topic)));
     fill($('[data-trend-news]'), JSON.stringify([topic, subject, rows.map(n => [n.url, n.picture, n.sites.size, ago(n.published)]), state.more]), () => rows.length ? rows.map(n => el('li', {},
-      out(n.url, { class: 'ops-trend__card' }, art(n, { news: n.shot || n.url }), n.sites.size > 1 && el('span', { class: 'ops-trend__hot', text: `On ${n.sites.size} websites` }), el('strong', { class: 'ops-trend__title', text: n.title })),
+      withCard(reader(`news:${n.url}`, () => readNews(n)), art(n, { news: n.shot || n.url }), n.sites.size > 1 && el('span', { class: 'ops-trend__hot', text: `On ${n.sites.size} websites` }), el('strong', { class: 'ops-trend__title', text: n.title })),
       el('p', { class: 'ops-small', text: `${n.source}, ${ago(n.published)}${topic === 'all' ? `, ${TOPIC[n.topic]}` : ''}` }), tell(n)))
       : [el('li', { class: 'ops-empty', text: state.more ? 'Fetching the latest headlines…' : 'No headlines here right now. They are checked again every two hours.' })]);
     $('[data-trend-checked]').textContent = state.checked ? `Checked ${ago(state.checked)}.` : '';
@@ -87,13 +114,18 @@
   const act = async data => { try { await ask(data); await load(); } catch (e) { say(e.message, 'bad'); } };
   /** The second press does it. */
   const sure = (button, words, go) => { if (button.dataset.sure) { go(); return; } const before = button.textContent; button.dataset.sure = '1'; button.textContent = words; setTimeout(() => { delete button.dataset.sure; button.textContent = before; }, 5000); };
+  /** A report about a story that is in the lists opens the same box. Any other link is a post or a video on another website. */
+  function known(r) {
+    const n = state.news.find(x => x.url === r.link), s = !n && (state.searches || []).find(x => x.link === r.link); if (!n && !s) return null;
+    const b = el('button', { type: 'button', class: 'ops-link', 'aria-haspopup': 'dialog', 'data-story': `report:${r.id}`, text: 'Open the story', onclick: () => read(b, n ? readNews(n) : readSearch(s)) }); return b;
+  }
   function reports() {
     const list = $('[data-trend-reports]'), fresh = state.reports.filter(r => r.state === 'new').length, badge = document.querySelector('[data-trends-badge]');
     if (badge) { badge.hidden = !fresh; badge.textContent = fresh; }
     list.replaceChildren(...(state.reports.length ? state.reports.map(r => el('li', { 'data-state': r.state },
       el('p', { class: 'ops-trend__who' }, el('b', { text: r.name }), el('time', { text: full.format(r.created) }), r.state === 'good' ? el('i', { text: 'Good idea' }) : owner && r.state === 'new' && el('i', { class: 'is-new', text: 'New' })),
       el('h4', { text: r.title }), r.note && el('p', { class: 'ops-trend__note', text: r.note }),
-      (r.link || owner) && el('p', { class: 'ops-trend__acts' }, r.link && out(r.link, { class: 'ops-link', text: 'Open the link', title: r.link }),
+      (r.link || owner) && el('p', { class: 'ops-trend__acts' }, r.link && (known(r) || out(r.link, { class: 'ops-link', text: 'Open the link', title: r.link })),
         owner && r.state !== 'good' && el('button', { type: 'button', class: 'ops-link', text: 'Good idea', onclick: () => act({ action: 'mark', id: r.id, state: 'good' }) }),
         owner && r.state === 'new' && el('button', { type: 'button', class: 'ops-link', text: 'Seen', onclick: () => act({ action: 'mark', id: r.id, state: 'seen' }) }),
         owner && el('button', { type: 'button', class: 'ops-link', text: 'Remove', onclick: event => sure(event.currentTarget, 'Press again to remove', () => act({ action: 'remove', id: r.id })) }))))
