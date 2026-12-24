@@ -89,7 +89,7 @@
   /* The right moment. On the home page: the petals need 7.3 seconds to open once the light is touched; a visitor who only
      looks at the light is asked after 12 seconds; whoever scrolls is asked when the scene is over. */
   const label = hero?.querySelector('[data-hear-label]'), asleep = ['Click the light', 'Tap the light'].map(say), born = performance.now(), OPEN = 7600, QUIET = 12000, SETTLED = 1100;
-  let woke = 0, steady = 0;
+  let woke = 0, steady = 0, stood = false;
   function ready(now) {
     if (!hero || calm) return now - born > 1500;
     if (!root.classList.contains('studio-ready') && !root.classList.contains('in-prologue')) return now - born > QUIET;
@@ -100,7 +100,9 @@
   }
   function watch() {
     if (!asking || d.hidden) return;
-    const now = performance.now();
+    const now = performance.now(), here = landed();
+    // The place beside the name is narrower than the one on the page: the card changes over out of sight.
+    if (here !== stood) { stood = here; steady = now; if (box.classList.contains('is-on') && !box.contains(d.activeElement)) { hide(false); return; } }
     if (ready(now)) { if (!box.classList.contains('is-on')) style().then(() => { if (asking) show(); }); else if (!place() && !box.contains(d.activeElement)) hide(false); }
     else if (box.classList.contains('is-on') && !box.contains(d.activeElement)) hide(false);
   }
