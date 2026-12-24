@@ -1774,3 +1774,21 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 
 /* Loops in sections far from the screen stand still (assets/js/main.js) */
 .is-far, .is-far::before, .is-far::after, .is-far *, .is-far *::before, .is-far *::after { animation-play-state: paused !important; }
+
+/* The search: a field in the middle of the top bar, and the window it opens (assets/js/search.js). The results have their own styles in search.css. */
+.topbar__inner:has(.topfind) { display: grid; grid-template-columns: 1fr minmax(170px, 320px) 1fr; } @media (min-width: 1600px) { .page-home .topbar__inner:has(.topfind) { grid-template-columns: 1fr 440px 1fr; } } .topbar__inner:has(.topfind) .topbar__list { justify-self: end; }
+.topfind { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; height: 26px; padding: 0 7px 0 11px; border: 1px solid #99efd647; border-radius: 999px; background: #000a0770; color: #b9dccf; font: inherit; font-size: 13px; line-height: 1; text-align: start; cursor: text; transition: border-color .3s, background-color .3s, color .3s; } html[dir="rtl"] .topfind { padding: 0 11px 0 7px; }
+.topfind:is(:hover, :focus-visible) { border-color: #51d9b8; background: #000a07b8; color: #fff; } .topfind:focus-visible { outline: 2px solid #51d9b8; outline-offset: 1px; }
+.topfind .ico { flex: none; width: 15px; height: 15px; color: #51d9b8; } .topfind span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; } .topfind kbd { flex: none; min-width: 18px; padding: 3px 5px; border-radius: 5px; background: #99efd61f; color: #99efd6; font: 600 11px/1 var(--font); text-align: center; }
+.nav__find { display: none; }
+@media (max-width: 1140px) { .topfind { display: none; } .topbar__inner:has(.topfind) { display: flex; } .nav__find { display: inline-grid; } }
+@media (max-width: 440px) { .nav__actions { gap: 7px; } .nav__actions .icon-btn { width: 41px; height: 41px; } }
+@media (max-width: 399px) { .nav__actions .theme-toggle { display: none; } } /* the menu has the same switch */
+.find { position: fixed; inset: 0 0 auto; width: min(760px, 100vw - 32px); max-width: none; max-height: min(780px, 100dvh - 24px); margin: 8px auto 0; padding: 0; overflow: hidden; border: 1px solid var(--accent-line); border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); }
+.find[open] { display: flex; flex-direction: column; animation: find-in .32s var(--ease); } @keyframes find-in { from { opacity: 0; transform: translateY(-10px) scaleX(.97); } } .find::backdrop { background: rgba(1, 15, 11, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); } .find-open { overflow: hidden; scrollbar-gutter: stable; }
+.find__bar { flex: none; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 10px; padding-inline-start: 20px; } .find__bar > .ico { flex: none; width: 20px; height: 20px; color: var(--accent-ink); }
+.find__bar input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 400 18px/1.4 var(--font); appearance: none; -webkit-appearance: none; } .find__bar input::placeholder { color: var(--ink-3); opacity: 1; } .find__bar input::-webkit-search-cancel-button { display: none; }
+.find__clear { padding: 8px; border: 0; background: none; color: var(--ink-3); font: 600 13px/1 var(--font); cursor: pointer; } .find__clear:hover { color: var(--accent-ink); } .find__close { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--hover); color: var(--ink); cursor: pointer; } .find__close:hover { background: var(--accent-soft); color: var(--accent-ink); } .find__close .ico { width: 18px; height: 18px; } .find :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.find__out:not(:empty) { overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
+@media (max-width: 700px) { .find { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; } .find__bar { padding-inline-start: 16px; } }
+@media (prefers-reduced-motion: reduce) { .find[open] { animation: none; } }

@@ -1588,7 +1588,9 @@ Object.assign(AR, {
  'Nada Fayyad Fashion Show':'عرض أزياء Nada Fayyad','From the last touch of lipstick to the long white veil.':'من اللمسة الأخيرة لأحمر الشفاه إلى الطرحة البيضاء الطويلة.',
  'Dar Leliam Fashion':'Dar Leliam Fashion','Pink, lilac, blue and red: every gown brings its own colour.':'وردي وليلكي وأزرق وأحمر: لكل فستان لونه الخاص.',
  'Louzan on the Runway':'لوزان على منصة العرض','Black capes, soft silver and a walk into the light.':'عباءات سوداء وفضي ناعم وخطوات نحو الضوء.',
- 'A Social Media Plan in One Minute':'خطة للتواصل الاجتماعي في دقيقة واحدة','A presenter, a studio and moving graphics make a plan easy to follow.':'مقدّم واستوديو ورسوم متحركة تجعل الخطة سهلة الفهم.'
+ 'A Social Media Plan in One Minute':'خطة للتواصل الاجتماعي في دقيقة واحدة','A presenter, a studio and moving graphics make a plan easy to follow.':'مقدّم واستوديو ورسوم متحركة تجعل الخطة سهلة الفهم.',
+ // The search in the top bar.
+ 'Search films, services, work…':'ابحث في الأفلام والخدمات والأعمال…','Search this website':'ابحث في الموقع','Close search':'إغلاق البحث','Clear':'مسح'
 });
 
 // Social Media: the vertical videos.

@@ -43,7 +43,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../assets/js/theme-init.min.js?v=2ba04d83e8aa"></script>
 <link rel="preload" href="../assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.min.css?v=5828eef30885">
+<link rel="stylesheet" href="../assets/css/main.min.css?v=1c6637d1336b">
 
 <link rel="stylesheet" href="../assets/css/language.min.css?v=e057f4b60746">
 
@@ -71,6 +71,7 @@
   <div class="topbar">
     <div class="container topbar__inner">
       <p class="topbar__line">Intelligent Brand Experiences</p>
+      <button class="topfind" type="button" data-find-open aria-haspopup="dialog" aria-keyshortcuts="/"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search films, services, work…</span><kbd aria-hidden="true">/</kbd></button>
       <ul class="topbar__list" aria-label="Contact CEREVIK">
         <li><a href="tel:+639678798809"><svg class="topbar__flag" viewBox="0 0 640 480" width="20" height="15" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#0038a8" d="M0 0h640v240H0z"/><path fill="#ce1126" d="M0 240h640v240H0z"/><path fill="#fff" d="M415.7 240 0 480V0"/><path fill="#fcd116" d="M26.7 42.4 41 55l16.6-9.2-7.4 17.5 14 13-19-1.6-8.1 17.2-4.3-18.5L14 71l16.3-10zm323.8 172.3.4 19 18 6.3-18 6.2-.4 19-11.5-15.1-18.2 5.5 10.8-15.6-10.8-15.6 18.2 5.5zM37.2 388.1l8 17.2 19-1.6-13.9 13 7.4 17.5-16.6-9.1-14.4 12.4 3.6-18.7L14 409l18.9-2.4zm114.2-249-6.2 6.2 3.1 47-3 .3-5.7-42.9-5.1 5 7.6 38.4a48 48 0 0 0-17.2 7.1l-21.7-32.4H96l26.4 34.3-2.4 2-31.1-35.5h-8.8v8.8l35.4 31-2 2.5-34.3-26.3v7.1l32.5 21.7q-5.2 7.8-7.1 17.2L66.3 223l-5.1 5 42.9 5.7q-.3 1.6-.3 3.1l-47-3-6.2 6.2 6.2 6.2 47-3.1.3 3.1-42.9 5.7 5 5 38.4-7.6a48 48 0 0 0 7.1 17.2l-32.5 21.7v7.2l34.3-26.3 2 2.4-35.4 31v8.8H89l31-35.4 2.5 2L96 312.2h7.2l21.7-32.5q7.8 5.2 17.2 7.1l-7.6 38.4 5 5 5.7-42.9q1.5.3 3.1.3l-3 47 6.1 6.2 6.3-6.2-3.1-47 3-.3 5.7 43 5.1-5.1-7.6-38.4a48 48 0 0 0 17.2-7.1l21.7 32.5h7.2l-26.4-34.3 2.4-2 31.1 35.4h8.8v-8.8l-35.4-31 2-2.4 34.3 26.3v-7.2l-32.5-21.7q5.2-7.8 7.1-17.2l38.3 7.6 5.1-5-42.9-5.7q.3-1.5.3-3.1l47 3 6.2-6.1-6.2-6.2-47 3-.3-3 42.9-5.7-5-5-38.4 7.5a48 48 0 0 0-7.1-17.2l32.5-21.7v-7.1l-34.3 26.3-2-2.4 35.4-31v-8.9H214l-31 35.5-2.5-2 26.4-34.3h-7.2L178 200.2q-7.8-5.2-17.2-7.1l7.6-38.3-5-5-5.7 42.8-3.1-.3 3-47z"/></svg><span class="sr-only">Philippines: </span><span dir="ltr">+63 967 879 8809</span></a></li>
         <li><a href="tel:+971561643886"><svg class="topbar__flag" viewBox="0 0 640 480" width="20" height="15" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#00843d" d="M0 0h640v160H0z"/><path fill="#fff" d="M0 160h640v160H0z"/><path fill="#000001" d="M0 320h640v160H0z"/><path fill="#c8102e" d="M0 0h220v480H0z"/></svg><span class="sr-only">United Arab Emirates: </span><span dir="ltr">+971 56 164 3886</span></a></li>
@@ -329,6 +330,7 @@
         <li class="nav__item nav__item--contact"><a class="nav__link" href="../contact">Contact</a></li>
       </ul>
       <div class="nav__actions">
+        <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
 <a class="language-switch" data-language-switch href="../ar/platforms/brand-hub" hreflang="ar" lang="ar" aria-label="التبديل إلى العربية">العربية</a>
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Toggle light / dark">
           <span class="theme-toggle__sun"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-toggle__moon"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg></span>
@@ -341,6 +343,15 @@
     </div>
   </nav>
 </header>
+<dialog class="find" data-find data-root="../" data-style="../assets/css/search.css?v=7d84fe873fe0" data-engine="../assets/js/search-panel.js?v=e2ece154efd8" aria-label="Search this website">
+  <form class="find__bar" role="search">
+    <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" data-find-input aria-label="Search this website" placeholder="Search films, services, work…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80">
+    <button class="find__clear" type="button" data-find-clear hidden>Clear</button>
+    <button class="find__close" type="button" data-find-close aria-label="Close search"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </form>
+  <p class="sr-only" role="status" data-find-status></p>
+  <div class="find__out" data-find-out data-native-scroll></div>
+</dialog>
 <div class="mega-backdrop" data-mega-backdrop aria-hidden="true"></div>
 <div class="drawer" id="drawer" data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
@@ -414,17 +425,17 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span class="label__index">01</span><span class="label__slash" aria-hidden="true">/</span><span>Features</span></p></div>
-    <h2 class="h2" data-reveal="words">Everything in one place.</h2>
+    <h2 id="everything-in-one-place" class="h2" data-reveal="words">Everything in one place.</h2>
   </div>
   
 </header>
     <div class="feat-grid" data-stagger>
-      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5 20"/></svg></span><h3 class="h3">Master artwork</h3><p>Logos and symbols in every approved format and colourway.</p></article>
-      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><h3 class="h3">Living guidelines</h3><p>Interactive guidelines that update in one place.</p></article>
-      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><h3 class="h3">Templates</h3><p>Editable templates for social, print and presentations.</p></article>
-      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span><h3 class="h3">Easy sharing</h3><p>Share with partners using roles and expiring links.</p></article>
-      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18"/></svg></span><h3 class="h3">Smart search</h3><p>Find any asset by name, tag or campaign.</p></article>
-      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg></span><h3 class="h3">Usage insight</h3><p>See which assets are used, by whom and where.</p></article>
+      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5 20"/></svg></span><h3 id="master-artwork" class="h3">Master artwork</h3><p>Logos and symbols in every approved format and colourway.</p></article>
+      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><h3 id="living-guidelines" class="h3">Living guidelines</h3><p>Interactive guidelines that update in one place.</p></article>
+      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><h3 id="templates" class="h3">Templates</h3><p>Editable templates for social, print and presentations.</p></article>
+      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span><h3 id="easy-sharing" class="h3">Easy sharing</h3><p>Share with partners using roles and expiring links.</p></article>
+      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18"/></svg></span><h3 id="smart-search" class="h3">Smart search</h3><p>Find any asset by name, tag or campaign.</p></article>
+      <article class="feat" data-reveal data-tilt><span class="feat__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg></span><h3 id="usage-insight" class="h3">Usage insight</h3><p>See which assets are used, by whom and where.</p></article>
     </div>
   </div>
 </section>
@@ -434,14 +445,14 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span class="label__index">02</span><span class="label__slash" aria-hidden="true">/</span><span>How it works</span></p></div>
-    <h2 class="h2" data-reveal="words">Three simple steps.</h2>
+    <h2 id="three-simple-steps" class="h2" data-reveal="words">Three simple steps.</h2>
   </div>
   
 </header>
     <ol class="timeline timeline--3" data-timeline data-stagger>
-      <li class="timeline__item" data-reveal><span class="timeline__dot">01</span><h3 class="h3">Upload</h3><p>We load your approved master assets and guidelines.</p></li>
-      <li class="timeline__item" data-reveal><span class="timeline__dot">02</span><h3 class="h3">Organise</h3><p>Assets are tagged, versioned and permissioned.</p></li>
-      <li class="timeline__item" data-reveal><span class="timeline__dot">03</span><h3 class="h3">Share</h3><p>Teams and partners self-serve the right files.</p></li>
+      <li class="timeline__item" data-reveal><span class="timeline__dot">01</span><h3 id="upload" class="h3">Upload</h3><p>We load your approved master assets and guidelines.</p></li>
+      <li class="timeline__item" data-reveal><span class="timeline__dot">02</span><h3 id="organise" class="h3">Organise</h3><p>Assets are tagged, versioned and permissioned.</p></li>
+      <li class="timeline__item" data-reveal><span class="timeline__dot">03</span><h3 id="share" class="h3">Share</h3><p>Teams and partners self-serve the right files.</p></li>
     </ol>
   </div>
 </section>
@@ -451,7 +462,7 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span>Explore the platform</span></p></div>
-    <h2 class="h2" data-reveal="words">Connected tools.</h2>
+    <h2 id="connected-tools" class="h2" data-reveal="words">Connected tools.</h2>
   </div>
   
 </header>
@@ -459,19 +470,19 @@
       <a class="svc-card" href="../platforms/studio" data-reveal data-tilt>
         <span class="svc-card__top"><span class="svc-card__group">Client workspace</span><span class="badge">Client access</span></span>
         <span class="svc-card__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
-        <span class="svc-card__body"><h3 class="svc-card__title">CEREVIK Studio</h3><p class="svc-card__desc">View projects, review work and keep feedback together.</p></span>
+        <span class="svc-card__body"><h3 id="cerevik-studio" class="svc-card__title">CEREVIK Studio</h3><p class="svc-card__desc">View projects, review work and keep feedback together.</p></span>
         <span class="svc-card__more">Explore <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
       </a>
       <a class="svc-card" href="../platforms/creative-lab" data-reveal data-tilt>
         <span class="svc-card__top"><span class="svc-card__group">Generative production engine</span><span class="badge">Co-creation sessions</span></span>
         <span class="svc-card__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9.5 9.5h5v5h-5zM9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg></span>
-        <span class="svc-card__body"><h3 class="svc-card__title">AI Creative Lab</h3><p class="svc-card__desc">Our generative pipeline for imagery, video and voice.</p></span>
+        <span class="svc-card__body"><h3 id="ai-creative-lab" class="svc-card__title">AI Creative Lab</h3><p class="svc-card__desc">Our generative pipeline for imagery, video and voice.</p></span>
         <span class="svc-card__more">Explore <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
       </a>
       <a class="svc-card" href="../platforms/insights" data-reveal data-tilt>
         <span class="svc-card__top"><span class="svc-card__group">Performance &amp; creative analytics</span><span class="badge">Early access</span></span>
         <span class="svc-card__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg></span>
-        <span class="svc-card__body"><h3 class="svc-card__title">Campaign Intelligence</h3><p class="svc-card__desc">Connect creative variants to performance data.</p></span>
+        <span class="svc-card__body"><h3 id="campaign-intelligence" class="svc-card__title">Campaign Intelligence</h3><p class="svc-card__desc">Connect creative variants to performance data.</p></span>
         <span class="svc-card__more">Explore <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>
@@ -484,7 +495,7 @@
       <canvas class="silk silk--band" data-silk="band" aria-hidden="true"></canvas>
       <div class="cta-band__text">
         <p class="label"><span>Start a project</span></p>
-        <h2 class="h2">Get access to Brand Hub.</h2>
+        <h2 id="get-access-to-brand-hub" class="h2">Get access to Brand Hub.</h2>
         <p class="lead">Tell us about your team and we will set up a walkthrough.</p>
       </div>
       <div class="cta-band__actions">
@@ -642,6 +653,7 @@
 <script src="../assets/js/language.min.js?v=7a68228cd9ff" defer></script>
 <script src="../assets/js/smooth.min.js?v=ab314312b887" defer></script>
 <script src="../assets/js/main.min.js?v=dbac64f498e0" defer></script>
+<script src="../assets/js/search.js?v=d94945e7b5f8" defer></script>
 <script src="../assets/js/cursor.min.js?v=e2e43d36e850" defer></script>
 <script src="../assets/js/silk.min.js?v=5f41eadf5089" defer></script>
 <script src="../assets/js/theme-song.min.js?v=2472dc134ed9" defer></script>
