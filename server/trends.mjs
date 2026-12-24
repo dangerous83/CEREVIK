@@ -254,7 +254,7 @@ async function state(db, now, owner) {
 
 /** Everything under /api/trends. `tools` are the sign-in helpers of analytics.mjs; `owner` says that the panel's own session is open. */
 export async function handleTrends({ request, env, waitUntil }, db, now, route, tools) {
-  const { json, cookieValue, digest, random, limit, count, bodyJSON, address, owner } = tools;
+  const { json, cookieValue, digest, random, limit, count, guessed, bodyJSON, address, owner } = tools;
   await prepare(db);
   const token = cookieValue(request, TEAM_COOKIE), known = /^[a-f0-9]{64}$/.test(token) ? await digest(token) : '';
   const team = Boolean(known && await db.prepare('SELECT 1 AS yes FROM trend_sessions WHERE token = ? AND expires > ?').bind(known, now).first());
@@ -273,7 +273,7 @@ export async function handleTrends({ request, env, waitUntil }, db, now, route, 
     const place = await digest(`trends:${address}:${lock.salt}`);
     if (await count(`team-login:${place}:${Math.floor(now / 900000)}`, now + 900000) > 8) return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' });
     if (await count(`team-login:${place}:day${Math.floor(now / DAY)}`, now + DAY) > 60) return json({ error: 'Too many attempts today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' });
-    if (!await fits(lock, data.password.trim())) return json({ error: 'Incorrect password.' }, 401);
+    if (!await fits(lock, data.password.trim())) { guessed({ mine: await count(`team-wrong:${place}:${Math.floor(now / DAY)}`, now + DAY), all: await count(`team-wrong:${Math.floor(now / DAY)}`, now + DAY), place: place.slice(-12) }); return json({ error: 'Incorrect password.' }, 401); }
     const fresh = random();
     await db.batch([db.prepare('DELETE FROM trend_sessions WHERE expires <= ?').bind(now), db.prepare('INSERT INTO trend_sessions (token, expires) VALUES (?, ?)').bind(await digest(fresh), now + STAY)]);
     return json({ ok: true }, 200, { 'Set-Cookie': `${TEAM_COOKIE}=${fresh}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${STAY / 1000}` });

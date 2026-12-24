@@ -50,7 +50,7 @@
 
   /** The notifications: strong pages, pages that need work, and everything else worth knowing. */
   function signals(report, extra = {}) {
-    const { ranked, missing, enough, audience, needed } = report, { days = 30, total = null, before = null, inbox = [], seenInbox = 0, countries = [], markets = [], formErrors = 0 } = extra;
+    const { ranked, missing, enough, audience, needed } = report, { days = 30, total = null, before = null, inbox = [], seenInbox = 0, countries = [], markets = [], formErrors = 0, refused = 0 } = extra;
     const period = `the last ${days} days`, strong = [], weak = [], news = [];
     const top = ranked[0], stay = r => r.time ? ` They stay ${length(r.time)} on average.` : '';
     if (!top?.audience) strong.push({ id: 'none', tone: 'wait', title: 'Waiting for visitors', text: `Nobody has opened a page in ${period} yet.` });
@@ -68,9 +68,10 @@
     }
     if (!weak.length) weak.push({ id: 'early', tone: 'wait', title: 'Too early to say', text: `Weak pages show up here once ${ENOUGH} people have visited in this period. So far: ${audience}.` });
 
-    const fresh = inbox.filter(e => e.created > seenInbox), unsent = inbox.filter(e => ['deferred', 'activation-required'].includes(e.delivery));
+    const fresh = inbox.filter(e => e.created > seenInbox && e.delivery !== 'held'), unsent = inbox.filter(e => ['deferred', 'activation-required'].includes(e.delivery));
     if (fresh.length) news.push({ id: `inbox:${fresh[0].id}`, tone: 'good', jump: 'inbox', title: fresh.length === 1 ? 'New enquiry in your inbox' : `${fresh.length} new enquiries in your inbox`, text: 'Someone wrote to you since you last looked. Open the inbox to reply.' });
     if (unsent.length) news.push({ id: `mail:${unsent.length}:${unsent[0].id}`, tone: 'weak', jump: 'inbox', title: unsent.length === 1 ? 'One email did not reach you' : `${unsent.length} emails did not reach you`, text: unsent[0].delivery === 'activation-required' ? 'The message is safe in your inbox below. FormSubmit waits for one click: open its email in info@cerevik.com and press ACTIVATE FORM. Then press Retry email on the message here.' : 'The message is safe in your inbox below. The email is tried again by itself; you can also open the message and press Retry email.' });
+    if (refused >= 5) news.push({ id: `refused:${Math.floor(refused / 5)}`, tone: 'weak', jump: 'access', title: `${refused} wrong passwords in the last 24 hours`, text: 'Someone tried to open this panel and did not get in. If it was not you, make sure the password is long and used nowhere else.' });
     if (formErrors) news.push({ id: `form:${formErrors}`, tone: 'weak', jump: 'activity', title: `The form failed ${formErrors === 1 ? 'once' : `${formErrors} times`}`, text: `A visitor could not send the project form in ${period}.` });
     if (missing.length) { const visits = sum(missing, 'views'); news.push({ id: `missing:${missing[0].page}:${missing.length}`, tone: 'notice', title: missing.length === 1 ? 'A broken link brings people in' : `${missing.length} broken links bring people in`, text: `${missing.slice(0, 3).map(p => p.page).join(', ')} ${missing.length === 1 ? 'does' : 'do'} not exist, but ${visits === 1 ? 'one visit' : `${visits} visits`} went there.` }); }
     if (before && before.audience >= 10 && total) {

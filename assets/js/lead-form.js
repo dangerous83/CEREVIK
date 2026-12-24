@@ -2,7 +2,8 @@
    CEREVIK — project brief (multi-step lead form)
    · Real-time validation with friendly, accessible messages
    · Input sanitisation + length limits
-   · Spam protection: honeypot field, time-trap and client-side rate limit
+   · Spam protection: a hidden field, time-trap and client-side rate limit. The hidden field never drops a brief, because a
+     browser that fills in forms by itself can touch it too: the inbox marks it as "Looks like spam" (server/guard.mjs)
    · Files go to our server one by one after the brief is saved (server/files.mjs), so a file
      that fails never holds the brief back
    · Sends through CEREVIK.deliver (main.js): our server, then the mail service.
@@ -323,7 +324,7 @@
     if (!ok) { err.textContent = firstBad && firstBad.name === 'consent' ? 'Please tick the box so we can reply to you.' : 'A few fields need a little attention before you continue.'; shake(); if (firstBad) firstBad.focus(); return; }
     for (let i = 0; i < steps.length - 1; i++) { if (!validateStep(i, false).ok) { goTo(i); validateStep(i); err.textContent = 'An earlier step needs a quick look.'; return; } }
 
-    const honeypot = $('input[name="website"]').value;
+    const trap = $('input[name="website"]').value;
     if (Date.now() - T0 < 4000) { err.textContent = 'That was quick! Please take a moment to check your brief.'; return; }
     if (rateLimited()) { err.textContent = `You have sent a few briefs already. Please wait a few minutes, or email ${studioEmail}.`; return; }
 
@@ -335,11 +336,10 @@
 
     let mode = 'sent', lost = [];
     try {
-      if (honeypot) { await wait(700); } // bots get a quiet "success" and nothing is sent
-      else if (endpoint) {
+      if (endpoint) {
         // A question that was left open gets no empty row in the email.
         const brief = Object.fromEntries(Object.entries({ ...d, services: d.services.join(', '), files: d.files && `${d.files}. Open them in your inbox: https://www.cerevik.com/admin#inbox` }).filter(([, v]) => v));
-        const saved = await window.CEREVIK.deliver(endpoint, { ...brief, type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
+        const saved = await window.CEREVIK.deliver(endpoint, { ...brief, ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
         // From here on the brief is safe, whatever happens to a file.
         if (files.length) lost = await sendFiles(d.requestId, saved.files).catch(() => files);
       } else {
@@ -357,10 +357,8 @@
       busy(false);
       return;
     }
-    if (!honeypot) {
-      recordSend();
-      if (mode === 'sent') document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_submit', target: 'lead' } }));
-    }
+    recordSend();
+    if (mode === 'sent') document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_submit', target: 'lead' } }));
 
     $('[data-ref]').textContent = d.ref;
     if (mode === 'mail') {

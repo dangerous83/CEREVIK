@@ -41,7 +41,7 @@
     const linked = state.mail.service === 'resend'; $('[data-notify-mail]').textContent = linked ? `Connected. Enquiries and the report go to ${state.mail.to}.` : `Enquiries reach ${state.mail.to} through FormSubmit. It is free, but it is sometimes busy, and it does not bring the report. For a safer way, open a free account at Resend with ${state.mail.to}, create a key there and paste it here once.`;
     $('[data-notify-key]').hidden = linked; $('[data-notify-unlink]').hidden = !linked || state.mail.fixed;
     const call = document.querySelector('[data-notify-call]'); call.hidden = on || !(possible || apple);
-    const KIND = { enquiry: 'good', problem: 'bad', report: 'info', visitor: 'info', fan: 'good' };
+    const KIND = { enquiry: 'good', problem: 'bad', security: 'bad', report: 'info', visitor: 'info', fan: 'good' };
     $('[data-notify-log]').replaceChildren(...(state.log.length ? state.log.map(a => el('li', { 'data-tone': KIND[a.kind] || 'info' }, el('time', { text: when(a.created) }), el('div', {}, el('b', { text: a.title }), a.body && el('p', { text: a.body }), el('small', { text: `${a.devices ? `${a.devices} ${a.devices === 1 ? 'device' : 'devices'}` : 'No device was on'}${a.mail ? a.mail === 'accepted' ? ' · email sent' : ' · email not sent yet' : ''}` })))) : [el('li', { class: 'ops-empty', text: 'Nothing sent yet.' })]));
   }
   async function load() { try { state = await ask(); mine = (await subscription())?.endpoint || ''; render(); } catch (e) { say(e.message, 'bad'); } }

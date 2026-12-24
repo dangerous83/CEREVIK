@@ -38,6 +38,27 @@ export const enquiryAlert = (env, now, id, kind, data) => raise(env, env.ANALYTI
   ? { id: `enquiry:${id}`, kind: 'enquiry', title: 'New newsletter signup', body: data.email, url: '/admin#inbox' }
   : { id: `enquiry:${id}`, kind: 'enquiry', title: `New enquiry: ${data.name}`, body: `${[data.services, data.budget, data.company, /^\d+ files?/.exec(data.files || '')?.[0]].filter(Boolean).join(' · ')}\n${String(data.message || '').slice(0, 180)}`, url: '/admin#inbox', urgent: true });
 
+/** Messages that look like spam: one quiet note a day, so a robot cannot make the phone ring. */
+export const heldAlert = (env, now, flood) => raise(env, env.ANALYTICS_DB, now, flood
+  ? { id: `flood:${dayOf(now)}`, kind: 'problem', title: 'Unusually many messages today', body: 'More than 100 messages came through your forms. They are all in your inbox, marked "Looks like spam".', url: '/admin#inbox', urgent: true }
+  : { id: `held:${dayOf(now)}`, kind: 'visitor', title: 'A message looks like spam', body: 'It is in your inbox, marked "Looks like spam". Have a look in case it is a real client.', url: '/admin#inbox' });
+
+/** Somebody keeps failing a password. `mine` counts today's wrong ones from one place, `all` those from everywhere. */
+export async function guessingAlert(env, db, now, { mine, all, place, country, device, team = false }) {
+  const spread = [15, 60, 250].includes(all); if (mine !== 5 && !spread) return false;
+  const today = await db.prepare("SELECT COUNT(*) AS n FROM alerts WHERE kind = 'security' AND created >= ?").bind(dayStart(dayOf(now))).first(); if (Number(today.n) >= 6) return false;
+  const door = team ? 'your Trends page' : 'your admin panel', title = `Someone keeps trying to open ${door}`;
+  const body = `${spread ? `${all} wrong passwords today, from everywhere together` : `5 wrong passwords${from(country)}, on a ${device === 'Mobile' ? 'phone' : device === 'Tablet' ? 'tablet' : 'computer'}`}. Nobody got in with them. If this was you or your team, all is well.`;
+  return raise(env, db, now, { id: `guess:${team ? 'team' : 'panel'}:${dayOf(now)}:${spread ? all : place}`, kind: 'security', title, body, url: '/admin#access', urgent: true, mail: await mailKey(env, db) ? { subject: title, fields: { What: body, 'What to do': 'If it was not you, choose a new, longer password. Your messages and settings are untouched.' } } : null });
+}
+/** The first sign-in from a country the panel was never opened from in the last 90 days. */
+export async function newPlaceAlert(env, db, now, { country, device }) {
+  if (!country) return false;
+  const seen = await db.prepare("SELECT COUNT(*) AS n, SUM(country = ?) AS here FROM admin_access WHERE result = 'opened' AND ts < ?").bind(country, now).first();
+  if (!Number(seen.n) || Number(seen.here)) return false;
+  return raise(env, db, now, { id: `place:${country}:${dayOf(now)}`, kind: 'security', title: `Your panel was opened${from(country)}`, body: `On a ${device === 'Mobile' ? 'phone' : device === 'Tablet' ? 'tablet' : 'computer'}, for the first time from there. If this was not you, press "Sign out on every device" and change the password.`, url: '/admin#access', urgent: true });
+}
+
 /** Called for everything a visitor does. Only the few things worth a pop-up get through. */
 export async function noticed(env, db, now, { event, session, country, path, target = '', awake = false }) {
   const place = from(country).trim(), where = `${place ? `F${place.slice(1)}, on` : 'On'} ${pageName(path)}.`;

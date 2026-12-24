@@ -5,6 +5,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Part | File |
 |---|---|
 | Collecting visits, sign-in, inbox actions | `server/analytics.mjs` |
+| Limits, spam check, second copy of every message | `server/guard.mjs`, `server/care.mjs` |
 | Password of the panel | `server/lock.mjs`, `server/admin-seal.mjs`, `tools/seal-admin.mjs` |
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
@@ -37,6 +38,14 @@ A private panel that shows who is on the website, how many people came on each d
 **FormSubmit needs one click for every pair of address and website.** Before that click it sends only its own "Activate FormSubmit" email, without the details of the client. This happened in December 2026, until the owner made the click. Keep the FormSubmit address and `_url` in `assets/js/main.js` and `server/mail.mjs` as they are: a new pair needs a new click. An enquiry that waited for the click is tried again once a later email went out.
 
 The form shows no prices and asks for no budget, because prices differ from country to country (the owner's wish, 24 December 2026). Older enquiries still show theirs. The studio gets every choice in English, also from the Arabic pages (`data-en` and the `value` of the options in `src/pages/contact.mjs`); the visitor sees the Arabic words.
+
+**Nothing gets lost** (`server/care.mjs`)
+
+- Every message has a second copy in the private bucket (`FILM_BUCKET`, under `enquiry-copies/<day>/`). It leaves together with its message: after 90 days, or after 30 days in Trash. If the database is down or its free writes are used up, the copy alone holds the message and the form still says that it arrived. Once an hour the website looks for copies that the inbox does not have, puts them back and raises the pop-up; once a day it compares everything.
+- *Save a copy* in the inbox (`/api/admin/backup`, only after the sign-in) gives one table with every message, Trash included. A week before messages leave that were never saved this way, a pop-up says so. Attached files are not in it, and they have no second copy.
+- Both copies are in the same Cloudflare account. Only the saved table helps if that account is lost.
+
+**Spam** (`server/guard.mjs`): one place may send 5 messages in ten minutes and 20 a day. A message with the hidden field filled in, with code of links or more than 4 links, or one after the first 100 of a day, is kept and marked *Looks like spam* (`held`), at the end of the list, with one quiet pop-up a day and without an email. *Not spam, email it to me* sends it on.
 
 ## Files from clients
 
@@ -106,5 +115,7 @@ This repository is public, so the password is not in it. The website keeps a key
 3. Commit `server/admin-seal.mjs` and publish. The old password stops working and every open session ends.
 
 `/api/admin/lock` answers `"sealed": true` when the password is in force. If the database is ever replaced, the seal no longer fits: the panel then uses the encrypted secret `ADMIN_PASSWORD` in Cloudflare Pages, or stays closed when there is none. Five tries are allowed in 15 minutes and 20 wrong passwords a day from one address.
+
+Five wrong passwords from one place, or 15, 60 and 250 on one day from everywhere, raise a pop-up (`guessingAlert`, also for the Trends page). A sign-in from a country the panel was not opened from in the last 90 days raises one too.
 
 The database binding is `ANALYTICS_DB` (see `wrangler.jsonc`). New tables and columns are created by the first request after a deployment.

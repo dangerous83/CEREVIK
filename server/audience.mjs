@@ -153,7 +153,7 @@ export async function live(db, now, after) {
     db.prepare(ONLINE).bind(now - DAY / 4, now - PRESENT),
     db.prepare(`SELECT COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS visits, SUM(event = 'page_view') AS views FROM analytics_people WHERE ts >= ?`).bind(midnight),
     db.prepare(`${FEED} WHERE ts > ? ORDER BY ts DESC LIMIT 40`).bind(since),
-    db.prepare('SELECT COUNT(*) AS fresh FROM enquiries WHERE created > ? AND trashed = 0').bind(since),
+    db.prepare('SELECT COUNT(*) AS fresh FROM enquiries WHERE created > ? AND trashed = 0 AND delivery <> \'held\'').bind(since),
     db.prepare(RETURNS).bind(midnight, now + 1, dayOf(now))
   ])).map(r => r.results);
   return { now, today: dayOf(now), online, totals: { ...numbers(today[0]), ...split(returns[0]) }, feed, enquiries: Number(inbox[0]?.fresh || 0) };

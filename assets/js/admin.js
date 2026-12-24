@@ -192,7 +192,7 @@
   const signalCard = (s, compact) => el('li', { class: 'ops-signal', 'data-tone': s.tone }, el('span', { class: 'ops-signal__icon' }, icon(TONES[s.tone] || 'dot')), el('div', {}, el('h4', { text: s.title }), el('p', { text: s.text }), !compact && s.tip && el('p', { class: 'ops-signal__tip', text: s.tip }), (s.page || s.filter || s.jump) && el('button', { type: 'button', class: 'ops-link', onclick: () => act(s) }, s.page ? 'See the numbers' : s.filter ? 'Show these pages' : 'Show me', icon('go'))));
   function renderSignals() {
     report = assess({ pages: data.pages, before: data.pagesBefore, catalogue, audience: data.totals.audience });
-    notes = signals(report, { days: data.range.days, total: data.totals, before: data.before, inbox: inboxView === 'inbox' ? inbox : [], seenInbox: store.get('cerevik-ops-inbox', now() - 3 * DAY), countries: data.countries, markets, formErrors: data.totals.formErrors });
+    notes = signals(report, { days: data.range.days, total: data.totals, before: data.before, inbox: inboxView === 'inbox' ? inbox : [], seenInbox: store.get('cerevik-ops-inbox', now() - 3 * DAY), countries: data.countries, markets, formErrors: data.totals.formErrors, refused: data.access.refused });
     for (const key of ['strong', 'weak', 'news']) fill($(`[data-signals="${key}"]`), notes[key].map(s => signalCard(s)));
     $('[data-signals-note]').textContent = `Last ${data.range.days} days`; renderBell();
   }
@@ -328,18 +328,19 @@
   $('[data-chart="days"]').addEventListener('keydown', event => { const by = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -7, ArrowUp: 7, Home: -999, End: 999 }[event.key]; if (!by) return; event.preventDefault(); const next = by === -999 ? data.range.from : by === 999 ? data.today : shift(day, by); if (next >= data.range.from && next <= data.today) pickDay(next); });
 
   // ── Inbox ──
-  const MAIL = { queued: ['Email on its way', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'] };
+  const MAIL = { queued: ['Email on its way', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'], held: ['Looks like spam', 'wait'] };
   const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', files: 'Files', ref: 'Reference', message: 'Message' };
   /* What a client attached. Pictures open in a new tab, everything else is saved to this computer. */
   function filesOf({ payload, files = [] }) {
     const chosen = parseInt(payload.files, 10) || 0, size = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`, missing = chosen - files.length;
     return el('div', { class: 'ops-files' }, el('h4', { text: 'Files' }),
       files.length > 0 && el('ul', {}, files.map(f => { const href = `/api/admin/file?id=${encodeURIComponent(f.id)}`; return el('li', {}, el('a', { href, ...(f.picture ? { target: '_blank', rel: 'noopener' } : { download: f.name }) }, f.picture ? el('img', { src: href, alt: '', loading: 'lazy', decoding: 'async' }) : el('i', { text: f.kind.toUpperCase() }), el('span', {}, el('b', { text: f.name, dir: 'auto' }), el('small', { text: `${f.picture ? 'Open' : 'Download'} · ${size(f.size)}` })))); })),
+      files.length > 0 && el('p', { class: 'ops-note', text: 'The kind of each file is checked, but not for viruses. Open files only from people you expect.' }),
       missing > 0 && el('p', { class: 'ops-note', text: `${missing} of ${chosen} ${chosen === 1 ? 'file' : 'files'} did not arrive. The client chose ${payload.files.replace(/^\d+ files?: /, '').replace(/\. Open them.*$/, '')}. Ask for it in your reply.` }));
   }
   function renderInbox() {
     const box = $('[data-admin-enquiries]'), seen = store.get('cerevik-ops-inbox', now() - 3 * DAY), badge = $('[data-inbox-badge]');
-    const fresh = inboxView === 'inbox' ? inbox.filter(e => e.created > seen).length : 0; badge.hidden = !fresh; badge.textContent = fresh;
+    const fresh = inboxView === 'inbox' ? inbox.filter(e => e.created > seen && e.delivery !== 'held').length : 0; badge.hidden = !fresh; badge.textContent = fresh;
     $$('[data-inbox-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.inboxView === inboxView)));
     if (!inbox.length) { fill(box, el('p', { class: 'ops-empty', text: inboxView === 'trash' ? 'Trash is empty.' : 'No enquiries yet. When someone writes to you, the message lands here first.' })); return; }
     const open = new Set($$('details[open]', box).map(d => d.dataset.id));
@@ -351,7 +352,7 @@
         el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
           p.files && filesOf(item),
           item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),
-          el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action('Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
+          el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action(item.delivery === 'held' ? 'Not spam, email it to me' : 'Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
     }));
   }
   /* Sends one email again: true when it went out, false when it was refused, null when our server does it (Resend).
@@ -375,7 +376,9 @@
     if (gone) toast({ tone: 'good', jump: 'inbox', title: gone === 1 ? 'A waiting email is on its way' : `${gone} waiting emails are on their way`, text: 'They bring you client messages that had not reached your email yet.' }, 12000);
   }
   document.addEventListener('cerevik:mail', () => { store.set('cerevik-ops-refused', 0); sendWaiting().catch(() => {}); });
-  async function loadInbox() { inbox = (await api(`enquiries?view=${inboxView}`)).enquiries; renderInbox(); }
+  function takeMail({ enquiries, saved }) { inbox = enquiries; const line = $('[data-backup-note]'); line.textContent = saved ? `Last copy: ${stamp(saved)}.` : 'No copy saved on a device of yours yet.'; }
+  async function loadInbox() { takeMail(await api(`enquiries?view=${inboxView}`)); renderInbox(); }
+  $('[data-backup]').addEventListener('click', () => setTimeout(() => loadInbox().catch(() => {}), 4000));
   $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));
   // Looking at the inbox for two seconds marks everything in it as seen.
   let looking = 0;
@@ -405,7 +408,7 @@
     errorBox.hidden = true; ops.classList.add('is-loading');
     try {
       const [summary, mail] = await Promise.all([api(`summary?days=${days}`), api(`enquiries?view=${inboxView}`)]);
-      data = summary; inbox = mail.enquiries; offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
+      data = summary; takeMail(mail); offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
       showRoom(); renderHeadline(); renderCountries(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});

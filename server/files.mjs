@@ -6,6 +6,8 @@
    The enquiry itself is saved first. When a file fails, the enquiry is already in the inbox. */
 import { meta, ticketFor } from './mail.mjs';
 import { ensureEnquiries } from './enquiries.mjs';
+import { limit, networkOf } from './guard.mjs';
+import { raise } from './alerts.mjs';
 
 const MB = 1048576;
 /* The same limits stand in assets/js/lead-form.js and on the form. TOTAL is for all files of all clients together. */
@@ -49,7 +51,7 @@ export function kindOf(bytes) {
   if (head.startsWith('RIFF') && head.slice(8, 12) === 'WEBP') return 'webp';
   if (/^(?:heic|heix|heim|heis|hevc|mif1|msf1)/.test(head.slice(8, 12)) && head.slice(4, 8) === 'ftyp') return 'heic';
   if (head.startsWith('PK\x03\x04')) return office(bytes);
-  return head.includes('%PDF-') && !/^\s*</.test(head) ? 'pdf' : '';
+  return head.includes('%PDF-') && !/^(?:\s*<|MZ|\x7fELF|#!)/.test(head) ? 'pdf' : '';
 }
 /** A name that is safe to show and to save, with the ending that belongs to the real type. */
 export function nameOf(value, kind) {
@@ -65,7 +67,9 @@ const digest = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-
 /** The permission to add files to one enquiry, or '' when there is nowhere to keep them. */
 export const fileTicket = async (env, id) => env.FILM_BUCKET ? ticketFor(env.ANALYTICS_DB, `files:${id}`) : '';
 
-async function readUpTo(request, maximum) {
+/** The whole question, or null when it is longer than `maximum` bytes. */
+export async function readUpTo(request, maximum) {
+  if (!request.body || Number(request.headers.get('Content-Length')) > maximum) return null;
   const reader = request.body.getReader(), chunks = []; let length = 0;
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
@@ -78,7 +82,7 @@ async function readUpTo(request, maximum) {
 }
 
 /** Takes one file. `reason` tells the form why a file was refused: type, size, full, limit, late or failed. */
-export async function receiveFile({ request, env }) {
+export async function receiveFile({ request, env, waitUntil }) {
   const refuse = (reason, status) => json({ success: false, reason }, status);
   if (request.method !== 'POST') return refuse('failed', 405);
   if (request.headers.get('Origin') !== new URL(request.url).origin) return refuse('failed', 403);
@@ -95,9 +99,8 @@ export async function receiveFile({ request, env }) {
     // The same file again, because the first answer got lost on the way.
     const before = await db.prepare('SELECT enquiry, stored FROM enquiry_files WHERE id = ?').bind(id).first();
     if (before) return before.enquiry === enquiry && before.stored ? json({ success: true }) : refuse('failed', 409);
-    const today = Math.floor(now / 86400000), key = `files:${await digest(`${request.headers.get('CF-Connecting-IP') || 'unknown'}:${today}:${await meta(db, 'relay:key')}`)}`;
-    const tries = await db.prepare('INSERT INTO analytics_limits (key, count, expires) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = count + 1 RETURNING count').bind(key, (today + 1) * 86400000).first();
-    if (tries.count > LIMITS.day) return refuse('limit', 429);
+    const today = Math.floor(now / 86400000), key = `files:${await digest(`${networkOf(request)}:${today}:${await meta(db, 'relay:key')}`)}`;
+    if (!await limit(db, key, LIMITS.day, (today + 1) * 86400000)) return refuse('limit', 429);
 
     const bytes = await readUpTo(request, LIMITS.file);
     if (!bytes) return refuse('size', 413);
@@ -110,6 +113,10 @@ export async function receiveFile({ request, env }) {
     reserved = true;
     await bucket.put(place(enquiry, id), bytes, { httpMetadata: { contentType: 'application/octet-stream' } });
     await db.prepare('UPDATE enquiry_files SET stored = 1 WHERE id = ?').bind(id).run();
+    waitUntil?.((async () => {
+      const used = Number((await db.prepare('SELECT SUM(size) AS n FROM enquiry_files').first())?.n || 0);
+      if (used > LIMITS.total * .8) await raise(env, db, now, { id: `files-full:${today}`, kind: 'problem', title: 'The space for client files is almost full', body: 'Move old messages with files to Trash. New messages still arrive, but soon without their files.', url: '/admin#inbox' });
+    })().catch(() => {}));
     return json({ success: true });
   } catch {
     if (reserved) {
@@ -122,7 +129,7 @@ export async function receiveFile({ request, env }) {
 
 /** The files of the enquiries in one folder of the inbox: { enquiry id: [file] }. */
 export async function filesFor(db, trash) {
-  const rows = await db.prepare(`SELECT id, enquiry, name, kind, size FROM enquiry_files WHERE stored = 1 AND enquiry IN (SELECT id FROM enquiries WHERE trashed ${trash ? '>' : '='} 0 ORDER BY created DESC LIMIT 100) ORDER BY created`).all(), found = {};
+  const rows = await db.prepare(`SELECT id, enquiry, name, kind, size FROM enquiry_files WHERE stored = 1 AND enquiry IN (SELECT id FROM enquiries WHERE trashed ${trash ? '>' : '='} 0) ORDER BY created`).all(), found = {};
   for (const { enquiry, ...file } of rows.results) (found[enquiry] ||= []).push({ ...file, picture: SHOWN.has(file.kind) });
   return found;
 }

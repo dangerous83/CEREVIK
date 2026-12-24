@@ -636,7 +636,7 @@
       e.preventDefault();
       const email = clean(input.value, 120);
       msg.classList.remove('is-error');
-      if ($('.hp', form).value) return;
+      const trap = $('.hp', form).value; // Kept, and marked in the inbox: a browser that fills in forms by itself can touch it too.
       if (!EMAIL.test(email)) { msg.textContent = 'Please enter a valid email address.'; msg.classList.add('is-error'); input.focus(); return; }
       const endpoint = form.dataset.endpoint;
       if (endpoint) {
@@ -645,7 +645,7 @@
         submit.disabled = true;
         msg.textContent = 'Sending your signup…';
         try {
-          await window.CEREVIK.deliver(endpoint, { requestId: uuid(), email, type: 'newsletter', message: 'Please add this email address to the CEREVIK newsletter.' });
+          await window.CEREVIK.deliver(endpoint, { requestId: uuid(), email, ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'newsletter', message: 'Please add this email address to the CEREVIK newsletter.' });
           msg.textContent = 'Your signup request has been sent. Thank you!'; form.reset();
           document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'newsletter_submit', target: 'newsletter' } }));
         } catch (err) {

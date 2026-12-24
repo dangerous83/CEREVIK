@@ -1,6 +1,8 @@
 import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayFor } from './enquiries.mjs';
 import { filesFor, openFile, sweepFiles } from './files.mjs';
-import { ALERTS_SCHEMA, alertsAction, alertsState, noticed, runDue } from './alerts.mjs';
+import { ALERTS_SCHEMA, alertsAction, alertsState, guessingAlert, newPlaceAlert, noticed, runDue } from './alerts.mjs';
+import { careForEnquiries, everyMessage } from './care.mjs';
+import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
@@ -89,11 +91,6 @@ async function authenticated(request, db, now) {
   const session = await db.prepare('SELECT expires FROM admin_sessions WHERE token = ? AND expires > ?').bind(await digest(token), now).first();
   return Number(session?.expires || 0);
 }
-async function count(db, key, expires) {
-  const row = await db.prepare('INSERT INTO analytics_limits (key, count, expires) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = count + 1 RETURNING count').bind(key, expires).first();
-  return Number(row.count);
-}
-const limit = async (db, key, maximum, expires) => await count(db, key, expires) <= maximum;
 const countryOf = request => /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : '';
 function deviceOf(request) {
   const ua = request.headers.get('User-Agent') || '';
@@ -110,12 +107,6 @@ function validPath(path) {
   return typeof path === 'string' && path.length <= 180 && /^\/[a-z0-9_./-]*$/i.test(path) && !/\.{2}|^\/(admin|api|src|tools|server|functions|private)(\/|\.|$)/i.test(path);
 }
 
-// The part of an address that stays with one home or office. IPv6 devices change the rest by themselves.
-function network(address) {
-  if (!address.includes(':')) return address;
-  const [head, tail] = address.split('::').map(part => part.split(':').filter(Boolean));
-  return (tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head).slice(0, 4).join(':');
-}
 /* People are counted without cookies: a code made from the network, the browser and a random key.
    The key changes every midnight and the old one is deleted, so a code cannot be traced back or followed to another day. */
 async function visitorCode(request, db, now) {
@@ -155,9 +146,9 @@ async function collect({ request, env, waitUntil }, db, now) {
   if (cookieValue(request) || cookieValue(request, OWN) || cookieValue(request, TEAM_COOKIE) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
   const data = await bodyJSON(request), checkIn = CHECK_INS.has(data.event);
   if (!checkIn && !EVENTS.has(data.event) || !validPath(data.path) || !uuid(data.session) || !uuid(data.id)) return json({ error: 'Invalid event' }, 400);
-  const minute = Math.floor(now / 60000), last = lastVisit(request, now);
-  const addressKey = await digest(`${request.headers.get('CF-Connecting-IP') || 'unknown'}:${minute}`);
-  if (!await limit(db, `collect:${addressKey}`, 120, now + 120000)) return json({ error: 'Too many events' }, 429);
+  const last = lastVisit(request, now);
+  // One place can never use up the free writes of a day, which the forms need too.
+  if (!await limit(db, `collect:${await digest(`${networkOf(request)}:${dayOf(now)}`)}`, 3000, now + DAY)) return json({ error: 'Too many events' }, 429);
   if (checkIn) {
     // The time can never be longer than the page has really been open.
     await db.prepare(`UPDATE analytics_events SET seconds = MAX(seconds, MIN(?1, CAST((?2 - ts) / 1000 AS INTEGER) + 3)), depth = MAX(depth, ?3), seen = ?4, parts = MAX(parts, ?8)
@@ -181,22 +172,26 @@ async function collect({ request, env, waitUntil }, db, now) {
 /** The first touch turns the whole visit into a person. True when it was the first one. */
 const wake = async (db, session, now) => Number((await db.prepare('UPDATE analytics_events SET human = 1 WHERE session = ? AND human = 0 AND ts > ?').bind(session, now - DAY).run()).meta?.changes || 0) > 0;
 
-async function login(request, env, db, now) {
+async function login(request, env, db, now, later) {
   const lock = await adminLock(env, db);
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
   const data = await bodyJSON(request);
   if (typeof data.password !== 'string' || data.password.length > 256) return json({ error: 'Invalid login' }, 400);
   const bucket = Math.floor(now / 900000);
-  const address = request.headers.get('CF-Connecting-IP') || 'unknown', key = await digest(`${address}:${bucket}:${lock.salt}`), dayKey = `login-day:${await digest(`${address}:${dayOf(now)}:${lock.salt}`)}`;
+  const address = networkOf(request), key = await digest(`${address}:${bucket}:${lock.salt}`), dayKey = `login-day:${await digest(`${address}:${dayOf(now)}:${lock.salt}`)}`;
   const log = result => db.prepare('INSERT INTO admin_access (ts, result, country, device) VALUES (?, ?, ?, ?)').bind(now, result, countryOf(request), deviceOf(request)).run();
   const tries = await count(db, `login:${key}`, now + 900000);
   if (tries > 5) { if (tries === 6) await log('locked'); return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' }); }
   // Twenty wrong passwords in one day close the door for that address until the next day.
   const wrong = await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(dayKey).first();
   if (Number(wrong?.count || 0) >= 20) return json({ error: 'Too many wrong passwords today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' });
-  if (!await lock.fits(data.password.trim())) { await count(db, dayKey, now + DAY); await log('refused'); return json({ error: 'Incorrect password.' }, 401); }
+  if (!await lock.fits(data.password.trim())) {
+    const mine = await count(db, dayKey, now + DAY), all = await count(db, `login-all:${dayOf(now)}`, now + DAY); await log('refused');
+    later(guessingAlert(env, db, now, { mine, all, place: dayKey.slice(-12), country: countryOf(request), device: deviceOf(request) }));
+    return json({ error: 'Incorrect password.' }, 401); }
   const token = random();
   await db.prepare('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)').bind(await digest(token), now + 8 * 3600000).run();
+  later(newPlaceAlert(env, db, now, { country: countryOf(request), device: deviceOf(request) }));
   await log('opened'); await forgetOwn(request, db, now);
   const answer = json({ ok: true, expires: now + 8 * 3600000 }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` });
   answer.headers.append('Set-Cookie', ownDevice);
@@ -214,7 +209,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -230,11 +225,11 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM analytics_events WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare("DELETE FROM analytics_meta WHERE key LIKE 'visitor:%' AND key < ?").bind(`visitor:${dayOf(now)}`),
         db.prepare('DELETE FROM admin_access WHERE ts < ?').bind(now - 90 * DAY),
-        db.prepare('DELETE FROM enquiries WHERE created < ? OR (trashed > 0 AND trashed < ?)').bind(now - 90 * DAY, now - 30 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
       ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now)])).catch(() => {}));
     }
+    if (schemaReady.get(db).careHour !== Math.floor(now / 3600000)) { schemaReady.get(db).careHour = Math.floor(now / 3600000); context.waitUntil(careForEnquiries(env, db, now).catch(() => {})); }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
     context.waitUntil(runDue(env, db, now).catch(() => {}));
     if (route === '/api/pulse' && request.method === 'GET') {
@@ -244,7 +239,7 @@ export async function handleAnalytics(context) {
     }
     context.waitUntil(socialDue(env, db, now).catch(() => {}));
     if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
-    if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now);
+    if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires }); }
     if (route === '/api/admin/alerts') {
@@ -255,7 +250,7 @@ export async function handleAnalytics(context) {
     }
     if (route.startsWith('/api/trends')) {
       return await handleTrends({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route, { json, cookieValue, digest, random, bodyJSON,
-        limit: (key, maximum, expires) => limit(db, key, maximum, expires), count: (key, expires) => count(db, key, expires), address: network(request.headers.get('CF-Connecting-IP') || 'unknown'), owner: await authenticated(request, db, now) > 0 });
+        limit: (key, maximum, expires) => limit(db, key, maximum, expires), count: (key, expires) => count(db, key, expires), guessed: found => context.waitUntil(guessingAlert(env, db, now, { ...found, team: true, country: countryOf(request), device: deviceOf(request) }).catch(() => {})), address: networkOf(request), owner: await authenticated(request, db, now) > 0 });
     }
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
@@ -265,9 +260,14 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/enquiries' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
       const trash=url.searchParams.get('view')==='trash';
-      const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0 ORDER BY created DESC LIMIT 100`).all();
+      const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0 ORDER BY delivery='held',created DESC LIMIT 200`).all();
       const files=await filesFor(db,trash);
-      return json({enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload),files:files[row.id]||[]}))});
+      const saved=await db.prepare("SELECT value FROM analytics_meta WHERE key='copy:saved'").first();
+      return json({saved:Number(saved?.value||0),enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload),files:files[row.id]||[]}))});
+    }
+    if (route === '/api/admin/backup' && request.method === 'GET') {
+      if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
+      return new Response(await everyMessage(db, now), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="cerevik-messages-${dayOf(now)}.csv"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' } });
     }
     if (route === '/api/admin/file' && request.method === 'GET') return await authenticated(request, db, now) ? await openFile(env, url.searchParams.get('id')) : json({error:'Please sign in.'},401);
     if (route === '/api/admin/enquiry' && request.method === 'POST') {
