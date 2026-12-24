@@ -497,6 +497,7 @@ ${whatsApp(r)}
 </dialog>`;
 }
 
+// The pages end without </body></html>: HTML allows that, and Cloudflare then has no place for its own old statistics script.
 // ── Page wrapper ─────────────────────────────────────────────────────────────
 export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
@@ -515,7 +516,5 @@ ${page.body(r).replace('<!-- late styles -->', () => (page.lateStyles || []).map
 ${page.minimal ? '' : footer(r)}
 ${page.minimal ? '' : widgets(r)}
 ${scripts.map(s => `<script src="${r}${asset('js/' + s)}" defer${s === 'wait.js' ? ` data-engine="${page.engine.map(f => r + asset('js/' + f)).join(' ')}"` : ''}></script>`).join('\n')}
-</body>
-</html>
 `, page);
 }
