@@ -1,5 +1,7 @@
 import { esc, icon, label } from '../helpers.mjs';
 import { serviceCopy, range, text, act, stepList } from '../craft.mjs';
+import { playerDialog, watchAttrs } from '../ai-projects.mjs';
+import { clock } from './handmade.mjs';
 
 /* Motion Design: one line drawn by the visitor becomes an animation, and the speed of their hand becomes its timing. */
 const SHAPES = [
@@ -26,6 +28,38 @@ export function hero(s, group, r) {
     </form>
   </div>
 </section>`;
+}
+
+/* CEREVIK's own three stories, all 9:16, in the owner's order. A new file: measure it first and put it with its shape.
+   Covers (assets/img/motion-stories) and the short silent previews (assets/film-clips/moment-story-*.mp4) are cut from the same three films in their sharp 4:5 version
+   (assets/film-clips/social-*.mp4) and set in the layout of the story. A press plays the story itself, from Drive. The preview is assets/js/motion-stories.js. */
+const STORIES = [
+  ['ai-film', '1JOjtKYlXH2wTehj4kpnR40tAit0oTNg9', 30, 'AI film, directed by people', 'One line of light runs through script, scene, light and motion, and becomes a film.'],
+  ['websites', '1yaMk9qdKzxSLw_LVukFKxeIwkHDxZE-A', 30, 'Websites that work', 'A website is planned, designed, built and launched in front of your eyes.'],
+  ['ideas', '16ku8UfZ5nzL99IQI46Lboi5S-tLavBq1', 30, 'Ideas, intelligence, impact', 'Moving words and three petals say what we bring to a brand.']
+];
+export function stories(r) {
+  return `<section class="mx is-dark" id="stories" data-mx aria-labelledby="mx-title">
+  <div class="container">
+    <div class="mx__head">
+      <div>${label('Our own motion design')}
+      <h2 class="display" id="mx-title"><span>Three stories.</span> <em>Always moving.</em></h2></div>
+      <p class="lead">Words, lines and pictures move together to tell one idea in 30 seconds. We made these for CEREVIK, in the tall shape of a phone. Press one to watch it here, with sound.</p>
+    </div>
+    <ul class="mx__row" tabindex="0" aria-label="Motion design stories">
+      ${STORIES.map(([file, id, seconds, title, line]) => {
+        const pic = `${r}assets/img/motion-stories/${file}`;
+        return `<li><a class="mx-card" data-mx-clip="/media/moment-story-${file}.mp4" ${watchAttrs({ id: `story-${file}`, type: 'drive', shape: 'tall', url: `https://drive.google.com/file/d/${id}/view`, title })}>
+        <span class="mx-card__pic"><img src="${pic}.webp" srcset="${pic}-sm.webp 540w, ${pic}.webp 1080w" sizes="(max-width: 760px) 72vw, 30vw" alt="" width="1080" height="1920" loading="lazy" decoding="async" draggable="false"><i class="mx-card__play" aria-hidden="true">${icon('play')}</i></span>
+        <span class="mx-card__track" aria-hidden="true"><i></i></span>
+        <span class="mx-card__kind"><span>Story for CEREVIK</span><span dir="ltr">${clock(seconds)}</span></span>
+        <strong>${esc(title)}</strong>
+        <span class="mx-card__line">${esc(line)}</span>
+      </a></li>`; }).join('\n      ')}
+    </ul>
+  </div>
+</section>
+${playerDialog()}`;
 }
 
 const PRINCIPLES = [['ease', 'Easing'], ['lap', 'Overlap'], ['ant', 'Anticipation'], ['over', 'Overshoot'], ['blur', 'Motion blur']];

@@ -1622,3 +1622,13 @@ Object.assign(AR, {
  'Make your brand unmissable':'اجعل علامتك لا تُفوَّت','Think bold, create better':'فكّر بجرأة وأبدع أكثر','Ideas into impact':'من الفكرة إلى الأثر',
  'Post design with a woman who touches a wall of glowing green waves':'تصميم منشور فيه امرأة تلمس جداراً من الأمواج الخضراء المضيئة','Post design with a black book, a mint card and a phone on dark stone':'تصميم منشور فيه كتاب أسود وبطاقة بلون النعناع وهاتف على حجر داكن','Post design with a camera, a lamp and a screen that shows a film being cut':'تصميم منشور فيه كاميرا ومصباح وشاشة تعرض فيلماً أثناء المونتاج'
 });
+
+// Motion Design: our own three stories. Their titles stand with our own posts above.
+Object.assign(AR, {
+ 'Our own motion design':'موشن جرافيك من أعمالنا','Three stories.':'ثلاث قصص.','Always moving.':'لا تتوقف عن الحركة.',
+ 'Words, lines and pictures move together to tell one idea in 30 seconds. We made these for CEREVIK, in the tall shape of a phone. Press one to watch it here, with sound.':'تتحرك الكلمات والخطوط والصور معاً لتروي فكرة واحدة في 30 ثانية. صنعنا هذه القصص لـ CEREVIK بالشكل العمودي للهاتف. اضغط على أي منها لتشاهدها هنا، مع الصوت.',
+ 'Motion design stories':'قصص بالموشن جرافيك','Story for CEREVIK':'قصة لـ CEREVIK',
+ 'One line of light runs through script, scene, light and motion, and becomes a film.':'خط واحد من الضوء يمر بالنص والمشهد والإضاءة والحركة، ثم يصبح فيلماً.',
+ 'A website is planned, designed, built and launched in front of your eyes.':'موقع يُخطَّط ويُصمَّم ويُبنى وينطلق أمام عينيك.',
+ 'Moving words and three petals say what we bring to a brand.':'كلمات متحركة وثلاث بتلات تقول ما نقدّمه للعلامة التجارية.'
+});

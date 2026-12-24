@@ -43,8 +43,8 @@ ${shelf(r)}
     top: (s, group, r) => `${whiteLabel.hero(s, group, r)}\n\n${whiteLabelGallery(r)}\n\n${whiteLabel.yours(s, r)}`
   },
   'motion-design': {
-    styles: ['craft.css', 'motion-design.css'], scripts: ['kit.js', 'motion-design.js'],
-    top: (s, group, r) => `${motionDesign.hero(s, group, r)}\n\n${motionDesign.sting(s, r)}\n\n${brandFilmSection(r).replace('section section--flush-top', 'section')}`
+    styles: ['craft.css', 'ai-projects.css', 'motion-design.css', 'motion-stories.css'], scripts: ['kit.js', 'motion-design.js', 'ai-projects.js', 'motion-stories.js'],
+    top: (s, group, r) => `${motionDesign.hero(s, group, r)}\n\n${motionDesign.stories(r)}\n\n${motionDesign.sting(s, r)}\n\n${brandFilmSection(r).replace('section section--flush-top', 'section')}`
   },
   '2d-animation': {
     styles: ['craft.css', 'ai-projects.css', 'animation-2d.css', 'handmade.css'], scripts: ['kit.js', 'bo.js', 'animation-2d.js', 'ai-projects.js'],
