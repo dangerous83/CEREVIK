@@ -138,11 +138,11 @@
 })();
 
 /* The page first, the moving scenery after it. A scene draws its picture at once and starts to move with the first sign of a
-   visitor (a move, touch, scroll or key), or by itself a little after the page has loaded.
+   visitor (a move, touch, scroll or key).
      CEREVIK.awake(fn)   call fn() as soon as somebody is there, at once if somebody already is */
 (() => {
   'use strict';
-  const C = window.CEREVIK = window.CEREVIK || {}, SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'focusin'], ALONE = 9000;
+  const C = window.CEREVIK = window.CEREVIK || {}, SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'focusin'];
   let awake = false, first = null; const waiting = [];
   function wake() { if (awake) return; awake = true; SIGNS.forEach(type => removeEventListener(type, sign, true)); waiting.splice(0).forEach(fn => fn()); }
   /** A browser reports a resting mouse once when the page opens. Only a second place counts as a move. */
@@ -150,5 +150,4 @@
   C.awake = fn => { if (awake) fn(); else waiting.push(fn); };
   if (scrollY > 4 || location.hash) { wake(); return; }
   SIGNS.forEach(type => addEventListener(type, sign, { capture: true, passive: true }));
-  const alone = () => setTimeout(wake, ALONE); if (document.readyState === 'complete') alone(); else addEventListener('load', alone, { once: true });
 })();

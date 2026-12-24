@@ -40,7 +40,8 @@
   const play = () => rest(() => {
     if (called || net?.saveData) return;
     video.src = `/media/wait-${tall ? 'phone' : 'wide'}.mp4?v=1`; video.addEventListener('playing', () => { if (!root.classList.contains('studio-ready')) hero.classList.add('is-looping'); }, { once: true });
-    video.play().then(() => rest(() => { if (!called) files.forEach(href => { const l = d.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = href; d.head.append(l); }); }), call);
+    // Where a browser cannot play the recording, the still light waits instead. The heavy scene comes with the visitor, never by itself.
+    video.play().catch(() => {}).then(() => rest(() => { if (!called) files.forEach(href => { const l = d.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = href; d.head.append(l); }); }));
   });
   if (d.readyState === 'complete') play(); else addEventListener('load', play, { once: true });
 })();
