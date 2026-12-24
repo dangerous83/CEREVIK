@@ -79,7 +79,7 @@
     }
     if (enough && markets.length) {
       const got = new Set(countries.filter(c => c.count).map(c => c.label)), none = markets.filter(m => !got.has(m.code));
-      if (none.length) news.push({ id: `markets:${none.map(m => m.code).join()}`, tone: 'notice', jump: 'overview', title: none.length === markets.length ? 'No visitors from your target countries yet' : `Nobody yet from ${none.map(m => m.short || m.name).join(' or ')}`, text: `You want to be seen in ${markets.map(m => m.short || m.name).join(', ')}. Posts and ads aimed there will show up on the globe.` });
+      if (none.length) news.push({ id: `markets:${none.map(m => m.code).join()}`, tone: 'notice', jump: 'overview', title: none.length === markets.length ? 'No visitors from your target countries yet' : `Nobody yet from ${none.map(m => m.short || m.name).join(', ').replace(/, ([^,]*)$/, ' or $1')}`, text: `You want to be seen in ${markets.map(m => m.short || m.name).join(', ')}. Posts and ads aimed there will show up on the globe.` });
       else news.push({ id: 'markets:all', tone: 'good', jump: 'overview', title: 'All target countries reached', text: `People from ${markets.map(m => m.short || m.name).join(', ')} visited in ${period}.` });
     }
     if (!news.length) news.push({ id: 'quiet', tone: 'wait', title: 'All quiet', text: 'No new enquiries, no errors, nothing that needs you.' });

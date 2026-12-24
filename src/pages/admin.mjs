@@ -179,4 +179,6 @@ export const admin = {
 };
 
 export const pageKind = path => /^(privacy|terms)\.html$/.test(path) ? 'legal' : path === 'contact.html' ? 'contact' : path === 'realistic-ai.html' ? 'private' : 'page';
-export const catalogueEntry = page => ({ path: page.path === 'index.html' ? '/' : '/' + page.path.replace(/\.html$/, ''), name: page.path === 'index.html' ? 'Home' : page.title.split(/ — | \| /)[0], kind: pageKind(page.path) });
+// Short names for the panel where the title of a page is written for Google.
+const NAMES = { 'index.html': 'Home', 'work.html': 'Our Work' };
+export const catalogueEntry = page => ({ path: page.path === 'index.html' ? '/' : '/' + page.path.replace(/\.html$/, ''), name: NAMES[page.path] || page.title.split(/ — | \| /)[0], kind: pageKind(page.path) });

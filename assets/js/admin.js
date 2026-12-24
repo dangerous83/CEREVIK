@@ -207,7 +207,7 @@
       const main = el('div', { role: 'row', class: 'ops-page__row' },
         el('span', { role: 'cell', class: 'ops-page__name' }, el('button', { type: 'button', 'aria-expanded': String(open), 'aria-controls': id, onclick: () => { openPage = open ? '' : r.path; renderPages(); $(`[data-page="${CSS.escape(r.path)}"] button`)?.focus({ preventScroll: true }); } }, el('b', { text: r.name }), el('i', { text: r.path }), icon('plus'))),
         el('span', { role: 'cell', class: 'ops-page__state' }, el('span', { class: 'ops-state', 'data-state': r.status || 'none' }, icon(mark), word), r.status === 'strong' && r.issues.length ? el('span', { class: 'ops-state', 'data-state': 'weak', title: r.issues[0].text }, icon('dot'), 'One thing to fix') : null),
-        el('span', { role: 'cell', class: 'ops-page__people', 'data-label': 'People' }, el('b', { text: count(r.audience) }), el('span', { class: 'ops-bars__track' }, el('i', { style: `--v:${(r.audience / most).toFixed(4)}` }))),
+        el('span', { role: 'cell', class: 'ops-page__people', 'data-label': 'People' }, el('b', { text: count(r.audience), 'data-unit': r.audience === 1 ? 'person' : 'people' }), el('span', { class: 'ops-bars__track' }, el('i', { style: `--v:${(r.audience / most).toFixed(4)}` }))),
         cell('Time', brief(r.time)), cell('Down', r.depth === null ? '–' : percent(r.depth / 100)), cell('Left here', r.leave === null ? '–' : percent(r.leave), r.issues.some(x => x.id === 'leave') ? ' is-weak' : ''),
         cell('Change', r.change === null ? '–' : r.change > 0 ? `+${count(r.change)}` : r.change < 0 ? `−${count(-r.change)}` : '0', r.change > 0 ? ' is-up' : r.change < 0 ? ' is-down' : ''));
       const details = open && el('div', { class: 'ops-page__more', id },
