@@ -139,6 +139,7 @@
     const f = document.createElement('iframe');
     f.src = url.origin + url.pathname.replace(/\/view$/, '/preview');
     f.title = trigger.dataset.filmTitle || 'Brand film';
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation'); // Drive's own button cannot open another tab
     f.allow = 'autoplay; fullscreen; encrypted-media';
     f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';

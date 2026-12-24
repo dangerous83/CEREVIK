@@ -567,7 +567,8 @@ html.has-bookview { overflow: hidden; }
 .bookview__progress span { display: block; height: 100%; width: 0; background: var(--mint); transition: width .35s var(--ease-out); }
 .filmview .bookview__top { grid-template-columns: 1fr auto; }
 .filmview__frame { display: grid; place-items: center; min-height: 0; padding: clamp(12px, 3vw, 36px); }
-.filmview__frame iframe { width: min(100%, calc((100dvh - 150px) * 16 / 9)); aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 14px; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+/* The top 56 px are cut off: Drive puts a "new tab" button there. The 56 px below the picture hold its controls. */
+.filmview__frame iframe { --w: min(100vw - 2 * clamp(12px, 3vw, 36px), (100dvh - 210px) * 16 / 9); width: var(--w); height: calc(var(--w) * 9 / 16 + 112px); margin-top: -56px; clip-path: inset(56px 0 0 round 14px); border: 0; background: #000; }
 @media (max-width: 760px) {
   .bookview__top { grid-template-columns: 1fr auto; }
   .bookview__count { grid-column: 1; grid-row: 2; justify-self: start; padding: 4px 10px; font-size: 12px; }

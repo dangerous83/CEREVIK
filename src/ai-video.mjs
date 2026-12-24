@@ -1,4 +1,4 @@
-import { AI_PROJECTS, playerDialog } from './ai-projects.mjs';
+import { AI_PROJECTS, playerDialog, watchAttrs } from './ai-projects.mjs';
 import { PRIVATE_FILMS, screeningDialog } from './private-films.mjs';
 import { serviceDoor } from './films.mjs';
 import { esc, icon, btn, label, plain, sectionHead } from './helpers.mjs';
@@ -75,15 +75,20 @@ const kindOf = t => /story|tribute|flag day|asin|our home|two souls/i.test(t) ? 
 // These covers already carry their title in the artwork.
 const TITLED = /securevisa|father/i;
 const rank = p => { const i = ORDER.indexOf(p.title); return i < 0 ? 99 : i; };
-const play = (p, r) => p.page ? `href="${r}${p.page}" aria-label="Watch ${esc(p.title)}"` : `href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-ai-project data-player-type="${p.type}" data-title="${esc(p.title)}" aria-label="Watch ${esc(p.title)}" aria-haspopup="dialog"`;
+const slug = t => t.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const play = (p, r) => p.page ? `href="${r}${p.page}" aria-label="Watch ${esc(p.title)}"` : `${watchAttrs({ id: p.id || slug(p.title), type: p.type, url: p.url, title: p.title })} aria-label="Watch ${esc(p.title)}"`;
 
-// The three ways in, one for each reason to look for an AI film.
-const DOORS = [['ai-brand-films', 'two-souls-one-heartbeat', 'Brand films', 'The story of a company, a founder or a launch, told like cinema.'], ['ai-commercials', 'alcon-mobile', 'Commercials and product films', 'One idea in a few seconds, cut for every screen.'], ['ai-video-dubai', 'securevisa-licensing-ads', 'For Dubai and the UAE', 'Films for English and Arabic audiences, and the rules to know.']];
+// The three ways in, one for each reason to look for an AI film. The card plays its film on this page, the arrow leads to the service.
+const DOORS = [
+  { to: 'ai-brand-films', title: 'Brand films', line: 'The story of a company, a founder or a launch, told like cinema.', film: { id: 'my-services', name: 'My Services — Showreel', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', seconds: 175, cover: 'door-my-services' } },
+  { to: 'ai-commercials', title: 'Commercials and product films', line: 'One idea in a few seconds, cut for every screen.', film: { id: 'alcon-mobile', name: 'Alcon Mobile', type: 'site', url: '/media/alcon-mobile.mp4', seconds: 44, cover: 'alcon-mobile' } },
+  { to: 'ai-video-dubai', title: 'For Dubai and the UAE', line: 'Films for English and Arabic audiences, and the rules to know.', film: { id: 'cyber-knuckle', name: 'Cyber Knuckle: Endless Battle', type: 'site', url: '/media/cyber-knuckle.mp4', seconds: 347, cover: 'door-cyber-knuckle' } }
+];
 export function filmDoors(r) {
   return `<section class="section section--tight is-dark doors" aria-labelledby="doors-h">
   <div class="container">
     <h2 class="h2 doors__title" id="doors-h">What should your film do?</h2>
-    <div class="fc-row">${DOORS.map(([to, film, title, line]) => serviceDoor(to, film, title, line, r)).join('')}</div>
+    <div class="fc-row">${DOORS.map(d => serviceDoor(d, r)).join('')}</div>
   </div>
 </section>`;
 }
