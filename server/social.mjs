@@ -66,12 +66,13 @@ async function saveKey(db, value) {
   const key = String(value || '').trim();
   if (!/^[A-Za-z0-9_-]{12,300}$/.test(key)) return { error: 'That does not look like a Composio key. Please copy the whole key.' };
   try {
-    const found = (await composio(key, 'auth_configs?toolkit_slug=instagram&is_composio_managed=true')).items || [];
-    const config = found.find(c => c.id && c.status !== 'DISABLED')?.id || (await composio(key, 'auth_configs', { toolkit: { slug: 'instagram' }, auth_config: { type: 'use_composio_managed_auth' } })).auth_config?.id;
+    // Uses the Instagram connection the project already has; without one, or when the list does not open, it makes one.
+    const found = await composio(key, 'auth_configs?toolkit_slug=instagram&is_composio_managed=true').catch(e => { if (e.composio === 401 || e.lost) throw e; return {}; });
+    const config = (found.items || []).find(c => c.id && c.status !== 'DISABLED')?.id || (await composio(key, 'auth_configs', { toolkit: { slug: 'instagram' }, auth_config: { type: 'use_composio_managed_auth', credentials: {}, restrict_to_following_tools: [] } })).auth_config?.id;
     if (!config) return { error: 'Composio did not open its Instagram connection. Please try again.' };
     await setMeta(db, 'social:composio', JSON.stringify({ key, config: String(config) }));
     return { ok: true };
-  } catch (e) { return { error: e.composio === 401 ? 'Composio does not know this key. Please copy the whole key again.' : `Composio said: ${e.message}` }; }
+  } catch (e) { return { error: e.composio === 401 ? 'Composio does not accept this key. It has to be a project key: in Composio open Settings, Project Settings, API Keys, create a new key and copy it with the copy button.' : e.composio === 403 ? 'This key is not allowed to connect apps. Please create a new key in Composio with full access.' : `Composio said: ${e.message}` }; }
 }
 /** Step 2: the address of Instagram's own login. The owner logs in and allows it there; nothing of that passes through this site. */
 async function link(db, now) {

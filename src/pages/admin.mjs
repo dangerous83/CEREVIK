@@ -101,7 +101,7 @@ export const admin = {
     ${panel({ id: 'instagram', cls: 'ops-post', title: 'Instagram planner', note: 'Write it, choose the day, and it goes out by itself', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post>
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Instagram is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out once Instagram is connected. It needs a Business or Creator account.</p></div>
           <div><form class="ops-notify__key" data-post-key hidden><label for="ops-post-key">Composio key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="300" required><button type="submit" class="ops-button">Save</button></span></form>
-            <p data-post-join hidden><button type="button" class="ops-button" data-post-connect>Connect Instagram</button> <button type="button" class="ops-link" data-post-rekey>Use another key</button></p></div></div>
+            <p data-post-join hidden><button type="button" class="ops-button" data-post-connect>Connect Instagram</button> <button type="button" class="ops-link" data-post-rekey>Use another key</button></p><p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
         <p class="ops-post__clock" data-post-clock hidden>${icon('clock')}<span><b>The exact clock is off.</b> A planned post goes out the next time somebody opens your website, so it can be late. After three hours it waits for you instead.</span></p>
         <div class="ops-post__grid">
           <form class="ops-post__write" data-post-form>
