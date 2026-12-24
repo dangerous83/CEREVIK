@@ -80,12 +80,9 @@ ${hasArabic(page) ? `<meta property="og:locale:alternate" content="${page.lang =
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="manifest" href="${r}${page.manifest || 'site.webmanifest'}">
 <script src="${r}${asset('js/theme-init.js')}"></script>
-${page.nav === 'home' || page.localFonts ? `<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>` : `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..700;1,300..400&display=swap">`}
+<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}${asset('css/main.css')}">
-${page.lang === 'ar' ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="${r}${asset('css/arabic.css')}">` : ''}
+${page.lang === 'ar' ? `<link rel="stylesheet" href="${r}${asset('css/arabic.css')}">` : ''}
 <link rel="stylesheet" href="${r}${asset('css/language.css')}">
 ${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}${asset('css/' + file)}">\n`).join('')}
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>

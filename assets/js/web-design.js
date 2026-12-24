@@ -87,14 +87,15 @@
     stage.classList.toggle('is-xray', see > .5);
   }
 
-  let raf = 0, start = performance.now(), last = start;
+  let raf = 0, start = performance.now(), last = start, awake = !C.awake; // it stands still until somebody is there, see smooth.js
   function loop(stamp) {
     raf = 0; if (!seen || d.hidden) return;
     const dt = Math.min(.06, Math.max(.001, (stamp - last) / 1000)); last = stamp;
     px += (tx - px) * (1 - Math.exp(-dt * 4.4)); py += (ty - py) * (1 - Math.exp(-dt * 4.4)); draw((stamp - start) / 1000, dt);
-    if (!calm) raf = requestAnimationFrame(loop);
+    if (!calm && awake) raf = requestAnimationFrame(loop);
   }
   const wake = () => { if (!raf && seen && !d.hidden) raf = requestAnimationFrame(loop); };
+  if (!awake) C.awake(() => { awake = true; wake(); });
   function follow() {
     y = C.scroll ? C.scroll.y : scrollY; P = calm ? 0 : clamp((y - top) / span); seen = y < top + span + h && y > top - h;
     d.documentElement.classList.toggle('on-apart', y < top + span + h * .3 && !calm); wake(); panes();

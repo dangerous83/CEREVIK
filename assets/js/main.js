@@ -126,8 +126,9 @@
       clearTimeout(openTimer);
       if (openItem === item && (pinned || touch)) closeNav(item); else openNav(item, true);
     });
-    if (!fine) return;
-    pair.addEventListener('mouseenter', () => {
+    // The pointer itself says whether it is a mouse. A laptop with a touch screen may tell the browser "no hover here", its mouse still hovers.
+    pair.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
       clearTimeout(openTimer);
       if (openItem === item) return;
       const look = () => {
@@ -137,18 +138,16 @@
       };
       openTimer = setTimeout(look, openItem ? WAIT.swap : WAIT.open);
     });
-    pair.addEventListener('mouseleave', () => clearTimeout(openTimer));
+    pair.addEventListener('pointerleave', () => clearTimeout(openTimer));
   });
-  if (fine) {
-    d.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      mx = e.clientX; my = e.clientY;
-      const now = performance.now(); trail.push({ t: now, x: mx, y: my }); while (trail.length > 40 || now - trail[0].t > 400) trail.shift();
-      if (!openItem) return;
-      if (near()) { clearTimeout(closeTimer); closeTimer = 0; } else leave(WAIT.close);
-    }, { passive: true });
-    html.addEventListener('mouseleave', () => leave(WAIT.gone));
-  }
+  d.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    mx = e.clientX; my = e.clientY;
+    const now = performance.now(); trail.push({ t: now, x: mx, y: my }); while (trail.length > 40 || now - trail[0].t > 400) trail.shift();
+    if (!openItem) return;
+    if (near()) { clearTimeout(closeTimer); closeTimer = 0; } else leave(WAIT.close);
+  }, { passive: true });
+  html.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') leave(WAIT.gone); });
   navItems.forEach(item => item.addEventListener('focusout', e => { if (e.relatedTarget && !item.contains(e.relatedTarget)) closeNav(item); }));
   if (backdrop) backdrop.addEventListener('click', () => closeNav(openItem));
   d.addEventListener('pointerdown', e => { if (openItem && !openItem.contains(e.target)) closeNav(openItem); });

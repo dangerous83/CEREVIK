@@ -55,7 +55,7 @@
 
   const pointer = { x: -9999, y: -9999, active: false };
   const ripples = [];
-  let scrollDrift = 0, lastScroll = window.scrollY, time = 0, last = 0, raf = 0;
+  let scrollDrift = 0, lastScroll = window.scrollY, time = 0, last = 0, raf = 0, awake = !window.CEREVIK?.awake;
 
   const items = canvases.map(cv => {
     const preset = PRESETS[cv.dataset.silk] || PRESETS.page;
@@ -74,7 +74,7 @@
     if (w === it.w && h === it.h && dpr === it.dpr) return;
     it.w = w; it.h = h; it.dpr = dpr;
     it.cv.width = Math.round(w * dpr); it.cv.height = Math.round(h * dpr);
-    if (reduce) draw(it, 6);
+    if (reduce || !awake) draw(it, reduce ? 6 : time);
   }
   const themeOf = it => {
     it.dark = !!it.cv.closest('.is-dark') || root.dataset.theme === 'dark';
@@ -198,6 +198,8 @@
   /* ---------- Loop ------------------------------------------------------ */
   function frame(ts) {
     raf = 0;
+    // The silk drifts slowly: 30 pictures a second look the same as 60. Under the hand it gets every one of them.
+    if (last && ts - last < 30 && !ripples.length && !items.some(it => it.visible && it.m.s > .01)) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
     time += dt;
     // scroll adds a little drift, then eases back
@@ -221,7 +223,7 @@
     });
     if (any && !document.hidden) raf = requestAnimationFrame(frame);
   }
-  const start = () => { if (!raf && !reduce && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  const start = () => { if (!raf && !reduce && awake && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
 
   /* ---------- Wiring ---------------------------------------------------- */
   const io = new IntersectionObserver(entries => {
@@ -229,7 +231,7 @@
       const it = items.find(x => x.cv === e.target);
       if (!it) return;
       it.visible = e.isIntersecting;
-      if (e.isIntersecting) { size(it); if (reduce) draw(it, 6); }
+      if (e.isIntersecting) { size(it); if (reduce || !awake) draw(it, reduce ? 6 : time); }
     });
     start();
   }, { rootMargin: '80px' });
@@ -242,7 +244,7 @@
     window.addEventListener('resize', () => items.forEach(size));
   }
 
-  new MutationObserver(() => { items.forEach(themeOf); if (reduce) items.forEach(it => draw(it, 6)); })
+  new MutationObserver(() => { items.forEach(themeOf); if (reduce || !awake) items.forEach(it => draw(it, reduce ? 6 : time)); })
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   if (!coarse) {
@@ -263,4 +265,5 @@
   }, { passive: true });
   window.addEventListener('scroll', start, { passive: true });
   document.addEventListener('visibilitychange', start);
+  if (!awake) window.CEREVIK.awake(() => { awake = true; start(); });
 })();

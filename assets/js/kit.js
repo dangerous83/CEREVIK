@@ -20,13 +20,17 @@
     /** Repeatable chance: the same seed always gives the same numbers. */
     rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
 
-    /** Calls fn(seconds, delta) on every frame while the element is on screen and the tab is in view. */
+    /** Calls fn(seconds, delta) on every frame while the element is on screen and the tab is in view.
+        Before anybody is there (see smooth.js) it draws single pictures, each two seconds
+        further on so an opening has arrived, and the page itself loads first. */
     loop(el, fn, { margin = '120px' } = {}) {
-      let id = 0, last = 0, time = 0, seen = false, wanted = true;
+      let id = 0, last = 0, time = 0, seen = false, wanted = true, awake = !C.awake;
       const step = now => { id = requestAnimationFrame(step); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; time += dt; fn(time, dt); };
-      const go = () => { if (id || !seen || !wanted || d.hidden) return; last = performance.now(); id = requestAnimationFrame(step); }, halt = () => { cancelAnimationFrame(id); id = 0; };
+      const still = () => { if (awake || id || !seen || !wanted || d.hidden) return; requestAnimationFrame(() => { if (!awake && seen && wanted) for (let i = 0; i < 2; i++) fn(++time, 1); }); };
+      const go = () => { if (!awake) { still(); return; } if (id || !seen || !wanted || d.hidden) return; last = performance.now(); id = requestAnimationFrame(step); }, halt = () => { cancelAnimationFrame(id); id = 0; };
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); else halt(); }, { rootMargin: margin }).observe(el);
       d.addEventListener('visibilitychange', () => { if (d.hidden) halt(); else go(); });
+      if (!awake) { C.awake(() => { awake = true; go(); }); const later = () => setTimeout(still, 1200); if (d.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
       return { start() { wanted = true; go(); }, stop() { wanted = false; halt(); }, get running() { return id !== 0; }, get time() { return time; } };
     },
     /** A 2D canvas in CSS pixels, sharp on every screen. */
