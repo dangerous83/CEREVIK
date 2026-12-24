@@ -1,10 +1,14 @@
 import { icon, PETALS } from '../helpers.mjs';
-import { MARKETS } from '../site.mjs';
+import { MARKETS, SITE } from '../site.mjs';
+import { CONTACT } from '../../server/words.mjs';
 import { trendsBlock } from './trends.mjs';
 
 const SHORT = { AE: 'UAE', US: 'USA' };
 const markets = MARKETS.map(m => ({ code: m.code, name: m.name, short: SHORT[m.code] || m.name, city: m.city, zone: m.zone }));
 const symbol = `<svg class="ops-symbol" viewBox="-222 -172 304 334" aria-hidden="true" focusable="false">${PETALS.map(d => `<path d="${d}"/>`).join('')}</svg>`;
+
+// The contact lines under every post must be the ones of the website.
+for (const part of [SITE.email, ...SITE.phones.map(p => p.number), SITE.url.replace('https://', '')]) if (!CONTACT.includes(part)) throw new Error(`server/words.mjs: CONTACT lacks ${part}`);
 
 /** A titled block of the control room. */
 const panel = ({ id = '', cls = '', title, note = '', tools = '', body }) => `<section class="ops-panel${cls ? ' ' + cls : ''}"${id ? ` id="${id}"` : ''} aria-labelledby="${id || cls}-title">
@@ -98,7 +102,7 @@ export const admin = {
       </div>
     </section>
 
-    ${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', note: 'Write it, tick where it goes, choose the day, and it goes out by itself', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post>
+    ${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', note: 'Write it, tick where it goes, choose the day, and it goes out by itself', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
           <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
             <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
@@ -110,12 +114,12 @@ export const admin = {
             <div class="ops-post__cut" data-post-cut hidden><div class="ops-post__shapes" role="group" aria-label="Shape of the pictures" data-post-shapes></div>
               <div class="ops-post__zoom" data-post-zoom hidden><label for="ops-post-zoom">Closer</label><input id="ops-post-zoom" name="zoom" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="fit"><span>Show the whole picture</span></label></div><p data-post-film></p></div>
             <ul class="ops-post__notes" data-post-notes aria-live="polite"></ul>
-            <div class="ops-post__ai" data-post-think><label for="ops-post-topic">What is this post about?</label><textarea id="ops-post-topic" name="topic" rows="2" maxlength="600" placeholder="Add a picture or a video and the AI writes this for you. Or write a few words yourself."></textarea>
+            <div class="ops-post__ai" data-post-think><label for="ops-post-topic">What is this post about?</label><textarea id="ops-post-topic" name="topic" rows="2" maxlength="600" placeholder="Add a picture or a video. The AI looks at all of it and says here what the post is for. You can correct it in one line."></textarea>
               <div class="ops-post__types ops-post__lang" role="group" aria-label="Language of the words"><button type="button" data-post-lang="en">English</button><button type="button" data-post-lang="tl">Taglish</button><button type="button" data-post-lang="ar">Arabic</button></div>
               <p><button type="button" class="ops-button" data-post-suggest>${icon('sparkles')}Suggest the words</button><small data-post-left></small></p>
-              <p class="ops-notify__say" role="status" aria-live="polite" data-post-ai-say></p><button type="button" class="ops-link" data-post-undo hidden>Undo</button>
+              <p class="ops-post__state" role="status" aria-live="polite" data-post-state hidden></p><p class="ops-notify__say" role="status" aria-live="polite" data-post-ai-say></p><button type="button" class="ops-link" data-post-undo hidden>Undo</button>
               <div class="ops-post__sure" data-post-offer hidden><b></b><button type="button" class="ops-button" data-post-offer-yes>Replace it</button><button type="button" class="ops-button" data-post-offer-no>Keep mine</button></div></div>
-            ${[['hook', 'hook', 'Hook title', '<input id="ops-post-hook" name="hook" maxlength="300" placeholder="The first line that makes people stop">'], ['body', 'body', 'Description', '<textarea id="ops-post-body" name="body" rows="4" maxlength="4500"></textarea>'], ['cta', 'cta', 'Call to action', '<input id="ops-post-cta" name="cta" maxlength="400" placeholder="What should people do next?">'], ['tags', 'tags', 'Hashtags', '<input id="ops-post-tags" name="tags" maxlength="600" placeholder="#cerevik">']].map(([id, key, name, control]) => `<div class="ops-post__field"><label for="ops-post-${id}">${name}</label><button type="button" class="ops-link" data-post-again="${key}" aria-label="Another idea for: ${name}">Try another</button></div>${control}`).join('\n            ')}
+            ${[['hook', 'hook', 'Hook title', '<input id="ops-post-hook" name="hook" maxlength="300" placeholder="The first line that makes people stop">'], ['body', 'body', 'Description', '<textarea id="ops-post-body" name="body" rows="4" maxlength="4500"></textarea>'], ['cta', 'cta', 'Call to action', '<input id="ops-post-cta" name="cta" maxlength="400" placeholder="What should people do next?">'], ['tags', 'tags', 'Hashtags', '<input id="ops-post-tags" name="tags" maxlength="600" placeholder="#cerevik">']].map(([id, key, name, control]) => `<div class="ops-post__field"><label for="ops-post-${id}">${name}</label><button type="button" class="ops-link" data-post-again="${key}" aria-label="Another idea for: ${name}">Try another</button></div>${control}${key === 'cta' ? `<label class="ops-post__check ops-post__contact"><input type="checkbox" name="contact" checked><span>Add our contacts under every post<small>${CONTACT.split('\n').map(line => line.replace(/^\P{L}+/u, '')).join('<br>')}</small></span></label>` : ''}`).join('\n            ')}
             <p class="ops-post__count" data-post-count></p>
             <div class="ops-post__time"><span><label for="ops-post-day">Day</label><input id="ops-post-day" name="day" type="date" required></span><span><label for="ops-post-time">Time</label><input id="ops-post-time" name="time" type="time" required></span><p data-post-when></p></div>
             <label class="ops-post__check" data-post-ai><input type="checkbox" name="ai"><span>Tell Instagram that this was made with AI</span></label>

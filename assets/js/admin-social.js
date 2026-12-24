@@ -272,7 +272,7 @@
     if (mine !== turn) return false; let r = {}; if (pictures.length) try { r = await ask({ action: 'watch', pictures, sound: heard, video: film }); } catch (e) { r = { said: e.message }; }
     if (mine !== turn) return false; works = '';
     if (which !== files()) { look(); return false; }
-    if (!r.brief) { question(r.unclear ? 'I looked at it all, but I am not sure what it is for.' : r.said || 'The AI could not look into this file.'); lock(); field('topic').focus({ preventScroll: true }); return false; }
+    if (!r.brief) { question(r.unclear ? 'I looked at all of it, but there are no words or voice that tell me.' : r.said || 'The AI could not look into this file.'); lock(); field('topic').focus({ preventScroll: true }); return false; }
     brief = r.brief; briefOf = which; if (!told()) put('topic', brief.about); lock(); return true;
   }
   /** `only` is one field, or nothing for all of them. */
