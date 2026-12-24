@@ -59,8 +59,8 @@ ${shelf(r)}
     top: (s, group, r) => `${socialMedia.hero(s, group, r)}\n\n${socialMedia.ownPosts(r)}\n\n${socialMedia.planner(s, r)}\n\n${socialMedia.proposal(r)}`
   },
   'videography': {
-    styles: ['craft.css', 'videography.css'], scripts: ['kit.js', 'people.js', 'videography.js'],
-    top: (s, group, r) => `${videography.hero(s, group, r)}\n\n${videography.day(s)}`
+    styles: ['craft.css', 'ai-projects.css', 'videography.css', 'handmade.css'], scripts: ['kit.js', 'people.js', 'videography.js', 'ai-projects.js'],
+    top: (s, group, r) => `${videography.hero(s, group, r)}\n\n${videography.films(r)}\n\n${videography.day(s)}`
   },
   'photography': {
     styles: ['craft.css', 'photo-studio.css', 'photography.css'], scripts: ['kit.js', 'photo-studio.js', 'photography.js'],

@@ -1,5 +1,6 @@
 import { icon, label } from '../helpers.mjs';
 import { serviceCopy, pick, range, stepList } from '../craft.mjs';
+import { handmadeFilms, WHEN } from './handmade.mjs';
 
 /* Videography: a night city made of light points, and one focus ring (assets/js/videography.js). */
 const MARKS = [['0.5', 0.5], ['0.7', 0.7], ['1', 1], ['1.5', 1.5], ['2', 2], ['3', 3], ['5', 5], ['10', 10], ['30', 30], ['∞', 1e5]];
@@ -32,3 +33,23 @@ export function day(s) {
   </div>
 </section>`;
 }
+
+/* Films from about 5 to 6 years ago. A name stands here only when the film itself shows it, as the film spells it. Covers: frames of the films, cropped and graded.
+   The film of the Sheikha shows her full name. The page leaves it out, so nobody reads the film as her recommendation. */
+const FILMS = [
+  ['sheikha', '1YpsnJBB2Ypx7Fub-3x8PvLwBHpAMi6L-', 60, 'A Sheikha Visits the Exhibition', 'Event film', 'She meets the exhibitors and stops beside a car in turquoise.'],
+  ['gulf-bride', '1A-0MdYbHS3LTDUESRhbe16mPL-P6_tvE', 60, 'Gulf Bride', 'Event film', 'Jewellery, stands and runway shows, all in one minute.'],
+  ['the-gulf-bride', '1Zcfeti3v-_GYiOd5r74NyAJau0FgJE_x', 60, 'The Gulf Bride: Luxurious Bridal Event', 'Event film', 'Gowns on a white runway, with the guests all around it.'],
+  ['nada-fayyad', '1Eg-XqQTTfnJfBH1y8b_q49lEbC1p-Ugk', 59, 'Nada Fayyad Fashion Show', 'Fashion show', 'From the last touch of lipstick to the long white veil.'],
+  ['dar-leliam', '1YrZgKJb8h2fzsez-TmLsrWLe8VXX4_wM', 60, 'Dar Leliam Fashion', 'Fashion show', 'Pink, lilac, blue and red: every gown brings its own colour.'],
+  ['louzan', '1FOE0Vby1UhU5efrymOLPl0onOJtmWvK0', 60, 'Louzan on the Runway', 'Fashion show', 'Black capes, soft silver and a walk into the light.'],
+  ['social-plan', '1q18H58khgVFZITecPB30PEIC6P1rezpG', 59, 'A Social Media Plan in One Minute', 'Studio film', 'A presenter, a studio and moving graphics make a plan easy to follow.']
+];
+export const films = r => handmadeFilms(r, {
+  label: 'Films from our archive', title: ['Live moments.', 'No second take.'], id: 'films', look: ' vg-films', folder: 'videography-films',
+  films: FILMS.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })),
+  lead: 'A runway does not wait for the camera. These seven films show how we follow a fashion show, an event and a talk in the studio.',
+  keys: [[WHEN[0], WHEN[1]], ['What we filmed', 'Fashion shows, events and a studio talk'], ['Length', 'About one minute each']],
+  work: 'Press a film and it plays right here, with sound.',
+  note: 'Some films show the name of Cabilo. This is the studio where we worked when we made them.'
+});

@@ -1572,3 +1572,21 @@ Object.assign(AR, {
  'Explore the Myth':'استكشف الأسطورة','The exhibition hall lights up and the visitors arrive.':'تضيء قاعة المعرض ويصل الزوار.',
  'Inside a Media Production Office':'داخل مكتب للإنتاج الإعلامي','Cabilo Media Production, one room after another.':'مكتب Cabilo Media Production، غرفة بعد غرفة.'
 });
+
+// Videography: the films from the archive. Names stay as the films write them.
+Object.assign(AR, {
+ 'Films from our archive':'أفلام من أرشيفنا',
+ 'Live moments.':'لحظات حيّة.','No second take.':'لا تتكرر.',
+ 'A runway does not wait for the camera. These seven films show how we follow a fashion show, an event and a talk in the studio.':'منصة العرض لا تنتظر الكاميرا. تُظهر هذه الأفلام السبعة كيف نواكب عروض الأزياء والفعاليات والتصوير داخل الاستوديو.',
+ 'What we filmed':'ماذا صوّرنا','Fashion shows, events and a studio talk':'عروض أزياء وفعاليات وحديث في الاستوديو','Length':'المدة','About one minute each':'نحو دقيقة لكل فيلم',
+ 'Press a film and it plays right here, with sound.':'اضغط على أي فيلم ليعمل هنا في الصفحة، مع الصوت.',
+ 'Some films show the name of Cabilo. This is the studio where we worked when we made them.':'يظهر اسم Cabilo في بعض الأفلام، وهو الاستوديو الذي كنا نعمل فيه عندما صنعناها.',
+ 'Event film':'فيلم فعالية','Fashion show':'عرض أزياء','Studio film':'فيلم من الاستوديو',
+ 'A Sheikha Visits the Exhibition':'شيخة تزور المعرض','She meets the exhibitors and stops beside a car in turquoise.':'تلتقي بالعارضين وتتوقف عند سيارة باللون الفيروزي.',
+ 'Gulf Bride':'Gulf Bride','Jewellery, stands and runway shows, all in one minute.':'مجوهرات وأجنحة وعروض أزياء، كلها في دقيقة واحدة.',
+ 'The Gulf Bride: Luxurious Bridal Event':'The Gulf Bride: فعالية العرائس الفاخرة','Gowns on a white runway, with the guests all around it.':'فساتين على منصة بيضاء، والضيوف من حولها.',
+ 'Nada Fayyad Fashion Show':'عرض أزياء Nada Fayyad','From the last touch of lipstick to the long white veil.':'من اللمسة الأخيرة لأحمر الشفاه إلى الطرحة البيضاء الطويلة.',
+ 'Dar Leliam Fashion':'Dar Leliam Fashion','Pink, lilac, blue and red: every gown brings its own colour.':'وردي وليلكي وأزرق وأحمر: لكل فستان لونه الخاص.',
+ 'Louzan on the Runway':'لوزان على منصة العرض','Black capes, soft silver and a walk into the light.':'عباءات سوداء وفضي ناعم وخطوات نحو الضوء.',
+ 'A Social Media Plan in One Minute':'خطة للتواصل الاجتماعي في دقيقة واحدة','A presenter, a studio and moving graphics make a plan easy to follow.':'مقدّم واستوديو ورسوم متحركة تجعل الخطة سهلة الفهم.'
+});

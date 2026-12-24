@@ -2,11 +2,12 @@ import { icon, esc, label } from '../helpers.mjs';
 import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 
 /* "Made by hand. Before AI.": the films from before AI on the 2D and the 3D Animation page. One look for both (assets/css/handmade.css).
+   The Videography page shows its older films with it too, under its own title (title, id, look).
    A film plays in the window of the page and loads only when somebody presses it. */
 export const WHEN = ['When we made them', 'About 5 to 6 years ago'], HOW = ['How we made them', 'By hand, in After Effects'], NO_AI = ['AI used', 'None. It was before AI'];
 const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
-export function handmadeFilms(r, { label: name, folder, films, lead, keys, work, note }) {
+export function handmadeFilms(r, { label: name, folder, films, lead, keys, work, note, title: [first, second] = ['Made by hand.', 'Before AI.'], id: section = 'handmade', look = '' }) {
   const card = ({ file, id, seconds, title, line, place }, i) => {
     const pic = `${r}assets/img/${folder}/${file}`, wide = i < 2 || (films.length === 7 && i > 4);
     return `<li class="hm-card" data-reveal>
@@ -18,11 +19,11 @@ export function handmadeFilms(r, { label: name, folder, films, lead, keys, work,
         </a>
       </li>`;
   };
-  return `<section class="hm is-dark" id="handmade" aria-labelledby="hm-title">
+  return `<section class="hm is-dark${look}" id="${section}" aria-labelledby="hm-title">
   <div class="container">
     ${label(name)}
     <div class="hm__head">
-      <h2 class="display" id="hm-title"><span>Made by hand.</span> <em>Before AI.</em></h2>
+      <h2 class="display" id="hm-title"><span>${first}</span> <em>${second}</em></h2>
       <p class="lead">${lead}</p>
     </div>
     <dl class="hm-track${keys.length === 4 ? ' hm-track--4' : ''}">${keys.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
