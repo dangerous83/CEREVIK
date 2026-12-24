@@ -3,7 +3,7 @@
   const q = new URLSearchParams(location.search), f = document.getElementById('f'), o = document.getElementById('o');
   f.width = q.get('w') || 390; f.height = q.get('h') || 844; const theme = q.get('theme');
   const wait = ms => new Promise(r => setTimeout(r, ms)), log = t => { o.textContent += t + '\n'; };
-  if (q.has('reset')) { localStorage.clear(); sessionStorage.clear(); document.cookie.split(';').forEach(c => { const n = c.split('=')[0].trim(); if (n) { document.cookie = `${n}=; Path=/; Max-Age=0; Secure`; document.cookie = `${n}=; Path=/; Max-Age=0; Domain=${location.hostname}`; } }); }
+  if (q.has('reset')) { localStorage.clear(); sessionStorage.clear(); document.cookie.split(';').forEach(c => { const n = c.split('=')[0].trim(); if (n) { document.cookie = `${n}=; Path=/; Max-Age=0; Secure`; document.cookie = `${n}=; Path=/; Max-Age=0; Domain=${location.hostname}`; document.cookie = `${n}=; Path=/; Max-Age=0; Domain=.cerevik.pages.dev`; } }); }
   if (theme) localStorage.setItem('cerevik-theme', theme); if (q.get('seed')) document.cookie = q.get('seed') + '; Path=/; Secure';
   const load = async p => { const done = new Promise(r => { f.onload = r; }); f.src = p; await done; };
   const T0 = () => performance.now(); let t = 0;

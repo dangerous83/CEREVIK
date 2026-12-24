@@ -10,7 +10,7 @@
   const kept = () => { try { const [answer, day] = (localStorage.getItem('cerevik-cookies') || '').split(' '); return answer === 'yes' && Date.now() - Date.parse(day) < 31536e6; } catch { return false; } };
   let allowed = !signal && kept(), started = false, fetched = false, tagged;
   /** Google's cookies from earlier visits, or from before a change of mind. */
-  const wipe = () => document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(name => /^(_ga|_gid|_gat|_gcl)/.test(name)).forEach(name => { for (const domain of ['', `; Domain=${location.hostname}`, '; Domain=.cerevik.com']) document.cookie = `${name}=; Path=/; Max-Age=0${domain}`; });
+  const wipe = () => document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(name => /^(_ga|_gid|_gat|_gcl)/.test(name)).forEach(name => { for (const domain of ['', ...location.hostname.split('.').map((_, i, parts) => `; Domain=.${parts.slice(i).join('.')}`)]) document.cookie = `${name}=; Path=/; Max-Age=0${domain}`; });
   // Only the page itself and the names of our own campaigns (utm_…) leave this site, never anything else from an address.
   const safeURL = value => { try { const url = new URL(value), utm = new URLSearchParams([...url.searchParams].filter(([k, v]) => /^utm_(source|medium|campaign|term|content|id)$/.test(k) && !/@/.test(v)).map(([k, v]) => [k, v.slice(0, 80)])).toString(); return url.origin + url.pathname + (utm ? `?${utm}` : ''); } catch { return ''; } };
   function start() {
