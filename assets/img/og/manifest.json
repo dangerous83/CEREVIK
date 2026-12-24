@@ -369,6 +369,15 @@
     "background": "assets/img/editorial/brand.webp"
   },
   {
+    "path": "assets/img/og/index.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Trends — CEREVIK",
+    "title": "Trends | CEREVIK",
+    "description": "Private page of the CEREVIK team.",
+    "background": "assets/img/editorial/brand.webp"
+  },
+  {
     "path": "assets/img/og/404.jpg",
     "width": 1200,
     "height": 630,
