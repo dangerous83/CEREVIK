@@ -251,7 +251,7 @@ function header(page, r) {
   const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
   return `<a class="skip-link" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
-<header class="site-header is-dark" data-header>
+<header class="site-header${page.path === 'index.html' ? '' : ' is-dark'}" data-header>
   ${topbar()}
   <nav class="nav" aria-label="Primary">
     <div class="container nav__inner">

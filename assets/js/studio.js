@@ -186,8 +186,7 @@
     bottom = above + heroHeight;
     goal = distance ? clamp(clamp(-above / distance) / HOLD) : 1;
     exit = distance ? clamp((h - bottom - 1) / h) : 0;
-    visible = !!distance && bottom > 0 && above < h; // the first screen stands above the scene
-    flag('in-prologue', !!distance && P < 1 && !exit && above < h * .2);
+    visible = !!distance && bottom > 0;
     flag('in-studio', bottom >= h * .7);
     if (visible) wake();
     if (exit > 0 || seen) { P = exit > .02 ? 1 : P; compose(); }
@@ -197,8 +196,8 @@
 
   function compose() {
     shape(P);
-    const done = P === 1; if (done) flag('in-prologue', false);
-    flag('logo-only', !!distance && P < .006); flag('can-enter', !!distance && P < REST);
+    const done = P === 1, prologue = !!distance && !done && !exit;
+    flag('logo-only', !!distance && P < .006); flag('in-prologue', prologue); flag('can-enter', !!distance && P < REST);
     if (hero.classList.contains('is-leaving') !== bottom < h * .975) hero.classList.toggle('is-leaving', bottom < h * .975);
     lines.forEach((line, i) => {
       const enter = ease(BREAKS[i], BREAKS[i] + .06, P), leave = ease(BREAKS[i + 1] - .04, BREAKS[i + 1], P), on = enter * (1 - leave);
@@ -227,7 +226,7 @@
   function measure() {
     const box = stage.getBoundingClientRect();
     anchors = links.map(a => { const b = a.getBoundingClientRect(); return { x: b.left - box.left + b.width / 2, y: b.top - box.top - 4 }; });
-    half = Math.max(...[...signature.querySelectorAll('h2,p')].map(el => { const g = document.createRange(); g.selectNodeContents(el); return g.getBoundingClientRect().width; })) / 2;
+    half = Math.max(...[...signature.querySelectorAll('h1,p')].map(el => { const g = document.createRange(); g.selectNodeContents(el); return g.getBoundingClientRect().width; })) / 2;
     foot = top + signature.offsetHeight;
   }
   function choose(i) {
@@ -251,9 +250,12 @@
     else if (pace > .045) { fx.clear(); fx = swap(); flat = true; store.set('cerevik-stage', 'flat'); size(); }
   }
   function wake() { if (!raf && visible && !document.hidden && fx) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  // A recording of the waiting light plays until now (wait.js): the living one starts at the same moment of the movement.
+  let wait = C.wait;
   function loop(stamp) {
     raf = 0;
     if (!visible || document.hidden) { fx.clear(); return; }
+    const over = wait; if (wait) { wait = null; const t = over.at(); if (t) { time = t; pulse = .19 * t; } last = stamp; }
     const dt = Math.min(.05, Math.max(.001, (stamp - last) / 1000)); last = stamp; time += dt; since += dt;
     watch(dt);
     if (P !== goal) {
@@ -303,6 +305,7 @@
       figure: { name: active < 0 ? '' : links[active].dataset.figure, x: w / 2, y: top - R * 1.16 - 10, r: R },
       text: { top, bottom: foot, half } }) : { data: null, count: 0 };
     fx.frame({ ...scene, data: points.data, count: points.count, heads: sparks?.heads });
+    over?.done();
     raf = requestAnimationFrame(loop);
   }
 
@@ -403,7 +406,6 @@
     function begin(e) {
       if (!e.isTrusted) return;
       if (C.song?.on || e.target.closest?.('[data-song],[data-song-quick]')) return stop();
-      if (hero.getBoundingClientRect().top > innerHeight * .2) return; // still on the first screen
       if (!root.classList.contains('in-prologue') || e.key?.toLowerCase() === 'm') return stop();
       if (e.type === 'keydown' && !['PageDown', 'ArrowDown', 'Enter', ' '].includes(e.key)) return;
       if (e.type === 'wheel' && (e.deltaY <= 0 || e.ctrlKey)) return;

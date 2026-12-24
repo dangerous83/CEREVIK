@@ -1464,8 +1464,6 @@ Object.assign(AR,{
 });
 // Home: the light that waits
 Object.assign(AR,{
- 'We make the things':'نصنع',
- 'that stay.':'ما يبقى.',
  'Click the light':'انقر على الضوء',
  'Tap the light':'المس الضوء',
 });
