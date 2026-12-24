@@ -72,7 +72,7 @@
     asking = false; clearInterval(timer); memory = value;
     try { localStorage.setItem(KEY, `${value} ${today()}`); } catch { /* The answer then holds for this page only. */ }
     d.dispatchEvent(new CustomEvent('cerevik:cookies', { detail: value }));
-    flag('is-yes', value === 'yes'); flag('is-no', value === 'no'); tell();
+    flag('is-yes', value === 'yes'); flag('is-no', value === 'no'); tell(); note.textContent = status();
     live.textContent = `${say(value === 'yes' ? 'Thank you, noted.' : 'No problem, analytics is off.')} ${say('You can change this under Cookie settings, at the bottom of every page.')}`;
     setTimeout(() => { if (box.contains(d.activeElement) || d.activeElement === d.body) shut(); else hide(true); }, calm ? 3200 : 3600);
   }
