@@ -65,10 +65,8 @@
 
   closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  // After a press inside Drive's player the keys belong to Drive. They come back to the window, so Esc closes it.
-  addEventListener('blur', () => setTimeout(() => {
-    if (dialog.open && !document.fullscreenElement && document.activeElement?.tagName === 'IFRAME' && media.matches(':hover')) closeButton.focus({ preventScroll: true });
-  }, 400));
+  // After a press inside Drive's player the keys belong to Drive. When the hand leaves the film they come back, so Esc closes the window.
+  media.addEventListener('pointerleave', () => { if (dialog.open && !document.fullscreenElement && document.activeElement?.tagName === 'IFRAME') closeButton.focus({ preventScroll: true }); });
   dialog.addEventListener('close', () => {
     const video = media.querySelector('video');
     if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
