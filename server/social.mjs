@@ -74,18 +74,19 @@ const trouble = c => c.isDisconnected ? 'Buffer has lost the connection. Reconne
   : !NETS[c.service] ? 'This planner cannot post there yet.' : c.service === 'instagram' && c.type === 'profile' ? 'A personal account. Instagram lets others post only for Business and Creator accounts.' : c.service === 'facebook' && c.type === 'group' ? 'Facebook lets nobody post in groups automatically.' : '';
 const short = c => ({ id: String(c.id), service: String(c.service), name: String(c.displayName || c.name || '').slice(0, 80), problem: trouble(c) });
 const ORDER = Object.keys(NETS), ordered = list => list.sort((a, b) => (ORDER.indexOf(a.service) + 99) % 99 - (ORDER.indexOf(b.service) + 99) % 99);
+const WHO = 'query { account { email organizations { id name } } }', who = (me, id) => [me?.email, me?.organizations?.find(o => o.id === id)?.name].filter(Boolean).join(', ').slice(0, 160);
 async function connect(db, now, value) {
   const key = String(value || '').trim();
   if (!/^[\x21-\x7e]{16,500}$/.test(key)) return { error: `That does not look like a Buffer key. ${WHERE}` };
   try {
-    const { account: me } = await buffer(key, 'query { account { organizations { id name } } }'); let best = null;
+    const { account: me } = await buffer(key, WHO); let best = null;
     for (const { id } of me?.organizations || []) { const list = ordered(((await buffer(key, CHANNELS, { id })).channels || []).map(short)); if (!best || list.filter(c => !c.problem).length > best.list.filter(c => !c.problem).length) best = { id, list }; }
     if (!best?.list.length) return { error: 'This Buffer account has no channel yet. Connect your Instagram in Buffer first.' };
     if (best.list.every(c => c.problem)) return { error: `${nameOf(best.list[0])}, ${best.list[0].name}: ${best.list[0].problem}` };
     // Asks for the permission to send files, with an empty question that stores nothing.
     const may = await fetch(`${UPLOADS}/url`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(15000) }).catch(() => null);
     if (may?.status === 403) return { error: 'This key may not send pictures. Make a new key in Buffer and leave every permission ticked.' };
-    await saveAccount(db, { key, organization: best.id, channels: best.list, seen: now, since: now, broken: '' });
+    await saveAccount(db, { key, organization: best.id, owner: who(me, best.id), channels: best.list, seen: now, since: now, broken: '' });
     return { ok: true, names: best.list.filter(c => !c.problem).map(nameOf) };
   } catch (e) { return { error: e.out ? `Buffer does not accept this key. ${WHERE}` : e.message }; }
 }
@@ -97,6 +98,7 @@ async function keyEnded(env, db, now, mine) {
 /** Reads the channels again, so one that is connected in Buffer later appears here by itself. */
 async function refresh(env, db, now, gap) {
   const mine = await account(db); if (!mine || mine.broken || now - (mine.seen || 0) < gap) return;
+  if (!mine.owner) try { const { account: me } = await buffer(mine.key, WHO); mine.owner = who(me, mine.organization); } catch { /* Only for show. */ }
   try { await saveAccount(db, { ...mine, channels: ordered(((await buffer(mine.key, CHANNELS, { id: mine.organization })).channels || []).map(short)), seen: now }); }
   catch (e) { if (e.out) await keyEnded(env, db, now, mine); }
 }
@@ -285,7 +287,7 @@ async function state(env, db, now, fresh) {
   await Promise.race([Promise.allSettled([refresh(env, db, now, fresh ? 2 * MINUTE : HOUR), socialDue(env, db, now, { panel: fresh ? 2 * MINUTE : 45 * MINUTE })]), new Promise(done => setTimeout(done, 5000))]);
   const mine = await account(db);
   const posts = (await db.prepare("SELECT id, created, due, state, hook, body, cta, tags, media, thumb, ai, error, link, published, container FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 200").all()).results;
-  return { now, account: mine ? { broken: mine.broken || '', channels: mine.channels } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(({ container, ...p }) => { const P = planOf({ ...p, container }, mine); return { ...p, media: list(p.media), ai: Boolean(p.ai), shape: P.shape, to: Object.entries(P.to).map(([channel, t]) => ({ channel, type: t.type || '', state: t.state || '', due: t.due || 0, link: t.link || '', error: t.error || '', hold: Boolean(t.hold), sure: Boolean(t.sure) })) }; }) };
+  return { now, account: mine ? { broken: mine.broken || '', owner: mine.owner || '', channels: mine.channels } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(({ container, ...p }) => { const P = planOf({ ...p, container }, mine); return { ...p, media: list(p.media), ai: Boolean(p.ai), shape: P.shape, to: Object.entries(P.to).map(([channel, t]) => ({ channel, type: t.type || '', state: t.state || '', due: t.due || 0, link: t.link || '', error: t.error || '', hold: Boolean(t.hold), sure: Boolean(t.sure) })) }; }) };
 }
 const GONE = 'This post is not here any more.', BUSY = 'This post is on its way right now, so it cannot be changed.';
 async function takeBack(mine, id) {
@@ -373,7 +375,7 @@ async function save(env, db, now, data) {
     /* Buffer can turn a post into a phone reminder or a draft without an error. So its answer is read, and set right once. */
     const check = async (own, t, node) => {
       if (held(node)) node = await automatic(mine, own.id, when);
-      own.hold = held(node) ? 1 : 0; own.sure = own.hold || data.as === 'now' ? 0 : 1; if (own.hold) { own.state = 'scheduled'; own.error = held(node); bad.push(`${nameOf(t.c)}: ${held(node)}`); }
+      own.hold = held(node) ? 1 : 0; own.sure = 0; if (own.hold) { own.state = 'scheduled'; own.error = held(node); bad.push(`${nameOf(t.c)}: ${held(node)}`); }
     };
     const mark = () => set(db, id, { container: JSON.stringify(P) });
     try {
@@ -408,13 +410,24 @@ async function save(env, db, now, data) {
     }
     for (const t of Object.values(P.to)) delete t.gone;
     await db.prepare("DELETE FROM analytics_meta WHERE key = 'social:look'").run();
+    // Only what Buffer gives back when it is asked again counts as planned: the post is there, automatic, at this time.
+    const back = data.as === 'schedule' ? targets.filter(t => P.to[t.c.id]?.id && P.to[t.c.id].state === 'scheduled' && !P.to[t.c.id].hold) : [];
+    if (back.length) try {
+      const nodes = await ask(mine, back.map(t => P.to[t.c.id].id));
+      back.forEach((t, i) => {
+        const own = P.to[t.c.id], warn = own.error; learn(now, { ...row, id }, t.c, own, nodes[i]); if (warn && nodes[i]) { own.error = warn; own.sure = 0; return; }
+        if (!nodes[i]) { Object.assign(own, { state: 'failed', error: 'Buffer said yes, but the post is not there. Press Change and plan it again.' }); bad.push(`${nameOf(t.c)}: ${own.error}`); }
+        else if (own.hold || own.state === 'failed') bad.push(`${nameOf(t.c)}: ${own.error}`);
+        else if (Math.abs(own.due - due) > MINUTE) { own.sure = 0; own.error = 'Buffer planned it for another time than you chose. Press Change and plan it again.'; bad.push(`${nameOf(t.c)}: ${own.error}`); }
+      });
+    } catch { /* Not answered: the panel shows that it is still to be checked, and asks again. */ }
     if (!good) { // Nothing arrived: everything here stays as it was, and the words are still in the form.
       if (!old) await db.prepare('DELETE FROM social_posts WHERE id = ?').bind(id).run();
       else { for (const [ch, t] of Object.entries(P.to)) if (!t.id && t.state === 'failed') { if (before[ch]) P.to[ch] = { ...before[ch], id: '' }; else delete P.to[ch]; } const was = Object.fromEntries(Object.keys(row).map(k => [k, old[k]])); await set(db, id, { ...was, parts: old.parts, ...sum(P, old), lease: 0 }); }
       return { error: [...new Set(bad)].join(' ') };
     }
     await set(db, id, { ...sum(P, { due }), lease: unsure ? Date.now() + 40000 : 0 });
-    return { ok: true, id, unsure, bad };
+    return { ok: true, id, unsure, bad, sure: data.as === 'schedule' && targets.every(t => P.to[t.c.id]?.sure) };
   } catch (e) {
     if (e.out && mine && !mine.broken) await keyEnded(env, db, now, mine);
     return { error: e.lost ? 'Buffer did not answer, so nothing was changed. Please try again.' : e.message };

@@ -239,7 +239,7 @@
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
       if (r.bad?.length) { empty(); await load(); say(`Not everything is in order. ${r.bad.join(' ')} Look at Your posts.`, 'bad'); return; }
       if (as === 'now') follow = r.id;
-      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? `On its way to ${listing}. A picture takes some seconds, a video some minutes.` : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Done. It goes out by itself on ${dayName(due)} at ${hour(due)}, on ${listing}. There is nothing to press in Buffer.`, r.unsure ? '' : 'good'); empty(); await load();
+      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? `On its way to ${listing}. A picture takes some seconds, a video some minutes.` : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : !r.sure ? 'Buffer took it, but has not confirmed it yet. Look at Your posts: it is planned once it says "Goes out by itself".' : `Done, and Buffer confirms it. It goes out by itself on ${dayName(due)} at ${hour(due)}, on ${listing}. There is nothing to press in Buffer.`, r.unsure || as === 'schedule' && !r.sure ? '' : 'good'); empty(); await load();
     } catch (e) { say(e.message, 'bad'); } finally { $$('[data-post-as]').forEach(b => { delete b.dataset.wait; }); buttons(); }
   }
   $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, Boolean(b.closest('[data-post-sure]'))))); $('[data-post-sure-no]').addEventListener('click', () => { $('[data-post-sure]').hidden = true; });
@@ -267,7 +267,7 @@
 
   function render(all = true) {
     const a = state.account, link = $('[data-post-link]');
-    box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a;
+    box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a; $('[data-post-owner]').hidden = !a?.owner; $('[data-post-owner]').textContent = a?.owner ? `Posts go through this Buffer account: ${a.owner}` : '';
     const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `${a.channels.filter(c => !c.problem).length} connected` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
     $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Buffer is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
     $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $('[data-post-suggest]').hidden = !state.ai;

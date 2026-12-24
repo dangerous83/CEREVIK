@@ -127,6 +127,7 @@ export const admin = {
             <p class="ops-post__week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p><ol class="ops-post__days" data-post-days></ol>
             <h3 class="ops-post__next">Your posts</h3><p class="ops-notify__say" role="status" aria-live="polite" data-post-say="list"></p><ol class="ops-post__list" data-post-list></ol></div>
         </div>
+        <p class="ops-post__owner" data-post-owner hidden></p>
         <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
       </div>` })}
 
