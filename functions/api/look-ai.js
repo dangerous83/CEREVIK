@@ -1,0 +1,4 @@
+// Test branch only: the same questions the planner asks, without its database.
+import { think, understand, hear } from '../../server/social.mjs';
+let used = 0;
+export async function onRequestPost({ env, request }) { if (request.headers.get('X-Look') !== 'planner' || ++used > 80) return Response.json({ error: 'no' }, { status: 403 }); const d = await request.json(); try { if (d.action === 'hear') { const raw = d.raw ? await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: d.audio, vad_filter: true }) : null; return Response.json({ voice: await hear(env.AI, d.audio), raw }); } return Response.json(await (d.action === 'look' ? understand(env.AI, { ...d, note: d.topic }) : think(env.AI, d))); } catch (e) { return Response.json({ error: String(e.message).slice(0, 300) }, { status: 500 }); } }
