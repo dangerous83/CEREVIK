@@ -26,6 +26,8 @@
 .ai-player:has(iframe) { width: min(1480px, 94vw, calc((94dvh - 134px) * 16 / 9)); }
 .ai-player__media:has(iframe) { position: relative; overflow: hidden; aspect-ratio: auto; height: 0; padding-bottom: calc(56.25% + 56px); }
 .ai-player__media iframe { position: absolute; top: -56px; left: 0; height: calc(100% + 56px); }
+/* 9:16 videos: the window is as tall as the screen allows and as narrow as the video. */
+.ai-player[data-shape="tall"] { width: min(94vw, calc((94dvh - 134px) * 9 / 16)); min-width: min(94vw, 260px); } .ai-player[data-shape="tall"] .ai-player__media { aspect-ratio: 9 / 16; } .ai-player[data-shape="tall"] .ai-player__media:has(iframe) { aspect-ratio: auto; padding-bottom: calc(177.78% + 56px); }
 .ai-player__status { margin: 0; padding: 14px 20px; font-size: 13px; } .ai-player__status:empty { display: none; }
 @media (max-width: 1000px) { .ai-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .ai-project-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .ai-player__header { padding: 12px; } }

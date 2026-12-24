@@ -1590,3 +1590,13 @@ Object.assign(AR, {
  'Louzan on the Runway':'لوزان على منصة العرض','Black capes, soft silver and a walk into the light.':'عباءات سوداء وفضي ناعم وخطوات نحو الضوء.',
  'A Social Media Plan in One Minute':'خطة للتواصل الاجتماعي في دقيقة واحدة','A presenter, a studio and moving graphics make a plan easy to follow.':'مقدّم واستوديو ورسوم متحركة تجعل الخطة سهلة الفهم.'
 });
+
+// Social Media: the vertical videos.
+Object.assign(AR, {
+ 'Stories and reels':'القصص والريلز','Made for the whole phone.':'مصنوعة لتملأ شاشة الهاتف.',
+ 'These videos are tall from the first frame, so they fill the screen in a story or a reel. Press one to watch it here, with sound.':'هذه الفيديوهات عمودية من أول لقطة، فتملأ الشاشة في القصص والريلز. اضغط على أي منها لتشاهده هنا، مع الصوت.',
+ 'Vertical videos':'فيديوهات عمودية',
+ 'Short film':'فيلم قصير','AI at war':'الذكاء الاصطناعي في الحرب','One long zoom, from a glass of water into the future of warfare.':'لقطة تقريب واحدة طويلة، من كأس ماء إلى مستقبل الحروب.',
+ 'Reel for SecureVisa Group':'ريل لمجموعة SecureVisa','Dream big, start small':'احلم كبيراً وابدأ صغيراً','Bold words over Dubai, for people who want to open a company.':'كلمات جريئة فوق مشاهد دبي، لمن يريد تأسيس شركة.',
+ 'Story for SecureVisa Group':'قصة لمجموعة SecureVisa','Start a blockchain company':'أسّس شركة بلوك تشين','One offer, one clear list and one call, in 15 seconds.':'عرض واحد وقائمة واضحة ودعوة واحدة إلى التواصل، في 15 ثانية.'
+});

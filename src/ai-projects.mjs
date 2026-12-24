@@ -14,5 +14,5 @@ export const playerDialog = () => `<dialog class="ai-player" data-ai-player aria
   <div class="ai-player__media" data-ai-player-media></div>
   <p class="ai-player__status" data-ai-player-status role="status"></p>
 </dialog>`;
-/** What a link needs to open that window. Its address stays on our page, so no press can lead away from it. */
-export const watchAttrs = ({ id, type, url, title, poster }) => `href="#watch-${id}" data-ai-project data-player-type="${type}" data-film-url="${esc(url)}" data-title="${esc(title)}"${poster ? ` data-poster="${poster}"` : ''} aria-haspopup="dialog"`;
+/** What a link needs to open that window. Its address stays on our page, so no press can lead away from it. shape "tall" is for 9:16 videos. */
+export const watchAttrs = ({ id, type, url, title, poster, shape }) => `href="#watch-${id}" data-ai-project data-player-type="${type}" data-film-url="${esc(url)}" data-title="${esc(title)}"${poster ? ` data-poster="${poster}"` : ''}${shape ? ` data-film-shape="${shape}"` : ''} aria-haspopup="dialog"`;

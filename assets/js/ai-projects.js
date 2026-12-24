@@ -44,6 +44,7 @@
     trigger = link;
     title.textContent = link.dataset.title;
     status.textContent = '';
+    dialog.dataset.shape = link.dataset.filmShape || 'wide';
     const player = type === 'drive' ? frame(url) : screen(url, link);
     player.title = link.dataset.title;
     media.replaceChildren(player);

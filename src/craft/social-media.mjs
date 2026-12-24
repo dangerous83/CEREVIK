@@ -1,5 +1,6 @@
 import { esc, icon, label, btn } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
+import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 import { SAMPLE_PROPOSAL as P, SITE } from '../site.mjs';
 
 /* Social Media: a feed that measures which post holds the visitor's thumb, then a plan made of what worked. */
@@ -114,4 +115,31 @@ export function ownPosts(r) {
   </div>
   <dialog class="op__box" data-op-box aria-label="Video"><video data-op-video controls playsinline preload="none" width="1080" height="1350"></video><button type="button" class="op__close" data-op-close aria-label="Close">${icon('close')}</button></dialog>
 </section>`;
+}
+
+/* ── Vertical videos, 9:16. Covers are frames of the videos (assets/img/stories); the player loads a video only when it is pressed.
+   The second video shows a price of its owner's offer: keep it off the cover and out of the text. ── */
+const STORIES = [
+  ['ai-war', '1qD3R35SPuqhbjMwZrddrblgiM4TUjnWX', 50, 'Short film', 'AI at war', 'One long zoom, from a glass of water into the future of warfare.'],
+  ['dream-big', '1uwD7LI0HFjNH5qnRbGvI0KitXnlprIe7', 21, 'Reel for SecureVisa Group', 'Dream big, start small', 'Bold words over Dubai, for people who want to open a company.'],
+  ['blockchain', '1oaj2B9uWAVETDdmlLexLsGuwM9D1cIAM', 15, 'Story for SecureVisa Group', 'Start a blockchain company', 'One offer, one clear list and one call, in 15 seconds.']
+];
+export function stories(r) {
+  return `<section class="st is-dark" id="stories" aria-labelledby="st-title">
+  <div class="st__in">
+    <div class="st__head">
+      ${label('Stories and reels')}
+      <h2 class="h2" id="st-title">Made for the whole phone.</h2>
+      <p>These videos are tall from the first frame, so they fill the screen in a story or a reel. Press one to watch it here, with sound.</p>
+    </div>
+    <ul class="st__row" tabindex="0" aria-label="Vertical videos">
+      ${STORIES.map(([file, id, seconds, kind, title, line]) => `<li><a class="st-card" ${watchAttrs({ id: file, type: 'drive', shape: 'tall', url: `https://drive.google.com/file/d/${id}/view`, title })}>
+        <img src="${r}assets/img/stories/${file}.webp" srcset="${r}assets/img/stories/${file}-sm.webp 432w, ${r}assets/img/stories/${file}.webp 720w" sizes="(max-width: 760px) 70vw, 22vw" alt="" width="720" height="1280" loading="lazy" decoding="async" draggable="false">
+        <span class="st-card__time" dir="ltr">0:${two(seconds)}</span><i class="st-card__play" aria-hidden="true">${icon('play')}</i>
+        <span class="st-card__text"><small>${esc(kind)}</small><strong>${esc(title)}</strong><span>${esc(line)}</span></span>
+      </a></li>`).join('\n      ')}
+    </ul>
+  </div>
+</section>
+${playerDialog()}`;
 }
