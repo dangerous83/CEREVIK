@@ -282,7 +282,7 @@
     works = 'write'; asks = false; lock(); tellAI('');
     try {
       const low = Math.min(...targets().map(t => NETS[t.c.service]?.text || 9999), 9999), line = told();
-      const { idea, safe, left } = await ask({ action: 'suggest', told: line, brief: knows() ? brief : null, lang: tongue, only, before: only ? field(only).value : seen, room: low < 2000 ? Math.max(120, low - (field('contact').checked ? CONTACT.length : 0) - 60) : 0 });
+      const { idea, safe, left } = await ask({ action: 'suggest', told: line, brief: knows() ? brief : null, lang: tongue, only, before: only ? field(only).value : seen, few: targets().some(t => t.c.service === 'instagram'), room: low < 2000 ? Math.max(120, low - (field('contact').checked ? CONTACT.length : 0) - 60) : 0 });
       state.left = left; if (mine !== turn) { render(false); return; } // A new post was started in the meantime.
       const was = Object.fromEntries(['topic', ...WORDS].map(n => [n, field(n).value])), own = [...typed]; let kept = {};
       if (only) put(only, idea[only]); else { seen = idea.hook; for (const n of WORDS) { if (!idea[n]) continue; if (typed.has(n) && field(n).value.trim()) kept[n] = idea[n]; else put(n, idea[n]); } }

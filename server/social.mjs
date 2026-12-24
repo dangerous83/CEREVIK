@@ -271,7 +271,7 @@ async function suggest(env, db, now, data) {
   const count = await use(db, now, 'ai');
   if (count > SUGGESTIONS) return { error: 'The free ideas for today are used up. They start again at 8:00 in the morning. You can write the words yourself.' };
   try {
-    const { idea, safe } = await write(env.AI, { brief, told, lang: data.lang, only, before: clean(data.before, 900), room: number(data.room, 0, 5000, 0) });
+    const { idea, safe } = await write(env.AI, { brief, told, lang: data.lang, only, before: clean(data.before, 900), room: number(data.room, 0, 5000, 0), few: data.few === true });
     return { ok: true, idea, safe, left: SUGGESTIONS - count };
   } catch { return { error: 'The AI does not answer right now. You can write the words yourself.' }; }
 }
