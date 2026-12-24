@@ -7,7 +7,7 @@ import { raise } from './alerts.mjs';
 import { adminLock, pack, unpack } from './lock.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, MINUTE = 60000;
-const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, SOON = 30000, KEEP = 21 * DAY, STAY = 30 * DAY; // STAY: how long a team member stays signed in.
+const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, SOON = 30000, KEEP = 60 * DAY, STAY = 30 * DAY; // STAY: how long a team member stays signed in.
 const ROUNDS = 25000, SHORTEST = 10, REPORTS_A_DAY = 60;
 export const TEAM_COOKIE = '__Host-cerevik_team';
 const LOCK = 'trends:lock';
@@ -34,14 +34,19 @@ const CRAFT = /\b(image|photo|video|film|movie|design|designer|creative|creator|
 const SOCIAL = /\b(social media|instagram|tiktok|youtube|facebook|threads|linkedin|pinterest|snapchat|reddit|whatsapp|x\.com|twitter|influencers?|creators?|reels|shorts|hashtags?|viral|meta)\b/i;
 // The index searches whole articles, so its headlines have to be about the subject themselves.
 const MOVES = /\b(trends?|trending|viral|algorithms?|creators?|influencers?|reels|shorts|marketing|brands?|campaigns?|hashtags?|features?|audience|engagement|content)\b/i;
-const gdelt = query => `https://api.gdeltproject.org/api/v2/doc/doc?${new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: '100', timespan: '7d', sort: 'datedesc' })}`;
+const gdelt = query => `https://api.gdeltproject.org/api/v2/doc/doc?${new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: '50', timespan: '7d', sort: 'datedesc' })}`;
 const DESIGN_PRESS = ['creativeboom.com', 'itsnicethat.com', 'creativebloq.com', 'dezeen.com', 'designboom.com', 'thedieline.com', 'printmag.com', 'designweek.co.uk', 'abduzeedo.com', 'underconsideration.com'];
+const techcrunch = (id, path, topic) => ({ id: `techcrunch-${id}`, name: 'TechCrunch', host: 'techcrunch.com', url: `https://techcrunch.com/${path}/feed/`, topic });
+const diw = (id, label, topic) => ({ id: `diw-${id}`, name: 'Digital Information World', host: 'digitalinformationworld.com', url: `https://www.digitalinformationworld.com/feeds/posts/default/-/${label}?alt=rss&max-results=15`, topic });
 export const SOURCES = [
-  { id: 'techcrunch-social', name: 'TechCrunch', host: 'techcrunch.com', url: 'https://techcrunch.com/category/social/feed/', topic: () => 'social' },
+  techcrunch('social', 'category/social', () => 'social'),
+  techcrunch('design', 'tag/design', () => 'design'),
+  techcrunch('ai', 'category/artificial-intelligence', text => CRAFT.test(text) ? 'ai' : ''),
+  techcrunch('adobe', 'tag/adobe', () => 'design'), techcrunch('canva', 'tag/canva', () => 'design'), techcrunch('figma', 'tag/figma', () => 'design'),
+  diw('social', 'Social-Media', () => 'social'),
+  diw('ai', 'artificial-intelligence', text => CRAFT.test(text) ? 'ai' : ''),
   { id: 'gdelt-design', gdelt: true, url: gdelt(`(${DESIGN_PRESS.map(d => `domainis:${d}`).join(' OR ')})`), topic: () => 'design' },
-  { id: 'techcrunch-ai', name: 'TechCrunch', host: 'techcrunch.com', url: 'https://techcrunch.com/category/artificial-intelligence/feed/', topic: text => CRAFT.test(text) ? 'ai' : '' },
   { id: 'gdelt-social', gdelt: true, url: gdelt('(instagram OR tiktok OR youtube OR "social media") (trend OR trends OR algorithm OR creators OR reels)'), topic: text => SOCIAL.test(text) && MOVES.test(text) ? 'social' : '' },
-  { id: 'diw', name: 'Digital Information World', host: 'digitalinformationworld.com', url: 'https://www.digitalinformationworld.com/feeds/posts/default/?alt=rss&max-results=15', topic: text => AI.test(text) && CRAFT.test(text) ? 'ai' : SOCIAL.test(text) ? 'social' : '' },
   { id: 'gdelt-ai', gdelt: true, url: gdelt('("AI video" OR "AI film" OR "AI design" OR "AI advertising" OR "AI images" OR "AI generated")'), topic: text => AI.test(text) && CRAFT.test(text) ? 'ai' : '' }
 ];
 
@@ -85,7 +90,7 @@ async function collect(db, now, source) {
   // The index often answers 429: many websites share Cloudflare's addresses, and all of them together may ask once in five seconds.
   const note = (text, good) => db.prepare('UPDATE trend_sources SET next = ?, note = ?, good = CASE WHEN ? THEN ? ELSE good END WHERE id = ?').bind(now + (good ? FRESH : source.gdelt ? SOON : AGAIN), text, good ? 1 : 0, now, source.id).run();
   try {
-    const response = await fetch(source.url, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: source.gdelt ? 'application/json' : 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(12000) });
+    const response = await fetch(source.url, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: source.gdelt ? 'application/json' : 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(source.gdelt ? 22000 : 12000) });
     if (!response.ok) { await note(`answered ${response.status}`, false); return; }
     const text = await response.text(), items = source.gdelt ? readGdelt(text) : readFeed(text);
     const rows = items.filter(i => i.at > now - KEEP && i.at < now + DAY && (source.gdelt || belongs(i.link, source.host))).map(i => ({ url: i.link, mark: markOf(i.title), title: i.title, source: i.source || source.name, topic: source.topic(i.about), at: Math.min(i.at, now) })).filter(r => r.topic && r.mark);
@@ -94,17 +99,17 @@ async function collect(db, now, source) {
     await note(`${rows.length} of ${items.length}`, true);
   } catch (error) { await note(String(error.message).slice(0, 120), false); }
 }
-/** Asks the sources that are due, two at a time. Each is taken by one caller only, however many look at once. */
+/** Asks the sources that are due, three at a time. Each is taken by one caller only, however many look at once. */
 export async function trendsDue(db, now) {
   await prepare(db);
   await db.prepare(`INSERT OR IGNORE INTO trend_sources (id) VALUES ${SOURCES.map(() => '(?)').join(', ')}`).bind(...SOURCES.map(s => s.id)).run();
   const due = (await db.prepare('SELECT id FROM trend_sources WHERE next <= ?').bind(now).all()).results.map(r => r.id);
   const waiting = SOURCES.filter(s => due.includes(s.id)); if (!waiting.length) return;
-  const picked = [waiting.find(s => !s.gdelt)];
+  const picked = waiting.filter(s => !s.gdelt).slice(0, 2);
   // The open index answers one question every five seconds.
   const index = waiting.find(s => s.gdelt);
   if (index && await db.prepare("INSERT INTO analytics_limits (key, count, expires) VALUES ('trends:gdelt', 1, ?1) ON CONFLICT(key) DO UPDATE SET expires = ?1 WHERE expires <= ?2 RETURNING key").bind(now + 7000, now).first()) picked.push(index);
-  await Promise.all(picked.filter(Boolean).map(async source => {
+  await Promise.all(picked.map(async source => {
     if (await db.prepare('UPDATE trend_sources SET next = ? WHERE id = ? AND next <= ? RETURNING id').bind(now + AGAIN, source.id, now).first()) await collect(db, now, source);
   }));
   await db.prepare('DELETE FROM trend_news WHERE published < ?').bind(now - KEEP).run();
@@ -154,7 +159,7 @@ async function state(db, now, owner) {
     ...['social', 'design', 'ai'].map(topic => db.prepare('SELECT url, title, source, topic, published FROM trend_news WHERE topic = ? ORDER BY published DESC LIMIT 40').bind(topic))
   ])).map(r => r.results);
   const lock = owner ? await lockOf(db) : null;
-  return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: sources.length < SOURCES.length || sources.some(s => s.next <= now), news: news.flat(), reports,
+  return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: SOURCES.some(({ id }) => { const s = sources.find(x => x.id === id); return !s || s.next <= now && !s.good; }), news: news.flat(), reports,
     ...(owner ? { lock: lock ? { since: lock.since, devices: Number(sessions[0].n) } : null, sources } : {}) };
 }
 
