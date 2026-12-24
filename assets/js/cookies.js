@@ -3,7 +3,7 @@
    Analytics cookies wait for a yes. Until then, and after a no, Google Analytics is not loaded and no analytics cookie is
    set (google-tag-manager.js and analytics.js listen to "cerevik:cookies"). The answer stays in this browser for a year.
    On the home page the card comes after the opening: when the petals are open, or when the name has landed. It steps aside
-   while the scroll scene plays. Its styles (cookies.css) are only fetched when the card is needed.
+   while the scroll scene plays, and never covers the name. Its styles (cookies.css) are only fetched when the card is needed.
    ========================================================================== */
 (() => {
   'use strict';
@@ -30,15 +30,29 @@
   const style = () => styled ||= new Promise(done => { const link = d.createElement('link'); link.rel = 'stylesheet'; link.href = box.dataset.style; link.onload = done; link.onerror = () => { styled = null; }; d.head.append(link); });
   const flag = (name, on) => box.classList.toggle(name, on);
 
-  /** The card stands above what is already in the corner: the song button, or on the home page the line of links. */
+  /** The opening has landed: the name, the line under it and the row of links stand still on the screen. */
+  const landed = () => !!hero && root.classList.contains('in-studio') && !root.classList.contains('in-prologue') && !hero.classList.contains('is-leaving');
+  /** The card stands above what is already in its corner: the song button, or the row of links of the opening. */
   function place() {
-    const small = innerWidth < 701, start = root.classList.contains('logo-only') && !!hero, dock = hero && root.classList.contains('in-studio') && !root.classList.contains('in-prologue') && hero.querySelector('[data-dock]');
+    const small = innerWidth < 701, start = !!hero && root.classList.contains('logo-only');
     flag('is-start', start);
     let up = start ? small ? 92 : 28 : small ? 70 : 88;
-    if (dock && hero.classList.contains('is-scrubbing')) up = Math.max(up, innerHeight - dock.getBoundingClientRect().top + 16);
+    if (landed()) up = Math.max(up, innerHeight - hero.querySelector('[data-dock]').getBoundingClientRect().top + 16);
     box.style.setProperty('--up', `${Math.round(up)}px`);
+    if (!landed()) return true;
+    // Is the place free? On a small screen the name fills it; there the card waits until the visitor moves on.
+    const bottom = innerHeight - up + 8, top = bottom - box.offsetHeight - 16, right = box.offsetLeft + box.offsetWidth + 8, range = d.createRange();
+    return top > 90 && ![hero.querySelector('[data-word]'), ...hero.querySelectorAll('[data-signature] h1, [data-signature] > p')].some(el => {
+      range.selectNodeContents(el); const b = el.matches('canvas') ? el.getBoundingClientRect() : range.getBoundingClientRect();
+      return b.width && b.left < right && b.bottom > top && b.top < bottom;
+    });
   }
-  function show() { if (box.classList.contains('is-on')) return; box.hidden = false; place(); box.offsetWidth; flag('is-on', true); if (!back) aloud.textContent = say('There is a small cookie question at the start of this page.'); }
+  function show() {
+    if (box.classList.contains('is-on')) return;
+    box.hidden = false;
+    if (!place() && !back) return;
+    box.offsetWidth; flag('is-on', true); if (!back) aloud.textContent = say('There is a small cookie question at the start of this page.');
+  }
   function hide(rest) { flag('is-on', false); aloud.textContent = ''; clearTimeout(leaving); if (rest) leaving = setTimeout(() => { box.hidden = true; flag('is-yes', false); flag('is-no', false); live.textContent = ''; }, 700); }
 
   function open(from) {
@@ -82,7 +96,7 @@
   function watch() {
     if (!asking || d.hidden) return;
     const now = performance.now();
-    if (ready(now)) { if (!box.classList.contains('is-on')) style().then(() => { if (asking) show(); }); else if (hero) place(); }
+    if (ready(now)) { if (!box.classList.contains('is-on')) style().then(() => { if (asking) show(); }); else if (!place() && !box.contains(d.activeElement)) hide(false); }
     else if (box.classList.contains('is-on') && !box.contains(d.activeElement)) hide(false);
   }
   const begin = () => { asking = true; timer = setInterval(watch, 200); };

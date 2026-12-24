@@ -1,4 +1,5 @@
 (async () => {
+  await new Promise(r => setTimeout(r, 2500));
   const q = new URLSearchParams(location.search), f = document.getElementById('f'), o = document.getElementById('o');
   f.width = q.get('w') || 390; f.height = q.get('h') || 844; const theme = q.get('theme');
   const wait = ms => new Promise(r => setTimeout(r, ms)), log = t => { o.textContent += t + '\n'; };

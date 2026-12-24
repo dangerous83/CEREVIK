@@ -1518,7 +1518,7 @@ Object.assign(AR,{
 // The cookie question, and what the privacy notice says about it.
 Object.assign(AR, {
  'A small cookie question':'سؤال صغير عن الكوكيز',
- 'May we count your visit, with Google Analytics and one small cookie of our own? No ads. The website works the same either way.':'هل تسمح لنا باحتساب زيارتك عبر تحليلات Google وملف كوكيز صغير خاص بنا؟ لا إعلانات، ويعمل الموقع بالطريقة نفسها في الحالتين.',
+ 'May we count your visit with Google Analytics and a small cookie of our own? No ads.':'هل تسمح لنا باحتساب زيارتك عبر تحليلات Google وملف كوكيز صغير خاص بنا؟ دون إعلانات.',
  'Accept':'أوافق','Decline':'أرفض','Cookie settings':'إعدادات الكوكيز','Change your cookie settings':'غيّر إعدادات الكوكيز',
  'There is a small cookie question at the start of this page.':'يوجد سؤال صغير عن الكوكيز في بداية هذه الصفحة.',
  'Thank you, noted.':'شكراً، سجّلنا اختيارك.','No problem, analytics is off.':'لا بأس، التحليلات متوقفة.',

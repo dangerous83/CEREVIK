@@ -238,7 +238,7 @@ function cookies(r) {
   <div class="ck__top">
     <svg class="ck__cookie" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ck__dough" cx="24" cy="24" r="22"/><circle class="ck__rim" cx="24" cy="24" r="18.6"/><g class="ck__chip" transform="translate(27 27) scale(.082)">${PETALS.map(d => `<path d="${d}"/>`).join('')}</g><circle class="ck__chip" cx="34.5" cy="33" r="1.9"/><circle class="ck__chip" cx="36" cy="23" r="1.3"/><circle class="ck__chip" cx="14" cy="14" r="1.5"/><circle class="ck__bite" cx="39" cy="9" r="10.5"/><ellipse class="ck__crumb" cx="37" cy="13" rx="2" ry="2"/><ellipse class="ck__crumb" cx="40" cy="17" rx="1.4" ry="1.4"/><ellipse class="ck__crumb" cx="32" cy="8" rx="1.6" ry="1.6"/></svg>
     <div><p class="ck__title" id="ck-title">A small cookie question</p>
-    <p class="ck__text" id="ck-text"><span>May we count your visit, with Google Analytics and one small cookie of our own? No ads. The website works the same either way.</span> <a href="${r}privacy.html#cookies">Privacy notice</a></p>
+    <p class="ck__text" id="ck-text"><span>May we count your visit with Google Analytics and a small cookie of our own? No ads.</span> <a href="${r}privacy.html#cookies">Privacy notice</a></p>
     <p class="ck__note" data-cookies-note hidden></p></div>
   </div>
   <div class="ck__acts">
