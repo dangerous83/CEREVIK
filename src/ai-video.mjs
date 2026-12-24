@@ -6,8 +6,8 @@ import { esc, icon, btn, label, plain, sectionHead } from './helpers.mjs';
 /* The AI Video page. It opens with people who do not exist: faces from the ten films we made for NEXO TV, slowed down
    to a breath. Drawing: assets/js/living.js. The films play in the screening room right below, after their notice. */
 
-// Five places, two people each. The times say when one face turns into the other inside the loop (assets/film-clips/people-*.mp4).
-const CAST = [['perfect-wife', 'four-reason-to-stay', 13.958, 6.667], ['red-horizon', 'sing-me-home', 8.625, 2.167], ['i-married-a-broke-stranger', 'last-signal', 3.292, 8.625], ['son-they-told-me-was-dead', 'son-they-told-me-was-dead', 11.417, 4.958], ['when-heaven-felt-silent', 'when-we-had-nothing', 5.833, 13.958]];
+// Five places, two people each: one face from each of the ten films. The times say when one face turns into the other inside the loop (assets/film-clips/people-ten-*.mp4).
+const CAST = [['perfect-wife', 'four-reason-to-stay', 13.958, 6.667], ['red-horizon', 'sing-me-home', 8.625, 2.167], ['i-married-a-broke-stranger', 'last-signal', 3.292, 8.625], ['accidental-investigators', 'son-they-told-me-was-dead', 11.417, 4.958], ['when-heaven-felt-silent', 'when-we-had-nothing', 5.833, 13.958]];
 const duration = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /* Phones take the small cover. */
@@ -18,7 +18,7 @@ export function castHero(s, r) {
   return `<section class="cast is-dark" data-cast aria-labelledby="cast-title">
   <div class="cast__film" aria-hidden="true">
     <img class="cast__still" data-cast-still src="${r}assets/img/film-stills/people-sm.webp" srcset="${r}assets/img/film-stills/people-sm.webp 1200w, ${r}assets/img/film-stills/people.webp 2400w" sizes="100vw" alt="" width="2400" height="960" fetchpriority="high" decoding="async">
-    <video data-cast-film muted loop playsinline preload="none" tabindex="-1"><source media="(max-width: 760px)" src="/media/people-small.mp4" type="video/mp4"><source src="/media/people-wide-av1.mp4" type='video/mp4; codecs="av01.0.12M.08"'><source src="/media/people-wide.mp4" type="video/mp4"></video>
+    <video data-cast-film muted loop playsinline preload="none" tabindex="-1"><source media="(max-width: 760px)" src="/media/people-ten-small.mp4" type="video/mp4"><source src="/media/people-ten-wide-av1.mp4" type='video/mp4; codecs="av01.0.12M.08"'><source src="/media/people-ten-wide.mp4" type="video/mp4"></video>
     <canvas data-cast-canvas></canvas>
   </div>
   <div class="cast__slides" data-slides aria-hidden="true"></div>
@@ -29,11 +29,11 @@ export function castHero(s, r) {
   <button type="button" class="cast__arrow cast__arrow--next" data-slide-next aria-label="Next film" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" hidden data-slide-notice data-private-film="" data-film-title="" data-poster=""></button>
   <div class="cast__words">
-    <div class="cast__count" data-slide-count hidden><span class="cast__dashes" data-slide-dashes aria-hidden="true"></span><span dir="ltr"><b data-slide-now>1</b> / <span data-slide-all></span></span></div>
+    <div class="cast__count" data-slide-count hidden><span class="cast__dashes" data-slide-dashes aria-hidden="true"></span><span data-slide-start>${PRIVATE_FILMS.length} films</span><span dir="ltr" data-slide-number hidden><b data-slide-now>1</b> / <span data-slide-all>${PRIVATE_FILMS.length}</span></span></div>
     <h1 class="cast__title" id="cast-title"><span class="label">AI video production</span><span class="sr-only">: </span><span class="cast__line"><span>None</span> <span>of</span> <span>these</span> <span>people</span> <span>exist.</span></span></h1>
     <p class="cast__film-title" data-slide-title aria-live="polite"></p>
     <div class="cast__row">
-      <p class="cast__lead"><span>Every face on this screen was made with AI. The people who write, direct and edit them are real.</span><span aria-hidden="true">Noise. That is all they are, until somebody directs them.</span><span class="cast__about" data-slide-nexo hidden>A realistic AI film, made for NEXO TV. NEXO TV owns it.</span><span class="cast__about" data-slide-ours hidden>One of our AI video projects. Press play to watch it.</span></p>
+      <p class="cast__lead"><span>Every face on this screen was made with AI. The people who write, direct and edit them are real.</span><span aria-hidden="true">Noise. That is all they are, until somebody directs them.</span><span class="cast__about" data-slide-nexo hidden>A realistic AI film, made for NEXO TV. NEXO TV owns it.</span></p>
       <div class="cast__acts">${btn({ href: '#private-ai-films', text: 'Watch the films', ico: 'play', attrs: 'data-slide-all-films' })}<button type="button" class="btn btn--primary" data-slide-watch hidden><span class="btn__text">Watch this film</span><span class="btn__ico">${icon('play')}</span></button>${btn({ href: `${r}contact.html?interest=ai-video`, text: 'Discuss your film', variant: 'ghost' })}</div>
     </div>
     <button type="button" class="cast__hold" data-cast-hold><i aria-hidden="true"></i><span>Hold to see what they are made of</span></button>

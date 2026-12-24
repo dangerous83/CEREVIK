@@ -1499,7 +1499,7 @@ Object.assign(AR,{
 // AI Video: arrows through all films
 Object.assign(AR,{
  'A realistic AI film, made for NEXO TV. NEXO TV owns it.':'فيلم واقعي بالذكاء الاصطناعي، صُنع لصالح NEXO TV، وهو ملك لها.',
- 'One of our AI video projects. Press play to watch it.':'أحد مشاريعنا في فيديو الذكاء الاصطناعي. اضغط تشغيل لمشاهدته.',
+ '10 films':'10 أفلام',
  'Watch this film':'شاهد هذا الفيلم',
 });
 // Social Media: our own three posts
