@@ -9,7 +9,7 @@ export const crumbs = (r, trail) => `<nav class="crumbs" aria-label="Breadcrumb"
 export function serviceCopy(s, group, r, { actions = '', lead = '' } = {}) {
   return `<div class="craft__copy" data-craft-copy>
       ${crumbs(r, [[`${r}services.html`, 'Services'], ['', s.title]])}
-      ${label(group.title)}
+      ${label(s.phrase || group.title)}
       <h1 class="display display--page" id="craft-title">${plain(s.h1)}</h1>
       <p class="page-hero__lead">${lead || esc(s.intro)}</p>
       <div class="page-hero__actions">${actions || btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}</div>

@@ -25,7 +25,7 @@ export const servicesOverview = {
   <div class="container ws-page__head">
     ${crumbs(r, [['', 'Services']])}
     <h1 class="display" id="services-title">Everything we do, in one place.</h1>
-    <div><p class="page-hero__lead">Every service has its own world on this site, and you can try the craft inside it. Open one.</p><div class="chip-row">${SERVICE_GROUPS.map(g => `<a class="chip" href="#${g.id}">${esc(g.title)}</a>`).join('')}</div></div>
+    <div><p class="page-hero__lead">Advertising, film and design services from one studio. Each one has its own world here, and you can try the craft inside it. Open one.</p><div class="chip-row">${SERVICE_GROUPS.map(g => `<a class="chip" href="#${g.id}">${esc(g.title)}</a>`).join('')}</div></div>
   </div>
   ${worldsWall(r)}
 </section>
@@ -98,7 +98,7 @@ ${filmDoors(r)}
 ${filmWall(r)}
 
 ${developing(s, r)}` : s.slug === 'web-ui-ux-design' ? `${explodedHero(s, group, r)}\n\n${playground(r)}\n\n${siteWall(r)}\n\n${smallMoments()}` : pageHero({
-  r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: group.title,
+  r, artwork: serviceArt(s.slug), crumbs: [[`${r}services.html`, 'Services'], ['', s.title]], label: s.phrase || group.title,
   title: plain(s.h1),
   lead: esc(s.intro),
   actions: s.slug === 'white-label' ? `${btn({ href: '#white-label-designs', text: 'Browse 97 designs', ico: 'grid' })}${btn({ href: `${r}contact.html?interest=white-label`, text: 'Discuss your website', variant: 'ghost' })}` : `${btn({ href: `${r}contact.html?interest=${s.slug}`, text: 'Start this project' })}${btn({ href: s.slug === 'photography' ? '#photography-portfolio' : `${r}work.html`, text: s.slug === 'photography' ? `Explore ${PHOTOGRAPHY_COUNT} images` : 'See the work', variant: 'ghost', ico: 'arrowUpRight' })}`
@@ -108,7 +108,7 @@ ${craft ? '' : s.slug === 'white-label' ? whiteLabelGallery(r) : s.slug === 'pho
 
 <section class="section">
   <div class="container">
-    ${sectionHead({ index: special ? '02' : '01', label: 'What we deliver', title: 'Built around one clear idea.', lead: `Everything included in our ${esc(inSentence(s.title))} service, scoped to your goals.` })}
+    ${sectionHead({ index: special ? '02' : '01', label: 'What we deliver', title: s.phrase ? `${esc(s.phrase)}, built around one clear idea.` : 'Built around one clear idea.', lead: `Everything included in our ${esc(inSentence(s.title))} service, scoped to your goals.` })}
     <div class="deliv-grid" data-stagger>
       ${s.deliverables.map(([t, d], i) => `<article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">${String(i + 1).padStart(2, '0')}</span>

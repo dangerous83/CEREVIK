@@ -1,5 +1,7 @@
 # CEREVIK — Intelligent Brand Experiences
 
+**Live website: [www.cerevik.com](https://www.cerevik.com/)**
+
 The website for **CEREVIK**, an AI advertising specialist media studio (AI film, graphic design, websites and digital platforms).
 
 It is a fast static site in plain HTML, CSS and JavaScript, with no framework and no runtime dependencies. The pages run on any host. The visitor statistics, the admin panel and the lead form need Cloudflare Pages Functions with a D1 database (see `/functions`). Google Analytics loads through Google Tag Manager and can be switched off in the privacy notice.

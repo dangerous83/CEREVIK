@@ -620,7 +620,7 @@ Object.assign(AR,{
  'Walk past a living wall':'مرّ أمام جدار حي',
  'Take a website apart':'فكك موقعاً إلى طبقاته',
  'Light one mark in six materials':'أضئ علامة واحدة بست خامات',
- 'Every service has its own world on this site, and you can try the craft inside it. Open one.':'لكل خدمة عالمها في هذا الموقع، ويمكنك تجربة الحرفة بداخله. افتح واحداً.',
+ 'Advertising, film and design services from one studio. Each one has its own world here, and you can try the craft inside it. Open one.':'خدمات إعلان وأفلام وتصميم من استوديو واحد. لكل خدمة عالمها في هذا الموقع، ويمكنك تجربة الحرفة بداخله. افتح واحداً.',
  'Fifteen services, and each one has a world you can step into and try for yourself.':'خمس عشرة خدمة، ولكل منها عالم يمكنك دخوله وتجربته بنفسك.',
 });
 // NEXO TV films and the featured service

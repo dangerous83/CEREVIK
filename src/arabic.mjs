@@ -13,7 +13,7 @@ export function arabicPage(page) {
     const original = SERVICES.find(s => page.path === `services/${s.slug}.html`), flow = SERVICE_AR_FLOW[original.slug];
     const [title, h1, intro, titles] = SERVICE_AR[original.slug];
     for (const k of ['process', 'formats', 'faqs']) if (flow[k].length !== original[k].length) throw new Error(`Arabic ${k} of ${original.slug} does not match the English page`);
-    body = servicePage({ ...original, title, h1, intro, process: flow.process, formats: flow.formats, faqs: [...flow.faqs, FAQ_AR_REGION], deliverables: titles.map((t, i) => [t, SERVICE_DETAILS[original.slug][i]]) }).body;
+    body = servicePage({ ...original, phrase: '', title, h1, intro, process: flow.process, formats: flow.formats, faqs: [...flow.faqs, FAQ_AR_REGION], deliverables: titles.map((t, i) => [t, SERVICE_DETAILS[original.slug][i]]) }).body;
   }
   return { ...page, lang: 'ar', sourcePath: page.path, path: `ar/${page.path}`, body };
 }

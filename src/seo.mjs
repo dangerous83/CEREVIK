@@ -35,13 +35,13 @@ const SERVICE_SEO = {
 
 const PAGE_SEO = {
   'index.html': {
-    title: 'CEREVIK | AI Video Production, Branding & Web Design',
-    description: 'AI video production, branding and web design from one studio. Brand films, commercials, identities and websites for clients in the UAE and nine more countries.',
+    title: 'CEREVIK | AI Film & Video Production, Ads & Branding',
+    description: 'CEREVIK makes AI films, video ads, brands and websites for companies in the UAE, Singapore, Australia, Canada, the USA and beyond. Watch our films.',
     keywords: ['AI video production company', 'AI creative agency', 'AI commercials', 'AI advertising agency Dubai', 'brand identity design', 'web design', 'graphic design', 'animation studio', 'digital platforms', 'video production', 'creative agency']
   },
   'services.html': {
-    title: 'Services: Design, Video & Animation, Media Production',
-    description: 'Thirteen creative services in one studio: brand identity, web design, graphics, animation, AI video, social media, videography, photography and more.',
+    title: 'Advertising Services: AI Video, Branding & Web Design',
+    description: 'Advertising and creative services from one studio: AI video, brand identity, web and graphic design, animation, social media, videography and photography.',
     keywords: ['creative services', 'design services', 'video and animation services', 'media production', 'AI video', 'branding', 'web UI UX design', 'photography', 'videography']
   },
   'platforms.html': {
@@ -62,7 +62,7 @@ const PAGE_SEO = {
     keywords: ['creative portfolio', 'AI film portfolio', 'AI video examples', 'website portfolio Dubai', 'branding portfolio', 'logo design portfolio', 'food photography portfolio', 'interactive screen projects']
   },
   'about.html': {
-    title: 'About CEREVIK: Intelligence Expressed Through Creativity',
+    title: 'About CEREVIK: An AI Advertising & Film Studio',
     description: 'About CEREVIK, an AI advertising specialist media studio. Our name, our symbol, our approach and the people who direct the intelligence.',
     keywords: ['about CEREVIK', 'AI creative studio', 'AI advertising specialist media', 'brand story', 'creative team', 'creative careers']
   },
@@ -72,12 +72,22 @@ const PAGE_SEO = {
     description: 'Start a project with CEREVIK. Share your brief for AI video, branding, web design, animation or photography and a strategist replies within one business day.',
     keywords: ['contact CEREVIK', 'start a project', 'request a quote', 'creative project brief', 'hire a creative studio', 'AI video quote']
   },
-  'where-we-work.html': { title: 'Where We Work: One Remote Studio, Ten Countries', description: 'A remote AI video, branding and web design studio for the UAE, Saudi Arabia, Qatar, Singapore, Australia, New Zealand, Canada, the USA, Spain and the Philippines.', keywords: ['AI creative agency Dubai', 'AI video production Singapore', 'web design studio Australia', 'branding agency Canada', 'AI commercials USA', 'remote creative studio'] },
+  'where-we-work.html': { title: 'AI Video Studio: UAE, Singapore, Australia, Canada, USA', description: 'A remote AI video, branding and web design studio for the UAE, Saudi Arabia, Qatar, Singapore, Australia, New Zealand, Canada, the USA, Spain and the Philippines.', keywords: ['AI creative agency Dubai', 'AI video production Singapore', 'web design studio Australia', 'branding agency Canada', 'AI commercials USA', 'remote creative studio'] },
   'privacy.html': { title: 'Privacy Notice', description: 'How CEREVIK handles the information you share through this website. Plain language, no surprises.', keywords: ['privacy notice'] },
   'terms.html': { title: 'Terms of Use', description: 'Terms for using the CEREVIK website, design references, project enquiries and creative services information.', keywords: ['CEREVIK terms of use', 'website terms'] },
   'admin.html': { title: 'Admin', description: 'Private CEREVIK analytics workspace.', keywords: [] },
   '404.html': { title: 'Page not found', description: 'This page could not be found. Return to the CEREVIK home page.', keywords: [] }
 };
+
+// Search titles that say what each platform is.
+const PLATFORM_TITLES = {
+  studio: 'CEREVIK Studio: Client Workspace & Creative Approvals',
+  'creative-lab': 'AI Creative Lab: AI Image, Video & Voice Production',
+  'brand-hub': 'Brand Hub: Brand Asset Management Portal',
+  insights: 'Campaign Intelligence: Creative Analytics Dashboard'
+};
+// Search results cut long texts, so a description ends with a whole word.
+const short = (text, max = 158) => text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[\s,;:—–-]+$/, '')}…`;
 
 const PLATFORM_SEO = {
   studio: ['client workspace app', 'creative project review', 'mobile client portal', 'creative approvals'],
@@ -100,8 +110,8 @@ export function seoFor(page) {
   if (!m && page.path.startsWith('platforms/')) {
     const p = PLATFORMS.find(x => x.slug === slug);
     m = {
-      title: `${p.title} | Digital Platform`,
-      description: `${p.title} (${p.kicker.toLowerCase()}): ${p.intro}`.slice(0, 158),
+      title: PLATFORM_TITLES[slug] || `${p.title} | Digital Platform`,
+      description: short(p.intro),
       keywords: [p.title, ...(PLATFORM_SEO[slug] || []), 'digital platform', 'creative platform']
     };
   }
@@ -167,7 +177,7 @@ function organization(lang = 'en') {
     '@type': 'Organization',
     '@id': ORG,
     name: SITE.name,
-    alternateName: `${SITE.name} ${SITE.descriptor}`,
+    alternateName: ['Cerevik', `${SITE.name} ${SITE.descriptor}`],
     slogan: lang === 'ar' ? translate(SITE.tagline) : SITE.tagline,
     description: lang === 'ar' ? 'CEREVIK استوديو متخصص في الإعلان والإنتاج بالذكاء الاصطناعي والهوية البصرية وتصميم المواقع والتصوير والمنصات الرقمية، لخدمة عملاء الإمارات والسعودية وقطر ودول أخرى حول العالم.' : 'CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.',
     url: SITE.url,
@@ -189,7 +199,7 @@ function organization(lang = 'en') {
 }
 
 function website() {
-  return { '@type': 'WebSite', '@id': WEB, url: SITE.url, name: SITE.name, description: SITE.descriptor, inLanguage: ['en', 'ar'], publisher: { '@id': ORG } };
+  return { '@type': 'WebSite', '@id': WEB, url: `${SITE.url}/`, name: SITE.name, alternateName: ['Cerevik', 'cerevik.com'], description: SITE.descriptor, inLanguage: ['en', 'ar'], publisher: { '@id': ORG } };
 }
 
 function service(s, lang = 'en') {

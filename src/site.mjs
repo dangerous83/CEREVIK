@@ -112,6 +112,7 @@ export const SERVICES = [
   {
     slug: 'brand-identity',
     title: 'Brand Identity',
+    phrase: 'Brand identity & logo design', // The words people search for; shown above the headline.
     group: 'design',
     icon: 'fingerprint',
     menu: 'Logo, identity & brand systems',
@@ -142,6 +143,7 @@ export const SERVICES = [
   {
     slug: 'web-ui-ux-design',
     title: 'Web UI/UX Design',
+    phrase: 'Website & UI/UX design', // The words people search for; shown above the headline.
     group: 'design',
     icon: 'monitor',
     menu: 'Web & mobile interfaces',
@@ -172,6 +174,7 @@ export const SERVICES = [
   {
     slug: 'graphic-design',
     title: 'Graphic Design',
+    phrase: 'Graphic design for print & digital', // The words people search for; shown above the headline.
     group: 'design',
     icon: 'pen',
     menu: 'Print & digital marketing',
@@ -202,6 +205,7 @@ export const SERVICES = [
   {
     slug: 'white-label',
     title: 'White Label',
+    phrase: 'White label websites', // The words people search for; shown above the headline.
     group: 'design',
     icon: 'layers',
     menu: 'Browse 97 rebrandable website designs',
@@ -233,6 +237,7 @@ export const SERVICES = [
   {
     slug: 'motion-design',
     title: 'Motion Design',
+    phrase: 'Motion design & motion graphics', // The words people search for; shown above the headline.
     group: 'video',
     icon: 'wave',
     menu: 'Motion graphics & effects',
@@ -263,6 +268,7 @@ export const SERVICES = [
   {
     slug: '2d-animation',
     title: '2D Animation',
+    phrase: '2D animation & explainer videos', // The words people search for; shown above the headline.
     group: 'video',
     icon: 'play',
     menu: 'Explainer & educational',
@@ -293,6 +299,7 @@ export const SERVICES = [
   {
     slug: '3d-animation',
     title: '3D Animation',
+    phrase: '3D animation & visualisation', // The words people search for; shown above the headline.
     group: 'video',
     icon: 'cube',
     menu: 'Architectural & product',
@@ -323,6 +330,7 @@ export const SERVICES = [
   {
     slug: 'ai-video',
     title: 'AI Video',
+    phrase: 'AI video production', // The words people search for; shown above the headline.
     group: 'video',
     icon: 'sparkles',
     menu: 'Films made with AI, directed by people',
@@ -357,6 +365,7 @@ export const SERVICES = [
   {
     slug: 'social-media',
     title: 'Social Media',
+    phrase: 'Social media content & strategy', // The words people search for; shown above the headline.
     group: 'media',
     icon: 'megaphone',
     menu: 'Content & strategy',
@@ -387,6 +396,7 @@ export const SERVICES = [
   {
     slug: 'videography',
     title: 'Videography',
+    phrase: 'Videography & video production', // The words people search for; shown above the headline.
     group: 'media',
     icon: 'video',
     menu: 'Cinematic video production',
@@ -417,6 +427,7 @@ export const SERVICES = [
   {
     slug: 'photography',
     title: 'Photography',
+    phrase: 'Professional photography', // The words people search for; shown above the headline.
     group: 'media',
     icon: 'image',
     menu: 'Professional photo shoots',
@@ -447,6 +458,7 @@ export const SERVICES = [
   {
     slug: 'video-editing',
     title: 'Video Editing',
+    phrase: 'Video editing & post-production', // The words people search for; shown above the headline.
     group: 'media',
     icon: 'film',
     menu: 'Post-production & editing',
@@ -477,6 +489,7 @@ export const SERVICES = [
   {
     slug: 'weekend-tutorials',
     title: 'Weekend Tutorials',
+    phrase: 'Creative workshops & tutorials', // The words people search for; shown above the headline.
     group: 'media',
     icon: 'users',
     badge: 'New',

@@ -47,7 +47,7 @@ export function explodedHero(s, group, r) {
     </div>
     <div class="container apart__title" data-apart-title>
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}services.html">Services</a></li><li><span aria-current="page">${esc(s.title)}</span></li></ol></nav>
-      ${label(group.title)}
+      ${label(s.phrase || group.title)}
       <h1 class="display display--page" id="apart-title">${plain(s.h1)}</h1>
       <p class="page-hero__lead">${esc(s.intro)}</p>
       <div class="page-hero__actions">${btn({ href: '#process', text: 'Take it apart', ico: 'layers', attrs: 'data-apart-go' })}${btn({ href: '#playground', text: 'Design it yourself', variant: 'ghost', ico: 'pen' })}</div>
