@@ -7,7 +7,7 @@
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter(Boolean)); return n; };
   const ask = async (data, path = '') => { const r = await fetch(`/api/admin/social${path}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' }), result = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? 'Your session ended. Please sign in again.' : result.error || 'Please try again.'); return result; };
   /** Answers stand where the eye is: under the buttons of the form, or above the list. */
-  const say = (text, tone = '', where = 'form') => { for (const line of $$('[data-post-say]')) { const here = line.dataset.postSay === where; line.textContent = here ? text : ''; line.dataset.tone = tone; if (here && text && tone) { const r = line.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) line.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } };
+  const say = (text, tone = '', where = 'form') => { for (const line of $$('[data-post-say]')) { const here = line.dataset.postSay === where; line.textContent = here ? text : ''; line.dataset.tone = tone; if (here && text && tone === 'bad') { const r = line.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) line.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } };
   /** About the connection: beside the key, where the eye is, and below as well, for when that box closes. */
   const tell = (text, tone = '') => { const line = $('[data-post-link-say]'); line.textContent = text; line.dataset.tone = tone; say(text, tone); };
   const form = $('[data-post-form]'), field = name => form.elements[name];
@@ -131,19 +131,21 @@
     });
   }
   async function add(files) {
-    for (const file of files) {
+    let looked = false; const had = media.length;
+    for (const [n, file] of files.entries()) {
       if (media.length >= 10) { say('One post takes ten pictures or videos.', 'bad'); break; }
       const moving = file.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(file.name);
       if (!moving && !file.type.startsWith('image/')) { say(`${file.name} is not a picture or a video.`, 'bad'); continue; }
       if (moving && file.size > 95 * 1048576) { say(`${file.name} is over 95 MB. Please export it a little smaller.`, 'bad'); continue; }
       busy++; say('Getting the file ready…'); buttons(); let item;
       try {
-        if (moving) { item = await video(file); item.key = Math.random().toString(36).slice(2); media.push(item); draw(); item.id = await send(item); }
-        else { item = { type: 'image', key: Math.random().toString(36).slice(2), x: .5, y: .5, z: 1, fit: false, ...await picture(file) }; item.thumb = small(item.image, item.image.width, item.image.height); media.push(item); draw(); item.src = await send({ type: 'image', key: item.key, blob: await jpeg(item.image, .93) }); item.id = item.src; }
+        if (moving) { item = await video(file); item.key = Math.random().toString(36).slice(2); media.push(item); draw(); if (n === files.length - 1) { looked = true; look(); } item.id = await send(item); }
+        else { item = { type: 'image', key: Math.random().toString(36).slice(2), x: .5, y: .5, z: 1, fit: false, ...await picture(file) }; item.thumb = small(item.image, item.image.width, item.image.height); media.push(item); draw(); if (n === files.length - 1) { looked = true; look(); } item.src = await send({ type: 'image', key: item.key, blob: await jpeg(item.image, .93) }); item.id = item.src; }
         say(moving ? 'Ready.' : 'Ready. Choose a shape below if you like.', 'good');
       } catch (e) { media = media.filter(m => m !== item); say(e.message, 'bad'); }
       busy--; draw();
     }
+    if (!looked && media.length > had) look();
   }
   const drop = $('[data-post-drop]'), pick = $('[data-post-files]');
   pick.addEventListener('change', () => { add([...pick.files]); pick.value = ''; });
@@ -202,12 +204,65 @@
   form.addEventListener('input', () => { $('[data-post-sure]').hidden = true; draw(); }); form.addEventListener('submit', e => e.preventDefault());
 
   // ── The words ──
-  $('[data-post-suggest]').addEventListener('click', async event => {
-    const b = event.currentTarget, topic = field('topic').value.trim(); if (topic.length < 4) { say('Tell the AI in a few words what this post is about.', 'bad'); field('topic').focus(); return; }
-    b.disabled = true; say('Thinking of a hook…');
-    try { const { idea, left } = await ask({ action: 'suggest', topic, before: seen, wider: targets().some(t => t.c.service !== 'instagram') }); seen = idea.hook; for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = idea[n]; grow(field(n)); } state.left = left; render(false); draw(); say('Change anything you like. Press it again for another idea.', 'good'); }
-    catch (e) { say(e.message, 'bad'); } finally { b.disabled = false; }
-  });
+  const WORDS = ['hook', 'body', 'cta', 'tags'], CALLED = { topic: 'What is this post about', hook: 'Hook title', body: 'Description', cta: 'Call to action', tags: 'Hashtags' }, KEYS = { hook: 'hook', body: 'description', cta: 'cta', tags: 'hashtags' };
+  /** The fields that hold the owner's own words. The AI never replaces those without a yes. */
+  const typed = new Set(); let turn = 0, offer = null, back = null, tongue = 'en';
+  try { tongue = localStorage.getItem('cerevik-post-lang') || 'en'; } catch { /* Private window. */ }
+  const tellAI = (text, tone = '') => { const line = $('[data-post-ai-say]'); line.textContent = text; line.dataset.tone = tone; };
+  const wait = (node, event, ms = 8000) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('slow')), ms); node.addEventListener(event, () => { clearTimeout(t); ok(); }, { once: true }); node.addEventListener('error', () => { clearTimeout(t); no(new Error('unreadable')); }, { once: true }); });
+  /** A small JPEG for the AI. */
+  function shot(source, w, h, side) {
+    const k = Math.min(1, side / Math.max(w, h)), c = canvasOf(Math.max(1, w * k), Math.max(1, h * k)); c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+    for (const q of [.76, .6, .45, .3]) { const url = c.toDataURL('image/jpeg', q); if (url.length < 215000) return url; } return '';
+  }
+  /** Moments from the whole length of a video, first to last. */
+  async function frames(m, many) {
+    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), list = [];
+    try {
+      const ready = wait(v, 'loadeddata', 15000); v.src = address(m); await ready; const long = Number.isFinite(v.duration) ? v.duration : 0;
+      for (let i = 0; i < many; i++) { if (long) { const there = wait(v, 'seeked'); v.currentTime = long * (many === 1 ? .4 : .04 + .9 * i / (many - 1)); await there; } list.push(shot(v, v.videoWidth, v.videoHeight, 640)); if (!long) break; }
+    } catch (e) { if (!list.length) throw e; } finally { v.removeAttribute('src'); v.load(); }
+    return list.filter(Boolean);
+  }
+  async function shots() {
+    const some = media.slice(0, 8), films = some.filter(m => m.type === 'video').length, each = some.length === 1 ? 6 : Math.max(1, Math.min(3, Math.floor((8 - (some.length - films)) / (films || 1)))), list = [];
+    for (const m of some) { if (m.type === 'video') list.push(...await frames(m, each)); else { await wake(m); list.push(shot(m.image, m.image.width, m.image.height, some.length === 1 ? 896 : 640)); } }
+    return list.filter(Boolean).slice(0, 8);
+  }
+  const put = (n, text) => { field(n).value = text; grow(field(n)); typed.delete(n); };
+  function choices() {
+    const box = $('[data-post-offer]'), names = offer ? Object.keys(offer) : []; box.hidden = !names.length; if (names.length) $('b', box).textContent = `You wrote this yourself: ${names.map(n => CALLED[n]).join(', ')}. Replace it with the idea of the AI?`;
+    $('[data-post-undo]').hidden = !back;
+  }
+  /** `only` is one field, or nothing for all of them. `alone` means that nobody pressed: the AI starts by itself when a file is added. */
+  async function think({ only = '', alone = false } = {}) {
+    const mine = ++turn, topic = typed.has('topic') || only || !media.length ? field('topic').value.trim() : '', see = media.length > 0 && !(only && topic.length > 3), film = media.length === 1 && media[0].type === 'video';
+    if (!see && topic.length < 4) { tellAI('Add a picture or a video, or say in a few words what this post is about.', 'bad'); field('topic').focus(); return; }
+    offer = null; choices(); $$('[data-post-suggest], [data-post-again]').forEach(b => { b.disabled = true; }); $('[data-post-think]').dataset.busy = '1'; tellAI(see ? `The AI is looking at your ${film ? 'video' : media.length > 1 ? 'files' : media[0].type === 'video' ? 'video' : 'picture'}…` : 'Thinking of an idea…');
+    try {
+      let pictures = []; if (see) try { pictures = await shots(); } catch { /* Said below. */ }
+      if (mine !== turn) return; if (see && !pictures.length && topic.length < 4) throw new Error('The AI could not look into this file. Say in a few words what the post is about, then press the button.');
+      const low = Math.min(...targets().map(t => NETS[t.c.service]?.text || 9999), 9999), so = WORDS.map(n => field(n).value.trim()).filter(Boolean).join('\n');
+      const { idea, left } = await ask({ action: 'suggest', topic, pictures, video: film, lang: tongue, only: only ? KEYS[only] : '', before: only ? field(only).value : seen, words: only ? so : '', wider: targets().some(t => t.c.service !== 'instagram'), room: low < 2000 ? low : 0 });
+      state.left = left; if (mine !== turn) { render(false); return; } // A new post was started in the meantime.
+      const was = Object.fromEntries(['topic', ...WORDS].map(n => [n, field(n).value])), own = [...typed]; let kept = {};
+      if (only) put(only, idea[only]);
+      else { seen = idea.hook; for (const n of ['topic', ...WORDS]) { const text = n === 'topic' ? idea.about : idea[n]; if (!text) continue; if (typed.has(n) && field(n).value.trim()) { if (n !== 'topic') kept[n] = text; } else put(n, text); } }
+      back = Object.values(was).some(t => t.trim()) ? { was, own } : null; offer = Object.keys(kept).length ? kept : null;
+      render(false); draw(); choices(); tellAI(only ? 'Here is another one.' : `${see ? 'Written from what the AI sees. Please read it before it goes out.' : 'Change anything you like.'}`, 'good');
+    } catch (e) { if (mine === turn) tellAI(e.message, 'bad'); } finally { if (mine === turn) { delete $('[data-post-think]').dataset.busy; $$('[data-post-suggest], [data-post-again]').forEach(b => { b.disabled = false; }); } }
+  }
+  /** A file was added: the AI looks at it by itself, unless the owner has written something already. */
+  function look() { if (!state?.ai || state.left < 1) return; if (WORDS.some(n => typed.has(n))) { tellAI('Press the button and the AI looks at your files. Your own words stay.'); return; } think({ alone: true }); }
+  function calm() { turn++; typed.clear(); offer = back = null; choices(); tellAI(''); delete $('[data-post-think]').dataset.busy; $$('[data-post-suggest], [data-post-again]').forEach(b => { b.disabled = false; }); }
+  $('[data-post-suggest]').addEventListener('click', () => think());
+  for (const b of $$('[data-post-again]')) b.addEventListener('click', () => think({ only: b.dataset.postAgain }));
+  $('[data-post-offer-yes]').addEventListener('click', () => { for (const [n, text] of Object.entries(offer || {})) put(n, text); offer = null; choices(); draw(); });
+  $('[data-post-offer-no]').addEventListener('click', () => { offer = null; choices(); });
+  $('[data-post-undo]').addEventListener('click', () => { if (!back) return; for (const [n, text] of Object.entries(back.was)) put(n, text); back.own.forEach(n => typed.add(n)); back = offer = null; choices(); draw(); tellAI('The words from before are back.'); });
+  const tongues = () => $$('[data-post-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.postLang === tongue))); tongues();
+  for (const b of $$('[data-post-lang]')) b.addEventListener('click', () => { tongue = b.dataset.postLang; try { localStorage.setItem('cerevik-post-lang', tongue); } catch { /* Private window. */ } tongues(); });
+  form.addEventListener('input', e => { const n = e.target.name; if (n !== 'topic' && !WORDS.includes(n)) return; if (e.target.value.trim()) typed.add(n); else typed.delete(n); });
   const grow = n => { if (n.tagName !== 'TEXTAREA') return; n.style.height = 'auto'; n.style.height = `${Math.min(340, n.scrollHeight + 2)}px`; };
   form.addEventListener('input', e => grow(e.target));
 
@@ -219,11 +274,11 @@
     const out = p.to.filter(t => t.state === 'published').map(t => netOf(channels().find(c => c.id === t.channel))), no = p.to.filter(t => t.state !== 'published').map(t => `${netOf(channels().find(c => c.id === t.channel))}: ${t.error || STATES[t.state] || ''}`);
     say(`${out.length ? `It is out on ${out.join(' and ')}. ` : ''}${no.length ? `Not out. ${no.join(' ')}` : ''}`.trim(), no.length ? 'bad' : 'good');
   }
-  function empty() { ref = crypto.randomUUID(); $('[data-post-sure]').hidden = true; editing = ''; media = []; seen = ''; shown = 0; to = usual(); locked = new Set(); shape = ''; picked = false; view = ''; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
+  function empty() { calm(); ref = crypto.randomUUID(); $('[data-post-sure]').hidden = true; editing = ''; media = []; seen = ''; shown = 0; to = usual(); locked = new Set(); shape = ''; picked = false; view = ''; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
   function open(p) {
-    editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb }));
+    calm(); editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb }));
     to = Object.fromEntries(p.to.filter(t => channels().some(c => c.id === t.channel)).map(t => [t.channel, t.type])); if (!Object.keys(to).length && !p.to.length) to = usual(); locked = new Set(p.to.filter(t => t.state === 'published').map(t => t.channel)); shape = SHAPES.some(([id]) => id === p.shape) ? p.shape : ''; picked = true; view = ''; shown = 0; seen = p.hook; field('topic').value = '';
-    for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); } field('ai').checked = p.ai;
+    for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); if (p[n]) typed.add(n); } field('ai').checked = p.ai;
     if (p.due) { field('day').value = dayOf(p.due); field('time').value = timeOf(p.due); }
     draw(); say('Change what you like, then plan it again.'); form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -270,7 +325,7 @@
     box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a; $('[data-post-owner]').hidden = !a?.owner; $('[data-post-owner]').textContent = a?.owner ? `Posts go through this Buffer account: ${a.owner}` : '';
     const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `${a.channels.filter(c => !c.problem).length} connected` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
     $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Buffer is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
-    $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $('[data-post-suggest]').hidden = !state.ai;
+    $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $$('[data-post-suggest], [data-post-again], .ops-post__lang').forEach(b => { b.hidden = !state.ai; });
     if (all) { planner(); listed(); }
   }
   let watch = 0;

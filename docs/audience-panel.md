@@ -70,7 +70,7 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 - **By itself, or said so:** every post is made as `automatic` with its own time. Buffer can still turn one into a phone reminder or a draft without an error, so every planned post is read back from Buffer before the panel calls it planned (there, automatic, at the chosen time: `sure`), and its answer is checked (`held`), set right once, and otherwise shown in the list with *Repair*, which never posts early and never makes a second post. Pictures for Instagram are cut to the exact range (0.8 to 1.91): 0.7998 already becomes a reminder.
 - **Never twice:** a post is marked before Buffer hears of it. When the answer gets lost, the planner looks for it in Buffer and never sends it again by itself.
 - **Files** wait in the film bucket under `social/` (at most 1 GB together) at a long random address, are copied to Buffer when the post is planned, and are removed a day after the post is out.
-- **AI:** 20 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Without the AI, everything works by hand.
+- **AI:** as soon as a picture or a video is added, the AI looks at it and fills in what the post is about, the hook, the description, the call to action and the hashtags, in English, Taglish or Arabic. Of a video it sees six moments, made small in the browser; it does not hear the sound. Words that were typed by hand are never replaced without asking, and Undo brings the old ones back. 30 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Without the AI, everything works by hand.
 
 ## Trends (`/trends`)
 
