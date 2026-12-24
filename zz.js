@@ -1,0 +1,2 @@
+setTimeout(() => { const q = new URLSearchParams(location.search), b = document.body; b.innerHTML = ''; b.style.cssText = 'margin:0;background:#555;display:flex;gap:8px;zoom:' + (q.get('z') || 1);
+q.get('f').split(',').forEach(s => { const [p, w, h] = s.split('_'), f = document.createElement('iframe'); f.src = p; f.style.cssText = `width:${w}px;height:${h}px;border:0;flex:none`; b.append(f); }); }, 2500);
