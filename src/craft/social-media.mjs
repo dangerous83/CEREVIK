@@ -58,7 +58,7 @@ export const BUSINESS = [
   ['property', 'Property', ['A home tour in ten seconds', 'The view at 6 pm', 'Balcony or garden?', 'Five things to check first', 'Open house on Friday', 'Guess the price', 'New homes this week']],
   ['shop', 'Shop', ['Unboxed in ten seconds', 'Made by these hands', 'Which colour stays?', 'Three ways to wear it', 'Two days only', 'Pick our next design', 'Restocked today']]
 ];
-export function planner(s) {
+export function planner(s, r) {
   return `<section class="pl is-dark" data-pl aria-labelledby="pl-title">
   <div class="pl__stage" data-pl-stage>
     <div class="container pl__copy"><div class="pl__text">
@@ -70,7 +70,7 @@ export function planner(s) {
     <p class="pl-note">Example week</p>
     <div class="pl-board" data-pl-board aria-hidden="true">
       <div class="pl-days" data-pl-days>${DAYS.map(d => `<span>${d}</span>`).join('')}</div>
-      ${[0, 1].map(w => WEEK.map(([k, theme, ico, time], i) => `<div class="pl-card pl-card--${theme}${w ? ' pl-card--next' : ''}" data-pl-card="${w * 7 + i}"><div class="pl-card__in"><span class="pl-card__old"></span><span class="pl-card__face"><small>${esc(k)}</small><span class="pl-card__art">${icon(ico)}</span><b data-pl-title="${i}">${esc(BUSINESS[0][2][i])}</b><em>${icon('clock')}<span dir="ltr">${time}</span></em></span></div><i class="pl-card__bar"><output></output></i></div>`).join('')).join('')}
+      ${[0, 1].map(w => WEEK.map(([k, theme, ico, time], i) => `<div class="pl-card pl-card--${theme}${w ? ' pl-card--next' : ''}" data-pl-card="${w * 7 + i}"><div class="pl-card__in"><span class="pl-card__old"><i style="background-image:url(${r}assets/img/lab/earlier-posts.webp);background-position:${((i + w * 3) % 7 / 6 * 100).toFixed(2)}% 0"></i></span><span class="pl-card__face"><small>${esc(k)}</small><span class="pl-card__art">${icon(ico)}</span><b data-pl-title="${i}">${esc(BUSINESS[0][2][i])}</b><em>${icon('clock')}<span dir="ltr">${time}</span></em></span></div><i class="pl-card__bar"><output></output></i></div>`).join('')).join('')}
     </div>
   </div>
   <script type="application/json" data-pl-data>${JSON.stringify(Object.fromEntries(BUSINESS.map(([k, , t]) => [k, t])))}</script>

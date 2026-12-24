@@ -96,6 +96,8 @@
     const ex = [mix(.86, 1, flat), mix(-.22, 0, flat)], ey = [mix(.42, 0, flat), mix(.46, 1, flat)], base = (dx, dy) => c.setTransform(view.d * ex[0], view.d * ex[1], view.d * ey[0], view.d * ey[1], view.d * (cx + dx), view.d * (cy + dy)), flatT = () => c.setTransform(view.d, 0, 0, view.d, 0, 0);
     if (out <= 0) {
       base(0, gap * 1.5); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 40; c.shadowOffsetY = 26; c.fillStyle = paper; c.fillRect(-S / 2, -H / 2, S, H); c.shadowColor = 'transparent';
+      // The brief: the poster as a pale proof on the sheet, until the plates print it.
+      const proof = .42 * (1 - ease(.5, .64, p)); if (proof > 0) { c.globalAlpha = proof; c.drawImage(whole, -S / 2, -H / 2, S, H); c.globalAlpha = 1; }
       const joined = ease(.66, .7, p);
       [3, 2, 1, 0].forEach((i, order) => { const come = i === 3 ? 1 : ease(.24 + (2 - i) * .07, .36 + (2 - i) * .07, p), lift = i === 3 ? 0 : (3 - i), wob = (1 - flat) * Math.sin(i * 2.1) * S * .02; if (come <= 0) return; base((1 - come) * w * .4 * (rtl ? -1 : 1) + wob, gap * 1.5 - gap * (lift + .75) * (i === 3 ? mix(1.1, 1, flat) : 1));
         c.globalAlpha = come * (1 - joined); c.fillStyle = `rgba(255,255,255,${(.1 * (1 - flat)).toFixed(3)})`; c.fillRect(-S / 2, -H / 2, S, H); c.strokeStyle = `rgba(255,255,255,${(.36 * (1 - flat)).toFixed(3)})`; c.lineWidth = 1; c.strokeRect(-S / 2, -H / 2, S, H); c.globalCompositeOperation = flat > .85 ? 'multiply' : 'source-over'; c.globalAlpha = come * (1 - joined) * (flat > .85 ? 1 : .94); c.drawImage(film[i], -S / 2, -H / 2, S, H); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;

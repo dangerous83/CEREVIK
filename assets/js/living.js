@@ -139,11 +139,11 @@ void main(){
     const step = () => {
       const n = Q < .2 ? 0 : Q < .42 ? 1 : Q < .74 ? 2 : 3; if (n !== shown) { shown = n; steps.forEach((s, i) => { s.classList.toggle('is-on', i === n); s.classList.toggle('is-done', i < n); }); }
       bar.style.transform = `scaleX(${Q.toFixed(4)})`; words.style.opacity = (1 - ease(.15, .22, Q)).toFixed(3);
-      if (!gl) { const f = Q < .18 ? 'brightness(.05)' : Q < .42 ? 'grayscale(1) contrast(1.9) brightness(.7)' : Q < .74 ? `blur(${(22 * (1 - ease(.44, .7, Q))).toFixed(1)}px) saturate(.4)` : 'none'; if (f !== last) screen.style.setProperty('--look', last = f); }
+      if (!gl) { const f = Q < .18 ? 'grayscale(1) brightness(.3)' : Q < .42 ? 'grayscale(1) contrast(1.9) brightness(.7)' : Q < .74 ? `blur(${(22 * (1 - ease(.44, .7, Q))).toFixed(1)}px) saturate(.4)` : 'none'; if (f !== last) screen.style.setProperty('--look', last = f); }
     };
     const loop = now => { raf = 0; if (!gl || !seen || d.hidden) return; if (gl.lost) { gl = null; canvas.hidden = true; room.classList.add('is-plain'); return step(); }
       const sketch = 1 - ease(.42, .46, Q), n = Q < .42 ? 0 : Q < .5 ? ease(.42, .47, Q) : 1 - ease(.5, .72, Q);
-      gl.draw([{ rect: [0, 0, w, h], cell: [0, 0, 1, 1], n, light: ease(.16, .24, Q), sketch: Q < .46 ? (n > .97 ? 0 : sketch) : 0, wipe: Q < .74 ? 0 : clamp((Q - .76) / .13), seed: 3.1 }], now / 1000); room.classList.add('is-live'); raf = requestAnimationFrame(loop); };
+      gl.draw([{ rect: [0, 0, w, h], cell: [0, 0, 1, 1], n, light: .28 + .72 * ease(.16, .24, Q), sketch: Q < .46 ? (n > .97 ? 0 : sketch) : 0, wipe: Q < .74 ? 0 : clamp((Q - .76) / .13), seed: 3.1 }], now / 1000); room.classList.add('is-live'); raf = requestAnimationFrame(loop); };
     const wake = () => { if (!raf && gl && seen && !d.hidden) raf = requestAnimationFrame(loop); };
     const follow = () => { Q = clamp((scrollTop() - top) / span); step(); wake(); };
     if (calm) { room.classList.add('is-plain'); }

@@ -1184,13 +1184,11 @@ html.has-bookview { overflow: hidden; }
 .ui-lab__prompt span::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 .ui-gen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.ui-gen__cell { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: radial-gradient(70% 60% at 70% 75%, rgba(81, 217, 184, .6), transparent 60%), linear-gradient(160deg, #E6F4EE, #9FE3CC); background-size: 150% 150%; animation: phBreathe 8s ease-in-out infinite alternate; }
-.ui-gen__cell:nth-child(2) { background-image: radial-gradient(60% 60% at 30% 30%, rgba(153, 239, 214, .9), transparent 60%), linear-gradient(200deg, #D4EFE5, #51D9B8); animation-delay: -2s; }
-.ui-gen__cell:nth-child(3) { background-image: radial-gradient(60% 60% at 60% 40%, rgba(81, 217, 184, .7), transparent 55%), linear-gradient(120deg, #EAF6F1, #05916F 160%); animation-delay: -4s; }
-.ui-gen__cell:nth-child(4) { background-image: radial-gradient(60% 60% at 40% 80%, rgba(153, 239, 214, .8), transparent 60%), linear-gradient(240deg, #DDF2EA, #2FBF98); animation-delay: -6s; }
-[data-theme="dark"] .ui-gen__cell { filter: brightness(.55) saturate(1.2); }
-.ui-gen__shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%); transform: translateX(-100%); animation: shimmer 2.8s ease-in-out infinite; }
-.ui-gen__cell:nth-child(2) .ui-gen__shimmer { animation-delay: .3s; } .ui-gen__cell:nth-child(3) .ui-gen__shimmer { animation-delay: .6s; } .ui-gen__cell:nth-child(4) .ui-gen__shimmer { animation-delay: .9s; }
+.ui-gen__cell { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: linear-gradient(160deg, #0B3A2D, #06231B); }
+.ui-gen__cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ui-gen__shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .3) 50%, transparent 70%); transform: translateX(-100%); }
+.ui-mock.is-in .ui-gen__shimmer { animation: shimmer 2s ease-in-out .3s both; }
+.ui-gen__cell:nth-child(2) .ui-gen__shimmer { animation-delay: .5s; } .ui-gen__cell:nth-child(3) .ui-gen__shimmer { animation-delay: .7s; } .ui-gen__cell:nth-child(4) .ui-gen__shimmer { animation-delay: .9s; }
 @keyframes shimmer { 60%, 100% { transform: translateX(100%); } }
 .ui-gen__tag { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .85); font-size: 10.5px; font-weight: 600; color: var(--evergreen); }
 .ui-meter { display: grid; grid-template-columns: 100px 1fr 40px; align-items: center; gap: 12px; font-size: 13px; }
@@ -1559,7 +1557,7 @@ body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: o
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: var(--ease); }
 
 /* ---------- 29. Reveal animations -------------------------------------- */
-.js [data-reveal]:not([data-reveal="words"]) { opacity: 0; translate: 0 34px; transition: opacity 1s var(--ease-out), translate 1.1s var(--ease-out), scale 1.2s var(--ease-out); transition-delay: var(--d, 0s); }
+.js [data-reveal]:not([data-reveal="words"]) { opacity: 0; translate: 0 34px; transition: opacity .7s var(--ease-out), translate .9s var(--ease-out), scale 1s var(--ease-out); transition-delay: var(--d, 0s); }
 .js [data-reveal="zoom"] { translate: 0 24px; scale: .94; }
 .js [data-reveal].is-in { opacity: 1; translate: none; scale: none; }
 

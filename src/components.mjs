@@ -68,7 +68,7 @@ export function phoneMock(r) {
 </div>`;
 }
 
-/** Platform UI mocks (pure HTML/CSS — no images needed). */
+/** Platform UI mocks. The four Creative Lab options are crops of our own editorial artwork (assets/img/lab). */
 export function platformMock(kind, r) {
   if (kind === 'phone') return phoneMock(r);
   const bar = t => `<div class="ui-mock__bar"><span class="ui-mock__dots"><i></i><i></i><i></i></span><span>${t}</span></div>`;
@@ -77,7 +77,7 @@ export function platformMock(kind, r) {
   <div class="ui-lab">
     <p class="ui-lab__prompt">${icon('sparkles')}<span data-typer="Product reveal in mint glass ribbons, soft studio light, one point of focus">Product reveal…</span></p>
     <div class="ui-gen">
-      ${[1, 2, 3, 4].map(i => `<div class="ui-gen__cell"><span class="ui-gen__shimmer"></span><span class="ui-gen__tag">Option ${i}</span></div>`).join('')}
+      ${[1, 2, 3, 4].map(i => `<div class="ui-gen__cell"><img src="${r}assets/img/lab/option-${i}.webp" alt="" width="480" height="640" loading="lazy" decoding="async"><span class="ui-gen__shimmer"></span><span class="ui-gen__tag">Option ${i}</span></div>`).join('')}
     </div>
     <div class="ui-meter"><span>Style match</span><span class="ui-meter__bar"><i data-meter="0.94"></i></span><b>94%</b></div>
     <div class="ui-meter"><span>Brand match</span><span class="ui-meter__bar"><i data-meter="0.88"></i></span><b>88%</b></div>

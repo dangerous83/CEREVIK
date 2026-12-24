@@ -33,7 +33,7 @@ export function hero(s, group, r) {
 </section>`;
 }
 
-/** The same page four times: blank, branded, filled, live. */
+/** The same page four times: a template in black and white, branded, in colour, live. */
 export function yours(s, r) {
   const img = (key, w = 840, h = 473) => `<img src="${imagePath(key, r, 'card')}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`;
   return `<section class="yours is-dark" data-yours aria-labelledby="yours-title">
@@ -49,11 +49,10 @@ export function yours(s, r) {
         <div class="site" data-site>
           <div class="site__bar"><i></i><i></i><i></i><span class="site__url"><b data-yours-url></b></span><em class="site__live">Live</em></div>
           <div class="site__page">
-            <div class="site__nav"><span class="site__logo"><i></i><b data-wall-name>${NAME}</b></span><span class="site__links"><u></u><u></u><u></u></span><span class="site__cta"></span></div>
-            <div class="site__hero"><div class="site__copy"><p class="site__title"><span data-wall-name>${NAME}</span><br><span>is open.</span></p><p class="site__line"><u></u><u></u></p><span class="site__btn">Say hello</span></div><div class="site__photo">${img('architecture')}</div></div>
-            <div class="site__cards">${['packaging', 'wellness', 'agriculture'].map(k => `<div class="site__card"><span>${img(k)}</span><u></u><u></u></div>`).join('')}</div>
+            <div class="site__nav"><span class="site__logo"><i></i><span class="site__swap"><em>Your name</em><b data-wall-name>${NAME}</b></span></span><span class="site__links"><span>Shop</span><span>Our story</span><span>Visit us</span></span><span class="site__cta">Book now</span></div>
+            <div class="site__hero"><div class="site__copy"><p class="site__title"><span class="site__swap"><em>Your name</em><b data-wall-name>${NAME}</b></span><br><span>is open.</span></p><p class="site__line">Good things, made with care and ready for you.</p><span class="site__btn">Say hello</span></div><div class="site__photo">${img('architecture')}</div></div>
+            <div class="site__cards">${[['packaging', 'New in'], ['wellness', 'Wellness'], ['agriculture', 'From nature']].map(([k, t]) => `<div class="site__card"><span>${img(k)}</span><b>${t}</b></div>`).join('')}</div>
           </div>
-          <div class="site__sheet"></div>
           <em class="wl-tag site__tag"><i>This website belongs to</i><b data-wall-name>${NAME}</b></em>
         </div>
       </div>

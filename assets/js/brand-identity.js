@@ -62,6 +62,6 @@
     const n = P < .3 ? 0 : P < .53 ? 1 : P < .8 ? 2 : 3; if (n !== on) { on = n; steps.forEach((li, i) => li.classList.toggle('is-on', i === n || calm)); }
   }
 
-  if (calm) scene(.78); else { let P = 0; K.scrub(drawn, stage, p => { P = p; scene(p); }); K.loop(drawn, () => { if (stale) scene(P); }); }
+  if (calm) scene(.78); else { let P = 0; K.scrub(drawn, stage, p => { P = p; scene(p); }, .16); K.loop(drawn, () => { if (stale) scene(P); }); }
   K.quiet(root, drawn);
 })();

@@ -55,12 +55,13 @@
       const stop = e => { if (!live.delete(e.pointerId)) return; end?.({ ...at(e), id: e.pointerId, event: e }); }; el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
       return live;
     },
-    /** Progress of a tall section with a sticky stage inside: 0 when it arrives, 1 when it leaves. */
-    scrub(section, stage, fn) {
+    /** Progress of a tall section with a sticky stage inside: `from` when it arrives, 1 when it leaves. A story that begins with an
+        empty sheet starts a little later (`from`), so that nobody arrives at a blank stage. */
+    scrub(section, stage, fn, from = 0) {
       let top = 0, span = 1, was = -1;
-      const measure = () => { top = kit.offset(section); span = Math.max(1, section.offsetHeight - stage.offsetHeight); run(true); }, run = force => { const p = clamp((scrollY - top) / span); if (force || p !== was) { was = p; fn(p); } };
+      const measure = () => { top = kit.offset(section); span = Math.max(1, section.offsetHeight - stage.offsetHeight); run(true); }, run = force => { const p = from + (1 - from) * clamp((scrollY - top) / span); if (force || p !== was) { was = p; fn(p); } };
       new ResizeObserver(measure).observe(section); addEventListener('resize', measure); addEventListener('load', measure); if (C.scroll?.on) C.scroll.on(() => run()); else addEventListener('scroll', () => run(), { passive: true }); measure();
-      return { get p() { return was; }, to(p, ms = 1400) { const y = top + span * p; if (C.scroll?.to && !calm) C.scroll.to(y, { ms }); else scrollTo({ top: y, behavior: 'instant' }); } };
+      return { get p() { return was; }, to(p, ms = 1400) { const y = top + span * clamp((p - from) / (1 - from)); if (C.scroll?.to && !calm) C.scroll.to(y, { ms }); else scrollTo({ top: y, behavior: 'instant' }); } };
     },
 
     /** One fragment shader over the whole canvas. Returns null when there is no real graphics card. */

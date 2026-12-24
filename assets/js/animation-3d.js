@@ -118,5 +118,5 @@
     if (!small) { const s = c.createLinearGradient(rtl ? w : 0, 0, rtl ? w * .52 : w * .48, 0); s.addColorStop(0, 'rgba(1,11,8,.9)'); s.addColorStop(.6, 'rgba(1,11,8,.62)'); s.addColorStop(1, 'rgba(1,11,8,0)'); c.fillStyle = s; c.fillRect(rtl ? w * .48 : 0, 0, w * .52, h); } else { const s = c.createLinearGradient(0, boxH * .84, 0, boxH * 1.04); s.addColorStop(0, 'rgba(1,11,8,0)'); s.addColorStop(1, '#010b08'); c.fillStyle = s; c.fillRect(0, boxH * .84, w, h); }
     const n = p < .2 ? 0 : p < .5 ? 1 : p < .8 ? 2 : 3; if (n !== on) { on = n; steps.forEach((li, i) => li.classList.toggle('is-on', i === n || calm)); }
   }
-  if (calm) film(1); else { K.scrub(section, stage, film); K.loop(section, (t, dt) => { beat += dt; if (at > .5) film(at); }); }
+  if (calm) film(1); else { K.scrub(section, stage, film, .125); K.loop(section, (t, dt) => { beat += dt; if (at > .5) film(at); }); }
 })();

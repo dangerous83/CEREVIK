@@ -117,7 +117,7 @@
     // The whole day is seen in CEREVIK light.
     g.globalCompositeOperation = 'color'; g.globalAlpha = .93; g.fillStyle = '#14a37f'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#cdeee2'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
     if (p < .72) { const mins = Math.round(mix(300, 1230, q / .8)), s = `${String(mins / 60 | 0).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; g.globalAlpha = 1 - ease(.68, .72, p); g.fillStyle = '#fff'; g.font = `500 ${small ? 20 : 30}px "Geist Mono", ui-monospace, monospace`; g.textAlign = rtl ? 'left' : 'right'; g.fillText(s, X(w - (small ? 18 : 118)), small ? base + 26 : h - 44); g.globalAlpha = 1; }
-    const n = p < .15 ? 0 : p < .7 ? 1 : p < .86 ? 2 : 3; if (n !== on) { on = n; steps.forEach((li, i) => li.classList.toggle('is-on', i === n || calm)); }
+    const n = p < .18 ? 0 : p < .7 ? 1 : p < .86 ? 2 : 3; if (n !== on) { on = n; steps.forEach((li, i) => li.classList.toggle('is-on', i === n || calm)); }
   }
-  if (calm) day(1); else { K.scrub(section, dst, day); K.loop(section, (t, dt) => { clock += dt; day(last); }); }
+  if (calm) day(1); else { K.scrub(section, dst, day, .09); K.loop(section, (t, dt) => { clock += dt; day(last); }); }
 })();

@@ -65,7 +65,7 @@
   const yours = $('[data-yours]'), stage = $('[data-yours-stage]'), page = $('[data-site]'), steps = $$('[data-yours-step]'), hue = $('[data-yours-hue]'), hueBox = $('.yours__hue'), urlBox = $('[data-yours-url]'); let P = 0, on = -1;
   function url() { const s = site(), t = calm ? 1 : ease(.74, .88, P); urlBox.textContent = s.slice(0, Math.round(s.length * t)); }
   function scene(p) {
-    P = p; put(page, '--peel', ease(.03, .24, p).toFixed(3)); put(page, '--brand', ease(.3, .44, p).toFixed(3)); put(page, '--content', ease(.52, .68, p).toFixed(3)); put(page, '--online', ease(.8, .93, p).toFixed(3)); url(); hueBox.classList.toggle('is-on', p > .28 || calm);
+    P = p; put(page, '--brand', ease(.3, .44, p).toFixed(3)); put(page, '--content', ease(.52, .68, p).toFixed(3)); put(page, '--online', ease(.8, .93, p).toFixed(3)); url(); hueBox.classList.toggle('is-on', p > .28 || calm);
     const n = p < .27 ? 0 : p < .49 ? 1 : p < .75 ? 2 : 3; if (n !== on) { on = n; steps.forEach((li, i) => li.classList.toggle('is-on', i === n || calm)); }
   }
   hue.addEventListener('input', () => yours.style.setProperty('--hue', hue.value)); if (calm) scene(1); else K.scrub(yours, stage, scene);

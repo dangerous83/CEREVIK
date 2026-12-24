@@ -121,7 +121,7 @@
 @media (max-width: 760px) {
   .wall { gap: 12px; }
   .wall__item, .wall__item[data-size] { grid-column: span 6; aspect-ratio: 1; height: auto; border-radius: 14px; }
-  .wall__item:is([data-size="a"], [data-size="w"]) { grid-column: span 12; aspect-ratio: 16 / 9; }
+  .wall__item:is([data-size="a"], [data-size="w"], [data-lone]) { grid-column: span 12; aspect-ratio: 16 / 9; }
   .wall__caption { padding: 40px 14px 12px; } .wall__play { right: 10px; top: 10px; width: 38px; height: 38px; }
   .wall__reel { aspect-ratio: 16 / 10; } .wall__reel .wall__caption { padding: 60px 18px 16px; } .wall__reel .wall__play { width: 66px; height: 66px; }
 }

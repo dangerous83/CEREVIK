@@ -68,6 +68,8 @@
       films.forEach(f => { f.hidden = !show.includes(f); });
       show.forEach((f, i) => { f.dataset.size = pattern[i % 10]; });
       const rest = show.length % 5; if (rest === 1) show[show.length - 1].dataset.size = 'w'; if (rest === 3 || rest === 4) show.slice(-(rest - 2)).forEach(f => { f.dataset.size = rest === 3 ? 'w' : 'h'; });
+      // On phones films stand in pairs; one without a partner takes the whole row, so no gap is left beside it.
+      let pair = null; show.forEach((f, i) => { delete f.dataset.lone; const wide = 'aw'.includes(f.dataset.size); if (wide && pair) pair.dataset.lone = ''; pair = wide || pair ? null : f; if (pair && i === show.length - 1) f.dataset.lone = ''; });
       more.hidden = open || kind !== 'all';
     };
     $$('[data-kind]', $('[data-wall-filters]')).forEach(b => b.addEventListener('click', () => {

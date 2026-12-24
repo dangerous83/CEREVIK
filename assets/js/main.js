@@ -195,7 +195,7 @@
     walk(el);
   }
   $$('[data-stagger]').forEach(group => {
-    $$(':scope > [data-reveal], :scope > * > [data-reveal]', group).forEach((el, i) => el.style.setProperty('--d', `${Math.min(i, 10) * 0.08}s`));
+    $$(':scope > [data-reveal], :scope > * > [data-reveal]', group).forEach((el, i) => el.style.setProperty('--d', `${i % 4 * 0.07}s`));
   });
   $$('[data-reveal="words"]').forEach(splitWords);
   $$('[data-meter]').forEach(m => m.style.setProperty('--v', m.dataset.meter));
@@ -209,8 +209,12 @@
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     entries.forEach(en => { if (en.isIntersecting) { onReveal(en.target); io.unobserve(en.target); } });
   }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' }) : null;
+  // Blocks fade in as soon as they reach the screen, so that a quick scroll never meets an empty page. Counters and previews wait until they can be seen.
+  const early = io && new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { onReveal(en.target); early.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px 6% 0px' });
   const revealTargets = $$('[data-reveal], [data-timeline], .ui-mock, [data-count]');
-  if (io && !reduce) revealTargets.forEach(el => io.observe(el));
+  if (io && !reduce) revealTargets.forEach(el => (el.matches('[data-reveal]:not([data-reveal="words"], [data-count], .ui-mock, :has([data-count], .ui-mock))') ? early : io).observe(el));
   else revealTargets.forEach(onReveal);
 
   function countUp(el) {

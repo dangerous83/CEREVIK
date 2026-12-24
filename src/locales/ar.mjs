@@ -266,7 +266,7 @@ Object.assign(AR,{
  'Blank label. Then':'ملصق فارغ، ثم',
  'Your colour':'لونك',
  'Live':'مباشر',
- 'is open.':'يستقبلكم الآن.',
+ 'is open.':'يستقبلكم الآن.','Our story':'قصتنا','Visit us':'زورونا','Book now':'احجز الآن','Good things, made with care and ready for you.':'منتجات مميزة نصنعها بعناية وتنتظركم.','New in':'وصل حديثاً','Wellness':'العناية والراحة','From nature':'من الطبيعة',
  'Say hello':'تواصل معنا',
 });
 // Motion Design page
