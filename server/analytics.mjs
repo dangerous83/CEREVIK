@@ -4,6 +4,7 @@ import { ALERTS_SCHEMA, alertsAction, alertsState, noticed, runDue } from './ale
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
+import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SOCIAL_SCHEMA, clockKnock, handleSocial, socialCare, socialDue } from './social.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
@@ -151,7 +152,7 @@ const whole = (value, maximum) => Math.max(0, Math.min(maximum, Math.round(Numbe
 
 async function collect({ request, env, waitUntil }, db, now) {
   // Staff visits and automated browser agents do not contribute to visitor totals.
-  if (cookieValue(request) || cookieValue(request, OWN) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
+  if (cookieValue(request) || cookieValue(request, OWN) || cookieValue(request, TEAM_COOKIE) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
   const data = await bodyJSON(request), checkIn = CHECK_INS.has(data.event);
   if (!checkIn && !EVENTS.has(data.event) || !validPath(data.path) || !uuid(data.session) || !uuid(data.id)) return json({ error: 'Invalid event' }, 400);
   const minute = Math.floor(now / 60000), last = lastVisit(request, now);
@@ -213,7 +214,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/file', '/api/admin/social', '/api/admin/social/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/trends', '/api/trends/login', '/api/trends/logout'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -240,6 +241,7 @@ export async function handleAnalytics(context) {
       // The clock (server/clock) knocks every minute and waits, so a planned post is finished in the same knock.
       if (url.searchParams.get('from') === 'clock') await clockKnock(db, now);
       await socialDue(env, db, now, { patient: true }).catch(() => {});
+      context.waitUntil(trendsDue(db, now).catch(() => {}));
       return json({ ok: true });
     }
     context.waitUntil(socialDue(env, db, now).catch(() => {}));
@@ -252,6 +254,10 @@ export async function handleAnalytics(context) {
       if (request.method === 'GET') return json(await alertsState(env, db));
       const done = await alertsAction(env, db, now, await bodyJSON(request));
       return json(done, done.error ? 400 : 200);
+    }
+    if (route.startsWith('/api/trends')) {
+      return await handleTrends({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route, { json, cookieValue, digest, random, bodyJSON,
+        limit: (key, maximum, expires) => limit(db, key, maximum, expires), count: (key, expires) => count(db, key, expires), address: network(request.headers.get('CF-Connecting-IP') || 'unknown'), owner: await authenticated(request, db, now) > 0 });
     }
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);

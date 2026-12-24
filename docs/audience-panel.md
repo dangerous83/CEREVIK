@@ -9,6 +9,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
 | Instagram planner | `server/social.mjs`, `assets/js/admin-social.js`, clock in `server/clock` |
+| Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
 | Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
@@ -63,6 +64,15 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 - **Never twice:** a post is prepared at Instagram up to five minutes early (a "container") and sent once. When an answer gets lost, the next knock first asks Instagram what became of it.
 - **Files** wait in the film bucket under `social/` (at most 1 GB together) at a long random address, and are removed a day after the post is out.
 - **AI:** 20 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Without the AI, everything works by hand.
+
+## Trends (`/trends`)
+
+Headlines about social media, design and AI creative work, and a form with which the team reports a trend to the owner.
+
+- **Two doors.** The team signs in at `/trends` with its own password. That sign-in has its own cookie and its own table and works for `/api/trends` only; every address under `/api/admin` asks for the sign-in of the panel. The owner sets the password in the panel (Trends, *Page for your team*). Only a salted hash (PBKDF2) is kept in the database. A new password, or *Close the page*, signs everybody out.
+- **Sources:** `SOURCES` in `server/trends.mjs`. Each allows showing its headlines with its name and a link: TechCrunch and Digital Information World by their RSS terms, the GDELT Project for any use when it is named and linked. Only headline, source and link are kept, for 21 days. Never add a source without reading its terms.
+- **Refresh:** each source at most every two hours, started by somebody opening Trends or by `/api/pulse`. No AI is used, so nothing is taken from the free amount of the assistant.
+- **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.
 
 ## Strong and weak pages
 
