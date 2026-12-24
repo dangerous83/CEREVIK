@@ -59,14 +59,33 @@ const MORE = [
   ['about.html', 'About us', 'What our name and symbol mean, and how we work.', 'users']
 ];
 
+// The first screen: who we are, a film of ours and the way to start. The light waits in its corner and leads to the scene below.
+function opening(r) {
+  const still = `${r}assets/img/film-stills/ride-home`;
+  return `<section class="opening is-dark" data-opening aria-labelledby="opening-title">
+  <div class="opening__film" aria-hidden="true">
+    <picture><source media="(max-width: 700px)" srcset="${still}-phone.webp" width="640" height="716"><img src="${still}.webp" width="1600" height="666" alt="" fetchpriority="high"></picture>
+    <video data-opening-film muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video>
+  </div>
+  <div class="container opening__in">
+    <div class="opening__copy">
+      <h1 id="opening-title"><small><span class="sr-only">CEREVIK — </span>AI video, branding &amp; web design studio</small> <span class="opening__line"><span>We make the things</span> <em>that stay.</em></span></h1>
+      <p>We direct AI films, design brand identities and build websites that bring them to life.</p>
+      <div class="opening__go">${btn({ href: `${r}contact.html`, text: 'Start a project', cls: 'btn--lg btn--magnetic' })}<button class="btn btn--ghost btn--lg" type="button" data-reel-open aria-haspopup="dialog"><span class="btn__text">Showreel</span><span class="btn__ico">${icon('play')}</span></button></div>
+    </div>
+    <a class="opening__light" href="#light" data-opening-light><img src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" decoding="async"><span data-opening-hint>Click the light</span></a>
+    <a class="opening__credit" href="${r}films/two-souls-one-heartbeat.html">From our concept film “Two Souls, One Heartbeat”</a>
+  </div>
+</section>`;
+}
+
 function studioHero(r) {
-  return `<section class="studio" data-hero aria-label="CEREVIK creative studio">
+  return `<section class="studio" id="light" data-hero aria-label="CEREVIK creative studio">
   <div class="studio__stage" data-stage>
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
-      <picture><source media="(min-width: 761px)" srcset="${r}assets/img/scenes/seed-lg.webp" width="780" height="780"><img class="studio__seed" src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" fetchpriority="high"></picture>
-      <video class="studio__wait" data-wait muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video>
+      <picture><source media="(min-width: 761px)" srcset="${r}assets/img/scenes/seed-lg.webp" width="780" height="780"><img class="studio__seed" src="${r}assets/img/scenes/seed.webp" width="440" height="440" alt="" loading="lazy" decoding="async"></picture>
       <img class="studio__still" src="${r}assets/brand/cerevik-symbol.webp" width="267" height="273" alt="">
       <canvas class="studio__word" data-word></canvas>
     </div>
@@ -81,7 +100,7 @@ function studioHero(r) {
       <p>A brand <span>emerges.</span></p>
     </div>
     <div class="studio__signature" data-signature>
-      <h1><span class="sr-only">CEREVIK — </span>AI video, branding &amp; web design studio</h1>
+      <h2>AI video, branding &amp; web design studio</h2>
       <p>We direct AI films, design brand identities and build websites that bring them to life.</p>
       <div class="studio__caption" data-caption aria-hidden="true"><b></b><span></span></div>
     </div>
@@ -109,7 +128,7 @@ export default {
   path: 'index.html',
   brandFilm: true, films: [brandFilmEntry],
   styles: ['studio.css'], lateStyles: ['brand-film.css', 'film-cards.css', ...WORLD_FILES.styles],
-  // The opening engine is heavy. wait.js brings it when somebody is there; until then a light recording of it plays.
+  // wait.js plays the film of the first screen. The engine of the light below is heavy: it comes when somebody is there.
   engine: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js'],
   scripts: ['petal-sound.js', 'wait.js', 'brand-film.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
@@ -118,10 +137,12 @@ export default {
   nav: 'home',
   bodyClass: 'page-home',
   body: r => `
-${studioHero(r)}
+${opening(r)}
 <!-- late styles -->
 
-${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay.', lead: 'One minute about your brand, our work, and why people remember. Best with the sound on.' })}
+${studioHero(r)}
+
+${brandFilm(r, { label: 'The CEREVIK film', title: 'Some things stay.', lead: 'One minute about your brand, our work, and why people remember. Best with the sound on.' })}
 
 <section class="section films-home is-dark" id="ai-films" aria-labelledby="ai-films-title">
   <div class="container">
