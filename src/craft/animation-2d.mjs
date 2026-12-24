@@ -1,5 +1,6 @@
-import { icon, label } from '../helpers.mjs';
-import { handmadeFilms, WHEN, HOW, NO_AI } from './handmade.mjs';
+import { icon, esc, label } from '../helpers.mjs';
+import { watchAttrs } from '../ai-projects.mjs';
+import { handmadeFilms, clock, WHEN, HOW, NO_AI } from './handmade.mjs';
 import { serviceCopy, range, pick, text, act, stepList } from '../craft.mjs';
 
 /* 2D Animation: the visitor directs Bo, an original character drawn new for every frame (assets/js/bo.js). */
@@ -46,6 +47,52 @@ export const handmade = r => handmadeFilms(r, {
   keys: [WHEN, HOW, NO_AI],
   work: 'Government project work, mostly in Abu Dhabi, United Arab Emirates.'
 });
+
+/* More 2D films, sorted by the shape of the file: wide ones in a grid, tall ones in their own row. Measure a new file before you choose its list; each list keeps the owner's order.
+   Ruwais and SecureVisa Group are named because the films show those names; nothing here says that they recommend us. Covers: frames of the films (assets/img/motion-films).
+   They play in the window that the section above brings (playerDialog). */
+const RUWAIS = 'Awareness film · Ruwais, UAE', SVG = 'Vertical video for SecureVisa Group';
+const WIDE = [
+  ['road-safety', '1w5rTiRxkVhfGIRZ16Tsbkmv5RO7IMn7-', 92, RUWAIS, 'Road Safety Rules for Kids', 'When to stop, when to go and where to cross the street.'],
+  ['waste', '1QaEIH0aNfhpScSUOXYyzkl1Hy_718zDL', 127, RUWAIS, 'Waste Reduction and Recycling', 'Where our waste goes, and what recycling can save.'],
+  ['first-aid', '1kjN-x5tsARLKxJv8lSHRp2fWo9P3W25B', 99, RUWAIS, 'First Aid Basics', 'Cuts, choking and heat: what to do in the first minutes.'],
+  ['covid', '1dta8SSr7fxUwlMdBOHaOnarrXxLbpIIR', 97, RUWAIS, 'Covid-19: Know the Signs', 'The symptoms to look for, and the habits that protect everyone.'],
+  ['twice', '1SBnhdxDCZTFNt4aSMuDGdm4NysQmzTIc', 47, 'Logo animation', 'Twice', 'Circles and ribbons move until they become a logo.']
+];
+const TALL = [
+  ['dominica', '1yxLT2hpL_7tEPOlkDtP1IAW46DqUwcSz', 113, SVG, 'The Dominica Passport', 'A turning globe and flat characters explain a second passport.'],
+  ['dubai-awaits', '1zurdXbFRkdWbbYW2hlzww_ow6IvWDxm9', 40, SVG, 'Dubai Awaits', 'Big moving words, for people who want to start a company.']
+];
+export function moreFilms(r) {
+  const card = tall => ([file, id, seconds, place, title, line], i) => {
+    const pic = `${r}assets/img/motion-films/${file}`, [w, h, sm] = tall ? [720, 1280, 432] : [1200, 675, 640];
+    const sizes = tall ? '(max-width: 700px) 45vw, 340px' : `(max-width: 700px) 92vw, ${i < 2 ? '48vw' : '31vw'}`;
+    return `<li class="hm-card${tall ? ' hm-card--tall' : ''}" data-reveal>
+        <a class="hm-card__link" ${watchAttrs({ id: file, type: 'drive', shape: tall ? 'tall' : '', url: `https://drive.google.com/file/d/${id}/view`, title })}>
+          <span class="hm-card__pic"><img src="${pic}.webp" srcset="${pic}-sm.webp ${sm}w, ${pic}.webp ${w}w" sizes="${sizes}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"><span class="hm-card__play">${icon('play')}</span><span class="hm-card__time">${clock(seconds)}</span></span>
+          <span class="hm-card__place">${place}</span>
+          <strong>${esc(title)}</strong>
+          <span class="hm-card__line">${esc(line)}</span>
+        </a>
+      </li>`;
+  };
+  return `<section class="hm mf is-dark" id="more-films" aria-labelledby="mf-title">
+  <div class="container">
+    ${label('More 2D films')}
+    <h2 class="h2" id="mf-title">Wide for screens. Tall for phones.</h2>
+    <div class="mf__shape"><h3>Wide films</h3><span dir="ltr">16:9</span></div>
+    <ul class="hm-grid" data-stagger>
+      ${WIDE.map(card(false)).join('\n      ')}
+    </ul>
+    <div class="mf__phones">
+      <div><div class="mf__shape"><h3>Tall videos</h3><span dir="ltr">9:16</span></div><p>Made for stories, reels and every screen you hold upright.</p></div>
+      <ul class="mf__tall" data-stagger>
+      ${TALL.map(card(true)).join('\n      ')}
+      </ul>
+    </div>
+  </div>
+</section>`;
+}
 
 export function passes(s) {
   return `<section class="lt is-dark" data-lt aria-labelledby="lt-title">

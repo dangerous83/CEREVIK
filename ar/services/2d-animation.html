@@ -47,8 +47,8 @@
 <link rel="stylesheet" href="../../assets/css/arabic.min.css?v=7c631e6e2a37">
 <link rel="stylesheet" href="../../assets/css/language.min.css?v=e057f4b60746">
 <link rel="stylesheet" href="../../assets/css/craft.min.css?v=3d47cdaa5019">
-<link rel="stylesheet" href="../../assets/css/ai-projects.css?v=293d4113eb3d">
-<link rel="stylesheet" href="../../assets/css/animation-2d.min.css?v=7e7ba9520294">
+<link rel="stylesheet" href="../../assets/css/ai-projects.min.css?v=6cd2e59a4a77">
+<link rel="stylesheet" href="../../assets/css/animation-2d.min.css?v=4b476bbd9f79">
 <link rel="stylesheet" href="../../assets/css/handmade.min.css?v=f425ae23ff48">
 <link rel="stylesheet" href="../../assets/css/worlds.min.css?v=764b98415991">
 
@@ -348,7 +348,7 @@
     </div>
   </nav>
 </header>
-<dialog class="find" data-find data-root="../../" data-style="../../assets/css/search.css?v=7d84fe873fe0" data-engine="../../assets/js/search-panel.js?v=e2ece154efd8" aria-label="ابحث في الموقع">
+<dialog class="find" data-find data-root="../../" data-style="../../assets/css/search.min.css?v=b368e7f6047e" data-engine="../../assets/js/search-panel.min.js?v=76522c7aa65e" aria-label="ابحث في الموقع">
   <form class="find__bar" role="search">
     <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" data-find-input aria-label="ابحث في الموقع" placeholder="ابحث في الأفلام والخدمات والأعمال…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80">
     <button class="find__clear" type="button" data-find-clear hidden>مسح</button>
@@ -506,13 +506,84 @@
   <p class="ai-player__status" data-ai-player-status role="status"></p>
 </dialog>
 
+<section class="hm mf is-dark" id="more-films" aria-labelledby="mf-title">
+  <div class="container">
+    <p class="label"><span>أفلام ثنائية الأبعاد أخرى</span></p>
+    <h2 class="h2" id="mf-title">أفقي للشاشات. وعمودي للهواتف.</h2>
+    <div class="mf__shape"><h3 id="part-1">أفلام أفقية</h3><span dir="ltr">16:9</span></div>
+    <ul class="hm-grid" data-stagger>
+      <li class="hm-card" data-reveal>
+        <a class="hm-card__link" href="#watch-road-safety" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1w5rTiRxkVhfGIRZ16Tsbkmv5RO7IMn7-/view" data-title="قواعد السلامة على الطرق للأطفال" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/road-safety.webp?v=3a7cd7df" srcset="../../assets/img/motion-films/road-safety-sm.webp?v=7d37d2f1 640w, ../../assets/img/motion-films/road-safety.webp?v=3a7cd7df 1200w" sizes="(max-width: 700px) 92vw, 48vw" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">1:32</span></span>
+          <span class="hm-card__place">فيلم توعوي · الرويس، الإمارات</span>
+          <strong>قواعد السلامة على الطرق للأطفال</strong>
+          <span class="hm-card__line">متى نقف، ومتى نمشي، ومن أين نعبر الشارع.</span>
+        </a>
+      </li>
+      <li class="hm-card" data-reveal>
+        <a class="hm-card__link" href="#watch-waste" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1QaEIH0aNfhpScSUOXYyzkl1Hy_718zDL/view" data-title="تقليل النفايات وإعادة التدوير" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/waste.webp?v=b7ad01da" srcset="../../assets/img/motion-films/waste-sm.webp?v=c1a0146b 640w, ../../assets/img/motion-films/waste.webp?v=b7ad01da 1200w" sizes="(max-width: 700px) 92vw, 48vw" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">2:07</span></span>
+          <span class="hm-card__place">فيلم توعوي · الرويس، الإمارات</span>
+          <strong>تقليل النفايات وإعادة التدوير</strong>
+          <span class="hm-card__line">أين تذهب نفاياتنا، وما الذي توفره إعادة التدوير.</span>
+        </a>
+      </li>
+      <li class="hm-card" data-reveal>
+        <a class="hm-card__link" href="#watch-first-aid" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1kjN-x5tsARLKxJv8lSHRp2fWo9P3W25B/view" data-title="أساسيات الإسعافات الأولية" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/first-aid.webp?v=1eece68e" srcset="../../assets/img/motion-films/first-aid-sm.webp?v=0a5fe433 640w, ../../assets/img/motion-films/first-aid.webp?v=1eece68e 1200w" sizes="(max-width: 700px) 92vw, 31vw" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">1:39</span></span>
+          <span class="hm-card__place">فيلم توعوي · الرويس، الإمارات</span>
+          <strong>أساسيات الإسعافات الأولية</strong>
+          <span class="hm-card__line">الجروح والاختناق والإجهاد الحراري: ماذا تفعل في الدقائق الأولى.</span>
+        </a>
+      </li>
+      <li class="hm-card" data-reveal>
+        <a class="hm-card__link" href="#watch-covid" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1dta8SSr7fxUwlMdBOHaOnarrXxLbpIIR/view" data-title="كوفيد-19: اعرف الأعراض" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/covid.webp?v=ed9fcec3" srcset="../../assets/img/motion-films/covid-sm.webp?v=c2a97d53 640w, ../../assets/img/motion-films/covid.webp?v=ed9fcec3 1200w" sizes="(max-width: 700px) 92vw, 31vw" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">1:37</span></span>
+          <span class="hm-card__place">فيلم توعوي · الرويس، الإمارات</span>
+          <strong>كوفيد-19: اعرف الأعراض</strong>
+          <span class="hm-card__line">الأعراض التي يجب الانتباه إليها، والعادات التي تحمي الجميع.</span>
+        </a>
+      </li>
+      <li class="hm-card" data-reveal>
+        <a class="hm-card__link" href="#watch-twice" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1SBnhdxDCZTFNt4aSMuDGdm4NysQmzTIc/view" data-title="Twice" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/twice.webp?v=02632e9f" srcset="../../assets/img/motion-films/twice-sm.webp?v=dd43bf42 640w, ../../assets/img/motion-films/twice.webp?v=02632e9f 1200w" sizes="(max-width: 700px) 92vw, 31vw" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">0:47</span></span>
+          <span class="hm-card__place">تحريك شعار</span>
+          <strong>Twice</strong>
+          <span class="hm-card__line">دوائر وأشرطة تتحرك حتى تصبح شعاراً.</span>
+        </a>
+      </li>
+    </ul>
+    <div class="mf__phones">
+      <div><div class="mf__shape"><h3 id="part-2">فيديوهات عمودية</h3><span dir="ltr">9:16</span></div><p>للقصص والريلز وكل شاشة تمسكها عمودياً.</p></div>
+      <ul class="mf__tall" data-stagger>
+      <li class="hm-card hm-card--tall" data-reveal>
+        <a class="hm-card__link" href="#watch-dominica" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1yxLT2hpL_7tEPOlkDtP1IAW46DqUwcSz/view" data-title="جواز سفر دومينيكا" data-film-shape="tall" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/dominica.webp?v=e9afddcb" srcset="../../assets/img/motion-films/dominica-sm.webp?v=a00a3f7c 432w, ../../assets/img/motion-films/dominica.webp?v=e9afddcb 720w" sizes="(max-width: 700px) 45vw, 340px" alt="" width="720" height="1280" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">1:53</span></span>
+          <span class="hm-card__place">فيديو عمودي لمجموعة SecureVisa</span>
+          <strong>جواز سفر دومينيكا</strong>
+          <span class="hm-card__line">كرة أرضية تدور وشخصيات مرسومة تشرح فكرة الجواز الثاني.</span>
+        </a>
+      </li>
+      <li class="hm-card hm-card--tall" data-reveal>
+        <a class="hm-card__link" href="#watch-dubai-awaits" data-ai-project data-player-type="drive" data-film-url="https://drive.google.com/file/d/1zurdXbFRkdWbbYW2hlzww_ow6IvWDxm9/view" data-title="دبي بانتظارك" data-film-shape="tall" aria-haspopup="dialog">
+          <span class="hm-card__pic"><img src="../../assets/img/motion-films/dubai-awaits.webp?v=d6015973" srcset="../../assets/img/motion-films/dubai-awaits-sm.webp?v=75c53dc4 432w, ../../assets/img/motion-films/dubai-awaits.webp?v=d6015973 720w" sizes="(max-width: 700px) 45vw, 340px" alt="" width="720" height="1280" loading="lazy" decoding="async"><span class="hm-card__play"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="hm-card__time">0:40</span></span>
+          <span class="hm-card__place">فيديو عمودي لمجموعة SecureVisa</span>
+          <strong>دبي بانتظارك</strong>
+          <span class="hm-card__line">كلمات كبيرة متحركة لمن يريد تأسيس شركة.</span>
+        </a>
+      </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="lt is-dark" data-lt aria-labelledby="lt-title">
   <div class="lt__stage" data-lt-stage>
     <canvas class="lt__art" data-lt-art aria-hidden="true"></canvas>
     <div class="container lt__copy"><div class="lt__text">
       <p class="label"><span>كيف يُصنع</span></p>
       <h2 class="h2" id="lt-title">قفزة واحدة، من النص إلى الشاشة.</h2>
-      <ol class="k-steps"><li data-lt-step class="is-on"><span>01</span><div><h3 id="part-1">النص</h3><p>نصوغ نصاً واضحاً وودوداً يصل إلى الفكرة مباشرة.</p></div></li><li data-lt-step><span>02</span><div><h3 id="part-2">لوحة القصة والأسلوب</h3><p>إطارات مرسومة وأسلوب يناسب علامتك.</p></div></li><li data-lt-step><span>03</span><div><h3 id="part-3">التحريك</h3><p>تنبض الشخصيات والمشاهد بالحياة مع الصوت.</p></div></li><li data-lt-step><span>04</span><div><h3 id="part-4">المراجعة والتسليم</h3><p>نصقل العمل معاً ثم نصدّره بالصيغ التي تحتاجها.</p></div></li></ol>
+      <ol class="k-steps"><li data-lt-step class="is-on"><span>01</span><div><h3 id="part-3">النص</h3><p>نصوغ نصاً واضحاً وودوداً يصل إلى الفكرة مباشرة.</p></div></li><li data-lt-step><span>02</span><div><h3 id="part-4">لوحة القصة والأسلوب</h3><p>إطارات مرسومة وأسلوب يناسب علامتك.</p></div></li><li data-lt-step><span>03</span><div><h3 id="part-5">التحريك</h3><p>تنبض الشخصيات والمشاهد بالحياة مع الصوت.</p></div></li><li data-lt-step><span>04</span><div><h3 id="part-6">المراجعة والتسليم</h3><p>نصقل العمل معاً ثم نصدّره بالصيغ التي تحتاجها.</p></div></li></ol>
       <div class="lt-split" data-lt-split><p class="k-hint"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>اسحب الخطين لتقارن الرصاص والحبر والألوان.</span></p><label><span>الرصاص والحبر</span><input type="range" min="0" max="100" value="45" data-lt-cut="0"></label><label><span>الحبر والألوان</span><input type="range" min="0" max="100" value="58" data-lt-cut="1"></label></div>
     </div></div>
   </div>
@@ -525,44 +596,44 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span class="label__index">02</span><span class="label__slash" aria-hidden="true">/</span><span>ما نقدمه</span></p></div>
-    <h2 id="part-5" class="h2" data-reveal="words">كل شيء يبدأ بفكرة واضحة.</h2>
+    <h2 id="part-7" class="h2" data-reveal="words">كل شيء يبدأ بفكرة واضحة.</h2>
   </div>
   <p class="lead" data-reveal>خدمات ومخرجات نحدد نطاقها بما يناسب أهداف مشروعك.</p>
 </header>
     <div class="deliv-grid" data-stagger>
       <article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">01</span>
-        <h3 id="part-6" class="h3">كتابة النص</h3>
+        <h3 id="part-8" class="h3">كتابة النص</h3>
         <p>رسالة واضحة ونص مناسب للجمهور ومدة الفيديو.</p>
         <span class="deliv__line" aria-hidden="true"></span>
       </article>
       <article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">02</span>
-        <h3 id="part-7" class="h3">تصميم الشخصيات</h3>
+        <h3 id="part-9" class="h3">تصميم الشخصيات</h3>
         <p>شخصيات وأسلوب بصري يعكسان عالم القصة.</p>
         <span class="deliv__line" aria-hidden="true"></span>
       </article>
       <article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">03</span>
-        <h3 id="part-8" class="h3">لوحات القصة</h3>
+        <h3 id="part-10" class="h3">لوحات القصة</h3>
         <p>تخطيط المشاهد والانتقالات قبل بدء التحريك.</p>
         <span class="deliv__line" aria-hidden="true"></span>
       </article>
       <article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">04</span>
-        <h3 id="part-9" class="h3">تحريك المشاهد</h3>
+        <h3 id="part-11" class="h3">تحريك المشاهد</h3>
         <p>أداء وحركة وإيقاع يساعد على شرح الفكرة.</p>
         <span class="deliv__line" aria-hidden="true"></span>
       </article>
       <article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">05</span>
-        <h3 id="part-10" class="h3">التعليق الصوتي</h3>
+        <h3 id="part-12" class="h3">التعليق الصوتي</h3>
         <p>تنسيق الصوت واللغة والنبرة بحسب اتفاق المشروع.</p>
         <span class="deliv__line" aria-hidden="true"></span>
       </article>
       <article class="deliv" data-reveal data-tilt>
         <span class="deliv__num">06</span>
-        <h3 id="part-11" class="h3">المونتاج والتسليم</h3>
+        <h3 id="part-13" class="h3">المونتاج والتسليم</h3>
         <p>إيقاع نهائي وصوت وصيغ تصدير جاهزة للنشر.</p>
         <span class="deliv__line" aria-hidden="true"></span>
       </article>
@@ -578,7 +649,7 @@
   <div class="container formats">
     <div data-reveal>
       <p class="label"><span class="label__index">03</span><span class="label__slash" aria-hidden="true">/</span><span>الصيغ والقنوات</span></p>
-      <h2 id="part-12" class="h2">صيغ متعددة. رؤية واحدة.</h2>
+      <h2 id="part-14" class="h2">صيغ متعددة. رؤية واحدة.</h2>
     </div>
     <div class="chip-cloud" data-stagger><span class="chip chip--lg" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg>فيديوهات توضيحية</span><span class="chip chip--lg" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg>سلاسل تعليمية</span><span class="chip chip--lg" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg>تحريك الشخصيات</span><span class="chip chip--lg" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg>أسلوب السبورة البيضاء</span><span class="chip chip--lg" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg>نسخ مختصرة للتواصل</span><span class="chip chip--lg" data-reveal><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg>نسخ بلغات متعددة</span></div>
   </div>
@@ -591,25 +662,25 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span class="label__index">04</span><span class="label__slash" aria-hidden="true">/</span><span>الأسئلة الشائعة</span></p></div>
-    <h2 id="part-13" class="h2" data-reveal="words">إجابات عن أسئلتك.</h2>
+    <h2 id="part-15" class="h2" data-reveal="words">إجابات عن أسئلتك.</h2>
   </div>
   
 </header>
     <div class="faq" data-reveal>
   <details class="faq__item" open>
-    <summary id="part-14"><span class="faq__num">01</span><span class="faq__q">كم ينبغي أن تكون مدة الفيديو التوضيحي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-16"><span class="faq__num">01</span><span class="faq__q">كم ينبغي أن تكون مدة الفيديو التوضيحي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>تنجح معظم الفيديوهات بين دقيقة ودقيقتين. نساعدك على القرار بحسب رسالتك وجمهورك.</p></div>
   </details>
   <details class="faq__item">
-    <summary id="part-15"><span class="faq__num">02</span><span class="faq__q">هل تكتبون النص لي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-17"><span class="faq__num">02</span><span class="faq__q">هل تكتبون النص لي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>نعم. نكتبه من موجزك، أو نصقل نصاً لديك.</p></div>
   </details>
   <details class="faq__item">
-    <summary id="part-16"><span class="faq__num">03</span><span class="faq__q">هل يمكن إعداد نسخ بلغات أخرى؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-18"><span class="faq__num">03</span><span class="faq__q">هل يمكن إعداد نسخ بلغات أخرى؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>نعم. نضيف تعليقاً صوتياً مترجماً وترجمة نصية.</p></div>
   </details>
   <details class="faq__item">
-    <summary id="part-17"><span class="faq__num">04</span><span class="faq__q">هل تخدمون عملاء في دبي والإمارات؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-19"><span class="faq__num">04</span><span class="faq__q">هل تخدمون عملاء في دبي والإمارات؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>نعم، نعمل مع العلامات والوكالات عن بُعد في دبي والإمارات والفلبين وخارجها. نتفق على تفاصيل الإنتاج والتسليم بحسب كل مشروع.</p></div>
   </details>
 </div>
@@ -621,7 +692,7 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span>خدمات ذات صلة</span></p></div>
-    <h2 id="part-18" class="h2" data-reveal="words">خدمات تكمل مشروعك.</h2>
+    <h2 id="part-20" class="h2" data-reveal="words">خدمات تكمل مشروعك.</h2>
   </div>
   
 </header>
@@ -635,7 +706,7 @@
       <canvas class="silk silk--band" data-silk="band" aria-hidden="true"></canvas>
       <div class="cta-band__text">
         <p class="label"><span>ابدأ مشروعك</span></p>
-        <h2 id="part-19" class="h2">هل أنت مستعد لبدء مشروعك؟</h2>
+        <h2 id="part-21" class="h2">هل أنت مستعد لبدء مشروعك؟</h2>
         <p class="lead">أخبرنا بفكرتك باختصار، وسيرد عليك أحد أعضاء الفريق خلال يوم عمل واحد.</p>
       </div>
       <div class="cta-band__actions">
@@ -790,11 +861,11 @@
     </div>
   </div>
 </dialog>
-<script src="../../assets/js/arabic-copy.js?v=451bc9d92652" defer></script>
+<script src="../../assets/js/arabic-copy.js?v=50e775ae9333" defer></script>
 <script src="../../assets/js/language.min.js?v=7a68228cd9ff" defer></script>
 <script src="../../assets/js/smooth.min.js?v=ab314312b887" defer></script>
 <script src="../../assets/js/main.min.js?v=dbac64f498e0" defer></script>
-<script src="../../assets/js/search.js?v=d94945e7b5f8" defer></script>
+<script src="../../assets/js/search.min.js?v=a2a867f8e96a" defer></script>
 <script src="../../assets/js/cursor.min.js?v=e2e43d36e850" defer></script>
 <script src="../../assets/js/silk.min.js?v=5f41eadf5089" defer></script>
 <script src="../../assets/js/theme-song.min.js?v=2472dc134ed9" defer></script>
@@ -807,6 +878,6 @@
 <script src="../../assets/js/kit.min.js?v=34a84a1ce9b7" defer></script>
 <script src="../../assets/js/bo.min.js?v=95fb590f1bca" defer></script>
 <script src="../../assets/js/animation-2d.min.js?v=cb6afa120711" defer></script>
-<script src="../../assets/js/ai-projects.js?v=cf920459a55e" defer></script>
+<script src="../../assets/js/ai-projects.min.js?v=5e1e69ab6349" defer></script>
 <!--/email_off--></body>
 </html>

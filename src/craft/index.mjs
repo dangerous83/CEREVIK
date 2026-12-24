@@ -48,7 +48,7 @@ ${shelf(r)}
   },
   '2d-animation': {
     styles: ['craft.css', 'ai-projects.css', 'animation-2d.css', 'handmade.css'], scripts: ['kit.js', 'bo.js', 'animation-2d.js', 'ai-projects.js'],
-    top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.handmade(r)}\n\n${animation2d.passes(s)}`
+    top: (s, group, r) => `${animation2d.hero(s, group, r)}\n\n${animation2d.handmade(r)}\n\n${animation2d.moreFilms(r)}\n\n${animation2d.passes(s)}`
   },
   '3d-animation': {
     styles: ['craft.css', 'ai-projects.css', 'animation-3d.css', 'handmade.css'], scripts: ['kit.js', 'animation-3d.js', 'ai-projects.js'],

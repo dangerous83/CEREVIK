@@ -5,7 +5,7 @@ import { playerDialog, watchAttrs } from '../ai-projects.mjs';
    The Videography page shows its older films with it too, under its own title (title, id, look).
    A film plays in the window of the page and loads only when somebody presses it. */
 export const WHEN = ['When we made them', 'About 5 to 6 years ago'], HOW = ['How we made them', 'By hand, in After Effects'], NO_AI = ['AI used', 'None. It was before AI'];
-const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+export const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
 export function handmadeFilms(r, { label: name, folder, films, lead, keys, work, note, title: [first, second] = ['Made by hand.', 'Before AI.'], id: section = 'handmade', look = '' }) {
   const card = ({ file, id, seconds, title, line, place }, i) => {

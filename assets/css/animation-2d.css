@@ -23,3 +23,12 @@
 @media (prefers-reduced-motion: reduce) { .lt { height: auto; } .lt__stage { position: relative; } .lt .k-steps li { opacity: 1; } .td-say.is-in { animation: none; } }
 [dir="rtl"] .td .craft__copy .display { font-size: clamp(36px, min(4vw, 8svh), 74px); max-width: 11ch; }
 [dir="rtl"] .td-mood .k-range input::-webkit-slider-runnable-track { background: linear-gradient(270deg, #0A3D30, #05916F 42%, #51D9B8 74%, #CFFFF0); } [dir="rtl"] .td-mood .k-range input::-moz-range-track { background: linear-gradient(270deg, #0A3D30, #05916F 42%, #51D9B8 74%, #CFFFF0); }
+/* ---------- More 2D films, sorted by shape: wide ones in the grid of the films above, tall ones in a row of their own. ---------- */
+.hm.mf { padding-top: 0; } .mf .h2 { margin: 18px 0 0; color: #fff; }
+.mf__shape { display: flex; align-items: baseline; gap: 14px; margin: clamp(44px, 5vw, 76px) 0 24px; padding-top: 22px; border-top: 1px solid var(--line-2); } .mf__shape h3 { margin: 0; font-size: clamp(22px, 2vw, 30px); font-weight: 300; line-height: 1.3; color: #fff; } .mf__shape span { font-size: 15px; color: var(--mint); font-variant-numeric: tabular-nums; }
+.mf__phones { margin-top: clamp(44px, 5vw, 76px); padding-top: 22px; border-top: 1px solid var(--line-2); } .mf__phones .mf__shape { margin: 0 0 8px; padding: 0; border: 0; } .mf__phones p { margin: 0 0 24px; max-width: 34ch; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+@media (min-width: 1001px) { .mf__phones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr); gap: clamp(24px, 3vw, 56px); padding-top: 32px; } .mf__tall { justify-content: end; } }
+.mf__tall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 370px)); gap: clamp(14px, 1.7vw, 28px); }
+.hm-card--tall .hm-card__pic { aspect-ratio: 9 / 16; box-shadow: 0 0 0 1px var(--line-2); } .hm-card--tall .hm-card__play { inset-inline-start: auto; inset-inline-end: 14px; bottom: auto; top: 14px; } .hm-card--tall .hm-card__time { inset-inline-end: auto; inset-inline-start: 14px; bottom: auto; top: 14px; }
+.page-2d-animation .mf__tall .hm-card { grid-column: auto; } .page-2d-animation .mf__tall .hm-card strong { font-size: clamp(18px, 1.6vw, 25px); font-weight: 400; }
+@media (max-width: 700px) { .hm-card--tall .hm-card__play { width: 44px; height: 44px; inset-inline-end: 10px; top: 10px; } .hm-card--tall .hm-card__time { inset-inline-start: 10px; top: 10px; } }
