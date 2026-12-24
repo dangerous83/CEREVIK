@@ -1,5 +1,6 @@
 /* The Instagram planner of the panel: write a post, plan its day and time, and it goes out by itself.
-   The Instagram key is saved in the database like the mail key. It never leaves the server: the panel only hears the account's name.
+   Instagram is reached through Composio: the owner logs in to Instagram once and allows it, so no Meta developer account is needed.
+   The Composio key is saved in the database like the mail key. It never leaves the server: the panel only hears the account's name.
    Pictures and videos wait in the film bucket under social/ and are removed a day after the post is out. */
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
@@ -12,7 +13,7 @@ export const SOCIAL_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS social_media (id TEXT PRIMARY KEY, created INTEGER NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL)'
 ];
 
-const GRAPH = 'https://graph.instagram.com', VERSION = 'v26.0', SITE = 'https://www.cerevik.com';
+const COMPOSIO = 'https://backend.composio.dev/api/v3.1', GRAPH = 'https://graph.instagram.com', VERSION = 'v26.0', SITE = 'https://www.cerevik.com';
 const MINUTE = 60000, HOUR = 3600000, DAY = 86400000;
 const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: 1000 * MB }; // The free storage has about 2 GB left beside the films.
 const EARLY = 5 * MINUTE;   // Instagram gets the files this long before, so the post itself is ready on the minute.
@@ -28,49 +29,96 @@ const list = text => { try { const v = JSON.parse(text); return Array.isArray(v)
 const fileKey = m => `social/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`, fileURL = m => `${SITE}/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
 export const captionOf = p => [p.hook, p.body, p.cta, p.tags].map(t => String(t || '').trim()).filter(Boolean).join('\n\n');
 
-// ── Instagram ──
-const account = async db => { try { return JSON.parse(await meta(db, 'social:account') || 'null'); } catch { return null; } };
+// ── Instagram, through Composio ──
+const saved = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
+const forget = (db, key) => db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(key).run();
+const account = db => saved(db, 'social:account');
 const saveAccount = (db, { asked, ...value }) => setMeta(db, 'social:account', JSON.stringify(value));
-/** One question to Instagram. An answer that never came is marked `lost`: it may still have worked. */
-async function graph(who, path, params = {}, method = 'GET') {
-  const { token } = who; let response, data;
-  who.asked = (who.asked || 0) + 1;
+const hide = (text, key) => String(text).split(key).join('…').slice(0, 300);
+/** One question to Composio itself. An answer that never came is marked `lost`: it may still have worked. */
+async function composio(key, path, body, method = body ? 'POST' : 'GET') {
+  let response, data;
   try {
-    const query = new URLSearchParams(method === 'GET' ? params : {}).toString();
-    response = await fetch(`${GRAPH}/${path}${query ? `?${query}` : ''}`, { method, headers: { Authorization: `Bearer ${token}`, ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) }, ...(method === 'POST' ? { body: JSON.stringify(params) } : {}), signal: AbortSignal.timeout(25000) });
-    data = await response.json();
-  } catch { throw Object.assign(new Error('Instagram did not answer.'), { lost: true }); }
-  if (!response.ok || data.error) {
-    const e = data.error || {}, words = String(e.error_user_msg || e.message || `Instagram answered ${response.status}.`).split(token).join('…').slice(0, 300);
-    throw Object.assign(new Error(words), { code: Number(e.code) || response.status, lost: response.status >= 500 });
+    response = await fetch(`${COMPOSIO}/${path}`, { method, headers: { 'x-api-key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(28000) });
+    data = response.status === 204 ? {} : await response.json();
+  } catch { throw Object.assign(new Error('Composio did not answer.'), { lost: true }); }
+  if (!response.ok) {
+    const words = hide(data?.error?.message || `Composio answered ${response.status}.`, key), over = response.status !== 429 && response.status < 500;
+    throw Object.assign(new Error(words), { composio: response.status, code: over && ([401, 404, 410].includes(response.status) || /expired|inactive|not active|disabled|revoked/i.test(words)) ? 190 : response.status, lost: !over });
+  }
+  return data || {};
+}
+/** One question to Instagram. Composio adds the sign-in of the connected account and passes it on once, without repeating it. */
+async function graph(who, path, params = {}, method = 'GET') {
+  who.asked = (who.asked || 0) + 1;
+  const query = method === 'GET' ? { parameters: Object.entries(params).map(([name, value]) => ({ name, value: String(value), type: 'query' })) } : { body: params };
+  const { status = 200, data } = await composio(who.key, 'tools/execute/proxy', { endpoint: `${GRAPH}/${path}`, method, connected_account_id: who.conn, user_id: who.user, ...query });
+  if (status >= 400 || !data || typeof data !== 'object' || data.error) {
+    const e = data?.error || {};
+    throw Object.assign(new Error(hide(e.error_user_msg || e.message || `Instagram answered ${status}.`, who.key)), { code: Number(e.code) || status, lost: status >= 500 });
   }
   return data;
 }
 const signedOut = error => error.code === 190;
 
-async function connect(db, now, value) {
-  const token = String(value || '').trim();
-  if (!/^[A-Za-z0-9_-]{60,600}$/.test(token)) return { error: 'That does not look like an Instagram key. Please copy the whole key.' };
+/** Step 1, once: the key of the owner's Composio project. */
+async function saveKey(db, value) {
+  const key = String(value || '').trim();
+  if (!/^[A-Za-z0-9_-]{12,300}$/.test(key)) return { error: 'That does not look like a Composio key. Please copy the whole key.' };
   try {
-    const me = await graph({ token }, `${VERSION}/me`, { fields: 'user_id,username,account_type' });
-    if (!/business|creator/i.test(me.account_type || '')) return { error: `@${me.username || 'This account'} is a personal account. Instagram lets websites post only for Business and Creator accounts. Switch it in the Instagram app, it is free.` };
-    const id = String(me.user_id || me.id);
-    await graph({ token }, `${VERSION}/${id}/content_publishing_limit`, { fields: 'quota_usage' }); // Refuses a key that may not post.
-    const mine = { id, username: String(me.username || ''), type: String(me.account_type), token, since: now, refreshed: now, expires: now + 60 * DAY, broken: false };
-    await saveAccount(db, mine);
-    return { ok: true, username: mine.username };
-  } catch (e) { return { error: signedOut(e) ? 'Instagram does not know this key. It may be incomplete or already replaced by a newer one.' : `Instagram said: ${e.message}` }; }
+    const found = (await composio(key, 'auth_configs?toolkit_slug=instagram&is_composio_managed=true')).items || [];
+    const config = found.find(c => c.id && c.status !== 'DISABLED')?.id || (await composio(key, 'auth_configs', { toolkit: { slug: 'instagram' }, auth_config: { type: 'use_composio_managed_auth' } })).auth_config?.id;
+    if (!config) return { error: 'Composio did not open its Instagram connection. Please try again.' };
+    await setMeta(db, 'social:composio', JSON.stringify({ key, config: String(config) }));
+    return { ok: true };
+  } catch (e) { return { error: e.composio === 401 ? 'Composio does not know this key. Please copy the whole key again.' : `Composio said: ${e.message}` }; }
 }
-/** The key lasts 60 days and is renewed every week, so the owner never has to think of it. */
-async function renewKey(env, db, now) {
-  const mine = await account(db);
-  if (!mine || mine.broken || now - mine.refreshed < 7 * DAY || now - (mine.tried || 0) < 6 * HOUR) return;
+/** Step 2: the address of Instagram's own login. The owner logs in and allows it there; nothing of that passes through this site. */
+async function link(db, now) {
+  const own = await saved(db, 'social:composio'); if (!own) return { error: 'Save your Composio key first.' };
   try {
-    const next = await graph(mine, 'refresh_access_token', { grant_type: 'ig_refresh_token', access_token: mine.token });
-    if (next.access_token) await saveAccount(db, { ...mine, token: next.access_token, refreshed: now, tried: 0, expires: now + (Number(next.expires_in) || 60 * 86400) * 1000 });
+    const user = `cerevik-${crypto.randomUUID().slice(0, 8)}`, door = await composio(own.key, 'connected_accounts/link', { auth_config_id: own.config, user_id: user, callback_url: `${SITE}/admin?instagram=back` });
+    let url; try { url = new URL(door.redirect_url); } catch { /* No address came. */ }
+    if (url?.protocol !== 'https:' || !/(^|\.)composio\.dev$/.test(url.hostname) || !door.connected_account_id) return { error: 'Composio did not open the Instagram login. Please try again.' };
+    await setMeta(db, 'social:pending', JSON.stringify({ user, conn: String(door.connected_account_id), at: now }));
+    return { ok: true, url: url.href };
   } catch (e) {
-    await saveAccount(db, { ...mine, tried: now, broken: signedOut(e) });
-    if (signedOut(e) || mine.expires - now < 10 * DAY) await raise(env, db, now, { id: `social:key:${Math.floor(now / DAY)}`, kind: 'problem', title: 'Instagram needs to be connected again', body: 'Planned posts cannot go out until then.', url: '/admin#instagram', urgent: true });
+    if (e.composio === 401) { await forget(db, 'social:composio'); return { error: 'Composio does not know the saved key any more. Please paste a new one.' }; }
+    return { error: `Composio said: ${e.message}` };
+  }
+}
+/** Step 3, after the way back: which account is it, and may this site post there? Nothing is posted. */
+async function finish(db, now) {
+  const own = await saved(db, 'social:composio'), door = await saved(db, 'social:pending');
+  if (!own || !door) return { error: 'Press Connect Instagram first.' };
+  try {
+    const { status, status_reason: why } = await composio(own.key, `connected_accounts/${encodeURIComponent(door.conn)}`);
+    if (status !== 'ACTIVE') { if (now - door.at > 15 * MINUTE || /FAILED|EXPIRED/.test(status || '')) await forget(db, 'social:pending'); return { error: `Instagram is not connected yet. ${why ? `${hide(why, own.key)} ` : ''}Press Connect Instagram to try again.` }; }
+    const mine = { key: own.key, conn: door.conn, user: door.user, since: now, checked: now, broken: false }, me = await graph(mine, `${VERSION}/me`, { fields: 'user_id,username,account_type' });
+    if (!/business|creator/i.test(me.account_type || '')) { await forget(db, 'social:pending'); return { error: `@${me.username || 'This account'} is a personal account. Instagram lets websites post only for Business and Creator accounts. Switch it in the Instagram app, it is free, then connect again.` }; }
+    Object.assign(mine, { id: String(me.user_id || me.id), username: String(me.username || ''), type: String(me.account_type) });
+    await graph(mine, `${VERSION}/${mine.id}/content_publishing_limit`, { fields: 'quota_usage' }); // Refuses an account that may not post.
+    const before = await account(db);
+    await saveAccount(db, mine); await forget(db, 'social:pending');
+    if (before?.conn && before.conn !== mine.conn) await composio(before.key, `connected_accounts/${encodeURIComponent(before.conn)}`, null, 'DELETE').catch(() => {});
+    return { ok: true, username: mine.username };
+  } catch (e) { return { error: `Instagram said: ${e.message}` }; }
+}
+async function disconnect(db) {
+  const mine = await account(db);
+  await forget(db, 'social:account'); await forget(db, 'social:pending');
+  if (mine?.conn) await composio(mine.key, `connected_accounts/${encodeURIComponent(mine.conn)}`, null, 'DELETE').catch(() => {});
+  return { ok: true };
+}
+/** Composio keeps the sign-in fresh. Every other day this asks whether it still holds, so a planned post is not the first to find out. */
+async function checkAccount(env, db, now) {
+  const mine = await account(db);
+  if (!mine || mine.broken || now - (mine.checked || 0) < 2 * DAY) return;
+  try { await graph(mine, `${VERSION}/me`, { fields: 'username' }); await saveAccount(db, { ...mine, checked: now }); }
+  catch (e) {
+    if (!signedOut(e)) return;
+    await saveAccount(db, { ...mine, checked: now, broken: true });
+    await raise(env, db, now, { id: `social:key:${Math.floor(now / DAY)}`, kind: 'problem', title: 'Instagram needs to be connected again', body: 'Planned posts cannot go out until then.', url: '/admin#instagram', urgent: true });
   }
 }
 
@@ -168,9 +216,9 @@ export async function socialDue(env, db, now, { patient = false } = {}) {
 /** The clock knocks every minute. The panel shows whether it does. */
 export async function clockKnock(db, now) { if (now - Number(await meta(db, 'social:clock') || 0) > 4 * MINUTE) await setMeta(db, 'social:clock', String(now)); }
 
-/** Once a day: renew the key, and remove files that no post needs any more. */
+/** Once a day: check the connection, and remove files that no post needs any more. */
 export async function socialCare(env, db, now) {
-  await renewKey(env, db, now);
+  await checkAccount(env, db, now);
   if (!env.FILM_BUCKET) return;
   const [posts, files] = [(await db.prepare("SELECT media, state, published FROM social_posts").all()).results, (await db.prepare('SELECT id, type, created FROM social_media').all()).results];
   const needed = new Set(posts.filter(p => p.state !== 'published' || now - p.published < DAY).flatMap(p => list(p.media).map(m => m.id)));
@@ -246,7 +294,7 @@ async function suggest(env, db, now, data) {
 async function state(env, db, now) {
   const mine = await account(db), clock = Number(await meta(db, 'social:clock') || 0);
   const posts = (await db.prepare("SELECT id, created, due, state, hook, body, cta, tags, media, thumb, ai, error, link, published FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 200").all()).results;
-  return { now, account: mine ? { username: mine.username, broken: Boolean(mine.broken) } : null, clock: now - clock < 15 * MINUTE, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(p => ({ ...p, media: list(p.media), ai: Boolean(p.ai) })) };
+  return { now, account: mine ? { username: mine.username, broken: Boolean(mine.broken) } : null, key: Boolean(await saved(db, 'social:composio')), waiting: Boolean(await saved(db, 'social:pending')), clock: now - clock < 15 * MINUTE, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(p => ({ ...p, media: list(p.media), ai: Boolean(p.ai) })) };
 }
 async function save(env, db, now, data) {
   const old = uuid(data.id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(data.id).first() : null;
@@ -289,10 +337,12 @@ export async function handleSocial({ request, env, waitUntil }, db, now, route) 
   if (route === '/api/admin/social/file') return request.method === 'POST' ? upload(request, env, db, now, new URL(request.url).searchParams) : { error: 'Invalid request' };
   if (request.method === 'GET') return state(env, db, now);
   const data = await body(request, 60000);
-  if (data.action === 'connect') return connect(db, now, data.key);
-  if (data.action === 'disconnect') { await db.prepare("DELETE FROM analytics_meta WHERE key = 'social:account'").run(); return { ok: true }; }
+  if (data.action === 'key') return saveKey(db, data.key);
+  if (data.action === 'link') return link(db, now);
+  if (data.action === 'finish') return finish(db, now);
+  if (data.action === 'disconnect') return disconnect(db);
   if (data.action === 'suggest') return suggest(env, db, now, data);
   if (data.action === 'remove') return remove(db, data.id);
-  if (data.action === 'save') { const saved = await save(env, db, now, data); if (saved.go) waitUntil(socialDue(env, db, Date.now(), { patient: true }).catch(() => {})); return saved; }
+  if (data.action === 'save') { const kept = await save(env, db, now, data); if (kept.go) waitUntil(socialDue(env, db, Date.now(), { patient: true }).catch(() => {})); return kept; }
   return { error: 'Unknown action.' };
 }

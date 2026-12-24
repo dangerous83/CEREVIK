@@ -59,7 +59,7 @@ Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waitin
 
 Write a post, let the AI suggest the hook, description, call to action and hashtags, and plan the day and time (Philippine time).
 
-- **Key:** made in the Meta app dashboard for a Business or Creator account and pasted into the panel once. It is kept in the database (`social:account`), never sent to a browser, and renewed every week. Never put it in this repository.
+- **Connection:** goes through [Composio](https://docs.composio.dev/) and its own Instagram app, so no Meta developer account is needed. The owner pastes the key of a Composio *project* into the panel once (`social:composio` in the database), then presses *Connect Instagram*, logs in at Instagram and allows it. Every question to Instagram goes through Composio's proxy (`tools/execute/proxy`), which adds the sign-in and never repeats a request. Neither key nor sign-in reaches a browser. Never put the key in this repository.
 - **Clock:** `server/clock` is a small Cloudflare Worker (`cerevik-clock`) that opens `/api/pulse?from=clock` every minute. The GitHub job runs only every few hours in practice, so it is no clock for posts. The panel says when the exact clock is off. A post that is more than three hours late is not sent; it is marked as missed.
 - **Never twice:** a post is prepared at Instagram up to five minutes early (a "container") and sent once. When an answer gets lost, the next knock first asks Instagram what became of it.
 - **Files** wait in the film bucket under `social/` (at most 1 GB together) at a long random address, and are removed a day after the post is out.
