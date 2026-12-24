@@ -1,14 +1,14 @@
 /* Trends: the posts that take off on Instagram, TikTok and YouTube in the field of CEREVIK, and the trends the team reports to the owner.
    The team opens /trends with a password of its own. Its sign-in lives in another cookie and another table than the one of the
    panel, so nothing under /api/admin ever accepts it: the team cannot reach enquiries, numbers or settings.
-   The posts are searched through Composio with the key the owner saved for the Instagram planner. Each search is paid from the
+   The posts are searched through Composio with a key the owner saves in this section. Each search is paid from the
    owner's Composio wallet, so PRICE, ROUND and SEARCHES_A_DAY below are the limits of what this can ever cost.
    Kept are link, name of the maker, start of the caption, numbers and the address of the cover. No video and no picture is stored:
    a cover is fetched for a signed-in viewer when it is shown (see `picture`), so no platform sees who looks. */
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
 import { adminLock, pack, unpack } from './lock.mjs';
-import { personal, saved, tool } from './social.mjs';
+import { enter, personal, tool } from './composio.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR;
 const ROUND = 12 * HOUR, AGAIN = HOUR, STAY = 30 * DAY; // ROUND: how often each search runs. STAY: how long a team member stays signed in.
@@ -90,10 +90,19 @@ async function collect(db, now, source, key) {
     const rows = readPosts(found, source, now);
     if (rows.length) await db.prepare("INSERT INTO trend_posts (id, topic, place, url, author, caption, tags, picture, views, likes, created, seen) SELECT value ->> 'id', ?1, ?2, value ->> 'url', value ->> 'author', value ->> 'caption', value ->> 'tags', value ->> 'picture', value ->> 'views', value ->> 'likes', value ->> 'created', ?3 FROM json_each(?4) WHERE true ON CONFLICT(id, topic) DO UPDATE SET author = excluded.author, caption = excluded.caption, tags = excluded.tags, picture = excluded.picture, views = excluded.views, likes = excluded.likes, seen = excluded.seen").bind(source.topic, source.place, now, JSON.stringify(rows)).run();
     await note(`${rows.length} of ${found.length}`, true);
-  } catch (error) { await note(error.code === 190 ? 'Composio refused the search.' : line(error.message, 160), false); }
+  } catch (error) { await note(line(error.message, 160), false); }
 }
 /** The searches need the key of a personal Composio account: only that one can use the paid search tools without a contract of its own. */
-const keyOf = async db => { const own = await saved(db, 'social:composio'); return own?.key && personal(own.key) ? own.key : ''; };
+const WALLET = 'trends:composio';
+const keyOf = async db => { const own = await meta(db, WALLET); return personal(own) ? own : ''; };
+async function setKey(db, value) {
+  const key = String(value || '').trim(), where = 'In Composio open Settings, then Sessions & API Key, press Copy, and paste it here.';
+  if (!personal(key)) return { error: `The key starts with ck_. ${where}` };
+  try { await enter(key, true); } catch (e) { return { error: e.refused ? `Composio does not accept this key. ${where}` : e.message }; }
+  await setMeta(db, WALLET, key);
+  await db.prepare("UPDATE trend_sources SET next = 0 WHERE good = 0").run(); // What failed with the key before is tried again now.
+  return { ok: true };
+}
 /** Runs the searches that are due, two at a time. Each is taken by one caller only, however many look at once. */
 export async function trendsDue(db, now) {
   await prepare(db);
@@ -214,6 +223,8 @@ export async function handleTrends({ request, env, waitUntil }, db, now, route, 
   // Everything below belongs to the owner alone.
   if (!owner) return json({ error: 'Only the owner can do this.' }, 403);
   if (data.action === 'password') return answer(await setPassword(env, db, now, data.password));
+  if (data.action === 'key') return answer(await setKey(db, data.key));
+  if (data.action === 'stop') { await db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(WALLET).run(); return answer({ ok: true }); }
   if (data.action === 'close') { await db.batch([db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(LOCK), db.prepare('DELETE FROM trend_sessions')]); return answer({ ok: true }); }
   if (data.action === 'mark' && uuid(data.id) && ['new', 'seen', 'good'].includes(data.state)) { await db.prepare('UPDATE trend_reports SET state = ? WHERE id = ?').bind(data.state, data.id).run(); return answer({ ok: true }); }
   if (data.action === 'remove' && uuid(data.id)) { await db.prepare('DELETE FROM trend_reports WHERE id = ?').bind(data.id).run(); return answer({ ok: true }); }

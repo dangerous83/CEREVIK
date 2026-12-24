@@ -8,7 +8,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Password of the panel | `server/lock.mjs`, `server/admin-seal.mjs`, `tools/seal-admin.mjs` |
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
-| Instagram planner | `server/social.mjs`, `assets/js/admin-social.js`, clock in `server/clock` |
+| Instagram planner | `server/social.mjs`, `assets/js/admin-social.js` |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
@@ -53,16 +53,17 @@ The emails hold only the names and sizes of the files, never the files.
 
 `server/alerts.mjs` decides what is worth a pop-up: enquiries, form problems, a tap on WhatsApp, phone or email, a started form, the first visitor from a target country, and a visitor who stays four minutes. The report goes out after 8:00 Philippine time, every morning or every Monday. `server/push.mjs` encrypts pop-ups (Web Push, no outside account); `sw.js` shows them. On an iPhone the panel must be added to the Home Screen first.
 
-Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waiting; visitors, the open panel, the clock Worker (`server/clock`) and the GitHub workflow `pulse.yml` all call it.
+Cloudflare Pages has no clock of its own. `/api/pulse` starts whatever is waiting; visitors, the open panel and the GitHub workflow `pulse.yml` all call it.
 
 ## Instagram planner
 
 Write a post, let the AI suggest the hook, description, call to action and hashtags, and plan the day and time (Philippine time).
 
-- **Connection:** goes through [Composio](https://docs.composio.dev/) and its own Instagram app, so no Meta developer account is needed. The owner pastes a Composio key into the panel once: the one of a personal account (`ck_`, page *Sessions & API Key*, spoken to over `connect.composio.dev/mcp`) or of a developer project (`ak_`, REST). A personal key opens every app connected in that Composio account, so treat it like a password. It is kept (`social:composio` in the database). The owner then presses *Connect Instagram*, logs in at Instagram and allows it. Every question to Instagram goes through Composio's proxy (`tools/execute/proxy`), which adds the sign-in and never repeats a request. Neither key nor sign-in reaches a browser. Never put the key in this repository.
-- **Clock:** `server/clock` is a small Cloudflare Worker (`cerevik-clock`) that opens `/api/pulse?from=clock` every minute. The GitHub job runs only every few hours in practice, so it is no clock for posts. The panel says when the exact clock is off. A post that is more than three hours late is not sent; it is marked as missed.
-- **Never twice:** a post is prepared at Instagram up to five minutes early (a "container") and sent once. When an answer gets lost, the next knock first asks Instagram what became of it.
-- **Files** wait in the film bucket under `social/` (at most 1 GB together) at a long random address, and are removed a day after the post is out.
+- **Buffer:** posts go out through the owner's [Buffer](https://developers.buffer.com/) account, which holds the planned ones and sends them on the minute. No Meta developer account and no clock of our own. The owner makes a personal key in Buffer (profile picture, API, New Key, every permission ticked, one year at most) and pastes it into the panel once. It is kept in the database (`social:account`) and never sent to a browser. Never put it in this repository. The panel picks the Instagram channel by itself and never touches the other channels.
+- **Free plan:** 10 waiting posts for each channel, and 1,000 questions in 30 days for each channel. So `socialDue` asks only when a post is due, or the open panel wants news (at most every 45 minutes).
+- **Changes:** a new text, time or file, a removal and "back to draft" are made in Buffer first and written here only when Buffer agreed. What the owner changes in Buffer itself (a moved time, a deleted post) comes back here too.
+- **Never twice:** a post is marked before Buffer hears of it. When the answer gets lost, the planner looks for it in Buffer and never sends it again by itself.
+- **Files** wait in the film bucket under `social/` (at most 1 GB together) at a long random address, are copied to Buffer when the post is planned, and are removed a day after the post is out.
 - **AI:** 20 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Without the AI, everything works by hand.
 
 ## Trends (`/trends`)
@@ -71,7 +72,7 @@ The posts that take off on Instagram, TikTok and YouTube in AI film, advertising
 
 - **Two doors.** The team signs in at `/trends` with its own password. That sign-in has its own cookie and its own table and works for `/api/trends` only; every address under `/api/admin` asks for the sign-in of the panel. The owner sets the password in the panel (Trends, *Page for your team*). Only a salted hash (PBKDF2) is kept in the database. A new password, or *Close the page*, signs everybody out.
 - **Posts:** `SOURCES` in `server/trends.mjs` names the searches on Instagram, TikTok and YouTube, `SUBJECTS` what a post must say to belong to a subject, `NOISE` what is left out. The order *Rising fastest* is views for each day online. Posts older than 60 days or under 2,000 views do not appear.
-- **Cost:** the searches run through Composio with the owner's personal key (`ck_`, saved for the Instagram planner) and are paid from the owner's Composio wallet. 17 searches run every 12 hours, about 2 US cents a round in December 2026. `PRICE` caps one search, `SEARCHES_A_DAY` caps the day.
+- **Cost:** the searches run through Composio with the owner's personal key (`ck_`, saved in the section Trends, spoken to in `server/composio.mjs`) and are paid from the owner's Composio wallet. 17 searches run every 12 hours, about 2 US cents a round in December 2026. `PRICE` caps one search, `SEARCHES_A_DAY` caps the day.
 - **Covers:** only the address is kept. `/api/trends/picture` fetches a cover for a signed-in viewer and passes on nothing but covers of listed posts.
 - **Refresh:** each search twice a day, started by somebody opening Trends or by `/api/pulse`. One that failed is tried again after an hour. No AI is used, so nothing is taken from the free amount of the assistant.
 - **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.

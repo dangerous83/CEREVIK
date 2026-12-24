@@ -1,7 +1,0 @@
-{
-  "name": "cerevik-clock",
-  "main": "worker.mjs",
-  "compatibility_date": "2026-12-01",
-  "workers_dev": false,
-  "triggers": { "crons": ["* * * * *"] }
-}

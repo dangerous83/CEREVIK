@@ -37,7 +37,7 @@
     const score = new Map(); for (const p of rows) for (const t of new Set(p.tags.split(' '))) if (t.length > 2 && !EMPTY.test(t)) { const s = score.get(t) || { posts: 0, views: 0 }; s.posts++; s.views += p.views; score.set(t, s); }
     const tags = [...score].filter(([, s]) => s.posts > 1).sort((a, b) => b[1].posts - a[1].posts || b[1].views - a[1].views).slice(0, 10), bar = $('[data-trend-talk]'); bar.hidden = !tags.length;
     fill($('.ops-chips', bar), JSON.stringify(tags), () => tags.map(([t, s]) => el('button', { type: 'button', title: `${s.posts} posts, ${short.format(s.views)} views`, text: `#${t}`, onclick: async event => { const b = event.currentTarget; try { await navigator.clipboard.writeText(`#${t}`); b.textContent = 'Copied'; } catch { b.textContent = 'Not copied'; } setTimeout(() => { b.textContent = `#${t}`; }, 1400); } })));
-    const none = !state.ready ? (owner ? 'To fill this list, save your Composio key in the section Instagram. It must be the key of your personal account and starts with ck_.' : 'Nothing here yet.')
+    const none = !state.ready ? (owner ? 'Save your Composio key below, once. Then this list fills with posts from Instagram, TikTok and YouTube.' : 'Nothing here yet.')
       : state.more && looks < 14 ? 'Searching Instagram, TikTok and YouTube…' : state.trouble ? `The search did not work (${state.trouble}). It is tried again every hour.` : 'Nothing here right now. Choose another subject or app.';
     fill($('[data-trend-posts]'), JSON.stringify([topic, sort, shown.map(p => [p.id, p.views, p.picture]), shown.length ? '' : none]), () => shown.length ? shown.map((p, i) => el('li', {},
       out(p.url, { class: 'ops-trend__card' },
@@ -74,10 +74,14 @@
     $('[data-trend-access]').textContent = l ? `Open. The password was set on ${full.format(l.since)}. Signed in now: ${l.devices} ${l.devices === 1 ? 'device' : 'devices'}.` : 'Closed. Set a password first, then send your team the address and the password.';
     $('[data-trend-lock-label]').textContent = l ? 'Set a new password' : 'Choose a password for your team'; $('[data-trend-close]').hidden = !l;
   }
+  function wallet() {
+    $('[data-trend-wallet]').textContent = state.ready ? 'On. New posts are searched twice a day.' : 'Off. In Composio open Settings, then Sessions & API Key, press Copy, and paste the key here.';
+    $('[data-trend-key]').hidden = state.ready; $('[data-trend-stop]').hidden = !state.ready;
+  }
   async function load() {
     clearTimeout(timer);
     try {
-      state = await ask(); posts(); reports(); if (owner) access(); else { page.dataset.state = 'open'; $('[data-trend-gate]', page).hidden = true; $('[data-trend-room]', page).hidden = false; }
+      state = await ask(); posts(); reports(); if (owner) { access(); wallet(); } else { page.dataset.state = 'open'; $('[data-trend-gate]', page).hidden = true; $('[data-trend-room]', page).hidden = false; }
       // Sources are asked while the page is open. Look again soon until all have answered, then every five minutes.
       timer = setTimeout(load, state.more && ++looks < 14 ? 8000 : 300000);
     } catch (e) { if (!owner && e.status === 401) gate(e.open === false ? 'This page is not open yet. Ask Alvin for the password.' : state ? 'Please sign in again.' : ''); else { if (!owner && !state) gate(e.message); else say(e.message, 'bad'); timer = setTimeout(load, 300000); } }
@@ -97,6 +101,12 @@
     });
     $('[data-trend-close]').addEventListener('click', event => sure(event.currentTarget, 'Press again to close it', async () => { await act({ action: 'close' }); say('Closed. Nobody but you can open Trends now.', 'good'); }));
     $('[data-trend-copy]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${location.origin}/trends`); say('Address copied.', 'good'); } catch { say('Please copy the address by hand.', 'bad'); } });
+    const keyForm = $('[data-trend-key]'), told = (text, tone) => { const p = $('[data-trend-key-say]'); p.textContent = text; p.dataset.tone = tone; };
+    keyForm.addEventListener('submit', async event => {
+      event.preventDefault(); const field = $('#trend-key'), button = $('[type="submit"]', keyForm); button.disabled = true; told('Checking the key…', '');
+      try { await ask({ action: 'key', key: field.value }); field.value = ''; looks = 0; await load(); told('Saved. The first posts appear in about a minute.', 'good'); } catch (e) { told(e.message, 'bad'); } finally { button.disabled = false; }
+    });
+    $('[data-trend-stop]').addEventListener('click', event => sure(event.currentTarget, 'Press again to stop', async () => { await act({ action: 'stop' }); told('Stopped. The key is deleted here and nothing is charged any more.', 'good'); }));
     let opened = false;
     document.addEventListener('cerevik:panel', () => { looks = 0; load().then(() => { if (!opened && location.hash === '#trends') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); opened = true; }); });
     return;

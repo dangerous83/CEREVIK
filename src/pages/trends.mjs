@@ -26,6 +26,12 @@ const teamAccess = `<section class="ops-trend__access"><h3>${icon('lock')}<span>
             <button type="button" class="ops-link" data-trend-close hidden>Close the page for the team</button>
             <p class="ops-notify__say" role="status" aria-live="polite" data-trend-say></p></section>`;
 
+const wallet = `<section class="ops-trend__access"><h3>${icon('search')}<span>Search on Instagram, TikTok and YouTube</span></h3>
+            <p data-trend-wallet></p>
+            <form class="ops-notify__key" data-trend-key><label for="trend-key">Composio key (only once)</label><span><input id="trend-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ck_…" maxlength="310" required><button type="submit" class="ops-button ops-button--main">Save</button></span></form>
+            <p class="ops-small">The searches are paid from your Composio wallet, about 1 US dollar a month, never more than 5.</p>
+            <button type="button" class="ops-link" data-trend-stop hidden>Stop the searches</button>
+            <p class="ops-notify__say" role="status" aria-live="polite" data-trend-key-say></p></section>`;
 /** `owner`: true in the panel, false on the page of the team. */
 export const trendsBlock = owner => `<div class="ops-trend" data-trends="${owner ? 'owner' : 'team'}">
         <section class="ops-trend__now"><div class="ops-trend__top"><div><h3>Taking off on social media</h3><p class="ops-small">Posts of the last 60 days in your field. Press one to watch it.</p></div>${chips('topic', 'Choose a subject', TOPICS, 'film')}</div>
@@ -36,7 +42,7 @@ export const trendsBlock = owner => `<div class="ops-trend" data-trends="${owner
           <p class="ops-small ops-trend__credit"><span data-trend-checked></span> Each search runs twice a day. The posts belong to their makers: take the idea, not the video.</p></section>
         <div class="ops-trend__side">${owner ? '' : reportForm}
           <section class="ops-trend__reports"><h3>${owner ? 'From your team' : 'What the team reported'}</h3><ol data-trend-reports></ol></section>
-          ${owner ? teamAccess : ''}</div>
+          ${owner ? wallet + teamAccess : ''}</div>
       </div>`;
 
 export const trends = {
