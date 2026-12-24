@@ -43,7 +43,7 @@
 <link rel="manifest" href="../../site.webmanifest">
 <script src="../../assets/js/theme-init.min.js?v=2ba04d83e8aa"></script>
 <link rel="preload" href="../../assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/main.min.css?v=5828eef30885">
+<link rel="stylesheet" href="../../assets/css/main.min.css?v=1c6637d1336b">
 <link rel="stylesheet" href="../../assets/css/arabic.min.css?v=7c631e6e2a37">
 <link rel="stylesheet" href="../../assets/css/language.min.css?v=e057f4b60746">
 <link rel="stylesheet" href="../../assets/css/film-cards.min.css?v=30669a865e10">
@@ -73,6 +73,7 @@
   <div class="topbar">
     <div class="container topbar__inner">
       <p class="topbar__line">تجارب ذكية للعلامات التجارية</p>
+      <button class="topfind" type="button" data-find-open aria-haspopup="dialog" aria-keyshortcuts="/"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>ابحث في الأفلام والخدمات والأعمال…</span><kbd aria-hidden="true">/</kbd></button>
       <ul class="topbar__list" aria-label="تواصل مع CEREVIK">
         <li><a href="tel:+639678798809"><svg class="topbar__flag" viewBox="0 0 640 480" width="20" height="15" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#0038a8" d="M0 0h640v240H0z"/><path fill="#ce1126" d="M0 240h640v240H0z"/><path fill="#fff" d="M415.7 240 0 480V0"/><path fill="#fcd116" d="M26.7 42.4 41 55l16.6-9.2-7.4 17.5 14 13-19-1.6-8.1 17.2-4.3-18.5L14 71l16.3-10zm323.8 172.3.4 19 18 6.3-18 6.2-.4 19-11.5-15.1-18.2 5.5 10.8-15.6-10.8-15.6 18.2 5.5zM37.2 388.1l8 17.2 19-1.6-13.9 13 7.4 17.5-16.6-9.1-14.4 12.4 3.6-18.7L14 409l18.9-2.4zm114.2-249-6.2 6.2 3.1 47-3 .3-5.7-42.9-5.1 5 7.6 38.4a48 48 0 0 0-17.2 7.1l-21.7-32.4H96l26.4 34.3-2.4 2-31.1-35.5h-8.8v8.8l35.4 31-2 2.5-34.3-26.3v7.1l32.5 21.7q-5.2 7.8-7.1 17.2L66.3 223l-5.1 5 42.9 5.7q-.3 1.6-.3 3.1l-47-3-6.2 6.2 6.2 6.2 47-3.1.3 3.1-42.9 5.7 5 5 38.4-7.6a48 48 0 0 0 7.1 17.2l-32.5 21.7v7.2l34.3-26.3 2 2.4-35.4 31v8.8H89l31-35.4 2.5 2L96 312.2h7.2l21.7-32.5q7.8 5.2 17.2 7.1l-7.6 38.4 5 5 5.7-42.9q1.5.3 3.1.3l-3 47 6.1 6.2 6.3-6.2-3.1-47 3-.3 5.7 43 5.1-5.1-7.6-38.4a48 48 0 0 0 17.2-7.1l21.7 32.5h7.2l-26.4-34.3 2.4-2 31.1 35.4h8.8v-8.8l-35.4-31 2-2.4 34.3 26.3v-7.2l-32.5-21.7q5.2-7.8 7.1-17.2l38.3 7.6 5.1-5-42.9-5.7q.3-1.5.3-3.1l47 3 6.2-6.1-6.2-6.2-47 3-.3-3 42.9-5.7-5-5-38.4 7.5a48 48 0 0 0-7.1-17.2l32.5-21.7v-7.1l-34.3 26.3-2-2.4 35.4-31v-8.9H214l-31 35.5-2.5-2 26.4-34.3h-7.2L178 200.2q-7.8-5.2-17.2-7.1l7.6-38.3-5-5-5.7 42.8-3.1-.3 3-47z"/></svg><span class="sr-only">Philippines: </span><span dir="ltr">+63 967 879 8809</span></a></li>
         <li><a href="tel:+971561643886"><svg class="topbar__flag" viewBox="0 0 640 480" width="20" height="15" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#00843d" d="M0 0h640v160H0z"/><path fill="#fff" d="M0 160h640v160H0z"/><path fill="#000001" d="M0 320h640v160H0z"/><path fill="#c8102e" d="M0 0h220v480H0z"/></svg><span class="sr-only">United Arab Emirates: </span><span dir="ltr">+971 56 164 3886</span></a></li>
@@ -331,6 +332,7 @@
         <li class="nav__item nav__item--contact"><a class="nav__link" href="../../ar/contact">تواصل معنا</a></li>
       </ul>
       <div class="nav__actions">
+        <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="ابحث في الموقع"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
 <a class="language-switch" data-language-switch href="../../services/ai-video-dubai" hreflang="en" lang="en" aria-label="Switch to English">English</a>
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="التبديل إلى الوضع الفاتح" title="تبديل المظهر">
           <span class="theme-toggle__sun"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-toggle__moon"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg></span>
@@ -343,6 +345,15 @@
     </div>
   </nav>
 </header>
+<dialog class="find" data-find data-root="../../" data-style="../../assets/css/search.css?v=7d84fe873fe0" data-engine="../../assets/js/search-panel.js?v=e2ece154efd8" aria-label="ابحث في الموقع">
+  <form class="find__bar" role="search">
+    <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" data-find-input aria-label="ابحث في الموقع" placeholder="ابحث في الأفلام والخدمات والأعمال…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80">
+    <button class="find__clear" type="button" data-find-clear hidden>مسح</button>
+    <button class="find__close" type="button" data-find-close aria-label="إغلاق البحث"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </form>
+  <p class="sr-only" role="status" data-find-status></p>
+  <div class="find__out" data-find-out data-native-scroll></div>
+</dialog>
 <div class="mega-backdrop" data-mega-backdrop aria-hidden="true"></div>
 <div class="drawer" id="drawer" data-drawer aria-label="القائمة" hidden>
   <div class="drawer__inner">
@@ -398,11 +409,11 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span class="label__index">01</span><span class="label__slash" aria-hidden="true">/</span><span>فيديو الذكاء الاصطناعي في دبي والإمارات</span></p></div>
-    <h2 class="h2" data-reveal="words">ما الذي يتغير عندما يكون جمهورك هنا</h2>
+    <h2 id="part-1" class="h2" data-reveal="words">ما الذي يتغير عندما يكون جمهورك هنا</h2>
   </div>
   <p class="lead" data-reveal>فيلم للخليج ليس مجرد فيلم تظهر فيه الأبراج. هذه النقاط هي ما يجعله في محله.</p>
 </header>
-    <div class="deliv-grid deliv-grid--two" data-stagger><article class="deliv" data-reveal data-tilt><span class="deliv__num">01</span><h3 class="h3">العربية في الخطة لا في النهاية</h3><p>تُقرأ العربية من اليمين إلى اليسار، وتحتاج إلى تقسيم أسطر خاص بها، وتغيّر إيقاع التعليق الصوتي. نخطط للنسختين في القصة المصورة، فلا تبدو أي منهما ترجمة.</p><span class="deliv__line" aria-hidden="true"></span></article><article class="deliv" data-reveal data-tilt><span class="deliv__num">02</span><h3 class="h3">أماكن يعرفها الناس</h3><p>جمهورك يعرف كل برج. نقارن المباني والطرق واللافتات بمراجع حقيقية قبل أن تدخل اللقطة إلى المونتاج.</p><span class="deliv__line" aria-hidden="true"></span></article><article class="deliv" data-reveal data-tilt><span class="deliv__num">03</span><h3 class="h3">موضوعات لها ضوابط</h3><p>التراخيص والتمويل والعقارات تحتاج إلى صياغة دقيقة. أرسل لنا النص الذي اعتمده فريق الامتثال لديك، ويلتزم به السيناريو.</p><span class="deliv__line" aria-hidden="true"></span></article><article class="deliv" data-reveal data-tilt><span class="deliv__num">04</span><h3 class="h3">التقويم</h3><p>رمضان والعيد ويوم العلم في 3 نوفمبر وعيد الاتحاد في 2 و3 ديسمبر. أرسل موجزك مبكراً لهذه المواعيد، فالجميع يخطط لها أيضاً.</p><span class="deliv__line" aria-hidden="true"></span></article></div>
+    <div class="deliv-grid deliv-grid--two" data-stagger><article class="deliv" data-reveal data-tilt><span class="deliv__num">01</span><h3 id="part-2" class="h3">العربية في الخطة لا في النهاية</h3><p>تُقرأ العربية من اليمين إلى اليسار، وتحتاج إلى تقسيم أسطر خاص بها، وتغيّر إيقاع التعليق الصوتي. نخطط للنسختين في القصة المصورة، فلا تبدو أي منهما ترجمة.</p><span class="deliv__line" aria-hidden="true"></span></article><article class="deliv" data-reveal data-tilt><span class="deliv__num">02</span><h3 id="part-3" class="h3">أماكن يعرفها الناس</h3><p>جمهورك يعرف كل برج. نقارن المباني والطرق واللافتات بمراجع حقيقية قبل أن تدخل اللقطة إلى المونتاج.</p><span class="deliv__line" aria-hidden="true"></span></article><article class="deliv" data-reveal data-tilt><span class="deliv__num">03</span><h3 id="part-4" class="h3">موضوعات لها ضوابط</h3><p>التراخيص والتمويل والعقارات تحتاج إلى صياغة دقيقة. أرسل لنا النص الذي اعتمده فريق الامتثال لديك، ويلتزم به السيناريو.</p><span class="deliv__line" aria-hidden="true"></span></article><article class="deliv" data-reveal data-tilt><span class="deliv__num">04</span><h3 id="part-5" class="h3">التقويم</h3><p>رمضان والعيد ويوم العلم في 3 نوفمبر وعيد الاتحاد في 2 و3 ديسمبر. أرسل موجزك مبكراً لهذه المواعيد، فالجميع يخطط لها أيضاً.</p><span class="deliv__line" aria-hidden="true"></span></article></div>
   </div>
 </section>
 
@@ -431,10 +442,10 @@
 <section class="section rules is-tinted" aria-labelledby="rules-h">
   <div class="container rules__grid">
     <div><h2 class="h2" id="rules-h">اعرف هذا قبل أن تخطط لفيلم بالذكاء الاصطناعي في الإمارات</h2><p class="fine">هذه معلومات عامة وليست استشارة قانونية. يُرجى التحقق من حالتك لدى الجهة المختصة أو محاميك.</p><p class="fine"><a href="https://www.khaleejtimes.com/uae/uae-national-media-authority-warns-against-ai-images-of-national-symbols-rules" target="_blank" rel="noopener">المصدر: خليج تايمز عن الهيئة الوطنية للإعلام، 30 سبتمبر 2026</a></p></div>
-    <div class="rules__list"><div><h3 class="h3">الرموز الوطنية والشخصيات العامة</h3><p>تقول الهيئة الوطنية للإعلام في الإمارات إن الصور والفيديوهات المولّدة بالذكاء الاصطناعي للرموز الوطنية أو الشخصيات العامة تحتاج إلى موافقة رسمية مسبقة. إن تضمنت فكرتك ذلك فخصص وقتاً للموافقة، أو دعنا نجد صورة أخرى تنقل الإحساس نفسه.</p></div><div><h3 class="h3">الزي الوطني في الإعلانات</h3><p>تقول الهيئة إن الكندورة الإماراتية في الإعلانات مخصصة للإماراتيين فقط. ضع ذلك في الحسبان عند اختيار الأشخاص وملابسهم.</p></div><div><h3 class="h3">التصوير في الموقع</h3><p>يحتاج التصوير التجاري في دبي إلى تصريح. الفيلم المولّد لا يُصوَّر في الموقع، لكن قواعد الإعلان تبقى سارية على ما يعرضه.</p></div></div>
+    <div class="rules__list"><div><h3 id="part-7" class="h3">الرموز الوطنية والشخصيات العامة</h3><p>تقول الهيئة الوطنية للإعلام في الإمارات إن الصور والفيديوهات المولّدة بالذكاء الاصطناعي للرموز الوطنية أو الشخصيات العامة تحتاج إلى موافقة رسمية مسبقة. إن تضمنت فكرتك ذلك فخصص وقتاً للموافقة، أو دعنا نجد صورة أخرى تنقل الإحساس نفسه.</p></div><div><h3 id="part-8" class="h3">الزي الوطني في الإعلانات</h3><p>تقول الهيئة إن الكندورة الإماراتية في الإعلانات مخصصة للإماراتيين فقط. ضع ذلك في الحسبان عند اختيار الأشخاص وملابسهم.</p></div><div><h3 id="part-9" class="h3">التصوير في الموقع</h3><p>يحتاج التصوير التجاري في دبي إلى تصريح. الفيلم المولّد لا يُصوَّر في الموقع، لكن قواعد الإعلان تبقى سارية على ما يعرضه.</p></div></div>
   </div>
 </section>
-<section class="section section--tight gulf"><div class="container gulf__in"><h2 class="h2">السعودية وقطر</h2><p class="lead">الفريق نفسه يعمل للرياض وجدة والدوحة، ويسبقها توقيت الاستوديو بخمس ساعات. لأفلام المملكة نخطط للنسخة العربية أولاً. ومن المواعيد المهمة يوم التأسيس في 22 فبراير واليوم الوطني في 23 سبتمبر في السعودية، واليوم الوطني في 18 ديسمبر في قطر.</p></div></section>
+<section class="section section--tight gulf"><div class="container gulf__in"><h2 id="part-10" class="h2">السعودية وقطر</h2><p class="lead">الفريق نفسه يعمل للرياض وجدة والدوحة، ويسبقها توقيت الاستوديو بخمس ساعات. لأفلام المملكة نخطط للنسخة العربية أولاً. ومن المواعيد المهمة يوم التأسيس في 22 فبراير واليوم الوطني في 23 سبتمبر في السعودية، واليوم الوطني في 18 ديسمبر في قطر.</p></div></section>
 
 
 
@@ -447,7 +458,7 @@
   </div>
   <p class="lead" data-reveal>ترى الخطوات المهمة وتوافق عليها قبل أن يصبح تغييرها مكلفاً.</p>
 </header>
-    <ol class="fsteps" data-stagger><li data-reveal><span>1</span><div><h3 class="h3">تواصل معنا</h3><p>عبر واتساب أو اتصال على ‎+971 56 164 3886، أو أرسل موجزاً قصيراً.</p></div></li><li data-reveal><span>2</span><div><h3 class="h3">نتحدث عنه</h3><p>صباحك هو عصرنا، فتناسب المكالمات يوم عمل عادياً.</p></div></li><li data-reveal><span>3</span><div><h3 class="h3">النص باللغتين</h3><p>نكتب العربية والإنجليزية جنباً إلى جنب وتوافق عليهما.</p></div></li><li data-reveal><span>4</span><div><h3 class="h3">المظهر والإنتاج</h3><p>توافق على الصور الثابتة أولاً، ثم ننتج الفيلم لقطة بلقطة.</p></div></li><li data-reveal><span>5</span><div><h3 class="h3">المراجعة</h3><p>تترك ملاحظاتك في الوقت الذي يناسبك، ونتابعها في يوم عملنا التالي.</p></div></li><li data-reveal><span>6</span><div><h3 class="h3">التسليم</h3><p>ملفات لكل شاشة، بعناوين أو تعليق صوتي بالعربية والإنجليزية.</p></div></li></ol>
+    <ol class="fsteps" data-stagger><li data-reveal><span>1</span><div><h3 id="part-12" class="h3">تواصل معنا</h3><p>عبر واتساب أو اتصال على ‎+971 56 164 3886، أو أرسل موجزاً قصيراً.</p></div></li><li data-reveal><span>2</span><div><h3 id="part-13" class="h3">نتحدث عنه</h3><p>صباحك هو عصرنا، فتناسب المكالمات يوم عمل عادياً.</p></div></li><li data-reveal><span>3</span><div><h3 id="part-14" class="h3">النص باللغتين</h3><p>نكتب العربية والإنجليزية جنباً إلى جنب وتوافق عليهما.</p></div></li><li data-reveal><span>4</span><div><h3 id="part-15" class="h3">المظهر والإنتاج</h3><p>توافق على الصور الثابتة أولاً، ثم ننتج الفيلم لقطة بلقطة.</p></div></li><li data-reveal><span>5</span><div><h3 id="part-16" class="h3">المراجعة</h3><p>تترك ملاحظاتك في الوقت الذي يناسبك، ونتابعها في يوم عملنا التالي.</p></div></li><li data-reveal><span>6</span><div><h3 id="part-17" class="h3">التسليم</h3><p>ملفات لكل شاشة، بعناوين أو تعليق صوتي بالعربية والإنجليزية.</p></div></li></ol>
   </div>
 </section>
 
@@ -461,8 +472,8 @@
   <p class="lead" data-reveal>نقولها بصراحة عندما يكون التصوير التقليدي أنسب لك. وغالباً ما يكون الجواب: كلاهما.</p>
 </header>
     <div class="fit__grid">
-      <div class="fit__col fit__col--ai" data-reveal><h3 class="h3">الذكاء الاصطناعي هو الخيار الأقوى عندما</h3><ul><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>يكون تصوير المكان أو المشهد مستحيلاً أو مكلفاً جداً</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>لم يُصنع منتجك بعد، أو تريد أن يرى الناس ما بداخله</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>تحتاج إلى عدة لغات أو أطوال أو نسخ من فكرة واحدة</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>تحتاج القصة إلى روح السينما دون طاقم أو ممثلين أو سفر في الخطة</span></li></ul></div>
-      <div class="fit__col" data-reveal><h3 class="h3">الكاميرا هي الخيار الأقوى عندما</h3><ul><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>يجب أن يظهر شخص حقيقي يقول شيئاً حقيقياً، كعميل أو مؤسس</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>تُقام فعالية وسيطلب الناس صورها الحقيقية</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>يكون الفيلم دليلاً، على موقع أو اختبار أو نتيجة مثلاً</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>يجب إظهار تفصيل دقيق جداً في المنتج لأسباب قانونية</span></li></ul></div>
+      <div class="fit__col fit__col--ai" data-reveal><h3 id="part-19" class="h3">الذكاء الاصطناعي هو الخيار الأقوى عندما</h3><ul><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>يكون تصوير المكان أو المشهد مستحيلاً أو مكلفاً جداً</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>لم يُصنع منتجك بعد، أو تريد أن يرى الناس ما بداخله</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>تحتاج إلى عدة لغات أو أطوال أو نسخ من فكرة واحدة</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 12.5 5 5 10-11"/></svg><span>تحتاج القصة إلى روح السينما دون طاقم أو ممثلين أو سفر في الخطة</span></li></ul></div>
+      <div class="fit__col" data-reveal><h3 id="part-20" class="h3">الكاميرا هي الخيار الأقوى عندما</h3><ul><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>يجب أن يظهر شخص حقيقي يقول شيئاً حقيقياً، كعميل أو مؤسس</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>تُقام فعالية وسيطلب الناس صورها الحقيقية</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>يكون الفيلم دليلاً، على موقع أو اختبار أو نتيجة مثلاً</span></li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg><span>يجب إظهار تفصيل دقيق جداً في المنتج لأسباب قانونية</span></li></ul></div>
     </div>
   </div>
 </section>
@@ -472,29 +483,29 @@
     <header class="section-head">
   <div class="section-head__meta">
     <div data-reveal><p class="label"><span>الأسئلة</span></p></div>
-    <h2 class="h2" data-reveal="words">أسئلة قبل أن تبدأ.</h2>
+    <h2 id="part-21" class="h2" data-reveal="words">أسئلة قبل أن تبدأ.</h2>
   </div>
   
 </header>
     <div class="faq" data-reveal>
   <details class="faq__item" open>
-    <summary><span class="faq__num">01</span><span class="faq__q">هل لديكم مكتب في دبي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-22"><span class="faq__num">01</span><span class="faq__q">هل لديكم مكتب في دبي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>لا. الاستوديو في الفلبين، ونعمل مع عملاء الإمارات عن بُعد. تصل إلينا على رقم إماراتي وعبر واتساب.</p></div>
   </details>
   <details class="faq__item">
-    <summary><span class="faq__num">02</span><span class="faq__q">هل يمكن إعداد الفيلم بالعربية والإنجليزية؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-23"><span class="faq__num">02</span><span class="faq__q">هل يمكن إعداد الفيلم بالعربية والإنجليزية؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>نعم. يمكن إعداد العناوين والتصميم والتعليق الصوتي للغتين. ونطلب من شخص يتحدث العربية لديكم اعتماد الصياغة النهائية.</p></div>
   </details>
   <details class="faq__item">
-    <summary><span class="faq__num">03</span><span class="faq__q">هل يمكنكم التصوير في دبي أيضاً؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-24"><span class="faq__num">03</span><span class="faq__q">هل يمكنكم التصوير في دبي أيضاً؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>أفلام الذكاء الاصطناعي والتحريك والمونتاج تُنتج عن بُعد. إن احتاج مشروعك إلى كاميرا في الموقع فاذكر ذلك في الموجز ونخبرك بما هو ممكن.</p></div>
   </details>
   <details class="faq__item">
-    <summary><span class="faq__num">04</span><span class="faq__q">كم يكلف فيديو الذكاء الاصطناعي في دبي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-25"><span class="faq__num">04</span><span class="faq__q">كم يكلف فيديو الذكاء الاصطناعي في دبي؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>المكان لا يغيّر السعر، بل المدة وعدد المشاهد وتفاصيل المنتج وعدد النسخ. ويحدد العرض نطاق العمل بوضوح.</p></div>
   </details>
   <details class="faq__item">
-    <summary><span class="faq__num">05</span><span class="faq__q">كيف نبدأ؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+    <summary id="part-26"><span class="faq__num">05</span><span class="faq__q">كيف نبدأ؟</span><span class="faq__toggle" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span></summary>
     <div class="faq__a"><p>أرسل موجزاً قصيراً يتضمن هدفك ومراجعك وموعدك. يرد عليك أحد المختصين خلال يوم عمل واحد.</p></div>
   </details>
 </div>
@@ -502,7 +513,7 @@
 </section>
 
 <section class="section section--tight fnext"><div class="container">
-  <h2 class="h3">تابع القراءة</h2>
+  <h2 id="part-27" class="h3">تابع القراءة</h2>
   <p class="fp-links"><a class="link-arrow" href="../../ar/services/ai-commercials">إعلانات بالذكاء الاصطناعي <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="link-arrow" href="../../ar/services/ai-brand-films">أفلام العلامات بالذكاء الاصطناعي <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="link-arrow" href="../../ar/services/ai-video">إنتاج فيديو بالذكاء الاصطناعي <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="link-arrow" href="../../guides/ai-video-production-cost">كم يكلف فيديو الذكاء الاصطناعي (بالإنجليزية) <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="link-arrow" href="../../guides/ai-film-brief">كيف تكتب موجز فيلم بالذكاء الاصطناعي (بالإنجليزية) <svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
 </div></section>
 
@@ -512,7 +523,7 @@
       <canvas class="silk silk--band" data-silk="band" aria-hidden="true"></canvas>
       <div class="cta-band__text">
         <p class="label"><span>ابدأ مشروعك</span></p>
-        <h2 class="h2">حدثنا عن فيلمك.</h2>
+        <h2 id="part-28" class="h2">حدثنا عن فيلمك.</h2>
         <p class="lead">تكفي بضعة أسطر: ما الغرض منه، ومن سيشاهده، ومتى يجب أن يكون جاهزاً.</p>
       </div>
       <div class="cta-band__actions">
@@ -667,10 +678,11 @@
     </div>
   </div>
 </dialog>
-<script src="../../assets/js/arabic-copy.js?v=aab31a1e0855" defer></script>
+<script src="../../assets/js/arabic-copy.js?v=738506ff5867" defer></script>
 <script src="../../assets/js/language.min.js?v=7a68228cd9ff" defer></script>
 <script src="../../assets/js/smooth.min.js?v=ab314312b887" defer></script>
 <script src="../../assets/js/main.min.js?v=dbac64f498e0" defer></script>
+<script src="../../assets/js/search.js?v=d94945e7b5f8" defer></script>
 <script src="../../assets/js/cursor.min.js?v=e2e43d36e850" defer></script>
 <script src="../../assets/js/silk.min.js?v=5f41eadf5089" defer></script>
 <script src="../../assets/js/theme-song.min.js?v=2472dc134ed9" defer></script>

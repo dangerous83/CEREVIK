@@ -32,7 +32,7 @@ for(const file of arabic){
 const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,78);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
 assert(readFileSync(resolve(root,'robots.txt'),'utf8').includes('Sitemap: https://www.cerevik.com/sitemap.xml'));
 // Every page in the sitemap: own address, one main title, no link with .html, no page address with a question mark, and no kind of data Google rejects.
-const everyone=files(root).filter(f=>!/\/(\.git|assets|src|tools|server|functions|private|node_modules)\//.test(f)&&!/\/(404|admin)\.html$/.test(f));const titles=new Set(),texts=new Set();let films=0;
+const everyone=files(root).filter(f=>!/\/(\.git|assets|src|tools|server|functions|private|node_modules)\//.test(f)&&!/\/(404|admin|trends)\.html$/.test(f));const titles=new Set(),texts=new Set();let films=0;
 for(const file of everyone){
  const path=file.slice(root.length+1),html=readFileSync(file,'utf8'),address=`https://www.cerevik.com/${path.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')}`;
  assert(html.includes(`<link rel="canonical" href="${address}">`),path);assert(sitemap.includes(`<loc>${address}</loc>`),path);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);

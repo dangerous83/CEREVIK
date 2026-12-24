@@ -12,6 +12,11 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The list behind the search in the top bar. Browsers ask each time whether it changed.
+/search/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+
 /admin*
   Cache-Control: no-store, private
   X-Robots-Tag: noindex, nofollow
