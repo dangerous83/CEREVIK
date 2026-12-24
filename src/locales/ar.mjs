@@ -1712,3 +1712,10 @@ Object.assign(AR, {
  'You always know what we changed, why we changed it and what happened next.':'تعرف دائماً ما الذي غيّرناه ولماذا وما الذي حدث بعد ذلك.',
  'Search engine optimisation (SEO)':'تحسين محركات البحث (SEO)',
 });
+
+// 3D Animation: two more films. Names stay as the films write them.
+Object.assign(AR, {
+ 'More 3D films':'أفلام ثلاثية الأبعاد أخرى','A product. A place. All in 3D.':'منتج ومكان، وكل شيء ثلاثي الأبعاد.',
+ 'Product film for PRIVO':'فيلم منتج لعلامة PRIVO','Glasses in Every Scene':'نظارات في كل مشهد','On a desk, by the pool and on a yellow sports car.':'على مكتب، وبجانب المسبح، وفوق سيارة رياضية صفراء.',
+ 'Film for Salam Centre for Learning Difficulties':'فيلم لمركز سلام لصعوبات التعلم','Welcome to Salam':'أهلاً بكم في سلام','From the waiting room to the front desk, where the balloons are.':'من غرفة الانتظار إلى مكتب الاستقبال، حيث البالونات.'
+});

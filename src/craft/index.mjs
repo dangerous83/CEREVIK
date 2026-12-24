@@ -57,7 +57,7 @@ ${shelf(r)}
   },
   '3d-animation': {
     styles: ['craft.css', 'ai-projects.css', 'animation-3d.css', 'handmade.css'], scripts: ['kit.js', 'animation-3d.js', 'ai-projects.js'],
-    top: (s, group, r) => `${animation3d.hero(s, group, r)}\n\n${animation3d.handmade(r)}\n\n${animation3d.story(s, r)}`
+    top: (s, group, r) => `${animation3d.hero(s, group, r)}\n\n${animation3d.handmade(r)}\n\n${animation3d.moreFilms(r)}\n\n${animation3d.story(s, r)}`
   },
   'social-media': {
     styles: ['craft.css', 'ai-projects.css', 'social-media.css'], scripts: ['kit.js', 'bo.js', 'social-media.js', 'social-posts.js', 'social-proposal.js', 'ai-projects.js', 'social-designs.js'], films: socialMedia.ownPostFilms,

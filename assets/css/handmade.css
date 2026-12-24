@@ -18,6 +18,7 @@
 .hm-grid--7 .hm-card:nth-child(n + 6) { grid-column: span 3; }
 .hm-track--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .hm__note { margin: clamp(36px, 4vw, 60px) 0 0; max-width: 72ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.hm--more { padding-top: 0; } .hm--more .h2 { margin: 18px 0 clamp(28px, 3.4vw, 52px); color: #fff; }
 @media (max-width: 1000px) { .hm-track--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hm-track--4::before { display: none; } .hm-grid--7 .hm-card:last-child { grid-column: 1 / -1; } .hm__head { grid-template-columns: minmax(0, 1fr); } .hm-card, .hm-card:nth-child(-n + 2) { grid-column: span 3; } }
 @media (max-width: 700px) {
   .hm-track { grid-template-columns: minmax(0, 1fr); gap: 20px; } .hm-track--4::before { display: block; } .hm-track::before { inset-inline: 7px auto; top: 8px; bottom: 30px; width: 1px; height: auto; } .hm-track > div { padding: 0; padding-inline-start: 34px; } .hm-track > div::before { top: 7px; }

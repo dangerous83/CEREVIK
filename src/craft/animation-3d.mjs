@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { icon, label } from '../helpers.mjs';
 import { serviceCopy, stepList } from '../craft.mjs';
-import { handmadeFilms, WHEN, HOW, NO_AI } from './handmade.mjs';
+import { handmadeFilms, filmCard, WHEN, HOW, NO_AI } from './handmade.mjs';
 
 /* 3D Animation: a villa on a floating island that does not exist yet. All pictures are rendered in advance (assets/img/house). */
 // The villa is seen from 67 sides, 1.5 degrees apart. Until the odd ones are rendered, the script uses every second side.
@@ -58,3 +58,19 @@ export const handmade = r => handmadeFilms(r, {
   work: 'Project work for large companies in the United Arab Emirates, mostly government.',
   note: 'Some films show the name of Excel Pixels or Cabilo Media Production. These are the studios where we worked when we made them.'
 });
+
+/* More 3D films. The owner sent them later and did not say how old they are or how they were made, so they stay out of the handmade section.
+   Both files are wide, 16:9. The names stand here because the films show them. They play in the window that the section above brings. */
+const MORE = [
+  ['privo', '1MPy2a1uysrUKIzqup1VsMiz7rwQm9VeP', 60, 'Glasses in Every Scene', 'Product film for PRIVO', 'On a desk, by the pool and on a yellow sports car.'],
+  ['salam', '1wTQrESwq6uv9TV6VGzzF-fiAUgDIhyRf', 52, 'Welcome to Salam', 'Film for Salam Centre for Learning Difficulties', 'From the waiting room to the front desk, where the balloons are.']
+];
+export const moreFilms = r => `<section class="hm hm--more is-dark" id="more-films" aria-labelledby="more-films-title">
+  <div class="container">
+    ${label('More 3D films')}
+    <h2 class="h2" id="more-films-title">A product. A place. All in 3D.</h2>
+    <ul class="hm-grid" data-stagger>
+      ${MORE.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })).map(filmCard(r, 'handmade-3d', () => true)).join('\n      ')}
+    </ul>
+  </div>
+</section>`;
