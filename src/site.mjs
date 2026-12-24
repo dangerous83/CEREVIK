@@ -21,6 +21,9 @@ export const SITE = {
   // Lead form endpoint. Leave empty to fall back to opening the visitor's email app.
   // FormSubmit delivers to SITE.email after the inbox owner activates its confirmation email.
   formEndpoint: '/api/forms',
+  // Real answers in the chatbot, written by an AI on Cloudflare (server/chat.mjs). false: only the ready-made replies
+  // in assets/js/assistant.js, and the notes about privacy change by themselves.
+  assistantAI: true,
   // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
   showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
   clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere
@@ -35,6 +38,17 @@ export const SITE = {
   },
   year: 2026
 };
+
+// ── The team. The chatbot answers "who is the CEO?" and "who is on the team?" from this list, in the order written here. ──
+// words: what a visitor may ask for ("who does your finance?").
+export const TEAM = [
+  { name: 'Alvin Jampazar', role: 'CEO', roleAr: 'الرئيس التنفيذي', words: 'ceo chief executive boss owner founder رئيس مدير مؤسس صاحب مالك' },
+  { name: 'Francis Jampazar', role: 'Graphic design and UI/UX', roleAr: 'التصميم الجرافيكي وواجهات الاستخدام', words: 'design designer graphic ui ux مصمم تصميم واجهات' },
+  { name: 'Darwin', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
+  { name: 'Regine', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
+  { name: 'Hearty', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
+  { name: 'Connie Jampazar', role: 'Finance manager', roleAr: 'الإدارة المالية', words: 'finance financial accounting accounts invoice billing payment مالية محاسبة فواتير' }
+];
 
 // ── Markets we serve remotely. Used by the home page, where-we-work.html and structured data. ──
 export const MARKETS = [

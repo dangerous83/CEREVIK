@@ -102,13 +102,23 @@ function network(address) {
 /* People are counted without cookies: a code made from the network, the browser and a random key.
    The key changes every midnight and the old one is deleted, so a code cannot be traced back or followed to another day. */
 async function visitorCode(request, db, now) {
+  return (await digest(`${await dayKey(db, now)}:${network(request.headers.get('CF-Connecting-IP') || 'unknown')}:${request.headers.get('User-Agent') || ''}`)).slice(0, 16);
+}
+async function dayKey(db, now) {
   const state = schemaReady.get(db), day = dayOf(now);
   if (state.keyDay !== day) {
     await db.prepare('INSERT OR IGNORE INTO analytics_meta (key, value) VALUES (?, ?)').bind(`visitor:${day}`, random()).run();
     state.key = (await db.prepare('SELECT value FROM analytics_meta WHERE key = ?').bind(`visitor:${day}`).first()).value;
     state.keyDay = day;
   }
-  return (await digest(`${state.key}:${network(request.headers.get('CF-Connecting-IP') || 'unknown')}:${request.headers.get('User-Agent') || ''}`)).slice(0, 16);
+  return state.key;
+}
+/** For the assistant: a few questions in ten minutes, some more in a day, and one ceiling for the whole website. */
+export async function chatAllowed(request, db, now, { burst, daily, everyone }) {
+  await initialise(db);
+  const who = (await digest(`chat:${await dayKey(db, now)}:${network(request.headers.get('CF-Connecting-IP') || 'unknown')}`)).slice(0, 24);
+  const slot = Math.floor(now / 600000), today = new Date(now).toISOString().slice(0, 10); // Cloudflare's free amount starts again at 00:00 UTC.
+  return await limit(db, `chat:${who}:${slot}`, burst, now + 600000) && await limit(db, `chat:${who}:${today}`, daily, now + DAY) && await limit(db, `chat:everyone:${today}`, everyone, now + DAY);
 }
 
 const uuid = value => /^[a-f0-9-]{36}$/.test(value || '');

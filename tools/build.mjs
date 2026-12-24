@@ -24,6 +24,7 @@ import { FILM_SERVICES, filmServicePage } from '../src/film-services.mjs';
 import { privacy, terms, notFound } from '../src/pages/legal.mjs';
 import { markets } from '../src/pages/markets.mjs';
 import { admin, catalogueEntry } from '../src/pages/admin.mjs';
+import { assistantFacts, teamInArabic, passages } from '../src/facts.mjs';
 import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,7 +44,6 @@ const pages = [...englishPages, ...localized.map(arabicPage)];
 admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html'].includes(p.path)).map(catalogueEntry);
 // The morning report on the server uses the same page names and target countries as the panel.
 writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n`);
-
 // Share the same copy catalog with dynamic UI (form errors, gallery controls, screening status).
 writeFileSync(join(ROOT, 'assets/js/arabic-copy.js'), `window.CEREVIK_AR = ${JSON.stringify(translations).replace(/</g, '\\u003c')};\n`);
 
@@ -79,6 +79,7 @@ function dateOf(path, html) {
 }
 
 let bytes = 0;
+const reading = [];
 const socialCards = [];
 for (const page of pages) {
   const html = renderPage(page);
@@ -86,6 +87,7 @@ for (const page of pages) {
   mkdirSync(dirname(out), { recursive: true });
   const done = tidy(stamp(html));
   writeFileSync(out, done);
+  if (!page.noindex && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, done]);
   if (!page.noindex && page.path !== '404.html') dateOf(page.path, done);
   bytes += html.length;
   if (page.lang === 'ar') continue;
@@ -95,6 +97,9 @@ for (const page of pages) {
     description: seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp') });
   console.log(`  ✓ ${page.path}`);
 }
+
+// The assistant answers only from these facts and from the texts of the pages themselves (server/chat.mjs).
+writeFileSync(join(ROOT, 'server/facts.mjs'), `// Written by tools/build.mjs from src/facts.mjs. Do not edit.\nexport const FACTS = ${JSON.stringify(assistantFacts(home.faqs))};\nexport const TEAM_AR = ${JSON.stringify(teamInArabic)};\nexport const PASSAGES = ${JSON.stringify(passages(reading))};\n`);
 
 // Page-specific sharing-card artwork is generated separately; the normal build has no dependencies.
 mkdirSync(join(ROOT, 'assets/img/og'), { recursive: true });

@@ -10,7 +10,7 @@ export const privacy = {
   nav: '',
   bodyClass: 'page-legal',
   body: r => `
-${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: 'Last updated 23 December 2026. Plain language, no surprises.' })}
+${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: 'Last updated 24 December 2026. Plain language, no surprises.' })}
 <section class="section section--flush-top">
   <div class="container prose" data-reveal>
     <h2>What we collect</h2>
@@ -21,7 +21,10 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
     <p>This website stores preferences such as light or dark mode and audio settings in your browser. For our own analytics, a random identifier is stored in your tab’s session storage and renewed after 30 minutes without activity. It ends with the tab and is not used to follow you across other websites. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
     <h2>WhatsApp</h2>
     <p>The WhatsApp button opens WhatsApp with a message you can read and change first. This website does not store that message. Once you send it, WhatsApp handles it under its own terms and privacy policy.</p>
-    <h2>Website analytics</h2>
+${SITE.assistantAI ? `    <h2>The CEREVIK assistant</h2>
+    <p>When you write to the assistant in the corner, your message and the last few messages of that chat go to an AI model on Cloudflare, which writes the answer. We do not save the chat, and it is gone when you leave the page. Cloudflare says that it does not keep these messages after answering and does not train AI models with them. Please do not type passwords, payment details or other sensitive information.</p>
+    <p>To prevent misuse we count questions with a code made from your network address and a random key that changes every midnight. The answers are automated and can be wrong. Only a written quotation confirms a price or a date.</p>
+` : ''}    <h2>Website analytics</h2>
     <p>We record which pages are opened, how long they are in view and how far down they are read. We also record the referring website, approximate country, device category and activity such as clicks on contact links, project-brief starts and submission requests. Analytics never includes the names, email addresses, phone numbers or messages entered in forms, or page query strings.</p>
     <p>To count people without cookies, our server turns your network address and browser type into a code, using a random key that changes every midnight. Once the old key is deleted, the code can no longer be traced back to you or linked to another day. Raw IP addresses are not stored in our analytics database.</p>
     <p>We only count visits in which somebody uses the page, and we never record what you type. Analytics is processed on Cloudflare, which also measures how fast our pages load, without cookies. Detailed records are kept for up to 90 days. After that only daily totals remain, and they say nothing about individual visitors. We respect supported Do Not Track and Global Privacy Control signals. You can also change your analytics preference below.</p>

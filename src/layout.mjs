@@ -2,7 +2,7 @@ import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
 import { readFileSync } from 'node:fs';
 import { asset } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
-import { SITE, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
+import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
 import { icon, esc, ph, label } from './helpers.mjs';
 
 const CSP = [
@@ -450,7 +450,7 @@ function widgets(r) {
 
 ${themeSong(r)}
 
-<section class="assistant" data-assistant data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" aria-label="CEREVIK assistant">
+<section class="assistant" data-assistant data-engine="${r}${asset('js/assistant-chat.js')}" data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" data-team="${esc(JSON.stringify(TEAM.map(p => [p.name, p.role, p.roleAr, p.words])))}"${SITE.assistantAI ? ' data-ai="/api/chat"' : ''} aria-label="CEREVIK assistant">
   <div class="assistant__teaser" data-assistant-teaser hidden>
     <button class="assistant__teaser-close" type="button" data-assistant-dismiss aria-label="Dismiss">${icon('close')}</button>
     <p><b>Planning an AI film or campaign?</b> I can point you to the right service in seconds.</p>
@@ -458,7 +458,7 @@ ${themeSong(r)}
   <div class="assistant__panel" id="assistant-panel" data-assistant-panel role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
     <div class="assistant__head">
       <span class="assistant__avatar"><img src="${r}assets/brand/cerevik-symbol.webp" alt="" width="267" height="273"></span>
-      <div><p class="assistant__title" id="assistant-title">CEREVIK Assistant</p><p class="assistant__status"><span class="pulse-dot"></span> Here to help</p></div>
+      <div><p class="assistant__title" id="assistant-title">CEREVIK Assistant</p><p class="assistant__status"><span class="pulse-dot"></span> ${SITE.assistantAI ? 'AI assistant, here to help' : 'Here to help'}</p></div>
       <button class="icon-btn icon-btn--sm" type="button" data-assistant-close aria-label="Close assistant">${icon('close')}</button>
     </div>
     <div class="assistant__log" data-assistant-log role="log" aria-live="polite"></div>
@@ -468,7 +468,7 @@ ${themeSong(r)}
       <input id="assistant-input" type="text" maxlength="240" placeholder="Ask about AI films, design, websites…" data-assistant-input>
       <button type="submit" aria-label="Send">${icon('send')}</button>
     </form>
-    <p class="assistant__note">${icon('sparkles')} Automated helper · what you type here stays in your browser.</p>
+    <p class="assistant__note">${icon('sparkles')} ${SITE.assistantAI ? 'AI on Cloudflare reads your messages. We do not save them.' : 'Automated helper · what you type here stays in your browser.'}</p>
   </div>
   <button class="assistant__fab" type="button" data-assistant-toggle aria-expanded="false" aria-controls="assistant-panel" aria-label="Open CEREVIK assistant">
     <span class="assistant__fab-ring" aria-hidden="true"></span>
