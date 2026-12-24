@@ -39,13 +39,18 @@
     let up = start ? small ? 92 : 28 : small ? 70 : 88;
     if (landed()) up = Math.max(up, innerHeight - hero.querySelector('[data-dock]').getBoundingClientRect().top + 16);
     box.style.setProperty('--up', `${Math.round(up)}px`);
-    if (!landed()) return true;
-    // Is the place free? On a small screen the name fills it; there the card waits until the visitor moves on.
-    const bottom = innerHeight - up + 8, top = bottom - box.offsetHeight - 16, right = box.offsetLeft + box.offsetWidth + 8, range = d.createRange();
-    return top > 90 && ![hero.querySelector('[data-word]'), ...hero.querySelectorAll('[data-signature] h1, [data-signature] > p')].some(el => {
-      range.selectNodeContents(el); const b = el.matches('canvas') ? el.getBoundingClientRect() : range.getBoundingClientRect();
-      return b.width && b.left < right && b.bottom > top && b.top < bottom;
-    });
+    if (!landed()) { box.style.removeProperty('--w'); flag('is-tight', false); return true; }
+    // Is the place free? Beside the lines of text the card gets narrower, then tighter. On a small screen the name fills
+    // the place; there the card waits until the visitor moves on.
+    const seen = el => { if (el.matches('canvas')) return el.getBoundingClientRect(); const range = d.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+    const things = [hero.querySelector('[data-word]'), ...hero.querySelectorAll('[data-signature] h1, [data-signature] > p')].map(seen).filter(b => b.width), texts = things.slice(1).map(b => b.left);
+    const free = () => {
+      const bottom = innerHeight - up, top = bottom - box.offsetHeight, right = box.offsetLeft + box.offsetWidth;
+      return top > 90 && !things.some(b => b.left < right + 8 && b.bottom > top - 8 && b.top < bottom);
+    };
+    if (!small) box.style.setProperty('--w', `${Math.max(236, Math.min(352, Math.min(...texts) - box.offsetLeft - 14))}px`);
+    if (free()) return true;
+    flag('is-tight', true); return free();
   }
   function show() {
     if (box.classList.contains('is-on')) return;

@@ -1,7 +1,7 @@
 /* The cookie question: a small card in the corner of the song, above it. Loaded by cookies.js when it is needed. */
 @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .ck {
-  position: fixed; left: 20px; bottom: calc(var(--up, 88px) + env(safe-area-inset-bottom)); z-index: 72; box-sizing: border-box; width: min(352px, calc(100vw - 40px)); padding: 20px 20px 18px;
+  position: fixed; left: 20px; bottom: calc(var(--up, 88px) + env(safe-area-inset-bottom)); z-index: 72; box-sizing: border-box; width: min(var(--w, 352px), calc(100vw - 40px)); padding: 20px 20px 18px;
   border: 1px solid var(--line-2); border-radius: 28px; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-lg); font-size: 14px; line-height: 1.55; outline: none;
   opacity: 0; visibility: hidden; transform: translateY(36px) scale(.95); transform-origin: 24% 100%;
   transition: opacity .35s, transform .5s var(--ease), bottom .7s var(--ease-out), visibility 0s .5s;
@@ -65,6 +65,9 @@
 @keyframes ckGone { 60% { opacity: 1; } to { opacity: 0; transform: translateX(-70px) rotate(-250deg); } }
 [dir="rtl"] .ck.is-no .ck__cookie { animation-name: ckGoneBack; }
 @keyframes ckGoneBack { 60% { opacity: 1; } to { opacity: 0; transform: translateX(70px) rotate(250deg); } }
+/* Little room beside the landed name. */
+.ck.is-tight { padding: 13px 16px; border-radius: 22px; font-size: 13px; line-height: 1.45; } .ck.is-tight .ck__top { display: block; } .ck.is-tight .ck__cookie { display: none; } .ck.is-tight .ck__title { font-size: 14.5px; margin: 0; }
+.ck.is-tight .ck__acts { margin-top: 9px; } .ck.is-tight .ck__btn { min-height: 38px; font-size: 14px; } .ck.is-tight .ck__live { inset: auto 16px 13px; min-height: 38px; }
 /* The browser itself says no: there is nothing to choose. */
 .ck.is-shut .ck__acts { display: none; }
 
