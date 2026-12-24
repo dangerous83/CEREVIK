@@ -22,6 +22,10 @@
 .ai-player__header button { flex-shrink: 0; }
 .ai-player__media { aspect-ratio: 16 / 9; background: #000 center / contain no-repeat; }
 .ai-player__media iframe, .ai-player__media video { width: 100%; height: 100%; border: 0; object-fit: contain; }
+/* Drive puts a "new tab" button into the top corner of its player. The frame starts 56 px higher, so that corner is cut off; the 56 px below the picture hold the controls. */
+.ai-player:has(iframe) { width: min(1480px, 94vw, calc((94dvh - 134px) * 16 / 9)); }
+.ai-player__media:has(iframe) { position: relative; overflow: hidden; aspect-ratio: auto; height: 0; padding-bottom: calc(56.25% + 56px); }
+.ai-player__media iframe { position: absolute; top: -56px; left: 0; height: calc(100% + 56px); }
 .ai-player__status { margin: 0; padding: 14px 20px; font-size: 13px; } .ai-player__status:empty { display: none; }
 @media (max-width: 1000px) { .ai-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .ai-project-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .ai-player__header { padding: 12px; } }
