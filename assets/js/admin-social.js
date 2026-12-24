@@ -76,10 +76,10 @@
   const address = m => m.url || `/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
   let shown = 0;
   function draw() {
-    const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length;
+    const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, size = text.length + (text.match(/\n/g) || []).length;
     $('[data-post-media]').replaceChildren(...media.map(m => el('li', { 'data-file': m.key || m.id }, m.thumb ? el('img', { src: m.thumb, alt: '' }) : m.type === 'image' ? el('img', { src: address(m), alt: '' }) : el('span', { text: 'Video' }), !m.id && el('i', {}), el('button', { type: 'button', 'aria-label': 'Remove this file', text: '×', onclick: () => { media = media.filter(x => x !== m); shown = 0; draw(); } }))));
     drop.classList.toggle('has-files', media.length > 0);
-    $('[data-post-count]').textContent = `${text.length.toLocaleString('en')} of 2,200 characters${tags ? ` · ${tags} ${tags === 1 ? 'hashtag' : 'hashtags'}${tags > 5 ? ', Instagram may count only 5' : ''}` : ''}`; $('[data-post-count]').dataset.tone = text.length > 2200 || tags > 5 ? 'bad' : '';
+    $('[data-post-count]').textContent = `${size.toLocaleString('en')} of 2,200 characters${tags ? ` · ${tags} ${tags === 1 ? 'hashtag' : 'hashtags'}${tags > 5 ? ', Instagram may count only 5' : ''}` : ''}`; $('[data-post-count]').dataset.tone = size > 2200 || tags > 5 ? 'bad' : '';
     $('[data-post-when]').textContent = due ? `${dayName(due)}, ${hour(due)} in the Philippines · ${dubai(due)} in Dubai` : 'Choose a day and a time.';
     shown = Math.min(shown, Math.max(0, media.length - 1)); const m = media[shown], stage = $('[data-post-stage]'), now = m ? `${address(m)}` : '';
     if (stage.dataset.now !== now) { stage.dataset.now = now; stage.replaceChildren(!m ? el('p', { text: 'Your picture or video' }) : m.type === 'video' ? el('video', { src: now, controls: true, muted: true, playsinline: true, preload: 'metadata' }) : el('img', { src: now, alt: 'The picture of this post' })); }
@@ -113,18 +113,18 @@
   async function save(as, button) {
     if (as === 'now' && !button.dataset.sure) { button.dataset.sure = '1'; const text = button.textContent; button.textContent = 'Press again to post it now'; setTimeout(() => { delete button.dataset.sure; button.textContent = text; }, 5000); return; }
     const due = toTime(field('day').value, field('time').value);
-    $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Instagram…' : 'Saving…');
+    $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
     try {
-      await ask({ action: 'save', as, id: editing || undefined, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, media: media.map(m => m.id), thumb: media[0]?.thumb || '' });
+      const r = await ask({ action: 'save', as, id: editing || undefined, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, ai: field('ai').checked, media: media.map(m => m.id), thumb: media[0]?.thumb || '' });
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
-      say(as === 'now' ? 'On its way. A picture takes some seconds, a video some minutes.' : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Planned for ${dayName(due)}, ${hour(due)}.`, 'good'); empty(); await load();
+      say(r.unsure ? 'Buffer did not answer in time. This page checks by itself whether the post arrived. Please do not plan it again yet.' : as === 'now' ? 'On its way. A picture takes some seconds, a video some minutes.' : as === 'draft' ? 'Saved as a draft. It does not go out until you plan it.' : `Planned for ${dayName(due)}, ${hour(due)}. It waits in Buffer and goes out by itself.`, r.unsure ? '' : 'good'); empty(); await load();
     } catch (e) { say(e.message, 'bad'); } finally { $$('[data-post-as]').forEach(b => { delete b.dataset.wait; }); buttons(); }
   }
   $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, b)));
   $('[data-post-new]').addEventListener('click', () => { empty(); say(''); });
 
   // ── The planner ──
-  const STATES = { draft: 'Draft', scheduled: 'Planned', working: 'On its way', published: 'Posted', failed: 'Did not go out', missed: 'Missed its time' };
+  const STATES = { draft: 'Draft', scheduled: 'Waiting in Buffer', working: 'On its way', published: 'Sent', failed: 'Failed' };
   const at = p => p.state === 'published' ? p.published : p.due;
   function planner() {
     const [y, m] = month.split('-').map(Number), first = Date.UTC(y, m - 1, 1), start = first - ((new Date(first).getUTCDay() + 6) % 7) * DAY, weeks = Math.ceil((new Date(Date.UTC(y, m, 0)).getUTCDate() + (first - start) / DAY) / 7), today = dayOf(Date.now()), chosen = field('day').value;
@@ -137,33 +137,25 @@
     }));
   }
   function listed() {
-    const rank = { failed: 0, missed: 0, working: 1, scheduled: 2, draft: 3, published: 4 }, posts = [...state.posts].sort((a, b) => rank[a.state] - rank[b.state] || (a.state === 'published' ? at(b) - at(a) : (at(a) || Infinity) - (at(b) || Infinity))).slice(0, 40);
+    const rank = { failed: 0, working: 1, scheduled: 2, draft: 3, published: 4 }, posts = [...state.posts].sort((a, b) => rank[a.state] - rank[b.state] || (a.state === 'published' ? at(b) - at(a) : (at(a) || Infinity) - (at(b) || Infinity))).slice(0, 40);
     $('[data-post-list]').replaceChildren(...(posts.length ? posts.map(p => el('li', { 'data-id': p.id, 'data-state': p.state }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'ops-post__none' }), el('div', {}, el('b', { text: (p.hook || p.body || 'No words yet').split('\n')[0].slice(0, 90) }), el('small', {}, el('em', { text: STATES[p.state] }), at(p) ? ` · ${dayName(at(p))}, ${hour(at(p))}` : ''), p.error && el('p', { text: p.error })),
-      el('span', { class: 'ops-post__acts' }, p.link && el('a', { class: 'ops-link', href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' }), !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays on Instagram.' : 'Removed. It will not go out.'); return load(); }).catch(x => say(x.message, 'bad')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
+      el('span', { class: 'ops-post__acts' }, p.link && el('a', { class: 'ops-link', href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' }), !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays on Instagram.' : 'Removed, in Buffer too. It will not go out.'); return load(); }).catch(x => say(x.message, 'bad')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
   }
   for (const b of $$('[data-post-step]')) b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + Number(b.dataset.postStep), 1)).toISOString().slice(0, 7); planner(); });
 
   function render(all = true) {
     const a = state.account, link = $('[data-post-link]');
     box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a;
-    const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Connect again' : `@${a.username}` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
-    $('[data-post-link-title]').textContent = a?.broken ? 'Instagram asks you to connect again' : 'Instagram is not connected yet';
-    if (!rekey) { $('[data-post-key]').hidden = state.key; $('[data-post-join]').hidden = !state.key; }
-    $('[data-post-clock]').hidden = state.clock;
+    const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `@${a.username}` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
+    $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Instagram is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
     $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $('[data-post-suggest]').hidden = !state.ai;
     if (all) { planner(); listed(); }
   }
-  let watch = 0, rekey = false;
+  let watch = 0;
   async function load() { try { state = await ask(); render(); draw(); clearTimeout(watch); if (state.posts.some(p => p.state === 'working' || p.state === 'scheduled' && p.due - Date.now() < 60000)) watch = setTimeout(load, 7000); } catch (e) { say(e.message, 'bad'); } }
 
-  $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; b.textContent = 'Saving…'; tell('Checking the key with Composio. This can take a moment.'); try { await ask({ action: 'key', key: input.value }); input.value = ''; rekey = false; await load(); if (!await joined()) tell('The key is saved. Now press Connect Instagram.', 'good'); } catch (e) { tell(e.message, 'bad'); } finally { b.disabled = false; b.textContent = 'Save'; } });
-  $('[data-post-rekey]').addEventListener('click', () => { rekey = true; $('[data-post-key]').hidden = false; $('[data-post-join]').hidden = true; $('#ops-post-key').focus(); });
-  $('[data-post-connect]').addEventListener('click', async event => { const b = event.currentTarget; b.disabled = true; tell('Opening the Instagram login…'); const tab = window.open('', '_blank'); if (tab) tab.opener = null; try { const r = await ask({ action: 'link' }); if (!r.tab || !tab) { tab?.close(); location.assign(r.url); return; } tab.location.replace(r.url); tell('Log in and press Allow in the new tab. This page notices it by itself.'); for (let i = 0; i < 90 && !state.account; i++) { await new Promise(done => setTimeout(done, 5000)); if (await joined()) break; } } catch (e) { tab?.close(); tell(e.message, 'bad'); await load(); } finally { b.disabled = false; } });
-  /** Is it connected by now? Says nothing when it is not, except for a reason that waiting does not solve. */
-  async function joined() { try { const r = await ask({ action: 'finish' }); await load(); tell(`Connected to @${r.username}. Nothing was posted.`, 'good'); return true; } catch (e) { if (!/not connected yet/.test(e.message)) { tell(e.message, 'bad'); return true; } return false; } }
-  /** Back from Instagram: the address says so, and the server looks at what came of it. */
-  async function back() { const here = new URL(location.href); if (!here.searchParams.has('instagram')) { if (state?.key && !state.account) await joined(); return false; } history.replaceState(null, '', '/admin#instagram'); if (!state?.waiting) return true; tell('Asking Instagram…'); try { const r = await ask({ action: 'finish' }); await load(); tell(`Connected to @${r.username}. Nothing was posted.`, 'good'); } catch (e) { tell(e.message, 'bad'); } return true; }
-  $('[data-post-off]').addEventListener('click', async event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect Instagram'; }, 5000); return; } try { await ask({ action: 'disconnect' }); say('Instagram is disconnected. Planned posts stay here but cannot go out.'); await load(); } catch (e) { say(e.message, 'bad'); } });
+  $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; b.textContent = 'Saving…'; tell('Checking the key with Buffer. This can take a moment.'); try { const r = await ask({ action: 'key', key: input.value }); input.value = ''; await load(); tell(`Connected to @${r.username} through Buffer. Nothing was posted.`, 'good'); } catch (e) { tell(e.message, 'bad'); } finally { b.disabled = false; b.textContent = 'Save'; } });
+  $('[data-post-off]').addEventListener('click', async event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect Buffer'; }, 5000); return; } try { await ask({ action: 'disconnect' }); say('The key is removed here. Posts that are already waiting in Buffer still go out from there.'); await load(); } catch (e) { say(e.message, 'bad'); } });
   empty(); let opened = false;
-  document.addEventListener('cerevik:panel', () => { if (opened) { load(); return; } opened = true; load().then(back).then(() => { if (location.hash === '#instagram') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); setInterval(() => { if (!document.hidden) load(); }, 60000); });
+  document.addEventListener('cerevik:panel', () => { if (opened) { load(); return; } opened = true; load().then(() => { if (location.hash === '#instagram') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); setInterval(() => { if (!document.hidden) load(); }, 60000); });
 })();

@@ -5,7 +5,7 @@ import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
-import { SOCIAL_SCHEMA, clockKnock, handleSocial, socialCare, socialDue } from './social.mjs';
+import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
 // These update the open page view (time and depth) instead of adding a new row.
@@ -238,9 +238,7 @@ export async function handleAnalytics(context) {
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
     context.waitUntil(runDue(env, db, now).catch(() => {}));
     if (route === '/api/pulse' && request.method === 'GET') {
-      // The clock (server/clock) knocks every minute and waits, so a planned post is finished in the same knock.
-      if (url.searchParams.get('from') === 'clock') await clockKnock(db, now);
-      await socialDue(env, db, now, { patient: true }).catch(() => {});
+      await socialDue(env, db, now).catch(() => {});
       context.waitUntil(trendsDue(db, now).catch(() => {}));
       return json({ ok: true });
     }

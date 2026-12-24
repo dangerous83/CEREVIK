@@ -1,6 +1,6 @@
 /* The Instagram planner of the panel: write a post, plan its day and time, and it goes out by itself.
-   Instagram is reached through Composio: the owner logs in to Instagram once and allows it, so no Meta developer account is needed.
-   The Composio key is saved in the database like the mail key. It never leaves the server: the panel only hears the account's name.
+   Buffer (buffer.com) holds the planned posts and sends them on the minute. Its key is saved in the database like the mail key and never
+   leaves the server: the panel only hears the account's name. Every change, new time and removal here is made in Buffer first, then here.
    Pictures and videos wait in the film bucket under social/ and are removed a day after the post is out. */
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
@@ -13,258 +13,155 @@ export const SOCIAL_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS social_media (id TEXT PRIMARY KEY, created INTEGER NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL)'
 ];
 
-const COMPOSIO = 'https://backend.composio.dev/api/v3.1', CONNECT = 'https://connect.composio.dev/mcp', GRAPH = 'https://graph.instagram.com', VERSION = 'v26.0', SITE = 'https://www.cerevik.com';
+/* In social_posts, `container` is the number of the post in Buffer and `parts` says which file became which asset there. */
+const BUFFER = 'https://api.buffer.com', UPLOADS = 'https://uploads.buffer.com/uploads', ACCOUNT = 'cerevik.art';
 const MINUTE = 60000, HOUR = 3600000, DAY = 86400000;
-const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: 1000 * MB }; // The free storage has about 2 GB left beside the films.
-const EARLY = 5 * MINUTE;   // Instagram gets the files this long before, so the post itself is ready on the minute.
-const LATE = 3 * HOUR;      // Older than this, a post does not go out by surprise: the owner decides.
-const LEASE = 90000, TRIES = 3;
+const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: 1000 * MB }; // The free storage has about 2 GB left beside the films. Buffer takes 100 MB in one go.
 const SUGGESTIONS = 20;     // A day, about 7 neurons each. They share the free 10,000 neurons with the assistant (server/chat.mjs).
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'; // Tried beside the assistant's model: this one keeps to the note and writes Taglish and Arabic well.
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value);
 const clean = (value, max) => String(value ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
-const wait = ms => new Promise(done => setTimeout(done, ms));
 const list = text => { try { const v = JSON.parse(text); return Array.isArray(v) ? v : []; } catch { return []; } };
-const fileKey = m => `social/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`, fileURL = m => `${SITE}/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
+const fileKey = m => `social/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
+/** Instagram counts every new line twice. */
+const lengthOf = text => text.length + (text.match(/\n/g) || []).length;
 export const captionOf = p => [p.hook, p.body, p.cta, p.tags].map(t => String(t || '').trim()).filter(Boolean).join('\n\n');
 
-// ── Instagram, through Composio ──
+// ── Buffer ──
 const saved = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
 const forget = (db, key) => db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(key).run();
-const account = db => saved(db, 'social:account');
-const saveAccount = (db, { asked, ...value }) => setMeta(db, 'social:account', JSON.stringify(value));
+const account = async db => { const mine = await saved(db, 'social:account'); return mine?.channel ? mine : null; };
+const saveAccount = (db, value) => setMeta(db, 'social:account', JSON.stringify(value));
 const hide = (text, key) => String(text).split(key).join('…').slice(0, 300);
-/** One question to Composio itself. An answer that never came is marked `lost`: it may still have worked. */
-async function composio(key, path, body, method = body ? 'POST' : 'GET') {
-  let response, data;
+const fault = (text, more = {}) => Object.assign(new Error(text), more);
+/** One question to Buffer. An answer that never came is marked `lost`: it may still have worked. */
+async function buffer(key, query, variables = {}) {
+  let response, answer;
   try {
-    response = await fetch(`${COMPOSIO}/${path}`, { method, headers: { 'x-api-key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(28000) });
-    data = response.status === 204 ? {} : await response.json();
-  } catch { throw Object.assign(new Error('Composio did not answer.'), { lost: true }); }
-  if (!response.ok) {
-    const words = hide(data?.error?.message || `Composio answered ${response.status}.`, key), over = response.status !== 429 && response.status < 500;
-    throw Object.assign(new Error(words), { composio: response.status, code: over && ([401, 404, 410].includes(response.status) || /expired|inactive|not active|disabled|revoked/i.test(words)) ? 190 : response.status, lost: !over });
-  }
-  return data || {};
+    response = await fetch(BUFFER, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(25000) });
+    answer = await response.json();
+  } catch { throw fault('Buffer did not answer.', { lost: true }); }
+  const e = answer.errors?.[0], code = e?.extensions?.code || '';
+  if (response.status === 401 || /^UNAUTH/.test(code)) throw fault('Buffer does not accept the key any more.', { out: true });
+  if (response.status === 429 || code === 'RATE_LIMIT_EXCEEDED') throw fault('Buffer has had enough questions for now. Please try again in some minutes.');
+  if (e) throw fault(code === 'FORBIDDEN' ? 'This key may not do that. Make a new key in Buffer and leave every permission ticked.' : `Buffer said: ${hide(e.message, key)}`, { missing: code === 'NOT_FOUND' || /not found/i.test(e.message || ''), lost: code === 'UNEXPECTED' });
+  if (!response.ok || !answer.data) throw fault(`Buffer answered ${response.status}.`, { lost: true });
+  return answer.data;
 }
-/* Composio has two sides. A key of a developer project (ak_) speaks to its REST address, above. The key of a personal account (ck_, on its page
-   "Sessions & API Key") only opens the MCP address, below: the same tools, asked for with JSON-RPC. Instagram gets the same question either way. */
-const personal = key => key.startsWith('ck_');
-const rooms = new Map(); // One opened session for each key, while this Worker stays awake.
-async function mcp(key, body, room = '') {
-  let response, text;
-  try {
-    response = await fetch(CONNECT, { method: 'POST', headers: { 'x-consumer-api-key': key, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', ...(room ? { 'Mcp-Session-Id': room } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', ...body }), signal: AbortSignal.timeout(28000) });
-    text = await response.text();
-  } catch { throw Object.assign(new Error('Composio did not answer.'), { lost: true }); }
-  if (response.status === 401 || response.status === 403) throw Object.assign(new Error('Composio does not accept the key any more.'), { composio: 401, code: 190 });
-  if (!response.ok) throw Object.assign(new Error(`Composio answered ${response.status}.`), { composio: response.status, code: response.status, lost: true });
-  // The answer is plain JSON or a stream of events; in a stream, the one with our number is the answer.
-  const answers = /event-stream/.test(response.headers.get('Content-Type') || '') ? text.split(/\r?\n\r?\n/).map(e => e.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('\n')) : [text];
-  const answer = answers.map(t => { try { return JSON.parse(t); } catch { return null; } }).find(x => x && x.id === body.id) || {};
-  if (body.id && !answer.result) throw Object.assign(new Error(hide(answer.error?.message || 'Composio gave no answer.', key)), { lost: true });
-  return { result: answer.result || {}, room: response.headers.get('Mcp-Session-Id') || room };
+/** For a change: Buffer answers either with the result or with a reason in words. */
+async function change(key, query, variables) {
+  const result = Object.values(await buffer(key, query, variables))[0] || {};
+  if (result.message) throw fault(result.__typename === 'LimitReachedError' ? `Buffer has reached its limit: ${hide(result.message, key)} On the free plan 10 posts can wait at a time. Save this one as a draft and plan it later.` : `Buffer said: ${hide(result.message, key)}`, { missing: result.__typename === 'NotFoundError' });
+  return result;
 }
-async function enter(key, fresh) {
-  if (!fresh && rooms.has(key)) return rooms.get(key);
-  const { room } = await mcp(key, { id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'cerevik-planner', version: '1.0' } } });
-  if (room) await mcp(key, { method: 'notifications/initialized' }, room);
-  rooms.clear(); rooms.set(key, room);
-  return room;
-}
-/** Runs one of Composio's tools with a personal key. A session that ended is opened again: it was refused before anything ran. */
-async function tool(key, name, args) {
-  const call = async fresh => mcp(key, { id: 2, method: 'tools/call', params: { name, arguments: args } }, await enter(key, fresh));
-  let answer; try { answer = await call(false); } catch (e) { if (![400, 404].includes(e.composio)) throw e; answer = await call(true); }
-  const text = (answer.result.content || []).map(c => c.text || '').join(''); let data;
-  try { data = JSON.parse(text.slice(text.indexOf('{'))); } catch { data = null; }
-  if (!data || data.successful === false || answer.result.isError) {
-    const words = hide(data?.error || text || 'Composio gave no answer.', key), out = /no active connection|expired|revoked|not connected/i.test(words);
-    throw Object.assign(new Error(out ? 'Instagram is not connected in Composio.' : words), { code: out ? 190 : 0, lost: !out });
-  }
-  return data.data || {};
-}
-/** One question to Instagram. Composio adds the sign-in of the connected account and passes it on once, without repeating it. */
-async function graph(who, path, params = {}, method = 'GET') {
-  who.asked = (who.asked || 0) + 1;
-  const question = { endpoint: `${GRAPH}/${path}`, method, ...(method === 'GET' ? { parameters: Object.entries(params).map(([name, value]) => ({ name, value: String(value), type: 'query' })) } : { body: params }) };
-  const { status = 200, data } = personal(who.key) ? await tool(who.key, 'COMPOSIO_PROXY_EXECUTE', { toolkit_slug: 'instagram', ...question }) : await composio(who.key, 'tools/execute/proxy', { ...question, connected_account_id: who.conn, user_id: who.user });
-  if (status >= 400 || !data || typeof data !== 'object' || data.error) {
-    const e = data?.error || {};
-    throw Object.assign(new Error(hide(e.error_user_msg || e.message || `Instagram answered ${status}.`, who.key)), { code: Number(e.code) || status, lost: status >= 500 });
-  }
-  return data;
-}
-const signedOut = error => error.code === 190;
+const NODE = 'id status dueAt sentAt externalLink error { message }', RESULT = `{ __typename ... on PostActionSuccess { post { ${NODE} } } ... on MutationError { message } }`;
+const WHERE = 'In Buffer click your profile picture at the bottom left, then API, then + New Key.';
 
-const WHERE = 'In Composio open Settings, then Sessions & API Key, press Copy, and paste it here.';
-/** Step 1, once: the owner's Composio key. */
-async function saveKey(db, value) {
+/** The channels of the key's owner. The planner looks for the studio's Instagram by itself. */
+async function channels(key) {
+  const { account: me } = await buffer(key, 'query { account { organizations { id name } } }'), all = [];
+  for (const { id } of me?.organizations || []) all.push(...((await buffer(key, 'query ($id: OrganizationId!) { channels(input: { organizationId: $id }) { id name service type isDisconnected isLocked isQueuePaused } }', { id })).channels || []).map(c => ({ ...c, organization: id })));
+  return all.filter(c => c.service === 'instagram');
+}
+const bad = c => c.isDisconnected ? `Buffer has lost its connection to @${c.name}. Open Buffer and reconnect the channel there.` : c.isLocked ? `Buffer has locked @${c.name}. Open Buffer and unlock the channel there.` : c.type === 'profile' ? `@${c.name} is a personal account. Instagram lets others post only for Business and Creator accounts.` : '';
+async function connect(db, now, value) {
   const key = String(value || '').trim();
-  if (!/^[A-Za-z0-9_-]{12,300}$/.test(key)) return { error: `That does not look like a Composio key. ${WHERE}` };
+  if (!/^[\x21-\x7e]{16,500}$/.test(key)) return { error: `That does not look like a Buffer key. ${WHERE}` };
   try {
-    if (personal(key)) { await enter(key, true); await setMeta(db, 'social:composio', JSON.stringify({ key })); return { ok: true }; }
-    // Uses the Instagram connection the project already has; without one, or when the list does not open, it makes one.
-    const found = await composio(key, 'auth_configs?toolkit_slug=instagram&is_composio_managed=true').catch(e => { if (e.composio === 401 || e.lost) throw e; return {}; });
-    const config = (found.items || []).find(c => c.id && c.status !== 'DISABLED')?.id || (await composio(key, 'auth_configs', { toolkit: { slug: 'instagram' }, auth_config: { type: 'use_composio_managed_auth', credentials: {}, restrict_to_following_tools: [] } })).auth_config?.id;
-    if (!config) return { error: 'Composio did not open its Instagram connection. Please try again.' };
-    await setMeta(db, 'social:composio', JSON.stringify({ key, config: String(config) }));
-    return { ok: true };
-  } catch (e) { return { error: e.composio === 401 ? `Composio does not accept this key. It may have been replaced by a newer one. ${WHERE}` : e.composio === 403 ? 'This key is not allowed to connect apps.' : `Composio said: ${e.message}` }; }
+    const found = await channels(key), one = found.find(c => c.name.replace(/^@/, '').toLowerCase() === ACCOUNT) || (found.length === 1 ? found[0] : null);
+    if (!one) return { error: found.length ? `Buffer has ${found.map(c => `@${c.name}`).join(' and ')}, but not @${ACCOUNT}.` : 'This Buffer account has no Instagram channel yet. Connect it in Buffer first.' };
+    if (bad(one)) return { error: bad(one) };
+    // Asks for the permission to send files, with an empty question that stores nothing.
+    const may = await fetch(`${UPLOADS}/url`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(15000) }).catch(() => null);
+    if (may?.status === 403) return { error: 'This key may not send pictures. Make a new key in Buffer and leave every permission ticked.' };
+    await saveAccount(db, { key, channel: one.id, organization: one.organization, username: one.name.replace(/^@/, ''), since: now, checked: now, broken: '' });
+    await forget(db, 'social:composio'); await forget(db, 'social:pending');
+    return { ok: true, username: one.name.replace(/^@/, '') };
+  } catch (e) { return { error: e.out ? `Buffer does not accept this key. ${WHERE}` : e.message }; }
 }
-/** Step 2: the address of Instagram's own login. The owner logs in and allows it there; nothing of that passes through this site. */
-async function link(db, now) {
-  const own = await saved(db, 'social:composio'); if (!own) return { error: 'Save your Composio key first.' };
-  try {
-    if (personal(own.key)) {
-      const answer = await tool(own.key, 'COMPOSIO_MANAGE_CONNECTIONS', { toolkits: [{ name: 'instagram', action: 'add' }] });
-      const url = JSON.stringify(answer).match(/https:\/\/(?:[a-z0-9-]+\.)*composio\.dev\/[^\s"\\)]+/)?.[0];
-      if (!url) return { error: 'Composio did not open the Instagram login. Please try again.' };
-      await setMeta(db, 'social:pending', JSON.stringify({ at: now }));
-      return { ok: true, url, tab: true };
-    }
-    const user = `cerevik-${crypto.randomUUID().slice(0, 8)}`, door = await composio(own.key, 'connected_accounts/link', { auth_config_id: own.config, user_id: user, callback_url: `${SITE}/admin?instagram=back` });
-    let url; try { url = new URL(door.redirect_url); } catch { /* No address came. */ }
-    if (url?.protocol !== 'https:' || !/(^|\.)composio\.dev$/.test(url.hostname) || !door.connected_account_id) return { error: 'Composio did not open the Instagram login. Please try again.' };
-    await setMeta(db, 'social:pending', JSON.stringify({ user, conn: String(door.connected_account_id), at: now }));
-    return { ok: true, url: url.href };
-  } catch (e) {
-    if (e.composio === 401) { await forget(db, 'social:composio'); return { error: 'Composio does not know the saved key any more. Please paste a new one.' }; }
-    return { error: `Composio said: ${e.message}` };
-  }
-}
-/** Step 3, after the way back: which account is it, and may this site post there? Nothing is posted. */
-async function finish(db, now) {
-  const own = await saved(db, 'social:composio'), door = await saved(db, 'social:pending');
-  if (!own || !door && !personal(own.key)) return { error: 'Press Connect Instagram first.' };
-  try {
-    if (!personal(own.key)) {
-      const { status, status_reason: why } = await composio(own.key, `connected_accounts/${encodeURIComponent(door.conn)}`);
-      if (status !== 'ACTIVE') { if (now - door.at > 15 * MINUTE || /FAILED|EXPIRED/.test(status || '')) await forget(db, 'social:pending'); return { error: `Instagram is not connected yet. ${why ? `${hide(why, own.key)} ` : ''}Press Connect Instagram to try again.` }; }
-    }
-    const mine = { key: own.key, conn: door?.conn, user: door?.user, since: now, checked: now, broken: false }, me = await graph(mine, `${VERSION}/me`, { fields: 'user_id,username,account_type' });
-    if (!/business|creator/i.test(me.account_type || '')) { await forget(db, 'social:pending'); return { error: `@${me.username || 'This account'} is a personal account. Instagram lets websites post only for Business and Creator accounts. Switch it in the Instagram app, it is free, then connect again.` }; }
-    Object.assign(mine, { id: String(me.user_id || me.id), username: String(me.username || ''), type: String(me.account_type) });
-    await graph(mine, `${VERSION}/${mine.id}/content_publishing_limit`, { fields: 'quota_usage' }); // Refuses an account that may not post.
-    const before = await account(db);
-    await saveAccount(db, mine); await forget(db, 'social:pending');
-    if (before?.conn && before.conn !== mine.conn) await composio(before.key, `connected_accounts/${encodeURIComponent(before.conn)}`, null, 'DELETE').catch(() => {});
-    return { ok: true, username: mine.username };
-  } catch (e) { return signedOut(e) ? { error: e.composio === 401 ? `${e.message} ${WHERE}` : 'Instagram is not connected yet. Press Connect Instagram.', wait: true } : { error: `Instagram said: ${e.message}` }; }
-}
-async function disconnect(db) {
-  const mine = await account(db);
-  await forget(db, 'social:account'); await forget(db, 'social:pending');
-  if (personal(mine?.key || '')) await forget(db, 'social:composio'); // Its login stays in the owner's Composio account.
-  if (mine?.conn) await composio(mine.key, `connected_accounts/${encodeURIComponent(mine.conn)}`, null, 'DELETE').catch(() => {});
-  return { ok: true };
-}
-/** Composio keeps the sign-in fresh. Every other day this asks whether it still holds, so a planned post is not the first to find out. */
+const trouble = async (env, db, now, mine, why) => {
+  await saveAccount(db, { ...mine, checked: now, broken: why });
+  await raise(env, db, now, { id: `social:key:${Math.floor(now / DAY)}`, kind: 'problem', title: 'Instagram planner: Buffer needs you', body: why, url: '/admin#instagram', urgent: true });
+};
+/** Every other day: does the key still work, and is the channel still connected? */
 async function checkAccount(env, db, now) {
-  const mine = await account(db);
-  if (!mine || mine.broken || now - (mine.checked || 0) < 2 * DAY) return;
-  try { await graph(mine, `${VERSION}/me`, { fields: 'username' }); await saveAccount(db, { ...mine, checked: now }); }
-  catch (e) {
-    if (!signedOut(e)) return;
-    await saveAccount(db, { ...mine, checked: now, broken: true });
-    await raise(env, db, now, { id: `social:key:${Math.floor(now / DAY)}`, kind: 'problem', title: 'Instagram needs to be connected again', body: 'Planned posts cannot go out until then.', url: '/admin#instagram', urgent: true });
-  }
+  const mine = await account(db); if (!mine || now - (mine.checked || 0) < 2 * DAY) return;
+  try { const one = (await channels(mine.key)).find(c => c.id === mine.channel), why = one ? bad(one) || (one.isQueuePaused ? 'The queue is paused in Buffer, so planned posts do not go out. Resume it there.' : '') : 'The Instagram channel is not in Buffer any more.'; if (why) await trouble(env, db, now, mine, why); else await saveAccount(db, { ...mine, checked: now, broken: '' }); }
+  catch (e) { if (e.out) await trouble(env, db, now, mine, 'Buffer does not accept the key any more. Posts that are already planned still go out. Save a new key for the next ones.'); }
 }
 
-// ── Sending what is due ──
+/** Sends one file from the storage to Buffer and gives back its number there. */
+async function asset(env, mine, m) {
+  const object = await env.FILM_BUCKET.get(fileKey(m)); if (!object) throw fault('A file of this post is missing. Please add it again.');
+  const b64 = text => btoa(text); let response, data = {};
+  try {
+    response = await fetch(UPLOADS, { method: 'POST', headers: { Authorization: `Bearer ${mine.key}`, 'Tus-Resumable': '1.0.0', 'Content-Type': 'application/offset+octet-stream', 'Upload-Length': String(object.size), 'Upload-Metadata': `filename ${b64(`${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`)},organizationId ${b64(mine.organization)}` }, body: object.body, signal: AbortSignal.timeout(100000) });
+    data = await response.json().catch(() => ({}));
+  } catch { throw fault('A file did not reach Buffer. Please try again.'); }
+  if (response.status === 401) throw fault('Buffer does not accept the key any more.', { out: true });
+  if (response.status === 403) throw fault('This key may not send pictures. Make a new key in Buffer and leave every permission ticked.');
+  if (!response.ok || !data.id) throw fault(response.status === 429 ? 'Buffer takes 30 files a minute. Please try again in a minute.' : `Buffer could not use a file. ${hide(data.error || '', mine.key)}`.trim());
+  return String(data.id);
+}
+
+// ── What Buffer did with the posts ──
 const update = (db, id, fields) => { const keys = Object.keys(fields); return db.prepare(`UPDATE social_posts SET ${keys.map(k => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...keys.map(k => fields[k]), id).run(); };
 const titleOf = post => (post.hook || post.body || 'Your post').split('\n')[0].slice(0, 80);
+const flat = text => String(text || '').replace(/\s+/g, ' ').trim();
 
-async function done(env, db, now, mine, post, mediaId = '') {
-  let link = '';
-  try {
-    if (mediaId) link = (await graph(mine, `${VERSION}/${mediaId}`, { fields: 'permalink' })).permalink || '';
-    else { const latest = (await graph(mine, `${VERSION}/${mine.id}/media`, { fields: 'permalink,caption', limit: '5' })).data || []; link = latest.find(m => (m.caption || '').trim() === captionOf(post))?.permalink || ''; }
-  } catch { /* The post is out; only its address is missing. */ }
-  if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) link = '';
-  await update(db, post.id, { state: 'published', published: now, link, error: '', lease: 0 });
-  await raise(env, db, now, { id: `social:${post.id}:out`, kind: 'report', title: 'Your Instagram post is out', body: titleOf(post), url: '/admin#instagram' });
-}
-async function missed(env, db, now, post) {
-  await update(db, post.id, { state: 'missed', lease: 0, parts: '', container: '', error: 'Its time passed while the clock was off. Nothing was posted.' });
-  await raise(env, db, now, { id: `social:${post.id}:missed:${post.due}`, kind: 'problem', title: 'An Instagram post missed its time', body: `${titleOf(post)}\nNothing was posted. Choose a new time in the panel.`, url: '/admin#instagram', urgent: true });
-}
-async function trouble(env, db, now, post, error, { final = false } = {}) {
-  const tries = post.tries + 1, over = final || tries >= TRIES;
-  Object.assign(post, { tries, container: '', parts: '' });
-  await update(db, post.id, { tries, container: '', parts: '', error: error.message.slice(0, 300), ...(over ? { state: 'failed', lease: 0 } : { lease: now + MINUTE }) });
-  if (over) await raise(env, db, now, { id: `social:${post.id}:${post.updated}`, kind: 'problem', title: 'An Instagram post did not go out', body: `${titleOf(post)}\n${error.message}`.slice(0, 500), url: '/admin#instagram', urgent: true });
-}
-
-const tooLate = (post, now) => now - Math.max(post.due, post.updated) > LATE;
-const container = async (mine, params) => String((await graph(mine, `${VERSION}/${mine.id}/media`, params, 'POST')).id);
-const stateOf = (mine, id) => graph(mine, `${VERSION}/${id}`, { fields: 'status_code,status' });
-const source = m => m.type === 'video' ? { video_url: fileURL(m) } : { image_url: fileURL(m) };
-
-/** Takes one post as far as it can go now. Returns true once nothing is left to do for the moment. */
-async function step(env, db, mine, post) {
-  const now = Date.now(), media = list(post.media), caption = captionOf(post), label = post.ai ? { is_ai_generated: true } : {};
-  try {
-    if (!post.container) {
-      if (media.length > 1) {
-        let parts = list(post.parts);
-        if (!parts.length) {
-          for (const m of media) parts.push(await container(mine, { ...source(m), ...(m.type === 'video' ? { media_type: 'VIDEO' } : {}), is_carousel_item: true }));
-          post.parts = JSON.stringify(parts); await update(db, post.id, { parts: post.parts });
-        }
-        const states = await Promise.all(parts.map(id => stateOf(mine, id)));
-        const bad = states.find(s => ['ERROR', 'EXPIRED'].includes(s.status_code));
-        if (bad) throw new Error(`Instagram could not use one of the files. ${bad.status || ''}`.trim());
-        if (!states.every(s => s.status_code === 'FINISHED')) return false;
-        post.container = await container(mine, { media_type: 'CAROUSEL', children: parts, caption, ...label });
-      } else post.container = await container(mine, { ...source(media[0]), ...(media[0].type === 'video' ? { media_type: 'REELS', share_to_feed: true } : {}), caption, ...label });
-      await update(db, post.id, { container: post.container });
-    }
-    const { status_code: code, status } = await stateOf(mine, post.container);
-    if (code === 'PUBLISHED') { await done(env, db, Date.now(), mine, post); return true; }
-    if (code === 'ERROR' || code === 'EXPIRED') throw new Error(`Instagram could not use the file. ${status || ''}`.trim());
-    if (code !== 'FINISHED') return false;
-    if (tooLate(post, now)) { await missed(env, db, now, post); return true; }
-    // Ready early: it waits as a planned post, so the owner can still change or remove it.
-    if (post.due > Date.now()) { if (post.due - Date.now() > 20000) { await update(db, post.id, { state: 'scheduled', lease: post.due - 1000 }); return true; } await wait(post.due - Date.now()); }
-    // The same prepared post cannot go out twice: when an answer gets lost, the next round first asks what became of it.
-    const { id } = await graph(mine, `${VERSION}/${mine.id}/media_publish`, { creation_id: post.container }, 'POST');
-    await done(env, db, Date.now(), mine, post, String(id || ''));
-    return true;
-  } catch (e) {
-    if (signedOut(e)) { await saveAccount(db, { ...mine, broken: true }); await trouble(env, db, now, post, new Error('Instagram asks you to connect the account again.'), { final: true }); }
-    else if (e.lost) { const gone = now - Math.max(post.due, post.updated) > 30 * MINUTE; if (gone && !post.container) await trouble(env, db, now, post, e, { final: true }); else await update(db, post.id, { lease: now + 45000, error: gone ? e.message : '' }); }
-    else await trouble(env, db, now, post, e);
-    return true;
+/** Takes over what Buffer says about one post. `node` is null when Buffer does not have it any more. */
+async function settle(env, db, now, post, node) {
+  if (!node) return update(db, post.id, { state: 'draft', container: '', parts: '', lease: 0, error: 'This post was removed in Buffer, so it does not go out.' });
+  const due = Date.parse(node.dueAt || '') || post.due, own = { container: String(node.id), lease: 0 };
+  if (node.status === 'sent') {
+    const link = /^https:\/\/(www\.)?instagram\.com\//.test(node.externalLink || '') ? node.externalLink : '';
+    await update(db, post.id, { ...own, state: 'published', published: Date.parse(node.sentAt || '') || now, link, error: '' });
+    return raise(env, db, now, { id: `social:${post.id}:out`, kind: 'report', title: 'Your Instagram post is out', body: titleOf(post), url: '/admin#instagram' });
   }
+  if (node.status === 'error') {
+    const why = String(node.error?.message || 'Instagram did not take it.').slice(0, 300);
+    await update(db, post.id, { ...own, state: 'failed', error: why });
+    return raise(env, db, now, { id: `social:${post.id}:${post.updated}`, kind: 'problem', title: 'An Instagram post did not go out', body: `${titleOf(post)}\n${why}`.slice(0, 500), url: '/admin#instagram', urgent: true });
+  }
+  if (node.status === 'sending') return update(db, post.id, { ...own, state: 'working', error: '' });
+  if (node.status !== 'scheduled') return update(db, post.id, { ...own, state: 'scheduled', due, error: 'This post is only a draft in Buffer, so it does not go out. Press Change here and plan it again.' });
+  const late = now - Math.max(due, post.updated) > 15 * MINUTE;
+  await update(db, post.id, { ...own, state: 'scheduled', due, error: late ? 'Its time has passed, but Buffer has not sent it yet. Is the queue paused there?' : '' });
+  if (late) await raise(env, db, now, { id: `social:${post.id}:late:${due}`, kind: 'problem', title: 'An Instagram post is late', body: `${titleOf(post)}\nBuffer has not sent it yet.`, url: '/admin#instagram', urgent: true });
 }
-
-/** Everything that is due. Each post is taken by one caller at a time, however many knock at once. */
+/** Asks for several posts in one question. One that is gone spoils the whole answer, so then each is asked for alone. */
+async function ask(mine, ids) {
+  const real = p => { if (!p?.id) throw fault('Buffer gave no clear answer.'); return p; }; // Only a plain "not found" counts as gone.
+  const one = async id => { try { return real((await buffer(mine.key, `query ($id: PostId!) { post(input: { id: $id }) { ${NODE} } }`, { id })).post); } catch (e) { if (e.missing) return null; throw e; } };
+  if (ids.length === 1) return [await one(ids[0])];
+  try { const found = await buffer(mine.key, `query (${ids.map((_, i) => `$p${i}: PostId!`).join(', ')}) { ${ids.map((_, i) => `p${i}: post(input: { id: $p${i} }) { ${NODE} }`).join(' ')} }`, Object.fromEntries(ids.map((id, i) => [`p${i}`, id]))); return ids.map((_, i) => real(found[`p${i}`])); }
+  catch (e) { if (!e.missing) throw e; const out = []; for (const id of ids) out.push(await one(id)); return out; }
+}
+/** A post whose answer got lost on the way to Buffer: is it there? It is never simply sent again. */
+async function search(env, db, now, mine, post) {
+  const since = post.updated - MINUTE, found = await buffer(mine.key, `query ($org: OrganizationId!, $channel: ChannelId!, $since: DateTime!) { posts(first: 50, input: { organizationId: $org, filter: { channelIds: [$channel], startDate: $since } }) { edges { node { ${NODE} text createdAt } } } }`, { org: mine.organization, channel: mine.channel, since: new Date(since).toISOString() });
+  const node = (found.posts?.edges || []).map(e => e.node).find(n => Date.parse(n.createdAt) >= since && flat(n.text) === flat(captionOf(post)));
+  if (node) return settle(env, db, now, post, node);
+  await update(db, post.id, { state: 'failed', lease: 0, error: 'Buffer did not get this post. Nothing was sent. Press Change and plan it again.' });
+}
+/** Looks after the posts that Buffer has. The free plan allows about 33 questions a day for each channel, so it asks only when there is something to learn. */
 const lately = new WeakMap();
-export async function socialDue(env, db, now, { patient = false } = {}) {
-  if (!patient && now - (lately.get(db) || 0) < 10000) return;
+export async function socialDue(env, db, now, { panel = false } = {}) {
+  if (!panel && now - (lately.get(db) || 0) < 10000) return;
   lately.set(db, now);
-  const waiting = (await db.prepare("SELECT id FROM social_posts WHERE state IN ('scheduled', 'working') AND due <= ? AND lease < ? ORDER BY due LIMIT 3").bind(now + EARLY, now).all()).results;
-  if (!waiting.length) return;
-  const mine = await account(db);
-  for (const { id } of waiting) {
-    if (mine?.asked > 18) break; // A free Worker may ask 50 questions in one go. The rest waits for the next knock.
-    const post = await db.prepare("UPDATE social_posts SET lease = ?, state = 'working' WHERE id = ? AND lease < ? AND state IN ('scheduled', 'working') RETURNING *").bind(now + LEASE, id, now).first();
-    if (!post) continue;
-    if (!mine || mine.broken) { if (post.due <= now) await trouble(env, db, now, post, new Error('Instagram is not connected.'), { final: true }); else await update(db, id, { state: 'scheduled', lease: post.due - 1000 }); continue; }
-    if (tooLate(post, now) && !post.container) { await missed(env, db, now, post); continue; }
-    const until = Date.now() + (patient ? 40000 : 20000);
-    let settled = false;
-    while (!(settled = await step(env, db, mine, post)) && Date.now() < until && mine.asked + list(post.media).length < 32) { await wait(4000); await update(db, id, { lease: Date.now() + LEASE }); }
-    if (!settled) {
-      if (Date.now() - Math.max(post.due, post.updated) > 25 * MINUTE) await trouble(env, db, Date.now(), post, new Error('Instagram worked on the file for too long.'), { final: true });
-      else await update(db, id, { lease: Date.now() + 5000 });
-    }
-  }
+  const rows = (await db.prepare("SELECT * FROM social_posts WHERE state IN ('scheduled', 'working') AND lease < ? ORDER BY due LIMIT 20").bind(now).all()).results; if (!rows.length) return;
+  const age = p => now - Math.max(p.due, p.updated), hot = rows.filter(p => p.state === 'working' || p.due <= now - 5000); if (!hot.length && !panel) return;
+  const young = Math.min(...hot.map(age)), gap = !hot.length ? 45 * MINUTE : young < 3 * MINUTE ? 12000 : young < 20 * MINUTE ? MINUTE : 30 * MINUTE;
+  // One caller at a time: whoever moves the mark asks, everybody else goes on.
+  const mark = await db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('social:look', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE CAST(value AS INTEGER) < ?").bind(String(now), now - gap).run(); if (!mark.meta?.changes) return;
+  const mine = await account(db); if (!mine) return;
+  try {
+    for (const post of rows.filter(p => !p.container)) await search(env, db, now, mine, post);
+    const there = (panel ? rows : hot).filter(p => p.container), nodes = there.length ? await ask(mine, there.map(p => p.container)) : [];
+    for (let i = 0; i < there.length; i++) await settle(env, db, now, there[i], nodes[i]);
+  } catch (e) { if (e.out && !mine.broken) await trouble(env, db, now, mine, 'Buffer does not accept the key any more. Posts that are already planned still go out. Save a new key for the next ones.'); }
 }
-/** The clock knocks every minute. The panel shows whether it does. */
-export async function clockKnock(db, now) { if (now - Number(await meta(db, 'social:clock') || 0) > 4 * MINUTE) await setMeta(db, 'social:clock', String(now)); }
 
 /** Once a day: check the connection, and remove files that no post needs any more. */
 export async function socialCare(env, db, now) {
@@ -290,7 +187,7 @@ async function upload(request, env, db, now, params) {
   catch (e) { await db.prepare('DELETE FROM social_media WHERE id = ?').bind(id).run(); throw e; }
   return { ok: true, id, type };
 }
-/** Instagram collects the files from here. The address is a long random code that only the panel and Instagram know. */
+/** The panel shows the files from here. The address is a long random code. */
 export async function postFile(request, env, name) {
   const match = /^post\/([a-f0-9-]{36})\.(jpg|mp4)$/.exec(name), no = (status, text) => new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   if (!match || !env.FILM_BUCKET) return no(404, 'Not found.');
@@ -342,38 +239,88 @@ async function suggest(env, db, now, data) {
 
 // ── The "Instagram" part of the panel ──
 async function state(env, db, now) {
-  const mine = await account(db), clock = Number(await meta(db, 'social:clock') || 0);
+  // Fresh news from Buffer, unless it lets us wait.
+  await Promise.race([socialDue(env, db, now, { panel: true }).catch(() => {}), new Promise(done => setTimeout(done, 5000))]);
+  const mine = await account(db);
   const posts = (await db.prepare("SELECT id, created, due, state, hook, body, cta, tags, media, thumb, ai, error, link, published FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 200").all()).results;
-  return { now, account: mine ? { username: mine.username, broken: Boolean(mine.broken) } : null, key: Boolean(await saved(db, 'social:composio')), waiting: Boolean(await saved(db, 'social:pending')), clock: now - clock < 15 * MINUTE, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(p => ({ ...p, media: list(p.media), ai: Boolean(p.ai) })) };
+  return { now, account: mine ? { username: mine.username, broken: mine.broken || '' } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(p => ({ ...p, media: list(p.media), ai: Boolean(p.ai) })) };
+}
+const GONE = 'This post is not here any more.', BUSY = 'This post is on its way right now, so it cannot be changed.';
+/** Before a planned post is touched: Buffer may just have sent it. Gives back an error, or nothing when it may be changed. */
+async function free(env, db, now, mine, old) {
+  if (old.state === 'published') return 'This post is already out. Change it in Instagram.';
+  if (old.state === 'working') return BUSY;
+  if (!old.container) return '';
+  if (!mine) return 'Save your Buffer key first. This post is planned in Buffer.';
+  const [node] = await ask(mine, [old.container]);
+  if (!node) { old.container = ''; old.parts = ''; return ''; }
+  if (node.status === 'error') { await takeBack(mine, old); old.container = ''; old.parts = ''; await update(db, old.id, { container: '', parts: '' }); return ''; } // Sent as a new one.
+  if (node.status !== 'sent' && node.status !== 'sending') return '';
+  await settle(env, db, now, old, node); return node.status === 'sent' ? 'This post has just gone out. Change it in Instagram.' : BUSY;
+}
+async function takeBack(mine, old) {
+  if (!old.container) return;
+  try { await change(mine.key, 'mutation ($id: PostId!) { deletePost(input: { id: $id }) { __typename ... on MutationError { message } } }', { id: old.container }); }
+  catch (e) { if (e.missing) return; const [node] = await ask(mine, [old.container]).catch(() => [e]); if (node) throw e; }
 }
 async function save(env, db, now, data) {
   const old = uuid(data.id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(data.id).first() : null;
-  if (data.id && !old) return { error: 'This post is not here any more.' };
-  if (old && (old.state === 'published' || old.state === 'working')) return { error: old.state === 'published' ? 'This post is already out. Change it in Instagram.' : 'This post is on its way right now, so it cannot be changed.' };
+  if (data.id && !old) return { error: GONE };
   const post = { hook: clean(data.hook, 300), body: clean(data.body, 2200), cta: clean(data.cta, 400), tags: clean(data.tags, 600), ai: data.ai === true ? 1 : 0, thumb: typeof data.thumb === 'string' && data.thumb.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data.thumb) ? data.thumb : '' };
   const ids = [...new Set((Array.isArray(data.media) ? data.media : []).filter(uuid))].slice(0, 10), media = [];
   for (const id of ids) { const f = await db.prepare('SELECT id, type FROM social_media WHERE id = ?').bind(id).first(); if (f) media.push(f); }
-  const go = data.as === 'now' || data.as === 'schedule', due = data.as === 'now' ? now : Number.isSafeInteger(data.due) && data.due > 0 && data.due < now + 366 * DAY ? data.due : 0, caption = captionOf(post);
+  const go = data.as === 'now' || data.as === 'schedule', due = data.as === 'now' ? now : Number.isSafeInteger(data.due) && data.due > 0 && data.due < now + 366 * DAY ? data.due : 0, caption = captionOf(post), mine = await account(db);
   if (go) {
-    const mine = await account(db);
-    if (!mine || mine.broken) return { error: 'Connect your Instagram first. You can save this as a draft until then.' };
+    if (!mine) return { error: 'Save your Buffer key first. You can keep this as a draft until then.' };
     if (!media.length || media.length !== ids.length) return { error: 'Add a picture or a video first. Instagram has no posts with words only.' };
-    if (caption.length > 2200) return { error: `Instagram takes 2,200 characters. This has ${caption.length.toLocaleString('en')}.` };
+    if (lengthOf(caption) > 2200) return { error: `Instagram takes 2,200 characters and counts every new line twice. This has ${lengthOf(caption).toLocaleString('en')}.` };
     if ((caption.match(/#[\p{L}\p{N}_]+/gu) || []).length > 30) return { error: 'These are too many hashtags. Five good ones are enough.' };
     if ((caption.match(/(^|\s)@[\w.]+/g) || []).length > 20) return { error: 'Instagram takes 20 @ names at most.' };
-    if (data.as === 'schedule' && due < now + 30000) return { error: 'Choose a time that is still ahead.' };
+    if (data.as === 'schedule' && due < now + 60000) return { error: 'Choose a time that is still ahead.' };
   } else if (!caption && !media.length) return { error: 'There is nothing to save yet.' };
-  const id = old?.id || crypto.randomUUID(), row = { ...post, media: JSON.stringify(media), due, state: go ? 'scheduled' : 'draft', updated: now, parts: '', container: '', lease: 0, tries: 0, error: '' };
-  if (old) {
-    const keys = Object.keys(row), changed = await db.prepare(`UPDATE social_posts SET ${keys.map(k => `${k} = ?`).join(', ')} WHERE id = ? AND state NOT IN ('working', 'published')`).bind(...keys.map(k => row[k]), id).run();
-    if (!changed.meta?.changes) return { error: 'This post is on its way right now, so it cannot be changed.' };
-  } else { const all = { id, created: now, ...row }, keys = Object.keys(all); await db.prepare(`INSERT INTO social_posts (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).bind(...keys.map(k => all[k])).run(); }
-  return { ok: true, id, go: data.as === 'now' };
+  const id = old?.id || crypto.randomUUID(), row = { ...post, media: JSON.stringify(media), due, state: 'draft', updated: now, parts: '', container: '', lease: 0, tries: 0, error: '' };
+  const write = async fields => {
+    if (old) { const keys = Object.keys(fields), done = await db.prepare(`UPDATE social_posts SET ${keys.map(k => `${k} = ?`).join(', ')} WHERE id = ? AND state NOT IN ('working', 'published')`).bind(...keys.map(k => fields[k]), id).run(); if (!done.meta?.changes) throw fault(BUSY); return; }
+    const all = { id, created: now, ...fields }, keys = Object.keys(all); await db.prepare(`INSERT INTO social_posts (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).bind(...keys.map(k => all[k])).run();
+  };
+  try {
+    if (old) { const no = await free(env, db, now, mine, old); if (no) return { error: no }; }
+    // A draft lives only here. If Buffer has the post, it is taken back there first.
+    if (!go) { if (old) await takeBack(mine, old); await write(row); return { ok: true, id }; }
+
+    // The files first: nothing is planned before Buffer has all of them. Files it already has with this post are not sent again.
+    const had = old?.container ? new Map(list(old.parts)) : new Map(), parts = await Promise.all(media.map(async m => [m.id, had.get(m.id) || await asset(env, mine, m)]));
+    const single = media.length === 1 && media[0].type === 'video';
+    const input = { text: caption, schedulingType: 'automatic', ...(data.as === 'now' ? { mode: 'shareNow' } : { mode: 'customScheduled', dueAt: new Date(due).toISOString() }), assets: media.map((m, i) => ({ [m.type]: { id: parts[i][1] } })), metadata: { instagram: { type: single ? 'reel' : 'post', shouldShareToFeed: true, isAiGenerated: Boolean(post.ai) } } };
+    const kept = { ...row, parts: JSON.stringify(parts), state: data.as === 'now' ? 'working' : 'scheduled' }, look = () => db.prepare("DELETE FROM analytics_meta WHERE key = 'social:look'").run();
+    if (old?.container) {
+      const { post: node } = await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${RESULT} }`, { input: { id: old.container, ...input } });
+      await write({ ...kept, container: String(node?.id || old.container) }); await look();
+      return { ok: true, id };
+    }
+    // Marked before Buffer hears of it. If its answer gets lost, socialDue looks for the post there instead of sending it twice.
+    await write({ ...kept, state: 'working', updated: Date.now(), lease: Date.now() + 40000 });
+    try {
+      const { post: node } = await change(mine.key, `mutation ($input: CreatePostInput!) { createPost(input: $input) ${RESULT} }`, { input: { channelId: mine.channel, ...input } });
+      if (!node?.id) throw fault('Buffer did not answer.', { lost: true });
+      await update(db, id, { state: kept.state, container: String(node.id), lease: 0 }); await look();
+      return { ok: true, id };
+    } catch (e) {
+      if (e.lost) return { ok: true, id, unsure: true };
+      if (old) await update(db, id, { state: old.state, lease: 0, error: old.error }); else await db.prepare('DELETE FROM social_posts WHERE id = ?').bind(id).run();
+      throw e;
+    }
+  } catch (e) {
+    if (e.out && mine && !mine.broken) await saveAccount(db, { ...mine, broken: 'Buffer does not accept the key any more. Save a new one.' });
+    return { error: e.lost ? 'Buffer did not answer, so the change may not have arrived. Please press it once more.' : e.message };
+  }
 }
-async function remove(db, id) {
-  if (!uuid(id)) return { error: 'This post is not here any more.' };
-  const gone = await db.prepare("DELETE FROM social_posts WHERE id = ? AND state <> 'working'").bind(id).run();
-  return gone.meta?.changes ? { ok: true } : { error: 'This post is on its way right now, so it cannot be removed.' };
+async function remove(env, db, now, id) {
+  const old = uuid(id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(id).first() : null; if (!old) return { error: GONE };
+  try {
+    if (old.state !== 'published') { const mine = await account(db), no = await free(env, db, now, mine, old); if (no) return { error: no }; await takeBack(mine, old); }
+    await db.prepare('DELETE FROM social_posts WHERE id = ?').bind(id).run(); return { ok: true };
+  } catch (e) { return { error: e.lost ? 'Buffer did not answer, so this post is still planned. Please try again.' : e.message }; }
 }
 
 async function body(request, most) {
@@ -387,12 +334,11 @@ export async function handleSocial({ request, env, waitUntil }, db, now, route) 
   if (route === '/api/admin/social/file') return request.method === 'POST' ? upload(request, env, db, now, new URL(request.url).searchParams) : { error: 'Invalid request' };
   if (request.method === 'GET') return state(env, db, now);
   const data = await body(request, 60000);
-  if (data.action === 'key') return saveKey(db, data.key);
-  if (data.action === 'link') return link(db, now);
-  if (data.action === 'finish') return finish(db, now);
-  if (data.action === 'disconnect') return disconnect(db);
+  if (data.action === 'key') return connect(db, now, data.key);
+  // Posts that are planned stay in Buffer and go out from there.
+  if (data.action === 'disconnect') { await forget(db, 'social:account'); return { ok: true }; }
   if (data.action === 'suggest') return suggest(env, db, now, data);
-  if (data.action === 'remove') return remove(db, data.id);
-  if (data.action === 'save') { const kept = await save(env, db, now, data); if (kept.go) waitUntil(socialDue(env, db, Date.now(), { patient: true }).catch(() => {})); return kept; }
+  if (data.action === 'remove') return remove(env, db, now, data.id);
+  if (data.action === 'save') return save(env, db, now, data);
   return { error: 'Unknown action.' };
 }
