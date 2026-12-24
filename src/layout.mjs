@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { asset } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
 import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
-import { icon, esc, ph, label } from './helpers.mjs';
+import { icon, esc, ph, label, PETALS } from './helpers.mjs';
 
 const CSP = [
   "default-src 'self'",
@@ -230,6 +230,26 @@ function languageSwitch(page, r) {
   return `<a class="language-switch" data-language-switch href="${r}${arabic ? '' : 'ar/'}${page.sourcePath || page.path}" hreflang="${arabic ? 'en' : 'ar'}" lang="${arabic ? 'en' : 'ar'}" aria-label="${arabic ? 'Switch to English' : 'التبديل إلى العربية'}">${arabic ? 'English' : 'العربية'}</a>`;
 }
 
+// ── The cookie question (assets/js/cookies.js). It stands early in the page, so a keyboard reaches it first. ───
+function cookies(r) {
+  const path = d => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+  return `<p class="sr-only" role="status" data-cookies-say></p>
+<section class="ck" data-cookies data-style="${r}${asset('css/cookies.css')}" role="dialog" aria-modal="false" aria-labelledby="ck-title" aria-describedby="ck-text" tabindex="-1" hidden>
+  <div class="ck__top">
+    <svg class="ck__cookie" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ck__dough" cx="24" cy="24" r="22"/><circle class="ck__rim" cx="24" cy="24" r="18.6"/><g class="ck__chip" transform="translate(27 27) scale(.082)">${PETALS.map(d => `<path d="${d}"/>`).join('')}</g><circle class="ck__chip" cx="34.5" cy="33" r="1.9"/><circle class="ck__chip" cx="36" cy="23" r="1.3"/><circle class="ck__chip" cx="14" cy="14" r="1.5"/><circle class="ck__bite" cx="39" cy="9" r="10.5"/><ellipse class="ck__crumb" cx="37" cy="13" rx="2" ry="2"/><ellipse class="ck__crumb" cx="40" cy="17" rx="1.4" ry="1.4"/><ellipse class="ck__crumb" cx="32" cy="8" rx="1.6" ry="1.6"/></svg>
+    <div><p class="ck__title" id="ck-title">A small cookie question</p>
+    <p class="ck__text" id="ck-text"><span>May we count your visit, with Google Analytics and one small cookie of our own? No ads. The website works the same either way.</span> <a href="${r}privacy.html#cookies">Privacy notice</a></p>
+    <p class="ck__note" data-cookies-note hidden></p></div>
+  </div>
+  <div class="ck__acts">
+    <button class="ck__btn" type="button" data-cookies-no>${path('M6 6l12 12M18 6L6 18')}<span>Decline</span></button>
+    <button class="ck__btn" type="button" data-cookies-yes>${path('M5 12.5l4.6 4.6L19 7.6')}<span>Accept</span></button>
+  </div>
+  <p class="ck__live" role="status" data-cookies-live></p>
+  <button class="ck__close" type="button" data-cookies-close aria-label="Close" hidden>${icon('close')}</button>
+</section>`;
+}
+
 // A thin line of light that travels around a button without end.
 const saber = '<svg class="saber__line" aria-hidden="true" focusable="false"><rect pathLength="100"/><rect pathLength="100"/><rect pathLength="100"/></svg>';
 
@@ -250,6 +270,7 @@ function header(page, r) {
   // The title is a real link to its own page. The arrow beside it opens the panel for touch and keyboard; a mouse opens it by resting there.
   const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
   return `<a class="skip-link" href="#main">Skip to content</a>
+${cookies(r)}
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
 <header class="site-header${page.path === 'index.html' ? '' : ' is-dark'}" data-header>
   ${topbar()}
@@ -381,7 +402,7 @@ function footer(r) {
   <div class="container footer__bottom">
     <p>© <span data-year>${SITE.year}</span> CEREVIK. All rights reserved.</p>
     <p class="footer__sig">Intelligent Brand Experiences</p>
-    <p class="footer__legal"><a href="${r}privacy.html">Privacy</a><a href="${r}terms.html">Terms</a><a href="${r}admin.html">Admin</a></p>
+    <p class="footer__legal"><a href="${r}privacy.html">Privacy</a><a href="${r}terms.html">Terms</a><button type="button" data-cookies-open>Cookie settings</button><a href="${r}admin.html">Admin</a></p>
   </div>
 </footer>`;
 }
@@ -499,7 +520,7 @@ export function renderPage(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');
-  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'theme-song.js', 'assistant.js', 'whatsapp.js', 'analytics.js', 'ga-events.js', 'showcase.js', ...(page.scripts || [])];
+  const scripts = page.minimal ? (page.scripts || []) : [...(page.lang === 'ar' ? ['arabic-copy.js'] : []), 'language.js', 'smooth.js', 'main.js', 'silk.js', 'theme-song.js', 'assistant.js', 'whatsapp.js', 'cookies.js', 'analytics.js', 'ga-events.js', 'showcase.js', ...(page.scripts || [])];
   return localizeHTML(`<!DOCTYPE html>
 <!-- Generated by tools/build.mjs from /src — edit the source files, then rebuild. -->
 <html lang="${page.lang || 'en'}" dir="${page.lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="dark" data-root="${r}">

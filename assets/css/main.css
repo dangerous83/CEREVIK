@@ -1063,7 +1063,7 @@ html.has-bookview { overflow: hidden; }
 .footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 26px calc(96px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
 .footer__sig { font-weight: 300; letter-spacing: .02em; }
 .footer__legal { display: flex; gap: 20px; }
-.footer__legal a:hover { color: var(--ink); }
+.footer__legal :is(a, button):hover { color: var(--ink); }
 
 /* ---------- 21. Page hero + CTA band ------------------------------------ */
 .page-hero { position: relative; padding: calc(var(--nav-h) + clamp(56px, 7vw, 100px)) 0 clamp(64px, 8vw, 112px); overflow: hidden; isolation: isolate; }

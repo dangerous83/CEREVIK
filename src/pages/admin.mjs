@@ -181,7 +181,7 @@ export const admin = {
     </div>
 
     <footer class="ops-foot">
-      <p>${icon('shield')}Only people who touch a page are counted: no robots, and never your own devices. They are never counted by name. The same person on the same day counts once; on another day they count again, as a returning visitor. A small cookie holds only the day of the last visit. It is not used in the UK, the European Economic Area and Switzerland, or where the country is unknown. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p>
+      <p>${icon('shield')}Only people who touch a page are counted: no robots, and never your own devices. They are never counted by name. The same person on the same day counts once; on another day they count again, as a returning visitor. New and returning can only be told apart for visitors who press Accept on the cookie question. A visitor who presses Decline is not counted any further. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p>
       <p><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="index.html">Website</a></p>
     </footer>
 

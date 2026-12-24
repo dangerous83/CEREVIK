@@ -1,19 +1,23 @@
 /* Anonymous, first-party activity counts. Never sends form values or query strings. */
 (() => {
   'use strict';
-  if (!['cerevik.com', 'www.cerevik.com', 'cerevik.pages.dev', 'localhost', '127.0.0.1'].includes(location.hostname) || /^\/admin(?:\/|\.|$)/.test(location.pathname)) return;
-  const optedOut = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || (() => { try { return localStorage.getItem('cerevik-analytics-off') === '1'; } catch { return false; } })();
-  // The day of the last visit (server/analytics.mjs) is forgotten as soon as somebody does not want to be counted.
-  const forget = () => { document.cookie = '__Host-cerevik_seen=; Path=/; Secure; SameSite=Lax; Max-Age=0'; };
-  if (optedOut()) forget();
+  if (!['cerevik.com', 'www.cerevik.com', location.hostname, 'localhost', '127.0.0.1'].includes(location.hostname) || /^\/admin(?:\/|\.|$)/.test(location.pathname)) return;
+  /* The answer to the cookie question (cookies.js). Yes: the visit has a number in this tab and the day of the visit in a cookie.
+     No: nothing is sent at all. Not answered yet: the page is counted, but nothing is kept in the browser. */
+  const signal = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  let choice = (() => { try { const [answer, day] = (localStorage.getItem('cerevik-cookies') || '').split(' '); return Date.now() - Date.parse(day) < 31536e6 ? answer : ''; } catch { return ''; } })();
+  const optedOut = () => signal || choice === 'no', agreed = () => !signal && choice === 'yes';
+  const forget = () => { document.cookie = '__Host-cerevik_seen=; Path=/; Secure; SameSite=Lax; Max-Age=0'; try { sessionStorage.removeItem('cerevik-analytics-session'); } catch { /* blocked */ } };
+  if (!agreed()) forget();
   // Older phones do not know randomUUID.
   const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
   let fallbackSession;
   function session() {
     const now = Date.now();
+    if (!agreed()) return fallbackSession ||= uuid();
     try {
       let state = JSON.parse(sessionStorage.getItem('cerevik-analytics-session') || 'null');
-      if (!state || !state.id || now - state.last > 1800000) state = { id: uuid() };
+      if (!state || !state.id || now - state.last > 1800000) state = { id: fallbackSession || uuid() };
       state.last = now; sessionStorage.setItem('cerevik-analytics-session', JSON.stringify(state)); return state.id;
     } catch { return fallbackSession ||= uuid(); }
   }
@@ -21,10 +25,12 @@
   let referrer = '';
   try { const ref = new URL(document.referrer); if (ref.hostname !== location.hostname) referrer = ref.hostname; } catch { /* direct visit */ }
   function send(payload, leaving = false) {
-    const body = JSON.stringify(payload);
+    const body = JSON.stringify({ ...payload, agreed: agreed() ? 1 : 0 });
     // A beacon still arrives when the page is already closing.
     if (leaving && navigator.sendBeacon?.(`${root}api/collect`, new Blob([body], { type: 'application/json' }))) return;
-    fetch(`${root}api/collect`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true, body }).catch(() => {});
+    fetch(`${root}api/collect`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true, body }).then(answer => payload.event === 'page_view' && !agreed() ? answer.json() : null)
+      // Without a number in the browser the server knows from its code of the day which visit this page belongs to.
+      .then(answer => { if (answer?.session && !agreed()) { fallbackSession = answer.session; if (payload.id === view) visit = answer.session; } }).catch(() => {});
   }
   function track(event, target = '') {
     if (optedOut()) return '';
@@ -84,15 +90,11 @@
   addEventListener('pagehide', () => checkIn(true));
   // The Back button can bring a page back without loading it again. That is a new view.
   addEventListener('pageshow', event => { if (event.persisted) { shown = true; begin(); } });
-  const preference = document.querySelector('[data-analytics-preference]');
-  if (preference) {
-    const status = document.querySelector('[data-analytics-preference-status]');
-    const update = () => { const browserPreference = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true; preference.disabled = browserPreference; preference.textContent = browserPreference ? 'Analytics disabled by browser preference' : optedOut() ? 'Enable site analytics' : 'Turn off site analytics'; status.textContent = optedOut() ? 'Analytics is off in this browser.' : 'Site analytics is on.'; };
-    preference.addEventListener('click', () => {
-      try { if (optedOut()) localStorage.removeItem('cerevik-analytics-off'); else { localStorage.setItem('cerevik-analytics-off', '1'); sessionStorage.removeItem('cerevik-analytics-session'); forget(); } update(); document.dispatchEvent(new CustomEvent('cerevik:analytics-preference')); } catch { status.textContent = 'Your browser controls storage preferences. You can also use Do Not Track.'; }
-    });
-    update();
-  }
+  document.addEventListener('cerevik:cookies', event => {
+    choice = event.detail;
+    if (optedOut()) { forget(); view = ''; return; }
+    if (view) { session(); told = ''; checkIn(); } else begin(); // The server answers a yes with the cookie.
+  });
   begin();
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]'); if (!link) return;

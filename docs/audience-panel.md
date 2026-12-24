@@ -18,11 +18,16 @@ A private panel that shows who is on the website, how many people came on each d
 ## How people are counted
 
 - **Audience** is people, counted once a day. The server turns the network address and browser type into a code with a random key. The key changes every midnight (Philippine time, UTC+8) and the old one is deleted.
-- **New and returning** visitors are told apart by one cookie, `__Host-cerevik_seen`. It holds the day of the last visit (Philippine time) and nothing else: no number, no name. It is set once a person has touched a page and leaves 90 days after the last visit. The server writes it into `prior` of the next page view. `returning_since` in `analytics_meta` is the start; earlier days cannot be split. "Different people" are the new ones plus those whose last visit was before the period.
-- That cookie is never set in the EEA, the UK, Switzerland and their territories, or without a known country (`ASK_FIRST` in `server/analytics.mjs`), because most of them want a website to ask first and this one does not ask (the UK allows some counting, with conditions). Those visitors are "cannot tell". Only take countries off that list together with a consent question.
+- **New and returning** visitors are told apart by one cookie, `__Host-cerevik_seen`. It holds the day of the last visit (Philippine time) and nothing else: no number, no name. It is set only after **Accept** on the cookie question, and leaves 90 days after the last visit. The server writes it into `prior` of the next page view. `returning_since` in `analytics_meta` is the start; earlier days cannot be split. "Different people" are the new ones plus those whose last visit was before the period.
+- **The cookie question** (`assets/js/cookies.js`, `assets/css/cookies.css`, markup `cookies()` in `src/layout.mjs`). The answer is kept in `localStorage` as `cerevik-cookies` (`yes 2026-12-25`), for a year. Every message to `/api/collect` says `agreed: 1` or `0`.
+  - *Accept*: Google's tag loads, the tab keeps a visit number, the server sets `__Host-cerevik_seen`.
+  - *Not answered yet*: no Google, nothing kept in the browser. The page is still counted; the server joins the pages of the last half hour by the code of the day (`visitOf`). New or returning is "cannot tell".
+  - *Decline*: no Google, `_ga` cookies and `__Host-cerevik_seen` are removed, and nothing more is sent to `/api/collect`. Messages through the forms arrive as always.
+  - Do Not Track and Global Privacy Control count as a no, and the question does not appear.
+  - On the home page the card waits for the opening: 7.6 s after the light is touched, or once the scroll scene is over, or after 12 s without a touch. It only reads the classes and the label of the hero; `studio.js` knows nothing of it.
 - **Visits** are browser sessions with a 30-minute limit. **On the site now** are visitors whose page checked in during the last 80 seconds.
 - Detailed events are deleted after 90 days. `analytics_daily` keeps the anonymous daily totals, so "Total audience" stays correct for ever.
-- Visits from a browser that is signed in to the panel, and from bots, are not counted. Do Not Track, Global Privacy Control and the opt-out button on the privacy page are respected.
+- Visits from a browser that is signed in to the panel, and from bots, are not counted. Do Not Track, Global Privacy Control and a Decline are respected.
 
 - Only real people count. A page counts once somebody moves, scrolls, taps or types on it (`human` in `analytics_events`). Robots, and every device that has opened the panel, are left out. The view `analytics_people` holds the visits that count; nothing is deleted.
 - "How far down" is the share of the page's parts (the direct children of `main`) that came into view, so a long scroll scene counts as one part.
