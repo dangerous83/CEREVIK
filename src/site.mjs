@@ -183,7 +183,40 @@ export const SERVICES = [
       ['Will it work on phones and tablets?', 'Every design is planned for mobile first and tested across screen sizes.'],
       ['Can you redesign my current site?', 'Yes. We start by understanding what works today, then improve the experience and the look.']
     ],
-    related: ['brand-identity', 'white-label', 'graphic-design']
+    related: ['brand-identity', 'seo', 'white-label']
+  },
+  {
+    slug: 'seo',
+    title: 'SEO',
+    phrase: 'Search engine optimisation (SEO)', // The words people search for; shown above the headline.
+    group: 'design',
+    icon: 'search',
+    menu: 'Get found on Google & AI search',
+    h1: 'Be the answer<br><em>people find.</em>',
+    intro: 'We make your website easy to find, easy to read and quick to open, so search engines understand it and the right people reach you.',
+    deliverables: [
+      ['Website check-up', 'We look at your site the way a search engine does and list what holds it back.'],
+      ['Keyword research', 'The words your customers really type, in English and in Arabic.'],
+      ['Titles, texts & structure', 'Clear page titles, helpful content and links that lead people further.'],
+      ['Speed & technical fixes', 'Quick pages, clean code, a sitemap and no dead ends.'],
+      ['Local search', 'Your address, opening hours and services, the same on your site and on the map.'],
+      ['Reports you can read', 'What changed, what people searched for and what we suggest next, in plain words.']
+    ],
+    process: [
+      ['Check', 'We test your website and see where you stand today.'],
+      ['Plan', 'We choose the searches that matter to your business and put the work in order.'],
+      ['Improve', 'We fix the pages, write what is missing and make the site quicker.'],
+      ['Measure', 'We follow the results, explain them and plan the next step with you.']
+    ],
+    formats: ['Website check-up', 'On-page SEO', 'Technical SEO', 'Local SEO', 'English & Arabic SEO', 'Search for AI assistants'],
+    faqs: [
+      ['How long does SEO take?', 'Usually months, not days. A search engine has to visit your pages again and compare them with the others. Technical fixes can show sooner, new content takes longer.'],
+      ['Can you promise first place on Google?', 'No, and nobody honestly can. Google decides the order, and your competitors work on their sites too. We promise careful work and clear reports.'],
+      ['Does a score of 100 mean I am first on Google?', 'No. The scores in the rings are a health check. They show that a page is quick and well built, which helps. What the page says and who recommends it count as well.'],
+      ['Do I need a new website for SEO?', 'Often not. We check yours first. If the base is sound we improve it, and if it holds you back we tell you why.'],
+      ['Does SEO help with AI answers too?', 'It helps. AI assistants read websites as well, and clear facts, good structure and honest answers are easier for them to use. Nobody can guarantee a mention.']
+    ],
+    related: ['web-ui-ux-design', 'social-media', 'brand-identity']
   },
   {
     slug: 'graphic-design',

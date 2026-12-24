@@ -17,7 +17,7 @@ const STACK = ['Generative video models', 'Diffusion image models', 'Voice & mus
 export const servicesOverview = {
   path: 'services.html',
   title: 'Services — Design, Video & Animation, Media & Production',
-  description: 'Brand identity, web UI/UX, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and weekend tutorials.',
+  description: 'Brand identity, web UI/UX, SEO, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and weekend tutorials.',
   nav: 'services',
   bodyClass: 'page-services', ...WORLD_FILES, card: 'assets/img/scenes/wall.webp',
   body: r => `

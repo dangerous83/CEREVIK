@@ -17,6 +17,7 @@ const WORLDS = [
   ['services/white-label.html', 'White Label', 'Put your name on 97 designs', .43, '#04120e'],
   ['interactive-screens.html', 'Interactive Screens', 'Walk past a living wall', .66, '#010f0b'],
   ['services/web-ui-ux-design.html', 'Web UI/UX Design', 'Take a website apart', .73, '#02120d'],
+  ['services/seo.html', 'SEO', 'Follow one search from start to finish', .66, '#010f0b'],
   ['logo-branding.html', 'Logo Branding', 'Light one mark in six materials', .725, '#04100c']
 ];
 export const WORLD_FILES = { styles: ['worlds.css'], scripts: ['worlds.js'] };
@@ -24,7 +25,7 @@ export const WORLD_FILES = { styles: ['worlds.css'], scripts: ['worlds.js'] };
 const STAR = 'services/ai-video.html'; // the service we lead with
 const slice = (r, [href, title, act, x, tone], open, name = true) => `<a class="ws-w${open ? ' is-open' : ''}${name && href === STAR ? ' is-star' : ''}" data-ws-w href="${r}${href}" style="--x: ${x}; --tone: ${tone}"><img src="${r}assets/img/scenes/${href.replace(/^services\/|\.html$/g, '')}-sm.webp" srcset="${r}assets/img/scenes/${href.replace(/^services\/|\.html$/g, '')}-sm.webp 720w, ${r}assets/img/scenes/${href.replace(/^services\/|\.html$/g, '')}.webp 1200w" sizes="(max-width: 760px) 92vw, 560px" width="1200" height="800" alt="" loading="lazy" decoding="async">${name ? `<b aria-hidden="true">${esc(title)}</b>` : ''}${name && href === STAR ? '<span class="ws-star">Featured</span>' : ''}<span class="ws-h"><strong>${esc(title)}</strong><em>${esc(act)}</em><i aria-hidden="true">${icon('arrowUpRight')}</i></span></a>`;
 
-/** All fifteen, side by side. */
+/** All sixteen, side by side. */
 export const worldsWall = (r, open = WORLDS.findIndex(w => w[0] === STAR)) => `<nav class="ws" data-ws aria-label="Services, each with its own scene">${WORLDS.map((w, i) => slice(r, w, i === open)).join('')}</nav>`;
 
 /** A few of them as cards, for "related services". */

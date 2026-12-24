@@ -1,19 +1,19 @@
 {
  "index.html": {
-  "hash": "ba9bde56842c83d0",
-  "date": "2026-12-24"
+  "hash": "4c3485e01fcba03e",
+  "date": "2026-12-25"
  },
  "services.html": {
-  "hash": "ecf8ffd9d3fc179e",
-  "date": "2026-12-24"
+  "hash": "7183026c9cfdde48",
+  "date": "2026-12-25"
  },
  "services/brand-identity.html": {
   "hash": "2a8f71ba5972d073",
   "date": "2026-12-24"
  },
  "services/web-ui-ux-design.html": {
-  "hash": "b49fe3472c2cd6f4",
-  "date": "2026-12-24"
+  "hash": "521540b880e4432a",
+  "date": "2026-12-25"
  },
  "services/graphic-design.html": {
   "hash": "a9302ee709b53e77",
@@ -148,8 +148,8 @@
   "date": "2026-12-24"
  },
  "contact.html": {
-  "hash": "afdd97babe66acfd",
-  "date": "2026-12-24"
+  "hash": "0f9f5ae3c1ce16d2",
+  "date": "2026-12-25"
  },
  "privacy.html": {
   "hash": "f7505bcddfcf90d0",
@@ -160,20 +160,20 @@
   "date": "2026-12-23"
  },
  "ar/index.html": {
-  "hash": "d070082f3aba1f70",
-  "date": "2026-12-24"
+  "hash": "2f9240206bf06437",
+  "date": "2026-12-25"
  },
  "ar/services.html": {
-  "hash": "a189a9e749f4c314",
-  "date": "2026-12-24"
+  "hash": "14a93a3201e6de3d",
+  "date": "2026-12-25"
  },
  "ar/services/brand-identity.html": {
   "hash": "ce6ca2c0e0ee525e",
   "date": "2026-12-25"
  },
  "ar/services/web-ui-ux-design.html": {
-  "hash": "40cf55967a9157d3",
-  "date": "2026-12-23"
+  "hash": "4c113e6f69d8daca",
+  "date": "2026-12-25"
  },
  "ar/services/graphic-design.html": {
   "hash": "69739e318e0bde05",
@@ -300,8 +300,8 @@
   "date": "2026-12-23"
  },
  "ar/contact.html": {
-  "hash": "628bf99f0b5d6a3f",
-  "date": "2026-12-24"
+  "hash": "2dd12f8bdf2af3bd",
+  "date": "2026-12-25"
  },
  "ar/privacy.html": {
   "hash": "d3e4e40bb209fc12",
@@ -310,5 +310,13 @@
  "ar/terms.html": {
   "hash": "177f2db7b2181622",
   "date": "2026-12-23"
+ },
+ "services/seo.html": {
+  "hash": "b5bc1ac36789dfd7",
+  "date": "2026-12-25"
+ },
+ "ar/services/seo.html": {
+  "hash": "37246405c47319c4",
+  "date": "2026-12-25"
  }
 }

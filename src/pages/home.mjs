@@ -133,7 +133,7 @@ ${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay
 
 <section class="section capabilities ws-band is-dark" id="services">
   <div class="container">
-    ${sectionHead({ index: '01', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Fifteen services, and each one has a world you can step into and try for yourself.' })}
+    ${sectionHead({ index: '01', label: 'Capabilities', title: 'Everything a brand needs to be remembered.', lead: 'Sixteen services, and each one has a world you can step into and try for yourself.' })}
   </div>
   ${worldsWall(r)}
   <div class="container"><div class="center-actions" data-reveal>${btn({ href: `${r}services.html`, text: 'Explore all services', variant: 'ghost', cls: 'btn--magnetic' })}</div></div>
@@ -206,7 +206,7 @@ ${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay
   </div>
 </section>
 
-${marquee(['Brand Identity', 'Web UI/UX Design', 'Graphic Design', 'White Label', 'Motion Design', '2D Animation', '3D Animation', 'AI Video', 'Social Media', 'Videography', 'Photography', 'Video Editing', 'Weekend Tutorials'], 'marquee--big')}
+${marquee(['Brand Identity', 'Web UI/UX Design', 'SEO', 'Graphic Design', 'White Label', 'Motion Design', '2D Animation', '3D Animation', 'AI Video', 'Social Media', 'Videography', 'Photography', 'Video Editing', 'Weekend Tutorials'], 'marquee--big')}
 
 <section class="story is-dark" data-story aria-labelledby="story-title">
   <div class="story__sticky">

@@ -36,6 +36,15 @@
     "background": "assets/img/scenes/web-ui-ux-design.webp"
   },
   {
+    "path": "assets/img/og/services-seo.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "SEO — CEREVIK",
+    "title": "SEO Services: Get Found on Google & AI Search | CEREVIK",
+    "description": "SEO services explained simply: website check-up, keyword research, content, speed, technical and local SEO in English and Arabic. See how a search works.",
+    "background": "assets/img/scenes/seo.webp"
+  },
+  {
     "path": "assets/img/og/services-graphic-design.jpg",
     "width": 1200,
     "height": 630,

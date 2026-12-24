@@ -67,7 +67,7 @@ export const serviceArt = slug => ({
   'white-label': 'white-label-sites', 'motion-design': 'sculpture', '2d-animation': 'illustration',
   '3d-animation': 'product-3d', 'ai-video': 'storyboard', 'social-media': 'social',
   videography: 'production', photography: 'photo-studio', 'video-editing': 'editing',
-  'weekend-tutorials': 'creative-workshop'
+  'weekend-tutorials': 'creative-workshop', seo: 'web'
 }[slug] || 'studio');
 export const serviceGalleryArt = (slug, index) => ({
   'brand-identity': ['identity-system', 'naming-system', 'packaging'],

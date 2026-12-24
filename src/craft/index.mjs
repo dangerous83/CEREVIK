@@ -10,6 +10,7 @@ import * as socialMedia from './social-media.mjs';
 import * as videography from './videography.mjs';
 import * as studio from './photography-studio.mjs';
 import * as videoEditing from './video-editing.mjs';
+import * as seo from './seo.mjs';
 import * as weekend from './weekend-tutorials.mjs';
 import { photographyGallery } from '../photography.mjs';
 import { sectionHead, btn } from '../helpers.mjs';
@@ -33,6 +34,10 @@ ${shelf(r)}
     <div class="center-actions">${btn({ href: `${r}logo-branding.html`, text: 'Explore Logo Branding', variant: 'ghost' })}</div>
   </div>
 </section>`
+  },
+  'seo': {
+    styles: ['craft.css', 'seo.css'], scripts: ['kit.js', 'seo.js'],
+    top: (s, group, r) => `${seo.hero(s, group, r)}\n\n${seo.journey()}\n\n${seo.lab()}\n\n${seo.steps(s)}`
   },
   'graphic-design': {
     styles: ['craft.css', 'graphic-design.css'], scripts: ['kit.js', 'poster.js', 'graphic-design.js'],
