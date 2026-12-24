@@ -1600,3 +1600,12 @@ Object.assign(AR, {
  'Reel for SecureVisa Group':'ريل لمجموعة SecureVisa','Dream big, start small':'احلم كبيراً وابدأ صغيراً','Bold words over Dubai, for people who want to open a company.':'كلمات جريئة فوق مشاهد دبي، لمن يريد تأسيس شركة.',
  'Story for SecureVisa Group':'قصة لمجموعة SecureVisa','Start a blockchain company':'أسّس شركة بلوك تشين','One offer, one clear list and one call, in 15 seconds.':'عرض واحد وقائمة واضحة ودعوة واحدة إلى التواصل، في 15 ثانية.'
 });
+
+// Social Media: the static story designs. Names of companies stay as the designs write them.
+Object.assign(AR, {
+ 'Story designs':'تصاميم القصص','Story design':'تصميم قصة','One look, and they know.':'نظرة واحدة تكفي.',
+ 'A still story has one second to speak. We give it one big message, then the details for people who stay.':'أمام القصة الثابتة ثانية واحدة لتقول ما لديها. نمنحها رسالة واحدة كبيرة، ثم التفاصيل لمن يواصل القراءة.',
+ 'Press a design to see it large.':'اضغط على أي تصميم لتراه بحجم كبير.',
+ 'Start your crypto company':'ابدأ شركتك في العملات الرقمية','Elite digital privacy':'خصوصية رقمية للنخبة','Register your crypto company':'سجّل شركتك في العملات الرقمية','Protect your business from cyber threats':'احمِ عملك من التهديدات الإلكترونية','Launch your crypto exchange':'أطلق منصتك لتداول العملات الرقمية',
+ 'Purple story design with three phones that show a trading app':'تصميم قصة بنفسجي فيه ثلاثة هواتف تعرض تطبيق تداول','Black and white story design with a man in a suit, an orange tie and orange words':'تصميم قصة بالأبيض والأسود فيه رجل ببدلة وربطة عنق برتقالية وكلمات برتقالية','Dark blue story design with a glowing orange chess king':'تصميم قصة أزرق داكن فيه ملك شطرنج برتقالي متوهج','Dark story design with a hand that touches a round screen':'تصميم قصة داكن فيه يد تلمس شاشة دائرية','Black story design with a silver Bitcoin sign and a glass panel':'تصميم قصة أسود فيه رمز بيتكوين فضي ولوح زجاجي'
+});

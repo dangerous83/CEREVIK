@@ -135,11 +135,38 @@ export function stories(r) {
     <ul class="st__row" tabindex="0" aria-label="Vertical videos">
       ${STORIES.map(([file, id, seconds, kind, title, line]) => `<li><a class="st-card" ${watchAttrs({ id: file, type: 'drive', shape: 'tall', url: `https://drive.google.com/file/d/${id}/view`, title })}>
         <img src="${r}assets/img/stories/${file}.webp" srcset="${r}assets/img/stories/${file}-sm.webp 432w, ${r}assets/img/stories/${file}.webp 720w" sizes="(max-width: 760px) 70vw, 22vw" alt="" width="720" height="1280" loading="lazy" decoding="async" draggable="false">
-        <span class="st-card__time" dir="ltr">0:${two(seconds)}</span><i class="st-card__play" aria-hidden="true">${icon('play')}</i>
-        <span class="st-card__text"><small>${esc(kind)}</small><strong>${esc(title)}</strong><span>${esc(line)}</span></span>
+        <i class="st-card__play" aria-hidden="true">${icon('play')}</i>
+        <span class="st-card__text"><small><span>${esc(kind)}</span> · <span dir="ltr">0:${two(seconds)}</span></small><strong>${esc(title)}</strong><span>${esc(line)}</span></span>
       </a></li>`).join('\n      ')}
     </ul>
   </div>
 </section>
 ${playerDialog()}`;
+}
+
+/* ── Static 9:16 designs, in the order the owner gave them: rows of three (assets/js/social-designs.js). Until a row is full, the words take its free place.
+   Some designs show a price of the client's offer: keep prices out of the text here. ── */
+const DESIGNS = [
+  ['crypto-company', 'SecureVisa Group', 'Start your crypto company', 'Purple story design with three phones that show a trading app'],
+  ['digital-privacy', 'ITSEC', 'Elite digital privacy', 'Black and white story design with a man in a suit, an orange tie and orange words'],
+  ['chess-king', 'SecureVisa Group', 'Register your crypto company', 'Dark blue story design with a glowing orange chess king'],
+  ['cyber-threats', 'ITSEC', 'Protect your business from cyber threats', 'Dark story design with a hand that touches a round screen'],
+  ['crypto-exchange', 'SecureVisa Group', 'Launch your crypto exchange', 'Black story design with a silver Bitcoin sign and a glass panel']
+];
+export function designs(r) {
+  const pic = `${r}assets/img/story-designs/`;
+  return `<section class="sd${DESIGNS.length % 3 ? ' sd--text' : ''} is-dark" id="story-designs" data-sd aria-labelledby="sd-title">
+  <div class="sd__in">
+    <div class="sd__head">
+      ${label('Story designs')}
+      <h2 class="h2" id="sd-title">One look, and they know.</h2>
+      <p>A still story has one second to speak. We give it one big message, then the details for people who stay.</p>
+      <p>Press a design to see it large.</p>
+    </div>
+    <ul class="sd__row" data-sd-row>
+      ${DESIGNS.map(([file, client, title, alt]) => `<li><button type="button" class="sd-card" data-sd-card="${pic}${file}.webp" aria-haspopup="dialog"><i class="sd-card__glow" style="background-image:url(${pic}${file}-glow.webp)" aria-hidden="true"></i><span class="sd-card__pic"><img src="${pic}${file}-sm.webp" srcset="${pic}${file}-sm.webp 640w, ${pic}${file}.webp 1080w" sizes="(max-width: 760px) 74vw, 30vw" alt="${esc(alt)}" width="1080" height="1920" loading="lazy" decoding="async" draggable="false"></span><span class="sd-card__name"><small>${esc(client)}</small><b>${esc(title)}</b></span></button></li>`).join('\n      ')}
+    </ul>
+  </div>
+  <dialog class="sd__box" data-sd-box aria-label="Story design"><img alt="" width="1080" height="1920" data-sd-large><button type="button" class="op__close" data-sd-close aria-label="Close">${icon('close')}</button></dialog>
+</section>`;
 }
