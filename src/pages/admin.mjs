@@ -126,7 +126,7 @@ export const admin = {
         <button type="button" class="ops-link" data-post-off hidden>Disconnect Instagram</button>
       </div>` })}
 
-    ${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', note: 'What people search for now, news for your work, and what your team reports', body: trendsBlock(true) })}
+    ${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', note: 'What takes off on social media in your field, and what your team reports', body: trendsBlock(true) })}
 
     ${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this panel', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
         <section class="ops-notify__device"><h3>${BELL}<span data-notify-state>Checking this device</span></h3><p data-notify-note></p><button type="button" class="ops-button ops-button--main" data-notify-on hidden>Switch on alerts</button><ul class="ops-notify__devices" data-notify-devices></ul></section>

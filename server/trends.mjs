@@ -1,26 +1,27 @@
-/* Trends: fresh headlines about social media, design and AI creative work, and the trends the team reports to the owner.
+/* Trends: the posts that take off on Instagram, TikTok and YouTube in the field of CEREVIK, and the trends the team reports to the owner.
    The team opens /trends with a password of its own. Its sign-in lives in another cookie and another table than the one of the
    panel, so nothing under /api/admin ever accepts it: the team cannot reach enquiries, numbers or settings.
-   What people search for comes with its search volume from Google Trends, one public feed for each market.
-   Only headline, name of the source, link and the address of the preview picture are kept. No text and no picture is stored:
-   the picture is fetched for a signed-in viewer when it is shown (see `picture`), so no other website sees who looks. */
+   The posts are searched through Composio with the key the owner saved for the Instagram planner. Each search is paid from the
+   owner's Composio wallet, so PRICE, ROUND and SEARCHES_A_DAY below are the limits of what this can ever cost.
+   Kept are link, name of the maker, start of the caption, numbers and the address of the cover. No video and no picture is stored:
+   a cover is fetched for a signed-in viewer when it is shown (see `picture`), so no platform sees who looks. */
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
 import { adminLock, pack, unpack } from './lock.mjs';
+import { personal, saved, tool } from './social.mjs';
 
-const HOUR = 3600000, DAY = 24 * HOUR, MINUTE = 60000;
-const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, SOON = 30000, KEEP = 60 * DAY, STAY = 30 * DAY; // STAY: how long a team member stays signed in.
+const HOUR = 3600000, DAY = 24 * HOUR;
+const ROUND = 12 * HOUR, AGAIN = HOUR, STAY = 30 * DAY; // ROUND: how often each search runs. STAY: how long a team member stays signed in.
+const PRICE = '0.003', SEARCHES_A_DAY = 50; // The most one search may cost, in US dollars, and how many run in one day.
+const YOUNG = 60 * DAY, FEWEST = 2000; // Older posts, and posts hardly anybody saw, are no trend.
 const ROUNDS = 25000, SHORTEST = 10, REPORTS_A_DAY = 60;
 export const TEAM_COOKIE = '__Host-cerevik_team';
 const LOCK = 'trends:lock';
 
 const SCHEMA = [
-  'CREATE TABLE IF NOT EXISTS trend_news (url TEXT PRIMARY KEY, mark TEXT NOT NULL UNIQUE, title TEXT NOT NULL, source TEXT NOT NULL, topic TEXT NOT NULL, published INTEGER NOT NULL)',
-  'CREATE INDEX IF NOT EXISTS trend_news_topic ON trend_news(topic, published)',
+  "CREATE TABLE IF NOT EXISTS trend_posts (id TEXT NOT NULL, topic TEXT NOT NULL, place TEXT NOT NULL, url TEXT NOT NULL, author TEXT NOT NULL, caption TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '', picture TEXT NOT NULL DEFAULT '', views INTEGER NOT NULL, likes INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, seen INTEGER NOT NULL, PRIMARY KEY (id, topic))",
   "CREATE TABLE IF NOT EXISTS trend_sources (id TEXT PRIMARY KEY, next INTEGER NOT NULL DEFAULT 0, good INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '')",
   "CREATE TABLE IF NOT EXISTS trend_reports (id TEXT PRIMARY KEY, created INTEGER NOT NULL, name TEXT NOT NULL, title TEXT NOT NULL, link TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'new')",
-  "CREATE TABLE IF NOT EXISTS trend_pictures (url TEXT PRIMARY KEY, picture TEXT NOT NULL DEFAULT '', asked INTEGER NOT NULL)",
-  "CREATE TABLE IF NOT EXISTS trend_searches (id TEXT PRIMARY KEY, geo TEXT NOT NULL, title TEXT NOT NULL, volume INTEGER NOT NULL, started INTEGER NOT NULL, seen INTEGER NOT NULL, headline TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', picture TEXT NOT NULL DEFAULT '')",
   'CREATE TABLE IF NOT EXISTS trend_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)'
 ];
 const ready = new WeakMap();
@@ -29,176 +30,101 @@ function prepare(db) {
   return ready.get(db);
 }
 
-// ── Where the headlines come from ──
-/* Every source allows this use. TechCrunch (techcrunch.com/rss-terms-of-use) and Digital Information World (its page "RSS feed
-   terms of use") allow showing their feeds with their name and a link, unchanged and without advertising. The GDELT Project is
-   open for any use when it is named and linked. Ask for the terms before adding another one. */
-const AI = /\b(ai|a\.i\.|artificial intelligence|generative|midjourney|sora|runway|veo|openai|chatgpt|gemini|claude|muse)\b/i;
-const CRAFT = /\b(image|photo|video|film|movie|design|designer|creative|creator|art|artist|music|animation|3d|advert\w*|ads?|brand\w*|marketing|canva|figma|adobe|photoshop|midjourney|sora|runway|veo|edits)s?\b/i;
-const SOCIAL = /\b(social media|instagram|tiktok|youtube|facebook|threads|linkedin|pinterest|snapchat|reddit|whatsapp|x\.com|twitter|influencers?|creators?|reels|shorts|hashtags?|viral|meta)\b/i;
-// The index searches whole articles, so its headlines have to be about the subject themselves.
-const MOVES = /\b(trends?|trending|viral|algorithms?|creators?|influencers?|reels|shorts|marketing|brands?|campaigns?|hashtags?|features?|audience|engagement|content)\b/i;
-const gdelt = query => `https://api.gdeltproject.org/api/v2/doc/doc?${new URLSearchParams({ query: `${query} sourcelang:english`, mode: 'artlist', format: 'json', maxrecords: '50', timespan: '7d', sort: 'datedesc' })}`;
-const DESIGN_PRESS = ['creativeboom.com', 'itsnicethat.com', 'creativebloq.com', 'dezeen.com', 'designboom.com', 'thedieline.com', 'printmag.com', 'designweek.co.uk', 'abduzeedo.com', 'underconsideration.com'];
-const techcrunch = (id, path, topic) => ({ id: `techcrunch-${id}`, name: 'TechCrunch', host: 'techcrunch.com', url: `https://techcrunch.com/${path}/feed/`, topic });
-const diw = (id, label, topic) => ({ id: `diw-${id}`, name: 'Digital Information World', host: 'digitalinformationworld.com', url: `https://www.digitalinformationworld.com/feeds/posts/default/-/${label}?alt=rss&max-results=15`, topic });
-/** The markets of CEREVIK. The feed is the one behind "Export, RSS feed" on trends.google.com/trending; Google Trends is named under the list. */
-export const MARKETS = ['PH', 'AE', 'SG', 'AU', 'NZ', 'CA', 'US'];
+// ── What is searched ──
+const AI = /\bai\b|\bai[a-z]*(?:film|movie|video|animation|art|ads?|story|drama)|\b(?:higgs?field|seedance|dreamina|kling|runway|sora|veo|midjourney|hailuo|capcut|happywan|wan \d)/i;
+const FILM = /film|movie|cinema|short|anim[ae]|drama|story|episode|trailer|series/i;
+const AD = /\bads?\b|\badvert|commercial|\bspec ?ad|\bcampaign|(?:ai|spec|creative|funny|video)ads?\b/i;
+const DESIGN = /design|poster|logo|typograph|illustrator|photoshop|mock-?up|branding|canva|figma/i;
+// Warnings about fraud, politics and promises of quick money come up in the same searches and are nothing to learn from.
+const NOISE = /\bscams?\b|\btrump\b|\bbiden\b|politic|election|\bfuck|passive income|make money online|ingresos|money ?mindset|wifi ?money|\bporn|\bnsfw\b/i;
+/** The subjects, in the order of the panel. `fits` sees the caption with its hashtags. */
+export const SUBJECTS = {
+  film: text => AI.test(text) && FILM.test(text), funny: text => AD.test(text),
+  ads: (text, place) => AD.test(text) && (place === 'instagram' || AI.test(text)), // Instagram's own search keeps to the words.
+  higgsfield: text => /higgs?field/i.test(text), seedance: text => /seedance|dreamina/i.test(text), design: text => DESIGN.test(text)
+};
+const instagram = (topic, query) => ({ id: `ig-${query.replace(/ /g, '-')}`, topic, place: 'instagram', slug: 'GETANYAPI_INSTAGRAM_REELS_SEARCH', ask: { query } });
+const tiktok = (topic, query, sort = 'most-liked') => ({ id: `tt-${query.replace(/ /g, '-')}`, topic, place: 'tiktok', slug: 'GETANYAPI_TIKTOK_SEARCH_KEYWORD', ask: { query, date_posted: 30, sort_by: sort } });
+const youtube = (topic, query) => ({ id: `yt-${query.replace(/ /g, '-')}`, topic, place: 'youtube', slug: 'GETANYAPI_YOUTUBE_SEARCH', ask: { query, upload_date: 'this_month' } });
 export const SOURCES = [
-  ...MARKETS.map(geo => ({ id: `searches-${geo}`, geo, url: `https://trends.google.com/trending/rss?geo=${geo}` })),
-  techcrunch('social', 'category/social', () => 'social'),
-  techcrunch('design', 'tag/design', () => 'design'),
-  techcrunch('ai', 'category/artificial-intelligence', text => CRAFT.test(text) ? 'ai' : ''),
-  techcrunch('generative', 'tag/generative-ai', text => CRAFT.test(text) ? 'ai' : ''), techcrunch('runway', 'tag/runway', () => 'ai'), techcrunch('midjourney', 'tag/midjourney', () => 'ai'),
-  techcrunch('adobe', 'tag/adobe', () => 'design'), techcrunch('canva', 'tag/canva', () => 'design'), techcrunch('figma', 'tag/figma', () => 'design'),
-  diw('social', 'Social-Media', () => 'social'),
-  diw('ai', 'artificial-intelligence', text => CRAFT.test(text) ? 'ai' : ''),
-  { id: 'gdelt-design', gdelt: true, url: gdelt(`(${DESIGN_PRESS.map(d => `domainis:${d}`).join(' OR ')})`), topic: () => 'design' },
-  { id: 'gdelt-social', gdelt: true, url: gdelt('(instagram OR tiktok OR youtube OR "social media") (trend OR trends OR algorithm OR creators OR reels)'), topic: text => SOCIAL.test(text) && MOVES.test(text) ? 'social' : '' },
-  { id: 'gdelt-ai', gdelt: true, url: gdelt('("AI video" OR "AI film" OR "AI design" OR "AI advertising" OR "AI images" OR "AI generated")'), topic: text => AI.test(text) && CRAFT.test(text) ? 'ai' : '' }
+  instagram('film', 'ai film'), tiktok('film', 'ai film'), instagram('film', 'ai mini movie'), youtube('film', 'ai film higgsfield'),
+  instagram('funny', 'funny ai commercial'), tiktok('funny', 'funny ai commercial', 'relevance'),
+  instagram('ads', 'ai ad spec commercial'), tiktok('ads', 'ai commercial'),
+  instagram('higgsfield', 'higgsfield'), tiktok('higgsfield', 'higgsfield', 'relevance'), youtube('higgsfield', 'higgsfield ai'),
+  instagram('seedance', 'seedance'), tiktok('seedance', 'seedance', 'relevance'), youtube('seedance', 'seedance'),
+  instagram('design', 'ai graphic design'), tiktok('design', 'graphic design'), tiktok('design', 'graphic design ai')
 ];
+const HOST = { instagram: 'instagram.com', tiktok: 'tiktok.com', youtube: 'youtube.com' };
 
-const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
-const letter = n => n > 31 && n < 0x110000 && !(n >= 0xD800 && n < 0xE000) ? String.fromCodePoint(n) : ' ';
-const entities = text => text.replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|([a-z]{2,6}));/gi, (all, h, d, name) => h ? letter(parseInt(h, 16)) : d ? letter(Number(d)) : NAMED[name.toLowerCase()] ?? all);
-const line = (value, most) => String(value ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, most);
+const line = (value, most) => [...String(value ?? '').replace(/[\u0000-\u001f\u007f\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2069]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, most).join('');
 /** Only ordinary web addresses. Anything else (javascript:, data:, names with a password) is refused. */
-export function webAddress(value) {
+export function webAddress(value, longest = 600) {
   try {
     const url = new URL(String(value || '').trim());
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !/\.[a-z0-9-]{2,}$/i.test(url.hostname)) return '';
-    return url.href.length <= 600 ? url.href : '';
+    return url.href.length <= longest ? url.href : '';
   } catch { return ''; }
 }
 const belongs = (url, host) => { const h = new URL(url).hostname; return h === host || h.endsWith(`.${host}`); };
 
-/** An RSS feed as a list of { title, link, at, about }. Everything in it is a stranger's text and is only ever shown as text. */
-export function readFeed(xml) {
-  const items = [];
-  for (const [, item] of String(xml).slice(0, 1500000).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)) {
-    const all = tag => [...item.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map(m => { const c = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(m[1]); return c ? c[1] : entities(m[1]); });
-    const title = line(entities((all('title')[0] || '').replace(/<\/?[a-z][^>]*>/gi, '')), 220), link = webAddress(all('link')[0]), at = Date.parse(all('pubDate')[0] || '');
-    // Blogger names a tiny square. The same address with another size gives a picture that fills a card.
-    const small = webAddress(entities((/<media:(?:thumbnail|content)\b[^>]*\burl=["']([^"']+)["']/i.exec(item) || [])[1] || '')).replace(/([/=])s72(?:-[a-z0-9-]+)?(?=\/|$)/, '$1s640');
-    if (title && link && at) items.push({ title, link, at, picture: small, about: `${title} ${all('category').join(' ')}` });
-    if (items.length >= 40) break;
-  }
-  return items;
-}
-/** What people search for in one country: { title, volume, at, headline, source, link, picture }. */
-export function readSearches(xml) {
-  const items = [];
-  for (const [, item] of String(xml).slice(0, 1500000).matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)) {
-    const one = (tag, from = item) => { const m = new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`).exec(from), c = m && /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(m[1]); return c ? c[1] : m ? entities(m[1]) : ''; };
-    const news = one('ht:news_item') ? /<ht:news_item\b[^>]*>([\s\S]*?)<\/ht:news_item>/.exec(item)[1] : '';
-    const title = line(one('title'), 120), at = Date.parse(one('pubDate')), volume = Number(one('ht:approx_traffic').replace(/[^\d]/g, '')) || 0;
-    if (title && at) items.push({ title, at, volume, headline: line(entities(one('ht:news_item_title', news)), 220), source: line(one('ht:news_item_source', news), 60), link: webAddress(one('ht:news_item_url', news)), picture: webAddress(one('ht:picture') || one('ht:news_item_picture', news)) });
-    if (items.length >= 25) break;
-  }
-  return items;
-}
-/** A headline without the name of its website: "… | The Daily Advertiser". That name must not decide the subject either. */
-export function bare(title, source = '') {
-  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), site = plain(source.split('.')[0]);
-  let text = title.replace(/(\d) - (year|month|week|day)s? - (old|long)\b/gi, '$1-$2-$3').replace(/\s+\|\s+[^|]{2,45}$/, '');
-  const end = /^(.{12,})\s+[-–—]\s+([^–—]{2,45})$/.exec(text);
-  if (end && site.length > 2) { const name = plain(end[2]); if (name.length > 2 && (site.includes(name) || name.includes(site))) text = end[1]; }
-  return text.length > 12 ? text : title;
-}
-export function readGdelt(text) {
-  const found = JSON.parse(text).articles;
-  return (Array.isArray(found) ? found : []).map(a => {
-    const link = webAddress(a.url), t = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(a.seendate || '');
-    // The index writes spaces around every mark: "Logo : the return of colour - Site" .
-    const source = link ? new URL(link).hostname.replace(/^www\./, '') : '';
-    const title = bare(line(entities(String(a.title || '')).replace(/\s+([,.:;!?%)’”])/g, '$1').replace(/([(“‘$£€])\s+/g, '$1').replace(/(\w) ([’']) ?(s|t|re|ve|ll|d|m)\b/gi, '$1$2$3'), 220), source);
-    return link && t && title.length > 12 ? { title, link, at: Date.UTC(t[1], t[2] - 1, t[3], t[4], t[5], t[6]), about: title, source, picture: webAddress(a.socialimage) } : null;
+/** The found posts as rows. Everything in them is a stranger's text and is only ever shown as text. */
+export function readPosts(found, source, now) {
+  return (Array.isArray(found) ? found : []).map(p => {
+    const url = webAddress(p?.u), caption = line(p?.c, 220), created = Math.min(Number(p?.t) * 1000, now), views = Math.round(Number(p?.v)) || 0;
+    const tags = (Array.isArray(p?.h) ? p.h : []).map(t => String(t).toLowerCase().replace(/[^\p{L}\p{N}_]/gu, '')).filter(t => t && t.length < 40).slice(0, 14).join(' ');
+    if (!p?.i || !url || !belongs(url, HOST[source.place]) || !(created > now - YOUNG) || views < FEWEST) return null;
+    const text = `${p.c || ''} ${tags}`; if (NOISE.test(text) || !SUBJECTS[source.topic](text, source.place)) return null;
+    return { id: `${source.place}:${line(p.i, 80)}`, url, author: line(p.a, 60), caption, tags, picture: webAddress(p.p, 2000), views, likes: Math.max(0, Math.round(Number(p.l)) || 0), created };
   }).filter(Boolean);
 }
-const markOf = title => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 70);
 
-async function collect(db, now, source) {
-  // The index often answers 429: many websites share Cloudflare's addresses, and all of them together may ask once in five seconds.
-  // What people search for changes faster than the news.
-  const note = (text, good) => db.prepare('UPDATE trend_sources SET next = ?, note = ?, good = CASE WHEN ? THEN ? ELSE good END WHERE id = ?').bind(now + (good ? (source.geo ? HOUR : FRESH) : source.gdelt ? SOON : AGAIN), text, good ? 1 : 0, now, source.id).run();
+async function collect(db, now, source, key) {
+  const note = (text, good) => db.prepare('UPDATE trend_sources SET next = ?, note = ?, good = CASE WHEN ? THEN ? ELSE good END WHERE id = ?').bind(now + (good ? ROUND : AGAIN), text, good ? 1 : 0, now, source.id).run();
   try {
-    const response = await fetch(source.url, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: source.gdelt ? 'application/json' : 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(source.gdelt ? 22000 : 12000) });
-    if (!response.ok) { await note(`answered ${response.status}`, false); return; }
-    if (source.geo) {
-      const found = readSearches(await response.text()).filter(i => i.at > now - 3 * DAY).map(i => ({ ...i, id: `${source.geo}:${markOf(i.title) || i.title}`, at: Math.min(i.at, now) }));
-      if (!found.length) { await note('empty', false); return; }
-      await db.batch([
-        db.prepare("INSERT INTO trend_searches (id, geo, title, volume, started, seen, headline, source, link, picture) SELECT value ->> 'id', ?1, value ->> 'title', value ->> 'volume', value ->> 'at', ?2, value ->> 'headline', value ->> 'source', value ->> 'link', value ->> 'picture' FROM json_each(?3) WHERE true ON CONFLICT(id) DO UPDATE SET title = excluded.title, volume = excluded.volume, started = excluded.started, seen = excluded.seen, headline = excluded.headline, source = excluded.source, link = excluded.link, picture = excluded.picture").bind(source.geo, now, JSON.stringify(found)),
-        db.prepare('DELETE FROM trend_searches WHERE geo = ? AND seen < ?').bind(source.geo, now) // Only what the feed names now.
-      ]);
-      await note(`${found.length} searches`, true); return;
-    }
-    const text = await response.text(), items = source.gdelt ? readGdelt(text) : readFeed(text);
-    const rows = items.filter(i => i.at > now - KEEP && i.at < now + DAY && (source.gdelt || belongs(i.link, source.host))).map(i => ({ url: i.link, mark: markOf(i.title), title: i.title, source: i.source || source.name, topic: source.topic(i.about), at: Math.min(i.at, now), picture: i.picture })).filter(r => r.topic && r.mark);
-    // One question for the whole list: a free Worker may ask the database only 50 times in one go.
-    if (rows.length) await db.prepare("INSERT OR IGNORE INTO trend_news (url, mark, title, source, topic, published) SELECT value ->> 'url', value ->> 'mark', value ->> 'title', value ->> 'source', value ->> 'topic', value ->> 'at' FROM json_each(?)").bind(JSON.stringify(rows)).run();
-    const seen = rows.filter(r => r.picture);
-    if (seen.length) await db.prepare("INSERT INTO trend_pictures (url, picture, asked) SELECT value ->> 'url', value ->> 'picture', ?1 FROM json_each(?2) WHERE true ON CONFLICT(url) DO UPDATE SET picture = excluded.picture WHERE trend_pictures.picture = ''").bind(now, JSON.stringify(seen)).run();
-    await note(`${rows.length} of ${items.length}`, true);
-  } catch (error) { await note(String(error.message).slice(0, 120), false); }
+    const slot = Math.floor(now / ROUND), since = Math.floor((slot * ROUND - YOUNG) / 1000);
+    // The answer is cut down before it is sent: Composio puts a long one into a file instead. The same key within one round is paid once.
+    const jq = `[(.data|(.videos//.reels//[]))[]|{i:(.id//.shortcode),u:.url,v:(.views//0),l:(.likes//0),t:(.createdUtc//0),a:(.author//.username//.channel),c:((.caption//.title//"")|.[0:260]),h:((.hashtags//[])|.[0:14]),p:(.image//.thumbnail)}|select(.v>=${FEWEST} and .t>${since})]|sort_by(-.v)|.[0:16]`;
+    const answer = await tool(key, 'COMPOSIO_MULTI_EXECUTE_TOOL', { sync_response_to_workbench: false, tools: [{ tool_slug: source.slug, arguments: { ...source.ask, jq, max_cost_usd: PRICE, idempotency_key: `cerevik-${source.id}-${slot}` } }] });
+    const result = answer.results?.[0], found = result?.response?.data?.output;
+    if (!Array.isArray(found)) { await note(line(result?.error || result?.response?.error || 'The answer could not be read.', 160), false); return; }
+    const rows = readPosts(found, source, now);
+    if (rows.length) await db.prepare("INSERT INTO trend_posts (id, topic, place, url, author, caption, tags, picture, views, likes, created, seen) SELECT value ->> 'id', ?1, ?2, value ->> 'url', value ->> 'author', value ->> 'caption', value ->> 'tags', value ->> 'picture', value ->> 'views', value ->> 'likes', value ->> 'created', ?3 FROM json_each(?4) WHERE true ON CONFLICT(id, topic) DO UPDATE SET author = excluded.author, caption = excluded.caption, tags = excluded.tags, picture = excluded.picture, views = excluded.views, likes = excluded.likes, seen = excluded.seen").bind(source.topic, source.place, now, JSON.stringify(rows)).run();
+    await note(`${rows.length} of ${found.length}`, true);
+  } catch (error) { await note(error.code === 190 ? 'Composio refused the search.' : line(error.message, 160), false); }
 }
-/** The preview picture an article names for links to it (og:image). */
-export function previewOf(html, base) {
-  for (const [tag] of String(html).matchAll(/<meta\b[^>]*>/gi)) {
-    if (!/\b(?:property|name)=["']?(?:og:image(?::secure_url)?|twitter:image(?::src)?)["'\s/>]/i.test(tag)) continue;
-    const value = /\bcontent=(?:"([^"]*)"|'([^']*)')/i.exec(tag);
-    try { const found = value && webAddress(new URL(entities(value[1] ?? value[2]).trim(), base).href); if (found) return found; } catch { /* Not an address. Look at the next one. */ }
-  }
-  return '';
-}
-/** The first part of an answer is enough: the head of a page, or a picture up to `most` bytes. `whole` gives nothing when there is more. */
-async function part(response, most, whole = false) {
-  const reader = response.body?.getReader(), chunks = []; let size = 0;
-  while (reader) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); size += value.length; if (size > most) { await reader.cancel().catch(() => {}); if (whole) return null; break; } }
-  const all = new Uint8Array(size); let at = 0; for (const c of chunks) { all.set(c, at); at += c.length; } return all;
-}
-/** Headlines whose feed has no picture: three articles in one go, each asked again after a day at the earliest. */
-async function illustrate(db, now) {
-  const wanted = (await db.prepare(`INSERT INTO trend_pictures (url, asked) SELECT n.url, ?1 FROM trend_news n LEFT JOIN trend_pictures p ON p.url = n.url
-    WHERE n.published > ?2 AND (p.url IS NULL OR (p.picture = '' AND p.asked < ?3)) ORDER BY n.published DESC LIMIT 3
-    ON CONFLICT(url) DO UPDATE SET asked = excluded.asked RETURNING url`).bind(now, now - 21 * DAY, now - DAY).all()).results;
-  if (!wanted.length) return;
-  const found = (await Promise.all(wanted.map(async ({ url }) => {
-    try {
-      const page = await fetch(url, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: 'text/html' }, signal: AbortSignal.timeout(9000) });
-      return page.ok ? { url, picture: previewOf(new TextDecoder().decode(await part(page, 250000)), page.url || url) } : null;
-    } catch { return null; }
-  }))).filter(f => f?.picture);
-  if (found.length) await db.prepare("UPDATE trend_pictures SET picture = (SELECT value ->> 'picture' FROM json_each(?1) WHERE value ->> 'url' = trend_pictures.url) WHERE url IN (SELECT value ->> 'url' FROM json_each(?1))").bind(JSON.stringify(found)).run();
-}
-/** Shows one picture that the lists name, and nothing else: the address comes from the database, never from the question. */
-async function picture(db, query, json) {
-  const search = query.get('search'), row = search ? await db.prepare('SELECT picture FROM trend_searches WHERE id = ?').bind(search).first() : await db.prepare('SELECT picture FROM trend_pictures WHERE url = ?').bind(query.get('news') || '').first();
-  const nothing = () => json({ error: 'No picture' }, 404);
-  if (!row?.picture) return nothing();
-  try {
-    const answer = await fetch(row.picture, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: 'image/webp,image/jpeg,image/png,image/gif' }, signal: AbortSignal.timeout(9000) });
-    const type = (answer.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
-    if (!answer.ok || !/^image\/(jpeg|jpg|png|webp|gif|avif)$/.test(type)) return nothing();
-    const bytes = await part(answer, 6000000, true); if (!bytes?.length) return nothing();
-    return new Response(bytes, { headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' } });
-  } catch { return nothing(); }
-}
-/** Asks the sources that are due, three at a time. Each is taken by one caller only, however many look at once. */
+/** The searches need the key of a personal Composio account: only that one can use the paid search tools without a contract of its own. */
+const keyOf = async db => { const own = await saved(db, 'social:composio'); return own?.key && personal(own.key) ? own.key : ''; };
+/** Runs the searches that are due, two at a time. Each is taken by one caller only, however many look at once. */
 export async function trendsDue(db, now) {
   await prepare(db);
+  const key = await keyOf(db); if (!key) return;
   await db.prepare(`INSERT OR IGNORE INTO trend_sources (id) VALUES ${SOURCES.map(() => '(?)').join(', ')}`).bind(...SOURCES.map(s => s.id)).run();
   const due = (await db.prepare('SELECT id FROM trend_sources WHERE next <= ?').bind(now).all()).results.map(r => r.id);
-  const waiting = SOURCES.filter(s => due.includes(s.id)); if (!waiting.length) return illustrate(db, now);
-  const picked = waiting.filter(s => !s.gdelt).slice(0, 2);
-  // The open index answers one question every five seconds.
-  const index = waiting.find(s => s.gdelt);
-  if (index && await db.prepare("INSERT INTO analytics_limits (key, count, expires) VALUES ('trends:gdelt', 1, ?1) ON CONFLICT(key) DO UPDATE SET expires = ?1 WHERE expires <= ?2 RETURNING key").bind(now + 7000, now).first()) picked.push(index);
+  const picked = SOURCES.filter(s => due.includes(s.id)).slice(0, 2); if (!picked.length) return;
   await Promise.all(picked.map(async source => {
-    if (await db.prepare('UPDATE trend_sources SET next = ? WHERE id = ? AND next <= ? RETURNING id').bind(now + AGAIN, source.id, now).first()) await collect(db, now, source);
+    if (!await db.prepare('UPDATE trend_sources SET next = ? WHERE id = ? AND next <= ? RETURNING id').bind(now + AGAIN, source.id, now).first()) return;
+    const today = await db.prepare('INSERT INTO analytics_limits (key, count, expires) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = count + 1 RETURNING count').bind(`trends:searches:${Math.floor(now / DAY)}`, now + DAY).first();
+    if (Number(today?.count) <= SEARCHES_A_DAY) await collect(db, now, source, key);
   }));
-  await db.batch([db.prepare('DELETE FROM trend_news WHERE published < ?').bind(now - KEEP), db.prepare('DELETE FROM trend_pictures WHERE asked < ? AND url NOT IN (SELECT url FROM trend_news)').bind(now - DAY)]);
-  await illustrate(db, now);
+  await db.prepare('DELETE FROM trend_posts WHERE seen < ? OR created < ?').bind(now - 7 * DAY, now - YOUNG).run();
+}
+/** A picture up to `most` bytes, or nothing when it is larger. */
+async function bytesOf(response, most) {
+  const reader = response.body?.getReader(), chunks = []; let size = 0;
+  while (reader) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); size += value.length; if (size > most) { await reader.cancel().catch(() => {}); return null; } }
+  const all = new Uint8Array(size); let at = 0; for (const c of chunks) { all.set(c, at); at += c.length; } return all;
+}
+/** Shows the cover of one post of the list, and nothing else: the address comes from the database, never from the question. */
+async function picture(db, id, json) {
+  const row = await db.prepare("SELECT picture FROM trend_posts WHERE id = ? AND picture <> '' ORDER BY seen DESC LIMIT 1").bind(id || '').first(), nothing = () => json({ error: 'No picture' }, 404);
+  if (!row) return nothing();
+  try {
+    const answer = await fetch(row.picture, { headers: { 'User-Agent': 'CEREVIK-Trends/1.0', Accept: 'image/webp,image/jpeg,image/png' }, signal: AbortSignal.timeout(9000) });
+    const type = (answer.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+    if (!answer.ok || !/^image\/(jpeg|jpg|png|webp|gif|avif)$/.test(type)) return nothing();
+    const bytes = await bytesOf(answer, 6000000); if (!bytes?.length) return nothing();
+    return new Response(bytes, { headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' } });
+  } catch { return nothing(); }
 }
 
 // ── The password of the team ──
@@ -238,18 +164,17 @@ async function report(env, db, now, data, allowed) {
 const uuid = value => /^[a-f0-9-]{36}$/.test(value || '');
 
 async function state(db, now, owner) {
-  const [reports, sources, sessions, searches, ...news] = (await db.batch([
+  const [reports, sources, sessions, posts] = (await db.batch([
     db.prepare('SELECT id, created, name, title, link, note, state FROM trend_reports ORDER BY created DESC LIMIT 100'),
     db.prepare('SELECT id, next, good, note FROM trend_sources'),
     db.prepare('SELECT COUNT(*) AS n FROM trend_sessions WHERE expires > ?').bind(now),
-    db.prepare("SELECT id, geo, title, volume, started, headline, source, link, picture <> '' AS picture FROM trend_searches WHERE seen > ? ORDER BY volume DESC, started DESC").bind(now - DAY),
-    ...['social', 'design', 'ai'].map(topic => db.prepare("SELECT n.url, n.title, n.source, n.topic, n.published, COALESCE(p.picture, '') <> '' AS picture FROM trend_news n LEFT JOIN trend_pictures p ON p.url = n.url WHERE n.topic = ? ORDER BY n.published DESC LIMIT 40").bind(topic))
+    db.prepare("SELECT id, topic, place, url, author, caption, tags, picture <> '' AS picture, views, likes, created FROM trend_posts WHERE seen > ? AND created > ? ORDER BY views DESC LIMIT 400").bind(now - 3 * DAY, now - YOUNG)
   ])).map(r => r.results);
-  const lock = owner ? await lockOf(db) : null;
-  return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: SOURCES.some(({ id }) => { const s = sources.find(x => x.id === id); return !s || s.next <= now; }), searches,
-    // Headlines kept before the name of the website was cut off are judged again.
-    news: news.flat().map(n => ({ ...n, title: bare(n.title, n.source) })).filter(n => n.topic !== 'ai' || !n.source.includes('.') || AI.test(n.title) && CRAFT.test(n.title)), reports,
-    ...(owner ? { lock: lock ? { since: lock.since, devices: Number(sessions[0].n) } : null, sources } : {}) };
+  const lock = owner ? await lockOf(db) : null, ready = Boolean(await keyOf(db)), known = SOURCES.map(({ id }) => sources.find(s => s.id === id));
+  // One post can belong to several subjects.
+  const each = new Map(); for (const { topic, ...p } of posts) if (each.has(p.id)) each.get(p.id).topics.push(topic); else each.set(p.id, { ...p, topics: [topic] });
+  return { who: owner ? 'owner' : 'team', now, ready, checked: Math.max(0, ...known.map(s => s?.good || 0)), more: ready && known.some(s => !s || s.next <= now), posts: [...each.values()], reports,
+    ...(owner ? { lock: lock ? { since: lock.since, devices: Number(sessions[0].n) } : null, trouble: known.every(s => s && !s.good && s.note) ? known[0].note : '' } : {}) };
 }
 
 /** Everything under /api/trends. `tools` are the sign-in helpers of analytics.mjs; `owner` says that the panel's own session is open. */
@@ -261,7 +186,7 @@ export async function handleTrends({ request, env, waitUntil }, db, now, route, 
   if (request.method === 'GET') {
     if (!['/api/trends', '/api/trends/picture'].includes(route)) return json({ error: 'Method not allowed' }, 405);
     if (!owner && !team) return json({ error: 'Please sign in.', open: Boolean(await lockOf(db)) }, 401);
-    if (route === '/api/trends/picture') return picture(db, new URL(request.url).searchParams, json);
+    if (route === '/api/trends/picture') return picture(db, new URL(request.url).searchParams.get('post'), json);
     waitUntil(trendsDue(db, now).catch(() => {}));
     // The panel asks as the owner, the page of the team as the team, also when both are open in one browser.
     return json(await state(db, now, owner && new URL(request.url).searchParams.get('as') !== 'team'));

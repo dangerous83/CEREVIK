@@ -1,4 +1,4 @@
-/* Trends, on the page of the team (/trends) and in the panel (/admin). Headlines and reports are always written as text, never as HTML. */
+/* Trends, on the page of the team (/trends) and in the panel (/admin). Posts and reports are always written as text, never as HTML. */
 (() => {
   'use strict';
   const box = document.querySelector('[data-trends]'); if (!box) return;
@@ -12,72 +12,42 @@
   const say = (text, tone = '') => { const line = $('[data-trend-say]'); line.textContent = text; line.dataset.tone = tone; };
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', day: 'numeric', month: 'short' }), full = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const ago = ts => { const m = Math.max(0, Math.round((state.now - ts) / 60000)); return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? 'yesterday' : day.format(ts); };
-  const TOPIC = { social: 'Social media', design: 'Design', ai: 'AI creative' };
   // The server checks every address too. Here nothing but a web address ever becomes a link.
   const out = (href, props, ...kids) => /^https?:\/\//i.test(href) ? el('a', { ...props, href, target: '_blank', rel: 'noopener noreferrer nofollow' }, ...kids) : el('span', props, ...kids);
 
-  let state = null, topic = 'all', timer = 0, looks = 0;
+  let state = null, topic = 'film', place = 'all', sort = 'rising', wide = false, timer = 0, looks = 0;
 
-  const PLACE = { PH: 'Philippines', AE: 'UAE', SG: 'Singapore', AU: 'Australia', NZ: 'New Zealand', CA: 'Canada', US: 'USA' };
-  let place = 'all', wide = false, subject = '';
-  const number = new Intl.NumberFormat('en-US', { notation: 'compact' });
-  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  /** The picture, or a quiet tile with a letter when there is none. */
-  function art(n, query) {
-    const frame = el('span', { class: 'ops-trend__art', 'data-letter': (n.source || n.title).slice(0, 1).toUpperCase() });
-    if (n.picture) frame.append(el('img', { src: `/api/trends/picture?${new URLSearchParams(query)}`, alt: '', loading: 'lazy', decoding: 'async', width: 320, height: 180, onerror: event => event.currentTarget.remove() }));
-    return frame;
-  }
-  const tell = n => !owner && el('button', { type: 'button', class: 'ops-link', 'aria-label': `Report to Alvin: ${n.title}`, text: 'Report', onclick: () => suggest(n) });
-  /** Redraws a list only when it changed, so pictures do not flicker and the place in the list stays. */
+  const TOPIC = { film: 'AI film', funny: 'Funny ads', ads: 'AI advertising', higgsfield: 'Higgsfield', seedance: 'Seedance', design: 'Graphic design' }, PLACE = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+  const short = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+  /** Views for each day the post is online: a young post with many views rises. */
+  const speed = p => p.views / Math.max(1, (state.now - p.created) / 86400000);
+  // Tags that say nothing about the subject.
+  const EMPTY = /^(ai|fyp.*|foryou.*|for_?you.*|viral.*|trend(ing|s)?.*|explore.*|reels?|instagram|insta.*|tiktok.*|youtube.*|shorts|video|videos|100k|millionviews|f|xyzbca|parati|.*partner|.*creators?)$/;
+  /** Redraws a list only when it changed, so covers do not flicker. */
   const drawn = new WeakMap();
   const fill = (list, key, make) => { if (drawn.get(list) === key) return; drawn.set(list, key); list.replaceChildren(...make()); };
+  /** The caption without the call to comment and without hashtags. */
+  const words = p => { const text = p.caption.replace(/#[^\s#]+/g, ' ').replace(/\s+/g, ' ').trim(); return text || p.caption || `Video by ${p.author}`; };
 
-  function searches() {
-    const all = new Map();
-    for (const s of state.searches || []) {
-      const key = plain(s.title), seen = all.get(key); // The same search in several markets is one card.
-      if (!seen) all.set(key, { ...s, places: [s.geo], each: { [s.geo]: s.volume } }); else { seen.places.push(s.geo); seen.each[s.geo] = s.volume; if (!seen.picture && s.picture) Object.assign(seen, { id: s.id, picture: s.picture }); }
-    }
-    const rows = [...all.values()].filter(s => place === 'all' || s.places.includes(place)).map(s => ({ ...s, volume: place === 'all' ? Object.values(s.each).reduce((a, b) => a + b, 0) : s.each[place] })).sort((a, b) => b.volume - a.volume || b.started - a.started);
-    const shown = rows.slice(0, wide ? 40 : 10), more = $('[data-trend-all]');
-    $$('[data-trend-place]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendPlace === place)));
-    more.hidden = rows.length <= 10; more.textContent = wide ? 'Show less' : `Show all ${rows.length}`;
-    fill($('[data-trend-searches]'), JSON.stringify([place, shown.map(s => [s.id, s.volume, s.picture, s.places, ago(s.started)]), state.more]), () => shown.length ? shown.map((s, i) => el('li', {},
-      out(s.link, { class: 'ops-trend__card' }, art(s, { search: s.id }), el('b', { class: 'ops-trend__rank', text: i + 1 }), s.volume > 0 && el('span', { class: 'ops-trend__hot', text: `${number.format(s.volume)}+ searches` }),
-        el('strong', { class: 'ops-trend__title', text: s.title }), s.headline && el('span', { class: 'ops-trend__why', text: s.headline })),
-      el('p', { class: 'ops-small', text: `${place === 'all' ? `${s.places.length > 3 ? `${s.places.length} markets` : s.places.map(p => PLACE[p]).join(', ')}, ` : ''}started ${ago(s.started)}` }), tell({ title: s.title, url: s.link })))
-      : [el('li', { class: 'ops-empty', text: state.more ? 'Fetching what people search for…' : 'Nothing here right now. It is checked again every hour.' })]);
-  }
-
-  // Names worth following. The number says how many headlines of the last seven days are about each.
-  const NAMES = ['Instagram', 'TikTok', 'YouTube', 'Facebook', 'WhatsApp', 'Threads', 'LinkedIn', 'Pinterest', 'Snapchat', 'Reddit', 'Meta', 'Reels', 'Influencers', 'Creators', 'Canva', 'Figma', 'Adobe', 'Photoshop', 'Midjourney', 'Runway', 'Sora', 'Veo', 'OpenAI', 'ChatGPT', 'Gemini', 'Claude', 'Muse', 'AI video', 'AI film', 'AI ads', 'Branding', 'Logo', 'Packaging'];
-  const about = (n, name) => new RegExp(`\\b${name.replace(/s$/, '')}s?\\b`, 'i').test(n.title);
-  const COMMON = new Set('about after again against also amid and are been before being but can could does for from get gets has have how into its just like more most new not now off our out over says than that the their them they this through too top under until use using was what when where which while who why will with you your'.split(' '));
-  /** The same story on several websites becomes one card that counts them: that is what makes news a trend. */
-  function stories(rows) {
-    const found = [];
-    for (const n of rows) {
-      const words = new Set(plain(n.title).split(' ').filter(w => w.length > 2 && !COMMON.has(w)));
-      const same = found.find(f => { if (Math.abs(f.published - n.published) > 5 * 86400000) return false; let shared = 0; for (const w of words) if (f.words.has(w)) shared++; return shared >= 3 && shared / Math.min(words.size, f.words.size) >= 0.6; });
-      if (!same) found.push({ ...n, words, sites: new Set([n.source]) }); else { same.sites.add(n.source); if (!same.picture && n.picture) Object.assign(same, { picture: n.picture, shot: n.url }); }
-    }
-    return found;
-  }
-  function headlines() {
-    // News about a design tool that is really about its AI belongs to both groups.
-    const inTopic = state.news.filter(n => topic === 'all' || n.topic === topic || topic === 'ai' && n.topic === 'design' && /\bAI\b/.test(n.title)).sort((a, b) => b.published - a.published);
-    const week = inTopic.filter(n => n.published > state.now - 7 * 86400000), talk = NAMES.map(name => [name, week.filter(n => about(n, name)).length]).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 7);
-    if (!talk.some(([name]) => name === subject)) subject = '';
-    const bar = $('[data-trend-talk]'); bar.hidden = !talk.length;
-    fill($('.ops-chips', bar), JSON.stringify([talk, subject]), () => talk.map(([name, n]) => el('button', { type: 'button', 'aria-pressed': String(name === subject), onclick: () => { subject = name === subject ? '' : name; headlines(); $('[data-trend-news]').scrollTop = 0; $$('button', bar).find(b => b.firstChild.data === name)?.focus(); } }, name, el('i', { text: n }))));
-    const recent = n => n.published > state.now - 4 * 86400000 && n.sites.size > 1 ? n.sites.size : 1;
-    const rows = stories(subject ? week.filter(n => about(n, subject)) : inTopic).sort((a, b) => recent(b) - recent(a) || b.published - a.published);
-    $$('[data-trend-topic]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendTopic === topic)));
-    fill($('[data-trend-news]'), JSON.stringify([topic, subject, rows.map(n => [n.url, n.picture, n.sites.size, ago(n.published)]), state.more]), () => rows.length ? rows.map(n => el('li', {},
-      out(n.url, { class: 'ops-trend__card' }, art(n, { news: n.shot || n.url }), n.sites.size > 1 && el('span', { class: 'ops-trend__hot', text: `On ${n.sites.size} websites` }), el('strong', { class: 'ops-trend__title', text: n.title })),
-      el('p', { class: 'ops-small', text: `${n.source}, ${ago(n.published)}${topic === 'all' ? `, ${TOPIC[n.topic]}` : ''}` }), tell(n)))
-      : [el('li', { class: 'ops-empty', text: state.more ? 'Fetching the latest headlines…' : 'No headlines here right now. They are checked again every two hours.' })]);
+  function posts() {
+    for (const [name, value] of [['topic', topic], ['place', place], ['sort', sort]]) $$(`[data-trend-${name}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(`data-trend-${name}`) === value)));
+    const order = { rising: (a, b) => speed(b) - speed(a), views: (a, b) => b.views - a.views, new: (a, b) => b.created - a.created }[sort];
+    const rows = state.posts.filter(p => (topic === 'all' || p.topics.includes(topic)) && (place === 'all' || p.place === place)).sort(order), shown = wide ? rows : rows.slice(0, 12), more = $('[data-trend-all]');
+    more.hidden = rows.length <= 12; more.textContent = wide ? 'Show less' : `Show all ${rows.length}`;
+    const score = new Map(); for (const p of rows) for (const t of new Set(p.tags.split(' '))) if (t.length > 2 && !EMPTY.test(t)) { const s = score.get(t) || { posts: 0, views: 0 }; s.posts++; s.views += p.views; score.set(t, s); }
+    const tags = [...score].filter(([, s]) => s.posts > 1).sort((a, b) => b[1].posts - a[1].posts || b[1].views - a[1].views).slice(0, 10), bar = $('[data-trend-talk]'); bar.hidden = !tags.length;
+    fill($('.ops-chips', bar), JSON.stringify(tags), () => tags.map(([t, s]) => el('button', { type: 'button', title: `${s.posts} posts, ${short.format(s.views)} views`, text: `#${t}`, onclick: async event => { const b = event.currentTarget; try { await navigator.clipboard.writeText(`#${t}`); b.textContent = 'Copied'; } catch { b.textContent = 'Not copied'; } setTimeout(() => { b.textContent = `#${t}`; }, 1400); } })));
+    const none = !state.ready ? (owner ? 'To fill this list, save your Composio key in the section Instagram. It must be the key of your personal account and starts with ck_.' : 'Nothing here yet.')
+      : state.more && looks < 14 ? 'Searching Instagram, TikTok and YouTube…' : state.trouble ? `The search did not work (${state.trouble}). It is tried again every hour.` : 'Nothing here right now. Choose another subject or app.';
+    fill($('[data-trend-posts]'), JSON.stringify([topic, sort, shown.map(p => [p.id, p.views, p.picture]), shown.length ? '' : none]), () => shown.length ? shown.map((p, i) => el('li', {},
+      out(p.url, { class: 'ops-trend__card' },
+        el('span', { class: 'ops-trend__art', 'data-letter': PLACE[p.place].slice(0, 1) }, p.picture && el('img', { src: `/api/trends/picture?${new URLSearchParams({ post: p.id })}`, alt: '', loading: 'lazy', decoding: 'async', width: 320, height: 400, onerror: event => event.currentTarget.remove() }),
+          el('b', { class: 'ops-trend__rank', text: i + 1 }), el('b', { class: 'ops-trend__place', text: PLACE[p.place] }), el('b', { class: 'ops-trend__views', text: `${short.format(p.views)} views` })),
+        el('strong', { class: 'ops-trend__title', text: words(p) })),
+      el('p', { class: 'ops-trend__speed', text: `${short.format(speed(p))} views a day` }),
+      el('p', { class: 'ops-small', text: `${p.place === 'youtube' ? '' : '@'}${p.author}, ${ago(p.created)}${topic === 'all' ? `, ${p.topics.map(t => TOPIC[t]).join(', ')}` : ''}` }),
+      !owner && el('button', { type: 'button', class: 'ops-link', 'aria-label': `Report to Alvin: ${words(p)}`, text: 'Report', onclick: () => suggest({ title: words(p), url: p.url }) })))
+      : [el('li', { class: 'ops-empty', text: none })]);
     $('[data-trend-checked]').textContent = state.checked ? `Checked ${ago(state.checked)}.` : '';
   }
   function suggest(n) {
@@ -107,15 +77,14 @@
   async function load() {
     clearTimeout(timer);
     try {
-      state = await ask(); searches(); headlines(); reports(); if (owner) access(); else { page.dataset.state = 'open'; $('[data-trend-gate]', page).hidden = true; $('[data-trend-room]', page).hidden = false; }
+      state = await ask(); posts(); reports(); if (owner) access(); else { page.dataset.state = 'open'; $('[data-trend-gate]', page).hidden = true; $('[data-trend-room]', page).hidden = false; }
       // Sources are asked while the page is open. Look again soon until all have answered, then every five minutes.
-      timer = setTimeout(load, state.more && ++looks < 9 ? 8000 : 300000);
+      timer = setTimeout(load, state.more && ++looks < 14 ? 8000 : 300000);
     } catch (e) { if (!owner && e.status === 401) gate(e.open === false ? 'This page is not open yet. Ask Alvin for the password.' : state ? 'Please sign in again.' : ''); else { if (!owner && !state) gate(e.message); else say(e.message, 'bad'); timer = setTimeout(load, 300000); } }
   }
-  $$('[data-trend-topic]').forEach(b => b.addEventListener('click', () => { topic = b.dataset.trendTopic; subject = ''; if (state) headlines(); $('[data-trend-news]').scrollTop = 0; }));
-
-  $$('[data-trend-place]').forEach(b => b.addEventListener('click', () => { place = b.dataset.trendPlace; wide = false; if (state) searches(); }));
-  $('[data-trend-all]').addEventListener('click', () => { wide = !wide; searches(); });
+  const choose = (name, go) => $$(`[data-trend-${name}]`).forEach(b => b.addEventListener('click', () => { go(b.getAttribute(`data-trend-${name}`)); wide = false; if (state) posts(); }));
+  choose('topic', v => { topic = v; }); choose('place', v => { place = v; }); choose('sort', v => { sort = v; });
+  $('[data-trend-all]').addEventListener('click', () => { wide = !wide; if (state) posts(); });
 
   // ── The panel of the owner ──
   if (owner) {

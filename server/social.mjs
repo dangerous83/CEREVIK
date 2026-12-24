@@ -30,7 +30,7 @@ const fileKey = m => `social/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`, fil
 export const captionOf = p => [p.hook, p.body, p.cta, p.tags].map(t => String(t || '').trim()).filter(Boolean).join('\n\n');
 
 // ── Instagram, through Composio ──
-const saved = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
+export const saved = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
 const forget = (db, key) => db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(key).run();
 const account = db => saved(db, 'social:account');
 const saveAccount = (db, { asked, ...value }) => setMeta(db, 'social:account', JSON.stringify(value));
@@ -50,7 +50,7 @@ async function composio(key, path, body, method = body ? 'POST' : 'GET') {
 }
 /* Composio has two sides. A key of a developer project (ak_) speaks to its REST address, above. The key of a personal account (ck_, on its page
    "Sessions & API Key") only opens the MCP address, below: the same tools, asked for with JSON-RPC. Instagram gets the same question either way. */
-const personal = key => key.startsWith('ck_');
+export const personal = key => key.startsWith('ck_');
 const rooms = new Map(); // One opened session for each key, while this Worker stays awake.
 async function mcp(key, body, room = '') {
   let response, text;
@@ -74,7 +74,7 @@ async function enter(key, fresh) {
   return room;
 }
 /** Runs one of Composio's tools with a personal key. A session that ended is opened again: it was refused before anything ran. */
-async function tool(key, name, args) {
+export async function tool(key, name, args) {
   const call = async fresh => mcp(key, { id: 2, method: 'tools/call', params: { name, arguments: args } }, await enter(key, fresh));
   let answer; try { answer = await call(false); } catch (e) { if (![400, 404].includes(e.composio)) throw e; answer = await call(true); }
   const text = (answer.result.content || []).map(c => c.text || '').join(''); let data;

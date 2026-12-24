@@ -67,14 +67,13 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 
 ## Trends (`/trends`)
 
-Headlines about social media, design and AI creative work, and a form with which the team reports a trend to the owner.
+The posts that take off on Instagram, TikTok and YouTube in AI film, advertising and design, and a form with which the team reports a trend to the owner.
 
 - **Two doors.** The team signs in at `/trends` with its own password. That sign-in has its own cookie and its own table and works for `/api/trends` only; every address under `/api/admin` asks for the sign-in of the panel. The owner sets the password in the panel (Trends, *Page for your team*). Only a salted hash (PBKDF2) is kept in the database. A new password, or *Close the page*, signs everybody out.
-- **Trending now:** the public feed of Google Trends for each market (`MARKETS`), asked every hour: search, number of searches, picture and one headline. Only what the feed names now is kept.
-- **Pictures:** the preview picture of the feed or of the article (`og:image`). Only its address is kept. `/api/trends/picture` fetches it for a signed-in viewer and passes on nothing but pictures the lists name.
-- **Order of the news:** a story that several websites carry comes first and says on how many. *Most talked about this week* counts headlines of the last seven days for each name in `NAMES` (`assets/js/trends.js`).
-- **Sources:** `SOURCES` in `server/trends.mjs`. Each allows showing its headlines with its name and a link: TechCrunch and Digital Information World by their RSS terms, the GDELT Project for any use when it is named and linked. GDELT often refuses Cloudflare's shared addresses, so it is an extra: the page is complete without it. Only headline, source and link are kept, for 60 days. Never add a source without reading its terms.
-- **Refresh:** each source at most every two hours, started by somebody opening Trends or by `/api/pulse`. No AI is used, so nothing is taken from the free amount of the assistant.
+- **Posts:** `SOURCES` in `server/trends.mjs` names the searches on Instagram, TikTok and YouTube, `SUBJECTS` what a post must say to belong to a subject, `NOISE` what is left out. The order *Rising fastest* is views for each day online. Posts older than 60 days or under 2,000 views do not appear.
+- **Cost:** the searches run through Composio with the owner's personal key (`ck_`, saved for the Instagram planner) and are paid from the owner's Composio wallet. 17 searches run every 12 hours, about 2 US cents a round in December 2026. `PRICE` caps one search, `SEARCHES_A_DAY` caps the day.
+- **Covers:** only the address is kept. `/api/trends/picture` fetches a cover for a signed-in viewer and passes on nothing but covers of listed posts.
+- **Refresh:** each search twice a day, started by somebody opening Trends or by `/api/pulse`. One that failed is tried again after an hour. No AI is used, so nothing is taken from the free amount of the assistant.
 - **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.
 
 ## Strong and weak pages

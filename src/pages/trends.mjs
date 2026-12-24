@@ -1,14 +1,14 @@
 import { icon, PETALS } from '../helpers.mjs';
 import { SITE, TEAM } from '../site.mjs';
 
-/* The page of the team: headlines about social media, design and AI, and a form to report a trend to Alvin.
+/* The page of the team: posts that take off in AI film, ads and design, and a form to report a trend to Alvin.
    The same block stands in the panel (/admin), where the owner reads the reports and sets the password of the team. */
 const symbol = `<svg class="ops-symbol" viewBox="-222 -172 304 334" aria-hidden="true" focusable="false">${PETALS.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 const names = TEAM.map(m => m.name.split(' ')[0]).filter(name => name !== 'Alvin');
-const TOPICS = [['all', 'All'], ['social', 'Social media'], ['design', 'Design'], ['ai', 'AI creative']];
-
-const PLACES = [['all', 'All markets'], ['PH', 'Philippines'], ['AE', 'UAE'], ['SG', 'Singapore'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['CA', 'Canada'], ['US', 'USA']];
-const LOOK = [['TikTok', 'https://ads.tiktok.com/business/creativecenter/'], ['YouTube charts', 'https://charts.youtube.com/'], ['Pinterest', 'https://trends.pinterest.com/']];
+const TOPICS = [['film', 'AI film'], ['funny', 'Funny ads'], ['ads', 'AI advertising'], ['higgsfield', 'Higgsfield'], ['seedance', 'Seedance'], ['design', 'Graphic design'], ['all', 'All']];
+const PLACES = [['all', 'All apps'], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']];
+const SORTS = [['rising', 'Rising fastest'], ['views', 'Most viewed'], ['new', 'Newest']];
+const chips = (name, label, rows, on) => `<div class="ops-chips" role="group" aria-label="${label}">${rows.map(([k, t]) => `<button type="button" data-trend-${name}="${k}" aria-pressed="${k === on}">${t}</button>`).join('')}</div>`;
 const reportForm = `<form class="ops-post__write ops-trend__form" data-trend-form novalidate>
             <h3>Report a trend</h3><p class="ops-small">Seen something our clients should do next? Send it to Alvin.</p>
             <label for="trend-name">Your name</label><select id="trend-name" name="name" required><option value="">Choose your name</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
@@ -28,14 +28,12 @@ const teamAccess = `<section class="ops-trend__access"><h3>${icon('lock')}<span>
 
 /** `owner`: true in the panel, false on the page of the team. */
 export const trendsBlock = owner => `<div class="ops-trend" data-trends="${owner ? 'owner' : 'team'}">
-        <section class="ops-trend__now"><div class="ops-trend__top"><div><h3>Trending now</h3><p class="ops-small">What people search for most, with the number of searches</p></div><div class="ops-chips" role="group" aria-label="Choose a market">${PLACES.map(([k, t]) => `<button type="button" data-trend-place="${k}" aria-pressed="${k === 'all'}">${t}</button>`).join('')}</div></div>
-          <ol class="ops-trend__cards" data-trend-searches aria-label="Trending searches"></ol>
+        <section class="ops-trend__now"><div class="ops-trend__top"><div><h3>Taking off on social media</h3><p class="ops-small">Posts of the last 60 days in your field. Press one to watch it.</p></div>${chips('topic', 'Choose a subject', TOPICS, 'film')}</div>
+          <div class="ops-trend__tools">${chips('place', 'Choose an app', PLACES, 'all')}${chips('sort', 'Order', SORTS, 'rising')}</div>
+          <div class="ops-trend__talk" data-trend-talk hidden><span>Hashtags that work here, press to copy</span><div class="ops-chips"></div></div>
+          <ol class="ops-trend__cards" data-trend-posts aria-label="Trending posts"></ol>
           <p class="ops-trend__more"><button type="button" class="ops-link" data-trend-all hidden>Show more</button></p>
-          <p class="ops-small ops-trend__credit">Data source: <a href="https://trends.google.com/trending" target="_blank" rel="noopener noreferrer">Google Trends</a>. See also what moves on ${LOOK.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join(', ')}.</p></section>
-        <div class="ops-trend__news"><div class="ops-trend__top"><h3>News for your work</h3><div class="ops-chips" role="group" aria-label="Show headlines">${TOPICS.map(([k, t]) => `<button type="button" data-trend-topic="${k}" aria-pressed="${k === 'all'}">${t}</button>`).join('')}</div></div>
-          <div class="ops-trend__talk" data-trend-talk hidden><span>Most talked about this week</span><div class="ops-chips" role="group" aria-label="Show one subject"></div></div>
-          <ol class="ops-trend__list ops-trend__cards" data-trend-news tabindex="0" aria-label="Headlines"></ol>
-          <p class="ops-small ops-trend__credit"><span data-trend-checked></span> Headlines open the original article. They come from <a href="https://techcrunch.com/" target="_blank" rel="noopener noreferrer">TechCrunch</a>, <a href="https://www.digitalinformationworld.com/" target="_blank" rel="noopener noreferrer">Digital Information World</a> and the news index of <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">The GDELT Project</a>.</p></div>
+          <p class="ops-small ops-trend__credit"><span data-trend-checked></span> Each search runs twice a day. The posts belong to their makers: take the idea, not the video.</p></section>
         <div class="ops-trend__side">${owner ? '' : reportForm}
           <section class="ops-trend__reports"><h3>${owner ? 'From your team' : 'What the team reported'}</h3><ol data-trend-reports></ol></section>
           ${owner ? teamAccess : ''}</div>
@@ -54,7 +52,7 @@ export const trends = {
       <div class="ops-gate__form">
         <p class="ops-tag">${icon('lock')}For the CEREVIK team</p>
         <h1>Trends</h1>
-        <p class="ops-gate__lead">What moves on social media, in design and in AI. Tell Alvin what you spot.</p>
+        <p class="ops-gate__lead">What takes off on social media in AI film, ads and design. Tell Alvin what you spot.</p>
         <form data-trend-login>
           <label for="team-password">Team password</label>
           <span class="ops-gate__field">${icon('fingerprint')}<input id="team-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="200"></span>
