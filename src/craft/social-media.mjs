@@ -153,20 +153,28 @@ const DESIGNS = [
   ['cyber-threats', 'ITSEC', 'Protect your business from cyber threats', 'Dark story design with a hand that touches a round screen'],
   ['crypto-exchange', 'SecureVisa Group', 'Launch your crypto exchange', 'Black story design with a silver Bitcoin sign and a glass panel']
 ];
-export function designs(r) {
+/* CEREVIK's own posts. These files are 4:5, so they have a row of their own: measure a new file first and put it with its shape. */
+const POST_DESIGNS = [
+  ['cerevik-unmissable', 'CEREVIK', 'Make your brand unmissable', 'Post design with a woman who touches a wall of glowing green waves'],
+  ['cerevik-think-bold', 'CEREVIK', 'Think bold, create better', 'Post design with a black book, a mint card and a phone on dark stone'],
+  ['cerevik-ideas-into-impact', 'CEREVIK', 'Ideas into impact', 'Post design with a camera, a lamp and a screen that shows a film being cut']
+];
+function wall(r, { id, list, w, h, name, title, words }) {
   const pic = `${r}assets/img/story-designs/`;
-  return `<section class="sd${DESIGNS.length % 3 ? ' sd--text' : ''} is-dark" id="story-designs" data-sd aria-labelledby="sd-title">
+  return `<section class="sd sd--${id}${list.length % 3 ? ' sd--text' : ''} is-dark" id="${id}" data-sd aria-labelledby="${id}-title">
   <div class="sd__in">
     <div class="sd__head">
-      ${label('Story designs')}
-      <h2 class="h2" id="sd-title">One look, and they know.</h2>
-      <p>A still story has one second to speak. We give it one big message, then the details for people who stay.</p>
-      <p>Press a design to see it large.</p>
+      ${label(name)}
+      <h2 class="h2" id="${id}-title">${title}</h2>
+      ${words.map(t => `<p>${t}</p>`).join('\n      ')}
     </div>
     <ul class="sd__row" data-sd-row>
-      ${DESIGNS.map(([file, client, title, alt]) => `<li><button type="button" class="sd-card" data-sd-card="${pic}${file}.webp" aria-haspopup="dialog"><i class="sd-card__glow" style="background-image:url(${pic}${file}-glow.webp)" aria-hidden="true"></i><span class="sd-card__pic"><img src="${pic}${file}-sm.webp" srcset="${pic}${file}-sm.webp 640w, ${pic}${file}.webp 1080w" sizes="(max-width: 760px) 74vw, 30vw" alt="${esc(alt)}" width="1080" height="1920" loading="lazy" decoding="async" draggable="false"></span><span class="sd-card__name"><small>${esc(client)}</small><b>${esc(title)}</b></span></button></li>`).join('\n      ')}
+      ${list.map(([file, client, text, alt]) => `<li><button type="button" class="sd-card" data-sd-card="${pic}${file}.webp" aria-haspopup="dialog"><i class="sd-card__glow" style="background-image:url(${pic}${file}-glow.webp)" aria-hidden="true"></i><span class="sd-card__pic"><img src="${pic}${file}-sm.webp" srcset="${pic}${file}-sm.webp 640w, ${pic}${file}.webp ${w}w" sizes="(max-width: 760px) 74vw, 30vw" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false"></span><span class="sd-card__name"><small>${esc(client)}</small><b>${esc(text)}</b></span></button></li>`).join('\n      ')}
     </ul>
   </div>
-  <dialog class="sd__box" data-sd-box aria-label="Story design"><img alt="" width="1080" height="1920" data-sd-large><button type="button" class="op__close" data-sd-close aria-label="Close">${icon('close')}</button></dialog>
+  <dialog class="sd__box" data-sd-box aria-label="${name}"><img alt="" width="${w}" height="${h}" data-sd-large><button type="button" class="op__close" data-sd-close aria-label="Close">${icon('close')}</button></dialog>
 </section>`;
 }
+export const designs = r => `${wall(r, { id: 'story-designs', list: DESIGNS, w: 1080, h: 1920, name: 'Story designs', title: 'One look, and they know.', words: ['A still story has one second to speak. We give it one big message, then the details for people who stay.', 'Press a design to see it large.'] })}
+
+${wall(r, { id: 'post-designs', list: POST_DESIGNS, w: 1280, h: 1600, name: 'Post designs', title: 'Our own posts, in one voice.', words: ['Three posts for the CEREVIK feed. They are made in 4:5, the shape of a post in the feed.'] })}`;

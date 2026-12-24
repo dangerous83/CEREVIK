@@ -1,7 +1,6 @@
 /* Static story designs: a design turns towards the pointer; on a phone the one in the middle stands straight; a press shows it large. */
-(() => {
+document.querySelectorAll('[data-sd]').forEach(root => {
   'use strict';
-  const root = document.querySelector('[data-sd]'); if (!root) return;
   const row = root.querySelector('[data-sd-row]'), box = root.querySelector('[data-sd-box]'), large = root.querySelector('[data-sd-large]'), cards = [...root.querySelectorAll('[data-sd-card]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let from = null;
@@ -21,4 +20,4 @@
   const shut = () => { if (box.open) box.close(); };
   box.addEventListener('click', e => { if (e.target === box || e.target === large) shut(); }); root.querySelector('[data-sd-close]').addEventListener('click', shut);
   box.addEventListener('close', () => { large.removeAttribute('src'); from?.focus({ preventScroll: true }); });
-})();
+});

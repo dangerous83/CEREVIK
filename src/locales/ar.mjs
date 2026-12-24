@@ -1609,3 +1609,10 @@ Object.assign(AR, {
  'Start your crypto company':'ابدأ شركتك في العملات الرقمية','Elite digital privacy':'خصوصية رقمية للنخبة','Register your crypto company':'سجّل شركتك في العملات الرقمية','Protect your business from cyber threats':'احمِ عملك من التهديدات الإلكترونية','Launch your crypto exchange':'أطلق منصتك لتداول العملات الرقمية',
  'Purple story design with three phones that show a trading app':'تصميم قصة بنفسجي فيه ثلاثة هواتف تعرض تطبيق تداول','Black and white story design with a man in a suit, an orange tie and orange words':'تصميم قصة بالأبيض والأسود فيه رجل ببدلة وربطة عنق برتقالية وكلمات برتقالية','Dark blue story design with a glowing orange chess king':'تصميم قصة أزرق داكن فيه ملك شطرنج برتقالي متوهج','Dark story design with a hand that touches a round screen':'تصميم قصة داكن فيه يد تلمس شاشة دائرية','Black story design with a silver Bitcoin sign and a glass panel':'تصميم قصة أسود فيه رمز بيتكوين فضي ولوح زجاجي'
 });
+
+// Social Media: our own 4:5 posts.
+Object.assign(AR, {
+ 'Post designs':'تصاميم المنشورات','Our own posts, in one voice.':'منشوراتنا، بصوت واحد.','Three posts for the CEREVIK feed. They are made in 4:5, the shape of a post in the feed.':'ثلاثة منشورات لحساب CEREVIK، بمقاس 4:5 المناسب لمنشورات الصفحة.',
+ 'Make your brand unmissable':'اجعل علامتك لا تُفوَّت','Think bold, create better':'فكّر بجرأة وأبدع أكثر','Ideas into impact':'من الفكرة إلى الأثر',
+ 'Post design with a woman who touches a wall of glowing green waves':'تصميم منشور فيه امرأة تلمس جداراً من الأمواج الخضراء المضيئة','Post design with a black book, a mint card and a phone on dark stone':'تصميم منشور فيه كتاب أسود وبطاقة بلون النعناع وهاتف على حجر داكن','Post design with a camera, a lamp and a screen that shows a film being cut':'تصميم منشور فيه كاميرا ومصباح وشاشة تعرض فيلماً أثناء المونتاج'
+});
