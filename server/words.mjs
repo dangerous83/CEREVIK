@@ -59,6 +59,21 @@ export const OFFERS = {
     tl: ['May idea ka para sa negosyo mo? Dito magsimula.', 'Creative studio ang CEREVIK para sa brand identity, websites, AI films, video ads at social media.', 'Tao ang nag-iisip at nagde-decide, tumutulong ang AI para mas mabilis, at iisang team ang kasama mo hanggang launch.'],
     ar: ['لديك فكرة لعملك؟ ابدأ من هنا.', 'CEREVIK استوديو إبداعي للهوية التجارية والمواقع وأفلام الذكاء الاصطناعي وإعلانات الفيديو ووسائل التواصل.', 'الأفكار والقرارات يقودها أشخاص، والذكاء الاصطناعي يسرّع التنفيذ، وتعمل مع فريق واحد من أول حديث حتى الإطلاق.'] }
 };
+/* Thoughts of the studio about each service. One goes along with every brief, so the words start from something worth saying. */
+const THOUGHTS = {
+  film: ['AI can make a picture. It takes a director to make people feel something.', 'People forget an advert. They remember a story.', 'Every film begins with one idea, and the idea is already yours.', 'You know your business best. A good film lets other people feel what you know.', 'People decide what the story says. AI helps to bring it to the screen.'],
+  brand: ['People remember how a business makes them feel long before they remember its name.', 'You have grown. Your brand should still fit you.', 'When everything you publish looks like you, people begin to trust it.'],
+  web: ['People look you up before they call you.', 'A website works for you while you sleep.', 'If people have to search for the button, they leave.'],
+  social: ['A quiet page makes people wonder if you are still open.', 'Your customers scroll every day. Be there on an ordinary Tuesday too.', 'Good content sounds like you, only on time.'],
+  screens: ['People remember what they touched.', 'At an event you have a few seconds before people walk on.', 'When visitors explore by themselves, the talk with your team starts better.'],
+  motion: ['Some ideas are hard to explain and easy to show.', 'If a child can follow it, a customer can too.', 'People watch to the end when something moves for a reason.'],
+  camera: ['The day passes quickly. A good film keeps it.', 'Good editing is knowing what to leave out.', 'People who were not there should still feel what it was like.'],
+  photo: ['People see your product before they can touch it.', 'A good photo answers the question before it is asked.', 'Your customers already judge you by your pictures.'],
+  design: ['If people have to think twice, they scroll on.', 'One clear idea beats five good ones.', 'Your message has a few seconds. Design makes them count.'],
+  label: ['You do not have to start from zero.', 'Your name on it, ready soon, and nobody has to know how.', 'Your clients ask for websites. You can say yes.'],
+  learn: ['You learn faster when you make something.', 'A free Saturday can become a new skill.', 'Everybody starts as a beginner, and it is more fun together.'],
+  studio: ['Your brand does not need more noise. It needs a clear idea.', 'It is easier when one team knows your whole story.', 'AI makes things faster. People decide what is worth making.', 'A good idea first. Everything else follows from it.']
+};
 const INVITE = { en: ['Have a project in mind? Send us a message and let’s talk. 🚀', 'Tell us what you are working on. We would love to hear it. 🚀', 'Ready to start? Message us today. 🚀'], tl: ['May project ka ba? Message mo kami at pag-usapan natin. 🚀', 'Sabihin mo sa amin ang plano mo. Excited kaming marinig. 🚀'], ar: ['لديك مشروع؟ راسلنا ولنتحدث عنه. 🚀', 'أخبرنا بما تعمل عليه، ويسعدنا أن نسمع منك. 🚀'] };
 const MARKETS = ['Dubai', 'UAE', 'Philippines', 'Manila', 'Singapore', 'Australia', 'Canada', 'USA', 'SaudiArabia', 'Qatar'], MARKETS_AR = ['دبي', 'الإمارات', 'السعودية', 'قطر'];
 const TONGUES = { en: 'plain English', tl: 'natural Taglish, the way young professionals in Manila write to a customer, not translated word for word', ar: 'clear, natural modern Arabic. The name CEREVIK stays in Latin letters' };
@@ -77,8 +92,8 @@ const LOOK = [
   /(?<!\p{L})[وفبكل]{0,2}(?:ال|لل)?(?:أخضر|خضراء|أزرق|زرقاء|أحمر|حمراء|أسود|سوداء|أبيض|بيضاء|ذهبي\p{L}*|فضي\p{L}*|لون|ألوان|ملون\p{L}*|خطوط|خط|دوائر|دائرة|دارات|أشكال|أنماط|نمط|خلفي(?:ة|ات)|ملمس|توهج|متوهج\p{L}*|مضيئ?\p{L}*|وميض|ظلال|لقط(?:ة|ات)|إطار(?:ات)?|كادر|مشهد يظهر|يظهر في|نرى|تظهر الصورة|يعرض الفيديو|يظهر الفيديو)(?!\p{L})/gu
 ];
 const LOGO = /\blogos?\b|(?<!\p{L})(?:ال)?شعار\p{L}*/giu, LOGO_OK = ['brand', 'motion', 'studio', 'design'];
-const STALE = /\b(?:stunning|world-class|cutting-edge|elevat\w+|unleash\w*|unlock\w*|seamless\w*|game[- ]chang\w+|next level|harness\w*|delv\w+|tapestry|realm|landscape|testament|empower\w*|revolution\w*|captivat\w+|high[- ]quality|top[- ]notch|(?:marketing|digital) channels|overwhelming|solutions?|ensur\w+|cohesive\w*|leverag\w+|mesmeri\w+|breathtaking|immers\w+|dive in(?:to)?|digital age|fast-paced|look no further|magic\w*|transcend\w*|resonat\w+|soul)\b|\b(?:not|isn['’]t|aren['’]t|more than) (?:just|only|merely|about)\b|\bwhere \w+ meets? \w+|\bin (?:today['’]s|a) world\b/giu;
-const CLAIMS = /[$€£₱%٪]|\b(?:usd|aed|php|free of charge|discount|cheap(?:est)?|guarantee\w*|award\w*|number one|no\. ?1|the best|leading|trusted by|hundreds|thousands|years of experience|our clients? (?:include|like|such)|24\/7|best in)\b|درهم|دولار|ضمان|الأفضل|مجان/giu;
+const STALE = /\b(?:stunning|world-class|cutting-edge|elevat\w+|unleash\w*|unlock\w*|seamless\w*|game[- ]chang\w+|next level|harness\w*|delv\w+|tapestry|realm|landscape|testament|empower\w*|revolution\w*|captivat\w+|high[- ]quality|top[- ]notch|(?:marketing|digital) channels|overwhelming|solutions?|ensur\w+|cohesive\w*|essence|clutter\w*|impactful|leverag\w+|mesmeri\w+|breathtaking|immers\w+|dive in(?:to)?|digital age|fast-paced|look no further|magic\w*|transcend\w*|resonat\w+|soul)\b|\b(?:not|isn['’]t|aren['’]t|more than) (?:just|only|merely|about)\b|\bwhere \w+ meets? \w+|\bin (?:today['’]s|a) world\b/giu;
+const CLAIMS = /[$€£₱%٪]|\b(?:usd|aed|php|free of charge|discount|cheap(?:est)?|guarantee\w*|award\w*|number one|no\. ?1|the best|leading|trusted by|budgets?|expensive|affordable|costly|cheaper|high-end|for (?:weeks|months)|(?:takes?|in) (?:weeks|months|days|hours)|hundreds|thousands|years of experience|our clients? (?:include|like|such)|24\/7|best in)\b|درهم|دولار|ضمان|الأفضل|مجان/giu;
 const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
 const WORD = /[\p{L}\p{M}\p{N}']{3,}/gu, KEEP = new Set('film films video videos story stories brand brands business idea ideas people team website websites app phone screen screens product products service services studio design logo event events client clients camera script work customer customers message campaign food ice'.split(' '));
 /** What is wrong with a text, in words the AI understands. An empty list means it may be shown. `spoken`: words the owner used, which are always fine. */
@@ -119,7 +134,7 @@ Answer with JSON only, in this order:
 ${Object.entries(OFFERS).map(([k, o]) => `  ${k} = CEREVIK's ${o.name}${k === 'studio' ? ' as a whole: several services together, or what kind of studio it is, its way of thinking, ideas and brand experiences in general' : ''}`).join('\n')}
   other = something else, such as a greeting, a holiday, news, or a product or business that is not CEREVIK's
 - purpose: one short line for the owner, in English, that starts with what kind of post it is. Examples: "Promo for CEREVIK's AI film service for brands", "Promo for a restaurant's new lunch menu", "Christmas greeting to clients".
-- message: the one thing people should remember, in one plain sentence of your own.
+- message: the thought behind the words of the post, what it wants people to feel or understand, in one plain sentence of your own. Not a description of the company.
 - audience: who should react to it, in two to eight words.
 - gain: what that person gets if they contact the business, in one plain sentence. Only what the post or the service gives.
 - props: single English words for objects in the pictures that are only decoration, at most eight.
@@ -158,7 +173,7 @@ const VOICE = [
 const heard = (lang, offer) => pick(lang === 'en' ? VOICE.filter(v => v.offer !== offer).map(({ offer: _, ...v }) => v) : Object.keys(OFFERS).filter(k => k !== offer).map(k => { const w = safeWords(k, lang); return { hook: w.hook, body: w.body.split('\n\n'), cta: w.cta }; }), 3).map(v => JSON.stringify(v)).join('\n');
 const grams = (text, n = 7) => { const w = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; return w.slice(0, Math.max(0, w.length - n + 1)).map((_, i) => w.slice(i, i + n).join(' ')); };
 const TAKEN = new Set(VOICE.flatMap(v => [v.hook, ...v.body, v.cta]).flatMap(t => grams(t))), copied = text => grams(text).some(g => TAKEN.has(g));
-const ANGLES = ['Start from a question the reader asks about their own business.', 'Start from a problem the reader knows well, then show the way out.', 'Start from what the reader has at the end.', 'Start from a plain, confident statement about the reader’s business.', 'Start from the people who do the work and how they work with the reader.'];
+const ANGLES = ['Start with a question about the reader’s own business.', 'Start with something the reader wishes for their business.', 'Start with what the reader has in the end.', 'Start with a short, confident statement.', 'Start with the people who do the work, and why that matters to the reader.'];
 const FIELDS = {
   hook: '"hook": the first line, 4 to 10 words, that makes this audience stop. It speaks to them about their business or their wish, never about the post. One fitting emoji at the start.',
   body: '"body": a list of two or three short paragraphs, each one or two short sentences. First the reader and their story or need. Then what CEREVIK does about it, with the word CEREVIK. Then, if there is a third, what they get.',
@@ -175,7 +190,7 @@ Rules:
 - Write in ${TONGUES[lang]}.
 - Talk to one business owner and say "you". Never name the audience ("marketing directors need"). Short, warm, everyday sentences, the way one person talks to another, with a feeling the reader knows.
 - Build on the words in the post itself: they are the idea of the campaign. The hook carries that idea in a fresh way, and the body answers it.
-- Use only the facts in the brief. No clients, numbers, prices, dates, awards, results, guarantees or promises about sales that are not there.
+- Use only the facts in the brief. Nothing about costs, budgets or how slow others are. No clients, numbers, prices, dates, awards, results, guarantees or promises about sales that are not there.
 - No big empty words (elevate, unleash, unlock, seamless, stunning, magic, next level) and no "not just X, but Y".
 - No dashes between parts of a sentence. At most one emoji in the hook and one in the invitation, none in the body.
 ${other ? '- This post is not about a CEREVIK service. Write about the topic of the brief. Name CEREVIK once, as the studio that sends the post.\n' : ''}Answer with JSON only: {${(only ? [only] : ['hook', 'body', 'cta', ...(other ? ['tags'] : [])]).map(k => `"${k}": ${k === 'body' || k === 'tags' ? '[]' : '""'}`).join(', ')}}
@@ -198,7 +213,7 @@ export async function write(AI, { brief, told = '', lang = 'en', only = '', befo
   const facts = [`What the post is for: ${told || b.about}`, b.says && `Words in the post itself: ${b.says}`, !told && b.message && `Main message: ${b.message}`, !told && b.audience && `Who it is for: ${b.audience}`, !told && b.gain && `What they get: ${b.gain}`, own && `What CEREVIK does here: ${own.en[1]} ${own.en[2]}`, own && offer !== 'studio' ? '' : `CEREVIK's services: ${Object.values(OFFERS).map(o => o.name).join(', ')}`].filter(Boolean).join('\n');
   const good = {}, wanted = only ? [only] : ['hook', 'body', 'cta', ...(own ? [] : ['tags'])]; let refused = '';
   for (let i = 0; i < 3 && wanted.some(k => !good[k]); i++) {
-    const note = [`BRIEF\n${facts}`, `This time: ${pick(ANGLES, 1)[0]}`, before && `The owner has already seen this and wants something clearly different: ${before}`, room && `Keep it very short: under ${room} characters in all.`, refused && `Your last answer was refused because ${refused}. Write it again without that, about the client and the service only.`].filter(Boolean).join('\n\n');
+    const note = [`BRIEF\n${facts}`, `This time: ${pick(ANGLES, 1)[0]}${own ? ` A thought of the studio that may help, if it fits the post: ${pick(THOUGHTS[offer], 1)[0]}` : ''}`, before && `The owner has already seen this and wants something clearly different: ${before}`, room && `Keep it very short: under ${room} characters in all.`, refused && `Your last answer was refused because ${refused}. Write it again without that, about the client and the service only.`].filter(Boolean).join('\n\n');
     const v = parts(await ask(AI, system(lang, only, !own, offer), note, 600, i ? .6 : .8), wanted); refused = ''; if (!v) continue;
     const text = { hook: hookOf(named(clean(v.hook, 160)), offer), body: (Array.isArray(v.body) ? v.body : String(v.body || '').split(/\n{2,}/)).map(p => start(named(clean(p, 420)).replace(EMOJI, '').replace(/\s+/g, ' ').trim())).filter(Boolean).slice(0, 3).join('\n\n'), cta: start(oneEmoji(named(clean(v.cta, 200)))), tags: (Array.isArray(v.tags) ? v.tags : []).map(t => String(t).replace(/[^\p{L}\p{M}\p{N}_]/gu, '')).filter(t => t && !flaws(t.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'), check).length) }, bad = [];
     for (const k of wanted) {
