@@ -14,7 +14,7 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
 <section class="section section--flush-top">
   <div class="container prose" data-reveal>
     <h2>What we collect</h2>
-    <p>When you send a brief or subscribe to updates, we receive the details you choose to share, such as your name, email address, company, phone number and project information.</p>
+    <p>When you send a brief or subscribe to updates, we receive the details you choose to share, such as your name, email address, company, phone number, project information and any files you attach.</p>
     <h2>How we use it</h2>
     <p>We use these details only to respond to your enquiry, prepare proposals and, if you subscribed, send occasional updates. We do not sell or rent your information.</p>
     <h2>Cookies and storage</h2>
@@ -33,6 +33,7 @@ ${SITE.assistantAI ? `    <h2>The CEREVIK assistant</h2>
     <p>We use Google Analytics through Google Tag Manager (GTM-TCFV9DXW) to understand visits and website usage. Google Analytics may use cookies and process device, browser, page and usage information on Google's systems. Our installation sends the address of a page without its query string, except for the names of our own campaigns (utm). It also tells Google when a brief was sent, a film was watched or a contact link was clicked, never with names, contact details or texts. Advertising storage, advertising personalisation and advertising user-data consent are disabled by default. Google tags are not loaded when you turn off site analytics or send a supported Do Not Track or Global Privacy Control signal. Use the analytics preference above to change this setting.</p>
     <h2>Keeping it safe</h2>
     <p>Enquiries and newsletter requests are saved in a private Cloudflare-hosted inbox for up to 90 days, accessible only to authorised administrators. Email notification delivery is tracked separately. We use our configured email delivery service (FormSubmit or Resend) to notify info@cerevik.com about project enquiries and newsletter signup requests. Your browser may send the details to that service directly. The submitted details are processed by that service for email delivery. The studio also receives an encrypted notification about new enquiries on its own devices. Trashed enquiries can be restored for up to 30 days, within the overall 90-day retention period. You can also email us directly at <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
+    <p>Files you attach to a brief are kept in private storage at Cloudflare. They are never public, only authorised administrators can open them after signing in, and they are deleted together with your enquiry. They are not sent through the email delivery service, which only receives their names and sizes.</p>
     <p>Forms are sent over HTTPS and filtered for spam. Only the people who need your enquiry to reply can see it.</p>
     <h2>Retention</h2>
     <p>We keep enquiry details only as long as needed to respond and for legitimate business records, then delete them.</p>

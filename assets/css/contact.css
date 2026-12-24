@@ -1,0 +1,25 @@
+/* The two-step brief on the Contact page. The shared parts of the form are in main.css. */
+.brief-form .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.brief-form__progress span { transform: scaleX(.5); }
+.brief-form__step > .field-grid { margin-bottom: 22px; }
+.brief-form__step > .field-grid:last-child { margin-bottom: 0; }
+
+.brief-drop { position: relative; border: 1px dashed var(--line-2); border-radius: 18px; transition: border-color .3s, background-color .3s, box-shadow .3s; }
+.brief-drop:hover { border-color: var(--accent-line); }
+.brief-drop.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.brief-drop:has(.brief-drop__input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.field .brief-drop__input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.brief-drop__zone { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 18px; cursor: pointer; }
+.brief-drop__zone > .ico { flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
+.brief-drop__zone span { display: grid; gap: 2px; min-width: 0; }
+.brief-drop__zone b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-drop__zone small { font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.brief-drop__list { display: grid; margin: 0; padding: 0 18px 6px; list-style: none; }
+.brief-drop__list[hidden] { display: none; }
+.brief-drop__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; border-top: 1px solid var(--line); }
+.brief-drop__list b { overflow: hidden; font-size: 14.5px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.brief-drop__list small { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.brief-drop__list button { min-height: 44px; padding: 0 4px; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: var(--accent-ink); cursor: pointer; }
+.done-files { max-width: 48ch; margin: 0 auto; padding: 14px 18px; border: 1px solid var(--danger); border-radius: 16px; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+.done-files[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .brief-drop { transition: none; } }

@@ -33,7 +33,18 @@ A private panel that shows who is on the website, how many people came on each d
 
 **FormSubmit needs one click for every pair of address and website.** Before that click it sends only its own "Activate FormSubmit" email, without the details of the client. This happened in December 2026, until the owner made the click. Keep the FormSubmit address and `_url` in `assets/js/main.js` and `server/mail.mjs` as they are: a new pair needs a new click. An enquiry that waited for the click is tried again once a later email went out.
 
-Budgets on the form are in UAE dirhams (AED). The studio gets every choice in English, also from the Arabic pages (`data-en` and the `value` of the options in `src/pages/contact.mjs`); the visitor sees the Arabic words.
+The form shows no prices and asks for no budget, because prices differ from country to country (the owner's wish, 24 December 2026). Older enquiries still show theirs. The studio gets every choice in English, also from the Arabic pages (`data-en` and the `value` of the options in `src/pages/contact.mjs`); the visitor sees the Arabic words.
+
+## Files from clients
+
+A client can attach up to 5 files to a brief: PDF, JPG, PNG, WebP, GIF, HEIC, Word, PowerPoint and Excel (docx, pptx, xlsx, without macros), 10 MB each and 25 MB together. Everything is in `server/files.mjs`; the limits stand there in `LIMITS`, and again in `assets/js/lead-form.js` and in the words on the form.
+
+1. The brief is saved first. Its answer holds a ticket, and the browser sends each file with it to `/api/files`. If a file fails, the brief has arrived; the client is asked to send the file on WhatsApp or by email, and the inbox says what is missing.
+2. The server decides what a file is from its content, not from its name. It keeps at most 500 MB for all clients together and takes 30 files a day from one address.
+3. Files lie in the private bucket (`FILM_BUCKET`, under `enquiries/`) and open only through `/api/admin/file` after the sign-in. Pictures are shown, everything else is downloaded, and nothing can run as a page of the website.
+4. They are deleted with their enquiry: 90 days after it came, or 30 days after it went to Trash.
+
+The emails hold only the names and sizes of the files, never the files.
 
 ## Alerts
 

@@ -36,7 +36,7 @@ async function post(env, db, now, id, mail) {
 
 export const enquiryAlert = (env, now, id, kind, data) => raise(env, env.ANALYTICS_DB, now, kind === 'newsletter'
   ? { id: `enquiry:${id}`, kind: 'enquiry', title: 'New newsletter signup', body: data.email, url: '/admin#inbox' }
-  : { id: `enquiry:${id}`, kind: 'enquiry', title: `New enquiry: ${data.name}`, body: `${[data.services, data.budget, data.company].filter(Boolean).join(' · ')}\n${String(data.message || '').slice(0, 180)}`, url: '/admin#inbox', urgent: true });
+  : { id: `enquiry:${id}`, kind: 'enquiry', title: `New enquiry: ${data.name}`, body: `${[data.services, data.budget, data.company, /^\d+ files?/.exec(data.files || '')?.[0]].filter(Boolean).join(' · ')}\n${String(data.message || '').slice(0, 180)}`, url: '/admin#inbox', urgent: true });
 
 /** Called for everything a visitor does. Only the few things worth a pop-up get through. */
 export async function noticed(env, db, now, { event, session, country, path, target = '', awake = false }) {

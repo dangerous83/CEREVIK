@@ -1,5 +1,6 @@
 import { ensureEnquiries, deliverEnquiry, relayReport, relayTicket } from '../../server/enquiries.mjs';
 import { enquiryAlert } from '../../server/alerts.mjs';
+import { fileTicket } from '../../server/files.mjs';
 import { initialise } from '../../server/analytics.mjs';
 // First-party form endpoint: one activated recipient and one canonical origin.
 // Never let a visitor choose the recipient, forwarding URL or mail headers.
@@ -29,7 +30,7 @@ export async function onRequestPost({request,env,waitUntil}) {
     const row=await env.ANALYTICS_DB.prepare('INSERT INTO analytics_limits (key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(`forms:${key}`,now+600000).first();
     if(row.count>5)return reply({success:false,error:'Please wait a few minutes before sending another request, or email info@cerevik.com.'},429);
     const fields=new URLSearchParams({name:type==='newsletter'?'Newsletter signup':name,email,_replyto:email,_subject:type==='newsletter'?'Newsletter signup — CEREVIK':`Project brief — ${name}`,_template:'table',_url:CANONICAL,type});
-    if(type==='project-enquiry')for(const [key,max] of Object.entries({company:100,phone:24,services:300,budget:80,timeline:80,source:60,links:300,ref:80}))fields.set(key,clean(data[key],max));
+    if(type==='project-enquiry')for(const [key,max] of Object.entries({company:100,phone:24,services:300,budget:80,timeline:80,source:60,links:300,files:900,ref:80}))fields.set(key,clean(data[key],max));
     fields.set('message',type==='newsletter'?'Please add this email address to the CEREVIK newsletter.':message);
     await ensureEnquiries(env.ANALYTICS_DB);
     const stored=Object.fromEntries(fields);delete stored._replyto;delete stored._subject;delete stored._template;delete stored._url;
@@ -37,7 +38,9 @@ export async function onRequestPost({request,env,waitUntil}) {
     if(!/^[a-f0-9-]{36}$/.test(id))return reply({success:false,error:'Invalid request reference.'},400);
     const inserted=await env.ANALYTICS_DB.prepare('INSERT OR IGNORE INTO enquiries (id,created,kind,payload,delivery) VALUES (?,?,?,?,?)').bind(id,now,type,JSON.stringify(stored),'queued').run();
     const ticket=await relayTicket(env,id);
+    // A brief with files gets the permission to add them now. They follow one by one to /api/files.
+    const files=type==='project-enquiry'&&stored.files?await fileTicket(env,id).catch(()=>''):'';
     if(inserted.meta?.changes!==0)waitUntil(Promise.allSettled([enquiryAlert(env,now,id,type,stored),ticket?null:deliverEnquiry(env,id)]));
-    return reply({success:true,reference:id,delivery:'queued',...(ticket?{ticket}:{})});
+    return reply({success:true,reference:id,delivery:'queued',...(ticket?{ticket}:{}),...(files?{files}:{})});
   } catch {return reply({success:false,error:'We could not save your enquiry. Your details are still here; please try again or email info@cerevik.com.'},503);}
 }

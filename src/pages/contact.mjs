@@ -16,10 +16,6 @@ const field = ({ id, label, type = 'text', req = false, auto = '', max = 120, ph
 const choice = text => `data-label="${esc(text)}" data-en="${esc(text)}"`;
 const options = list => `<option value="">Select…</option>${list.map(text => `<option value="${esc(text)}">${esc(text)}</option>`).join('')}`;
 
-const radioCards = (name, items) => `<div class="radio-cards" role="radiogroup">
-  ${items.map(([v, t, s]) => `<label class="radio-card"><input type="radio" name="${name}" value="${esc(v)}" ${choice(t)}><span class="radio-card__box"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></label>`).join('\n  ')}
-</div>`;
-
 export default {
   path: 'contact.html',
   title: 'Contact | Start a Project',
@@ -27,7 +23,7 @@ export default {
   nav: 'contact',
   bodyClass: 'page-contact',
   scripts: ['lead-form.js'],
-  styles: ['white-label.css'],
+  styles: ['white-label.css', 'contact.css'],
   body: r => `
 <section class="page-hero page-hero--art is-dark contact-hero">
   <img class="page-hero__backdrop" src="${imagePath('strategy', r)}" alt="" width="1680" height="945" fetchpriority="high" decoding="async">
@@ -36,7 +32,7 @@ export default {
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><span aria-current="page">Contact</span></li></ol></nav>
       ${label('Contact')}
       <h1 class="display display--page" data-reveal="words">Let’s create something together.</h1>
-      <p class="page-hero__lead" data-reveal>Four short steps, about two minutes. A strategist, not a bot, replies within one business day.</p>
+      <p class="page-hero__lead" data-reveal>Two short steps. A strategist, not a bot, replies within one business day.</p>
       <div class="contact-hero__direct" data-reveal>
         <p>Or write to us now</p>
         ${SITE.phones.map(p => `<a href="https://wa.me/${p.href.replace('+', '')}" target="_blank" rel="noopener noreferrer"><img src="${r}assets/img/flags/${p.label === 'PH' ? 'ph' : 'ae'}.svg" alt="" width="24" height="18"><span><b>WhatsApp ${p.label}</b><small dir="ltr">${esc(p.number)}</small></span></a>`).join('\n        ')}
@@ -47,24 +43,14 @@ export default {
       ${whiteLabelSelection()}
       <div class="brief-form__head">
         <ol class="stepper" aria-label="Form progress">
-          ${['About you', 'Your project', 'Budget & timing', 'Review'].map((t, i) => `<li class="stepper__item${i === 0 ? ' is-active' : ''}" data-stepper="${i}"><span class="stepper__num"><span>${i + 1}</span>${icon('check')}</span><span class="stepper__txt">${t}</span></li>`).join('')}
+          ${['Your project', 'About you'].map((t, i) => `<li class="stepper__item${i === 0 ? ' is-active' : ''}" data-stepper="${i}"><span class="stepper__num"><span>${i + 1}</span>${icon('check')}</span><span class="stepper__txt">${t}</span></li>`).join('')}
         </ol>
         <div class="brief-form__progress" aria-hidden="true"><span data-form-progress></span></div>
       </div>
 
       <div class="brief-form__body">
         <fieldset class="brief-form__step is-active" data-form-step="0">
-          <legend class="brief-form__legend"><span>Step 1 of 4</span>Nice to meet you. Who are we talking to?</legend>
-          <div class="field-grid">
-            ${field({ id: 'lf-name', label: 'Full name', req: true, auto: 'name', max: 80, ph: 'Jane Doe' })}
-            ${field({ id: 'lf-email', label: 'Work email', type: 'email', req: true, auto: 'email', mode: 'email', ph: 'jane@company.com' })}
-            ${field({ id: 'lf-company', label: 'Company or brand', auto: 'organization', max: 100, ph: 'Company name' })}
-            ${field({ id: 'lf-phone', label: 'Phone or WhatsApp', type: 'tel', auto: 'tel', mode: 'tel', max: 24, ph: '+000 000 0000' })}
-          </div>
-        </fieldset>
-
-        <fieldset class="brief-form__step" data-form-step="1" hidden>
-          <legend class="brief-form__legend"><span>Step 2 of 4</span>What would you like to make?</legend>
+          <legend class="brief-form__legend"><span>Step 1 of 2</span>What would you like to make?</legend>
           <p class="field__label" id="lf-services-label">Pick everything that applies <span class="req" aria-hidden="true">*</span></p>
           <div class="check-chips" role="group" aria-labelledby="lf-services-label" aria-describedby="lf-services-msg">
             ${SERVICES.map(s => `<label class="check-chip"><input type="checkbox" name="services" value="${s.slug}" ${choice(s.title)}><span>${icon(s.icon)}${esc(s.title)}</span></label>`).join('\n            ')}
@@ -87,32 +73,44 @@ export default {
           <div class="field">
             <label for="lf-message">Tell us a little about it <span class="req" aria-hidden="true">*</span></label>
             <div class="field__wrap">
-              <textarea id="lf-message" name="message" rows="6" required aria-required="true" minlength="20" maxlength="2000" placeholder="Your goals, audience, ideas, references or deadlines. Rough notes are perfect." aria-describedby="lf-message-msg lf-message-count"></textarea>
+              <textarea id="lf-message" name="message" rows="4" required aria-required="true" minlength="20" maxlength="2000" placeholder="Your goals, audience, ideas, references or deadlines. Rough notes are perfect." aria-describedby="lf-message-msg lf-message-count"></textarea>
             </div>
             <div class="field__foot"><p class="field__msg" id="lf-message-msg"></p><span class="field__count" id="lf-message-count" data-count-for="lf-message">0 / 2000</span></div>
           </div>
-          ${field({ id: 'lf-links', label: 'A link we should see', type: 'url', mode: 'url', max: 300, ph: 'https://' })}
+          <div class="field">
+            <p class="field__label" id="lf-files-label">Photos or files <span class="opt">optional</span></p>
+            <div class="brief-drop" data-drop>
+              <input class="brief-drop__input" id="lf-files" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.pptx,.xlsx" aria-labelledby="lf-files-label lf-files-cta" aria-describedby="lf-files-hint lf-files-msg">
+              <label class="brief-drop__zone" for="lf-files">${icon('plus')}<span><b id="lf-files-cta">Add a PDF, photo or document</b><small id="lf-files-hint">Up to 5 files, 10 MB each: PDF, image, Word, PowerPoint or Excel</small></span></label>
+              <ul class="brief-drop__list" data-files hidden></ul>
+            </div>
+            <p class="field__msg" id="lf-files-msg" role="status" data-files-msg></p>
+          </div>
+          <div class="field-grid">
+            ${field({ id: 'lf-links', label: 'A link we should see', type: 'url', mode: 'url', max: 300, ph: 'https://' })}
+            <div class="field">
+              <label for="lf-timeline">When would you like to launch? <span class="opt">optional</span></label>
+              <div class="field__wrap"><select id="lf-timeline" name="timeline">
+                ${options(['As soon as possible', 'Within a month', 'In 1 to 3 months', 'Flexible'])}
+              </select></div>
+            </div>
+          </div>
         </fieldset>
 
-        <fieldset class="brief-form__step" data-form-step="2" hidden>
-          <legend class="brief-form__legend"><span>Step 3 of 4</span>Budget and timing</legend>
-          <p class="field__label">Estimated budget in UAE dirhams (AED) <span class="req" aria-hidden="true">*</span></p>
-          ${radioCards('budget', [['under-5k', 'Under AED 5k', 'A focused piece'], ['5k-15k', 'AED 5k to 15k', 'Campaign or website'], ['15k-50k', 'AED 15k to 50k', 'Integrated project'], ['50k-plus', 'AED 50k +', 'Programme or retainer'], ['not-sure', 'Not sure yet', 'Help me scope it']])}
-          <p class="field__msg" data-group-msg="budget"></p>
-          <p class="field__label">When would you like to launch? <span class="req" aria-hidden="true">*</span></p>
-          ${radioCards('timeline', [['asap', 'As soon as possible', 'Within 2 weeks'], ['1-month', 'Within a month', ''], ['1-3-months', 'In 1 to 3 months', ''], ['flexible', 'Flexible', 'No fixed date']])}
-          <p class="field__msg" data-group-msg="timeline"></p>
+        <fieldset class="brief-form__step" data-form-step="1" hidden>
+          <legend class="brief-form__legend"><span>Step 2 of 2</span>Nice to meet you. Who are we talking to?</legend>
+          <div class="field-grid">
+            ${field({ id: 'lf-name', label: 'Full name', req: true, auto: 'name', max: 80, ph: 'Jane Doe' })}
+            ${field({ id: 'lf-email', label: 'Work email', type: 'email', req: true, auto: 'email', mode: 'email', ph: 'jane@company.com' })}
+            ${field({ id: 'lf-company', label: 'Company or brand', auto: 'organization', max: 100, ph: 'Company name' })}
+            ${field({ id: 'lf-phone', label: 'Phone or WhatsApp', type: 'tel', auto: 'tel', mode: 'tel', max: 24, ph: '+000 000 0000' })}
+          </div>
           <div class="field">
             <label for="lf-source">How did you hear about us? <span class="opt">optional</span></label>
             <div class="field__wrap"><select id="lf-source" name="source">
               ${options(['Search engine', 'Instagram', 'LinkedIn', 'YouTube or TikTok', 'A friend or colleague', 'Event', 'Other'])}
             </select></div>
           </div>
-        </fieldset>
-
-        <fieldset class="brief-form__step" data-form-step="3" hidden>
-          <legend class="brief-form__legend"><span>Step 4 of 4</span>Looks good? Send it our way.</legend>
-          <dl class="review" data-review></dl>
           <label class="consent">
             <input type="checkbox" name="consent" required aria-required="true" aria-describedby="lf-consent-msg">
             <span class="consent__box">${icon('check')}</span>
@@ -127,7 +125,7 @@ export default {
 
       <div class="brief-form__nav">
         <button type="button" class="btn btn--ghost" data-form-prev hidden><span class="btn__ico btn__ico--lead">${icon('arrowRight', 'flip')}</span><span class="btn__text">Back</span></button>
-        <p class="brief-form__hint" data-form-hint>About two minutes</p>
+        <p class="brief-form__hint" data-form-hint>Next: About you</p>
         <button type="button" class="btn btn--primary" data-form-next><span class="btn__text">Continue</span><span class="btn__ico">${icon('arrowRight')}</span></button>
         <button type="submit" class="btn btn--primary" data-form-submit hidden><span class="btn__text" data-submit-label>Send my brief</span><span class="btn__ico">${icon('send')}</span><span class="btn__spinner" aria-hidden="true"></span></button>
       </div>
@@ -141,6 +139,7 @@ export default {
         <h2 class="h2" data-done-title>Thank you!</h2>
         <p class="lead" data-done-copy>A strategist will reply within one business day.</p>
         <p class="done-ref">Your reference <b data-ref>—</b></p>
+        <p class="done-files" data-done-files role="alert" hidden></p>
         <p class="done-sooner">Want an answer sooner? Your brief is already written for WhatsApp. You only press send.</p>
         <div class="done-actions"><a class="btn btn--primary" data-done-chat href="https://wa.me/${SITE.phones[0].href.replace('+', '')}" target="_blank" rel="noopener noreferrer"><span class="btn__text">Send it on WhatsApp too</span><span class="btn__ico">${icon('arrowUpRight')}</span></a><a class="btn btn--ghost" href="${r}work.html"><span class="btn__text">Explore our work</span><span class="btn__ico">${icon('arrowRight')}</span></a><a class="btn btn--ghost" href="${r}index.html"><span class="btn__text">Back to home</span><span class="btn__ico">${icon('arrowRight')}</span></a></div>
       </div>

@@ -1,4 +1,5 @@
 import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayFor } from './enquiries.mjs';
+import { filesFor, openFile, sweepFiles } from './files.mjs';
 import { ALERTS_SCHEMA, alertsAction, alertsState, noticed, runDue } from './alerts.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
@@ -187,7 +188,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/social', '/api/admin/social/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/file', '/api/admin/social', '/api/admin/social/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -206,7 +207,7 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM enquiries WHERE created < ? OR (trashed > 0 AND trashed < ?)').bind(now - 90 * DAY, now - 30 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
-      ])).then(() => socialCare(env, db, now)).catch(() => {}));
+      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now)])).catch(() => {}));
     }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
     context.waitUntil(runDue(env, db, now).catch(() => {}));
@@ -236,8 +237,10 @@ export async function handleAnalytics(context) {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
       const trash=url.searchParams.get('view')==='trash';
       const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0 ORDER BY created DESC LIMIT 100`).all();
-      return json({enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload)}))});
+      const files=await filesFor(db,trash);
+      return json({enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload),files:files[row.id]||[]}))});
     }
+    if (route === '/api/admin/file' && request.method === 'GET') return await authenticated(request, db, now) ? await openFile(env, url.searchParams.get('id')) : json({error:'Please sign in.'},401);
     if (route === '/api/admin/enquiry' && request.method === 'POST') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
       const data=await bodyJSON(request);

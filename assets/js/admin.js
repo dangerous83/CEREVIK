@@ -321,7 +321,14 @@
 
   // ── Inbox ──
   const MAIL = { queued: ['Email on its way', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'] };
-  const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', ref: 'Reference', message: 'Message' };
+  const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', files: 'Files', ref: 'Reference', message: 'Message' };
+  /* What a client attached. Pictures open in a new tab, everything else is saved to this computer. */
+  function filesOf({ payload, files = [] }) {
+    const chosen = parseInt(payload.files, 10) || 0, size = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`, missing = chosen - files.length;
+    return el('div', { class: 'ops-files' }, el('h4', { text: 'Files' }),
+      files.length > 0 && el('ul', {}, files.map(f => { const href = `/api/admin/file?id=${encodeURIComponent(f.id)}`; return el('li', {}, el('a', { href, ...(f.picture ? { target: '_blank', rel: 'noopener' } : { download: f.name }) }, f.picture ? el('img', { src: href, alt: '', loading: 'lazy', decoding: 'async' }) : el('i', { text: f.kind.toUpperCase() }), el('span', {}, el('b', { text: f.name, dir: 'auto' }), el('small', { text: `${f.picture ? 'Open' : 'Download'} · ${size(f.size)}` })))); })),
+      missing > 0 && el('p', { class: 'ops-note', text: `${missing} of ${chosen} ${chosen === 1 ? 'file' : 'files'} did not arrive. The client chose ${payload.files.replace(/^\d+ files?: /, '').replace(/\. Open them.*$/, '')}. Ask for it in your reply.` }));
+  }
   function renderInbox() {
     const box = $('[data-admin-enquiries]'), seen = store.get('cerevik-ops-inbox', now() - 3 * DAY), badge = $('[data-inbox-badge]');
     const fresh = inboxView === 'inbox' ? inbox.filter(e => e.created > seen).length : 0; badge.hidden = !fresh; badge.textContent = fresh;
@@ -333,7 +340,8 @@
       const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const sent = name === 'retry' ? await retryMail(item.id) : (await api('enquiry', { id: item.id, action: name }), null); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
       return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
         el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
-        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && k !== 'type').map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
+        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
+          p.files && filesOf(item),
           item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),
           el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action('Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
     }));

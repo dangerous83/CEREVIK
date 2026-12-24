@@ -7,6 +7,9 @@ export async function ensureEnquiries(db) {
   if (!ready.has(db)) ready.set(db, (async () => {
     await db.prepare(ENQUIRIES_SCHEMA).run();
     await db.prepare('CREATE TABLE IF NOT EXISTS analytics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)').run();
+    // The files themselves are in the private bucket (files.mjs). stored is 1 once a file has fully arrived.
+    await db.prepare('CREATE TABLE IF NOT EXISTS enquiry_files (id TEXT PRIMARY KEY, enquiry TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL, stored INTEGER NOT NULL DEFAULT 0)').run();
+    await db.prepare('CREATE INDEX IF NOT EXISTS enquiry_files_enquiry ON enquiry_files(enquiry)').run();
     const columns = await db.prepare('PRAGMA table_info(enquiries)').all();
     for (const [name, definition] of Object.entries({trashed:'INTEGER NOT NULL DEFAULT 0',last_attempt:'INTEGER NOT NULL DEFAULT 0',attempts:'INTEGER NOT NULL DEFAULT 0',delivery_detail:"TEXT NOT NULL DEFAULT ''"})) {
       if (!columns.results.some(c => c.name === name)) {
@@ -18,11 +21,12 @@ export async function ensureEnquiries(db) {
   await ready.get(db);
 }
 
-/** The email about one saved enquiry. The rows and their order are the same as in the email a visitor's browser sends (main.js). */
-const ROWS = ['name', 'email', 'company', 'phone', 'services', 'message', 'links', 'budget', 'timeline', 'source', 'ref'];
+/** The email about one saved enquiry. The rows and their order are the same as in the email a visitor's browser sends (main.js).
+    Questions a client left open get no row. The form has no budget any more; older enquiries still show theirs. */
+const ROWS = ['name', 'email', 'company', 'phone', 'services', 'message', 'links', 'files', 'budget', 'timeline', 'source', 'ref'];
 const written = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Manila' });
 function enquiryMail({ kind, payload, created }) {
-  const data = JSON.parse(payload), fields = Object.fromEntries(ROWS.filter(k => data[k] !== undefined).map(k => [k, data[k]]));
+  const data = JSON.parse(payload), fields = Object.fromEntries(ROWS.filter(k => data[k]).map(k => [k, data[k]]));
   // A late email tells when the client really wrote.
   if (Date.now() - created > 3600000) fields.received = `${written.format(created)}, Philippine time`;
   return { subject: kind === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${String(data.name || 'Website enquiry').slice(0, 80)}`, fields, replyTo: data.email };

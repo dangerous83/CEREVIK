@@ -3,6 +3,8 @@
    · Real-time validation with friendly, accessible messages
    · Input sanitisation + length limits
    · Spam protection: honeypot field, time-trap and client-side rate limit
+   · Files go to our server one by one after the brief is saved (server/files.mjs), so a file
+     that fails never holds the brief back
    · Sends through CEREVIK.deliver (main.js): our server, then the mail service.
      If both fail, WhatsApp and the visitor's email app open with the brief.
    Note: client-side checks improve quality, but your form endpoint must still
@@ -21,7 +23,7 @@
   const steps = $$('[data-form-step]'), stepper = $$('[data-stepper]');
   const prog = $('[data-form-progress]'), hint = $('[data-form-hint]'), err = $('[data-form-error]');
   const btnPrev = $('[data-form-prev]'), btnNext = $('[data-form-next]'), btnSubmit = $('[data-form-submit]');
-  const LABELS = ['About you', 'Your project', 'Budget & timing', 'Review'];
+  const LABELS = ['Your project', 'About you'];
   const endpoint = (form.dataset.endpoint || '').trim();
   const studioEmail = form.dataset.email || '';
   const T0 = Date.now();
@@ -56,7 +58,7 @@
     return ok;
   }
   function groupMsg(name, text) {
-    const m = name === 'services' ? $('#lf-services-msg') : $(`[data-group-msg="${name}"]`);
+    const m = $(`#lf-${name}-msg`);
     if (m) { m.textContent = text; m.classList.toggle('is-error', !!text); }
   }
   function validateStep(i, show = true) {
@@ -65,19 +67,12 @@
       if (el.name === 'website') return;
       if (!validateField(el, show)) { ok = false; firstBad = firstBad || el; }
     });
-    if (i === 1) {
+    if (i === 0) {
       const any = $$('input[name="services"]:checked').length > 0;
       if (!any) { ok = false; firstBad = firstBad || $('input[name="services"]'); }
       if (show) groupMsg('services', any ? '' : 'Choose at least one service.');
     }
-    if (i === 2) {
-      ['budget', 'timeline'].forEach(n => {
-        const any = !!$(`input[name="${n}"]:checked`);
-        if (!any) { ok = false; firstBad = firstBad || $(`input[name="${n}"]`); }
-        if (show) groupMsg(n, any ? '' : `Please choose a ${n}.`);
-      });
-    }
-    if (i === 3) {
+    if (i === 1) {
       const c = $('input[name="consent"]');
       if (!c.checked) { ok = false; firstBad = firstBad || c; }
       if (show) { const m = $('#lf-consent-msg'); m.textContent = c.checked ? '' : 'Please confirm so we can reply to you.'; m.classList.toggle('is-error', !c.checked); }
@@ -91,7 +86,6 @@
       const f = el.closest('.field');
       if (f && (f.classList.contains('is-invalid') || f.classList.contains('is-valid'))) validateField(el);
       if (el.name === 'services') groupMsg('services', '');
-      if (el.type === 'radio') groupMsg(el.name, '');
       if (el.name === 'consent' && el.checked) $('#lf-consent-msg').textContent = '';
     });
   });
@@ -160,8 +154,7 @@
   const FILM = [['film_kind', 'Film'], ['film_where', 'People see it'], ['film-countries', 'Countries']];
   const showAsk = () => { if (ask && film) ask.hidden = !film.checked; };
   if (film) { film.addEventListener('change', showAsk); showAsk(); }
-  const say = window.CEREVIK_TRANSLATE || (text => text);
-  const filmLines = onScreen => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = option(n, onScreen); return v ? `${onScreen ? say(t) : t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
+  const filmLines = () => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = option(n); return v ? `${t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
 
   /* ---------- Step navigation ------------------------------------------ */
   function goTo(i, focus = true) {
@@ -176,10 +169,9 @@
     btnSubmit.hidden = cur !== steps.length - 1;
     hint.textContent = cur === steps.length - 1 ? 'Almost done' : `Next: ${LABELS[cur + 1]}`;
     err.textContent = '';
-    if (cur === steps.length - 1) buildReview();
     const top = form.getBoundingClientRect().top;
     if (top < 0) window.scrollBy({ top: top - 110, behavior: 'smooth' });
-    if (focus) { const f = $('input:not([type="hidden"]):not([tabindex="-1"]), textarea, select', steps[cur]); if (f) setTimeout(() => f.focus({ preventScroll: true }), 80); }
+    if (focus) { const f = $('input:not([type="hidden"]):not([tabindex="-1"]):not([type="file"]), textarea, select', steps[cur]); if (f) setTimeout(() => f.focus({ preventScroll: true }), 80); }
   }
   btnNext.addEventListener('click', () => {
     const { ok, firstBad } = validateStep(cur);
@@ -192,26 +184,81 @@
     if (e.key === 'Enter' && cur < steps.length - 1 && e.target.tagName === 'INPUT' && !['checkbox', 'radio'].includes(e.target.type)) { e.preventDefault(); btnNext.click(); }
   });
 
-  /* ---------- Review --------------------------------------------------- */
-  // The studio gets every choice in English. The review shows the same choices in the language of the page.
-  const chosen = (n, onScreen) => $$(`input[name="${n}"]:checked`).map(i => (onScreen ? i.dataset.label : i.dataset.en) || i.value);
-  function option(n, onScreen) { const f = form.elements.namedItem(n); return clean(onScreen && f.value && f.selectedOptions ? f.selectedOptions[0].text : f.value, 120); }
-  function collect(onScreen = false) {
+  /* ---------- Collect -------------------------------------------------- */
+  // The studio gets every choice in English. 
+  const chosen = n => $$(`input[name="${n}"]:checked`).map(i => i.dataset.en || i.value);
+  function option(n) { return clean(form.elements.namedItem(n).value, 120); }
+  function collect() {
     const fd = new FormData(form);
     return {
       name: clean(fd.get('name'), 80), email: clean(fd.get('email'), 120), company: clean(fd.get('company'), 100), phone: clean(fd.get('phone'), 24),
-      services: chosen('services', onScreen), message: [filmLines(onScreen), clean(fd.get('message'), 2000)].filter(Boolean).join('\n\n').slice(0, 2000), links: clean(fd.get('links'), 300),
-      budget: chosen('budget', onScreen).join(), timeline: chosen('timeline', onScreen).join(), source: option('source', onScreen)
+      services: chosen('services'), message: [filmLines(), clean(fd.get('message'), 2000)].filter(Boolean).join('\n\n').slice(0, 2000), links: clean(fd.get('links'), 300),
+      files: fileLine(), timeline: option('timeline'), source: option('source')
     };
   }
-  function buildReview() {
-    const d = collect(true), dl = $('[data-review]');
-    dl.textContent = '';
-    [['Name', d.name], ['Email', d.email], ['Company', d.company], ['Phone', d.phone], ['Services', d.services.join(', ')], ['Project', d.message.length > 420 ? d.message.slice(0, 420) + '…' : d.message], ['Reference', d.links], ['Budget', d.budget], ['Timeline', d.timeline], ['Source', d.source]]
-      .filter(([, v]) => v).forEach(([k, v]) => {
-        const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = k; dd.textContent = v; row.append(dt, dd); dl.appendChild(row);
-      });
+
+  /* ---------- Files ---------------------------------------------------- */
+  // The server checks all of this again, by the content of each file (LIMITS in server/files.mjs).
+  const MB = 1048576, FILE_MAX = 10 * MB, BRIEF_MAX = 25 * MB, FILES_MAX = 5, TAKEN = /\.(?:pdf|jpe?g|png|webp|gif|hei[cf]|docx|pptx|xlsx)$/i;
+  const picker = $('#lf-files'), drop = $('[data-drop]'), fileList = $('[data-files]'), fileMsg = $('[data-files-msg]');
+  let files = []; // The picker asks for JPEG, so an iPhone turns its HEIC photos into JPEG by itself.
+  const say = window.CEREVIK_TRANSLATE || (text => text);
+  const words = (text, values) => Object.entries(values).reduce((t, [k, v]) => t.replace(`{${k}}`, () => v), say(text));
+  const sizeOf = n => n >= MB ? `${(n / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+  const shortName = name => { const c = [...clean(name, 200).replace(/[\u0000-\u001f\u007f]/g, ' ')]; return c.length > 60 ? `${c.slice(0, 48).join('')}…${c.slice(-10).join('')}` : c.join(''); };
+  /** One line for the emails and the inbox: "2 files: plan.pdf (1.2 MB), shop.jpg (640 KB)". The inbox reads the number at its start. */
+  const fileLine = () => files.length ? `${files.length} ${files.length === 1 ? 'file' : 'files'}: ${files.map(f => `${shortName(f.file.name)} (${sizeOf(f.file.size)})`).join(', ')}` : '';
+  function showFiles() {
+    fileList.textContent = ''; fileList.hidden = !files.length;
+    for (const item of files) {
+      const li = document.createElement('li'), name = document.createElement('b'), size = document.createElement('small'), out = document.createElement('button');
+      name.textContent = shortName(item.file.name); name.dir = 'auto'; name.dataset.noTranslate = ''; size.textContent = sizeOf(item.file.size); size.dir = 'ltr';
+      out.type = 'button'; out.textContent = say('Remove'); out.setAttribute('aria-label', words('Remove {name}', { name: item.file.name }));
+      out.addEventListener('click', () => { if (sending) return; files = files.filter(f => f !== item); fileMsg.textContent = ''; showFiles(); picker.focus(); });
+      li.append(name, size, out); fileList.append(li);
+    }
+  }
+  function addFiles(list) {
+    if (sending) return;
+    const problems = [];
+    for (const file of list) {
+      const name = shortName(file.name), kind = TAKEN.test(file.name) || /^image\/(?:jpeg|png|webp|gif|hei[cf])$|^application\/pdf$/.test(file.type);
+      if (files.some(f => f.file.name === file.name && f.file.size === file.size && f.file.lastModified === file.lastModified)) continue;
+      if (!kind) problems.push(words('{name} is a kind of file we cannot take here.', { name }));
+      else if (!file.size) problems.push(words('{name} is empty.', { name }));
+      else if (file.size > FILE_MAX) problems.push(words('{name} is larger than 10 MB. Please share it as a link.', { name }));
+      else if (files.length >= FILES_MAX) { problems.push(say('Five files are the most we can take here.')); break; }
+      else if (files.reduce((n, f) => n + f.file.size, file.size) > BRIEF_MAX) { problems.push(say('Together the files can be 25 MB at most. Please share the rest as a link.')); break; }
+      else files.push({ id: window.CEREVIK.uuid(), file });
+    }
+    fileMsg.textContent = problems.join(' '); showFiles();
+  }
+  picker.addEventListener('change', () => { addFiles(picker.files); picker.value = ''; });
+  let over = 0;
+  const carriesFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+  drop.addEventListener('dragenter', e => { if (carriesFiles(e)) { over++; drop.classList.add('is-over'); } });
+  drop.addEventListener('dragleave', () => { over = Math.max(0, over - 1); if (!over) drop.classList.remove('is-over'); });
+  // A file dropped beside the field would open in the tab and take the half-written brief with it.
+  form.addEventListener('dragover', e => { if (carriesFiles(e)) e.preventDefault(); });
+  form.addEventListener('drop', e => { if (!carriesFiles(e)) return; e.preventDefault(); over = 0; drop.classList.remove('is-over'); if (cur === 0) addFiles(e.dataTransfer.files); });
+
+  /** Sends the files of a saved brief. Returns the ones that did not arrive. */
+  async function sendFiles(enquiry, ticket) {
+    if (!ticket) return files;
+    const lost = [];
+    for (const [n, item] of files.entries()) {
+      if (submitLabel) submitLabel.textContent = files.length > 1 ? words('Sending file {n} of {all}…', { n: n + 1, all: files.length }) : say('Sending your file…');
+      let ok = false;
+      for (let go = 0; go < 2 && !ok; go++) {
+        const stop = new AbortController(), clock = setTimeout(() => stop.abort(), 180000);
+        try {
+          const r = await fetch('/api/files', { method: 'POST', signal: stop.signal, body: item.file, headers: { 'Content-Type': 'application/octet-stream', 'X-Enquiry': enquiry, 'X-Ticket': ticket, 'X-File': item.id, 'X-File-Name': encodeURIComponent(item.file.name.slice(-150)) } });
+          ok = r.ok; if (!ok && r.status < 500 && r.status !== 409) break;
+        } catch (e) { if (go === 0) await wait(1500); } finally { clearTimeout(clock); }
+      }
+      if (!ok) lost.push(item);
+    }
+    return lost;
   }
 
   /* ---------- Send ----------------------------------------------------- */
@@ -236,8 +283,10 @@
     const lines = [`Name: ${d.name}`, `Email: ${d.email}`];
     if (d.company) lines.push(`Company: ${d.company}`);
     if (d.phone) lines.push(`Phone: ${d.phone}`);
-    lines.push(`Services: ${d.services.join(', ')}`, `Budget: ${d.budget}`, `Timeline: ${d.timeline}`);
-    if (d.links) lines.push(`Reference: ${d.links}`);
+    lines.push(`Services: ${d.services.join(', ')}`);
+    if (d.timeline) lines.push(`Timeline: ${d.timeline}`);
+    if (d.links) lines.push(`Link: ${d.links}`);
+    if (d.files) lines.push(`Files: ${d.files}`);
     if (d.source) lines.push(`Source: ${d.source}`);
     lines.push('', 'Project:', d.message.slice(0, 1200), '', `Reference: ${d.ref || ''}`);
     return lines.join('\n');
@@ -271,7 +320,7 @@
     if (sending) return;
     if (cur !== steps.length - 1) { btnNext.click(); return; }
     const { ok, firstBad } = validateStep(cur);
-    if (!ok) { err.textContent = 'Please tick the box so we can reply to you.'; shake(); if (firstBad) firstBad.focus(); return; }
+    if (!ok) { err.textContent = firstBad && firstBad.name === 'consent' ? 'Please tick the box so we can reply to you.' : 'A few fields need a little attention before you continue.'; shake(); if (firstBad) firstBad.focus(); return; }
     for (let i = 0; i < steps.length - 1; i++) { if (!validateStep(i, false).ok) { goTo(i); validateStep(i); err.textContent = 'An earlier step needs a quick look.'; return; } }
 
     const honeypot = $('input[name="website"]').value;
@@ -284,11 +333,15 @@
     d.requestId = form.dataset.requestId || (form.dataset.requestId = window.CEREVIK.uuid());
     d.page = location.pathname; d.submitted_at = stamp.toISOString(); d.ref = reference(stamp);
 
-    let mode = 'sent';
+    let mode = 'sent', lost = [];
     try {
       if (honeypot) { await wait(700); } // bots get a quiet "success" and nothing is sent
       else if (endpoint) {
-        await window.CEREVIK.deliver(endpoint, { ...d, services: d.services.join(', '), type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
+        // A question that was left open gets no empty row in the email.
+        const brief = Object.fromEntries(Object.entries({ ...d, services: d.services.join(', '), files: d.files && `${d.files}. Open them in your inbox: https://www.cerevik.com/admin#inbox` }).filter(([, v]) => v));
+        const saved = await window.CEREVIK.deliver(endpoint, { ...brief, type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
+        // From here on the brief is safe, whatever happens to a file.
+        if (files.length) lost = await sendFiles(d.requestId, saved.files).catch(() => files);
       } else {
         await wait(700);
         mode = 'mail';
@@ -316,6 +369,10 @@
     } else {
       $('[data-done-title]').textContent = `Thank you, ${d.name.split(' ')[0]}!`;
       $('[data-done-copy]').textContent = `Your enquiry has been received. A strategist will reply to ${d.email} within one business day.`;
+    }
+    if (lost.length) {
+      const note = $('[data-done-files]'); note.hidden = false; note.dataset.noTranslate = '';
+      note.textContent = words('Your brief arrived, but this did not: {names}. Please send it on WhatsApp or by email.', { names: lost.map(f => shortName(f.file.name)).join(', ') });
     }
     const chat = $('[data-done-chat]'), chatLink = whatsappFor(d, (window.CEREVIK_AR || {})['Hello CEREVIK, I have just sent this brief on your website.'] || 'Hello CEREVIK, I have just sent this brief on your website.');
     if (chat && chatLink) carry(chat, chatLink);
