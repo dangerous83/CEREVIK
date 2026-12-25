@@ -1,31 +1,29 @@
-# One-time job for the CEO film. Started by hand only, removed once the film is on the site.
+# One-time job for the CEO film, on this side branch only.
 name: Film job
 on:
-  workflow_dispatch:
+  push:
+    branches: [film-job]
 permissions:
   contents: write
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - id: src
-        uses: actions/cache@v4
-        with:
-          path: src.mp4
-          key: ceo-film-source-1
-      - if: steps.src.outputs.cache-hit != 'true'
-        run: curl -fsSL --retry 3 -o src.mp4 "https://drive.usercontent.google.com/download?id=1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2&export=download&confirm=t"
-      - run: for i in 1 2 3; do command -v ffmpeg && break; sudo timeout 60 apt-get update -q; sudo timeout 100 apt-get install -yq --no-install-recommends ffmpeg python3-opencv && break; done; ffmpeg -version | head -1
-      - run: mkdir -p out look && bash film-job/run.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: film
-          path: out
-          retention-days: 7
-          compression-level: 0
-      - name: Film pieces, on a temporary branch
+      - run: |
+          mkdir look; curl -sSL --retry 3 -o src.bin -w '%{http_code} %{content_type} %{size_download}\n' "https://drive.usercontent.google.com/download?id=16Dk131YSskiJPxKpykd7I2VSXHqhQ5cr&export=download&confirm=t" | tee look/get.txt
+          if head -c 300 src.bin | grep -qi '<html\|<!doctype'; then head -c 1500 src.bin > look/refused.txt; fi
+      - run: for i in 1 2 3; do command -v ffmpeg && break; sudo timeout 60 apt-get update -q; sudo timeout 120 apt-get install -yq --no-install-recommends ffmpeg && break; done
+      - run: |
+          [ -f look/refused.txt ] && exit 0
+          ffprobe -v error -show_entries format=format_name,duration,bit_rate,size:stream=codec_name,profile,pix_fmt,width,height,r_frame_rate,nb_frames,bit_rate,color_range,color_space,color_transfer,color_primaries,channels,sample_rate:stream_side_data=rotation -of default=nw=1 src.bin | tee look/probe.txt
+          v=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt,height -of csv=p=0 src.bin | head -1); a=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 src.bin | head -1); br=$(ffprobe -v error -show_entries format=bit_rate -of csv=p=0 src.bin)
+          h=${v##*,}; if [[ "$v" == h264,yuv420p,* || "$v" == h264,yuvj420p,* ]] && [ "$h" -le 1088 ] && [ "$br" -le 12000000 ]; then V="-c:v copy"; else V="-vf scale=-2:'min(1080,ih)':flags=lanczos,format=yuv420p -c:v libx264 -preset slow -crf 18 -maxrate 10M -bufsize 16M -profile:v high"; fi
+          if [ "$a" = aac ]; then A="-c:a copy"; else A="-c:a aac -b:a 256k"; fi
+          echo "$V | $A" | tee look/how.txt
+          ffmpeg -v error -y -i src.bin -map 0:v:0 -map 0:a:0 -map_metadata -1 $V $A -movflags +faststart film.mp4
+          sha256sum film.mp4 > look/sum.txt; split -b 8388608 -d -a 2 --additional-suffix=.bin film.mp4 look/; ls -l look
+      - if: always()
         run: |
           cd look && git init -q && git add -A
           git -c user.name=film-job -c user.email=film-job@users.noreply.github.com commit -qm "[skip ci] Film pieces"
