@@ -12,10 +12,6 @@ const field = ({ id, label, type = 'text', req = false, auto = '', max = 120, ph
   <p class="field__msg" id="${id}-msg">${hint}</p>
 </div>`;
 
-/* The Arabic pages translate data-label and the words of an option. data-en and value stay English, so the studio can read every email. */
-const choice = text => `data-label="${esc(text)}" data-en="${esc(text)}"`;
-const options = list => `<option value="">Select…</option>${list.map(text => `<option value="${esc(text)}">${esc(text)}</option>`).join('')}`;
-
 export default {
   path: 'contact.html',
   title: 'Contact | Start a Project',
@@ -39,82 +35,44 @@ export default {
         <a href="mailto:${SITE.email}">${icon('mail')}<span><b>Email</b><small dir="ltr">${esc(SITE.email)}</small></span></a>
       </div>
     </div>
-    <form class="brief-form lead-card" id="project-form" data-theme="light" data-lead-form data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" aria-labelledby="lf-title" novalidate>
+    <form class="brief-form lead-card" id="project-form" data-lead-form data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" aria-labelledby="lf-title" novalidate>
       <div class="lead-card__head">
-        ${petalMark('lead-card__petals')}
         <span class="lead-card__ico" aria-hidden="true">${icon('send')}</span>
         <div><h2 id="lf-title">Start your project here</h2><p>Fill in this form and we reply within one business day.</p></div>
       </div>
       ${whiteLabelSelection()}
       <div class="brief-form__body">
-        <fieldset class="lead-part">
-          <legend><span aria-hidden="true">1</span>Your details</legend>
-          <div class="field-grid">
-            ${field({ id: 'lf-name', label: 'Full name', req: true, auto: 'name', max: 80, ph: 'Jane Doe' })}
-            ${field({ id: 'lf-email', label: 'Work email', type: 'email', req: true, auto: 'email', mode: 'email', ph: 'jane@company.com' })}
-            ${field({ id: 'lf-phone', label: 'Phone or WhatsApp', type: 'tel', auto: 'tel', mode: 'tel', max: 24, ph: '+000 000 0000' })}
-            ${field({ id: 'lf-company', label: 'Company or brand', auto: 'organization', max: 100, ph: 'Company name' })}
-          </div>
-        </fieldset>
-
-        <fieldset class="lead-part">
-          <legend id="lf-services-label"><span aria-hidden="true">2</span>What do you need?</legend>
-          <p class="lead-part__hint">Pick everything that applies <span class="req" aria-hidden="true">*</span></p>
-          <div class="check-chips" role="group" aria-labelledby="lf-services-label" aria-describedby="lf-services-msg">
-            ${SERVICES.map(s => `<label class="check-chip"><input type="checkbox" name="services" value="${s.slug}" ${choice(s.title)}><span>${icon(s.icon)}${esc(s.title)}</span></label>`).join('\n            ')}
-            <label class="check-chip"><input type="checkbox" name="services" value="platform" ${choice('Digital Platform')}><span>${icon('phone')}Digital Platform</span></label>
-            <label class="check-chip"><input type="checkbox" name="services" value="other" ${choice('Something else')}><span>${icon('sparkles')}Something else</span></label>
-          </div>
-          <p class="field__msg" id="lf-services-msg"></p>
-          <div class="film-ask" data-film-ask hidden>
-            <p class="field__label">About your film <span class="opt">optional</span></p>
-            <div class="field-grid">
-              <div class="field"><label for="lf-film-kind">What kind of film?</label><div class="field__wrap"><select id="lf-film-kind" name="film_kind">
-                ${options(['Brand or founder film', 'Commercial or social ad', 'Product film', 'Film for an event or a screen', 'Short film or series'])}
-              </select></div></div>
-              <div class="field"><label for="lf-film-where">Where will people see it?</label><div class="field__wrap"><select id="lf-film-where" name="film_where">
-                ${options(['Social media', 'Our website', 'Television or cinema', 'Event, showroom or exhibition', 'Several places'])}
-              </select></div></div>
-            </div>
-            ${field({ id: 'lf-film-countries', label: 'For which countries?', max: 120, ph: 'UAE, Saudi Arabia' })}
-          </div>
-          <div class="lead-note" data-brief-note hidden><p class="field__label">We will send this with your form</p><p data-brief-note-text data-no-translate dir="auto"></p></div>
-          <input type="hidden" name="message" id="lf-message">
+        <div class="field-grid">
+          ${field({ id: 'lf-name', label: 'Full name', req: true, auto: 'name', max: 80, ph: 'Jane Doe' })}
+          ${field({ id: 'lf-email', label: 'Work email', type: 'email', req: true, auto: 'email', mode: 'email', ph: 'jane@company.com' })}
+          ${field({ id: 'lf-phone', label: 'Phone or WhatsApp', type: 'tel', auto: 'tel', mode: 'tel', max: 24, ph: '+000 000 0000' })}
           <div class="field">
-            <p class="field__label" id="lf-files-label">Photos or files <span class="opt">optional</span></p>
-            <div class="brief-drop" data-drop>
-              <input class="brief-drop__input" id="lf-files" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.pptx,.xlsx" aria-labelledby="lf-files-label lf-files-cta" aria-describedby="lf-files-hint lf-files-msg">
-              <label class="brief-drop__zone" for="lf-files">${icon('plus')}<span><b id="lf-files-cta">Add a PDF, photo or document</b><small id="lf-files-hint">Up to 5 files, 10 MB each: PDF, image, Word, PowerPoint or Excel</small></span></label>
-              <ul class="brief-drop__list" data-files hidden></ul>
-            </div>
-            <p class="field__msg" id="lf-files-msg" role="status" data-files-msg></p>
+            <label for="lf-service">What do you need? <span class="req" aria-hidden="true">*</span></label>
+            <div class="field__wrap"><select id="lf-service" name="services" required aria-required="true" aria-describedby="lf-service-msg">
+              <option value="">Choose a service</option>
+              ${[...SERVICES.map(s => [s.slug, s.title]), ['platform', 'Digital Platform'], ['several', 'More than one service'], ['other', 'Something else']].map(([value, title]) => `<option value="${value}" data-en="${esc(title)}">${esc(title)}</option>`).join('\n              ')}
+            </select></div>
+            <p class="field__msg" id="lf-service-msg"></p>
           </div>
-          <details class="lead-more" data-lead-more>
-            <summary>${icon('plus')}<span>Add a link or a launch date <span class="opt">optional</span></span></summary>
-            <div class="field-grid">
-              ${field({ id: 'lf-links', label: 'A link we should see', type: 'url', mode: 'url', max: 300, ph: 'https://' })}
-              <div class="field">
-                <label for="lf-timeline">When would you like to launch? <span class="opt">optional</span></label>
-                <div class="field__wrap"><select id="lf-timeline" name="timeline">
-                  ${options(['As soon as possible', 'Within a month', 'In 1 to 3 months', 'Flexible'])}
-                </select></div>
-              </div>
-              <div class="field">
-                <label for="lf-source">How did you hear about us? <span class="opt">optional</span></label>
-                <div class="field__wrap"><select id="lf-source" name="source">
-                  ${options(['Search engine', 'Instagram', 'LinkedIn', 'YouTube or TikTok', 'A friend or colleague', 'Event', 'Other'])}
-                </select></div>
-              </div>
-            </div>
-          </details>
-        </fieldset>
-
-        <label class="consent">
-          <input type="checkbox" name="consent" required aria-required="true" aria-describedby="lf-consent-msg">
-          <span class="consent__box">${icon('check')}</span>
-          <span>CEREVIK may use these details to reply to my enquiry, as described in the <a href="${r}privacy.html">privacy notice</a>.</span>
-        </label>
-        <p class="field__msg" id="lf-consent-msg"></p>
+        </div>
+        <div class="lead-note" data-brief-note hidden><p class="field__label">We will send this with your form</p><p data-brief-note-text data-no-translate dir="auto"></p></div>
+        <input type="hidden" name="message" id="lf-message">
+        <div class="field">
+          <div class="brief-drop" data-drop>
+            <input class="brief-drop__input" id="lf-files" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.pptx,.xlsx" aria-labelledby="lf-files-cta" aria-describedby="lf-files-hint lf-files-msg">
+            <label class="brief-drop__zone" for="lf-files">${icon('plus')}<span><b id="lf-files-cta">Add a PDF, photo or document</b><small id="lf-files-hint">Optional. Up to 5 files, 10 MB each</small></span></label>
+            <ul class="brief-drop__list" data-files hidden></ul>
+          </div>
+          <p class="field__msg" id="lf-files-msg" role="status" data-files-msg></p>
+        </div>
+        <div>
+          <label class="consent">
+            <input type="checkbox" name="consent" required aria-required="true" aria-describedby="lf-consent-msg">
+            <span class="consent__box">${icon('check')}</span>
+            <span>CEREVIK may use these details to reply to my enquiry, as described in the <a href="${r}privacy.html">privacy notice</a>.</span>
+          </label>
+          <p class="field__msg" id="lf-consent-msg"></p>
+        </div>
         <div class="hp" aria-hidden="true"><label for="lf-website">Leave this field empty</label><input id="lf-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="brief-form__error" role="alert" data-form-error></p>
         <button type="submit" class="btn btn--primary lead-card__send" data-form-submit><span class="btn__text" data-submit-label>Send my project</span><span class="btn__ico">${icon('send')}</span><span class="btn__spinner" aria-hidden="true"></span></button>
