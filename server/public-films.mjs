@@ -32,7 +32,7 @@ async function clip(request, env, name) {
 
 /* A long film of our own, kept with the site in pieces of 8 MB (a site file may hold 25 MB at most): assets/film-pieces/<name>/00.bin, 01.bin ...
    Visitors get one film; a jump in the film only touches the pieces it needs. */
-const PIECE = 8388608, IN_PIECES = { 'ceo-film.mp4': 114258724 };
+const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948 };
 async function pieces(request, env, name, size) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });

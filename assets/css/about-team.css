@@ -61,3 +61,12 @@
 .profile__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 760px) { .profile__grid { grid-template-columns: 1fr; } .profile__stack { width: min(100%, 320px); } }
 @media (prefers-reduced-motion: reduce) { .profile__page { transition: none; } }
+
+/* "Who is Alvin?" on the CEO card: a slow pulse of green light. Only opacity moves, so it costs nothing to draw. */
+.btn--glow { background: var(--mint); color: var(--evergreen); box-shadow: 0 0 0 1px rgba(153, 239, 214, .55); }
+.btn--glow .btn__ico { background: var(--evergreen); color: var(--mint); }
+.btn--glow::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .75; box-shadow: 0 0 14px 1px rgba(81, 217, 184, .75), 0 0 44px 8px rgba(29, 190, 150, .6); animation: glowPulse 3.4s ease-in-out infinite; transition: box-shadow .4s; }
+.btn--glow:is(:hover, :focus-visible) { background: #7fead0; color: var(--evergreen); box-shadow: 0 0 0 1px #99efd6; }
+.btn--glow:is(:hover, :focus-visible)::before { opacity: 1; animation: none; box-shadow: 0 0 20px 3px rgba(81, 217, 184, .95), 0 0 64px 14px rgba(29, 190, 150, .75); }
+@keyframes glowPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .btn--glow::before { animation: none; } }

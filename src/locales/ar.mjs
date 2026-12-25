@@ -1847,7 +1847,7 @@ Object.assign(AR, {
  'AI Specialist & Digital Marketing':'اختصاصي ذكاء اصطناعي وتسويق رقمي',
  'Graphic Designer and 2D & 3D Animation Expert':'مصمم جرافيك وخبير رسوم متحركة ثنائية وثلاثية الأبعاد',
  'where Alvin works today':'مقر عمل Alvin اليوم',
- 'See the films':'شاهد الأفلام',
+ 'Who is Alvin?':'من هو Alvin؟',
  'CEO':'الرئيس التنفيذي',
  'Graphic design and UI/UX':'التصميم الجرافيكي وواجهات الاستخدام',
  'Sales and marketing':'المبيعات والتسويق',
