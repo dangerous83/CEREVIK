@@ -20,7 +20,7 @@
   const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* blocked */ } } };
 
   // The finished lettering holds for the last part of the pinned distance.
-  const HOLD = .84, REST = .1, CAPTIONS = [[.03, .4], [.6, .837]];
+  const HOLD = .84, REST = .1, CAPTIONS = [[.03, .5], [.5, .837]];
   // P drives the drawing: petals, knot, name. The knot turns into the name (CUT) in a short stretch of scroll (PASS);
   // the pinned distance in studio.css is shorter by the same amount (TRACK).
   const CUT = [.3, .63], PASS = .1, TRACK = 1 - (CUT[1] - CUT[0]) + PASS;
