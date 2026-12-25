@@ -1,0 +1,68 @@
+/* The pages of the admin: one page at a time, each with its own address behind the # (/admin#social, /admin#social/posts), so a refresh,
+   the back button and a bookmark lead to the same place. Addresses from before (#inbox, #campaigns …) stand in old alerts and still work.
+   The front page is here too. It shows only what the other parts report with `tell`; nothing on it is made up. */
+(() => {
+  'use strict';
+  const ops = document.querySelector('[data-ops]'); if (!ops) return;
+  const $ = (s, c = ops) => c.querySelector(s), $$ = (s, c = ops) => [...c.querySelectorAll(s)];
+  const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.flat().filter(Boolean)); return n; };
+  const sheets = new Map($$('[data-sheet]').map(s => [s.dataset.sheet, s])), partsOf = id => id === 'ads' ? ['overview', 'mine', 'boost', 'email', 'connect', 'edit'] : (sheets.get(id).dataset.parts || '').split(' ').filter(Boolean);
+  const BEFORE = { overview: 'analytics/visitors', signals: 'analytics/pages', campaigns: 'ads', instagram: 'social/write', alerts: 'settings/alerts', audience: 'analytics/countries', days: 'analytics/days', pages: 'analytics/pages', activity: 'analytics/activity', inbox: 'messages', access: 'settings/security' };
+  let at = '', part = '';
+
+  /** 'inbox' → ['messages', '']. A name nobody knows leads to the front page. */
+  function find(address) {
+    const [id, name] = (BEFORE[address] || address).split('/'); if (!sheets.has(id)) return ['home', ''];
+    const parts = partsOf(id); return [id, parts.includes(name) ? name : parts[0] || ''];
+  }
+  const write = (id, name) => name && name !== partsOf(id)[0] ? `#${id}/${name}` : `#${id}`;
+  function show(id, name, { quiet = false } = {}) {
+    const moved = id !== at || name !== part, turned = id !== at; at = id; part = name;
+    sheets.forEach((s, k) => { s.hidden = k !== id; }); const sheet = sheets.get(id); sheet.dataset.at = name;
+    $$('[data-leaf]', sheet).forEach(l => { l.hidden = l.dataset.leaf !== name; });
+    $$('[data-part]', sheet).forEach(a => { if (a.dataset.part === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('[data-to]').forEach(a => { if (a.dataset.to === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('[data-title]').textContent = sheet.dataset.name; $('[data-period]').hidden = id !== 'analytics'; document.title = `${sheet.dataset.name} · Cerevik admin`;
+    if (moved) { scrollTo(0, 0); if (turned && !quiet) $('[data-title]').focus({ preventScroll: true }); document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: id, part: name } })); }
+  }
+  function route(quiet) {
+    menu(false); const address = location.hash.slice(1); if (address === 'ops-alerts') return;
+    const [id, name] = find(address), clean = write(id, name); if (address && location.hash !== clean) history.replaceState(null, '', clean);
+    show(id, name, { quiet });
+  }
+  addEventListener('hashchange', () => route());
+  /** Opens a page, by its address or by the name of a section from before. */
+  function open(address) { const [id, name] = find(address), to = write(id, name); if (location.hash === to || !location.hash && to === '#home') show(id, name); else { history.pushState(null, '', to); show(id, name); } }
+  /** For the ads, which open their own rooms: writes the address of the room that is open now. */
+  function mark(id, name, replace = false) { if (id !== at || name === part) return; part = name; sheets.get(id).dataset.at = name; history[replace ? 'replaceState' : 'pushState'](null, '', write(id, name)); }
+
+  // ── The menu on a phone ──
+  const side = $('[data-menu]'), shade = $('[data-menu-close]'), button = $('[data-menu-open]');
+  function menu(on) { if (ops.classList.contains('has-menu') === on) return; ops.classList.toggle('has-menu', on); shade.hidden = !on; button.setAttribute('aria-expanded', String(on)); if (on) ($('[aria-current]', side) || $('a', side)).focus({ preventScroll: true }); else if (side.contains(document.activeElement)) button.focus({ preventScroll: true }); }
+  button.addEventListener('click', () => menu(true)); shade.addEventListener('click', () => menu(false));
+  side.addEventListener('click', event => { if (event.target.closest('a')) menu(false); }); addEventListener('keydown', event => { if (event.key === 'Escape') menu(false); });
+  // On the phone the menu is closed, so its button carries a dot while something in it is new.
+  const marks = $$('b', side).filter(b => b.closest('[data-to]')), dot = () => { $('[data-menu-dot]').hidden = marks.every(b => b.hidden); };
+  const news = $('[data-trends-badge]'), reports = () => { const n = news.hidden ? 0 : Number(news.textContent) || 0; tell('trends', { todo: n ? [{ rank: 40, title: n === 1 ? 'Your team sent you a trend' : `Your team sent you ${n} trends`, text: 'Have a look and mark the good ones.', button: 'See what they sent', to: 'trends/team' }] : [] }); };
+  new MutationObserver(() => { dot(); reports(); }).observe(side, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+
+  // ── The front page ──
+  const told = new Map(), WAIT = ['site', 'posts', 'ads']; let patient = true;
+  /** `todo`: { rank, title, text, button, to or on }, the smallest rank first. `now`: { rank, name, value, note, to }. */
+  function tell(who, { todo = [], now = [] }) { told.set(who, { todo, now }); front(); }
+  const doIt = (t, main) => el(t.on ? 'button' : 'a', { class: `ops-button${main ? ' ops-button--main' : ''}`, ...(t.on ? { type: 'button', onclick: t.on } : { href: `#${t.to}` }) }, t.button);
+  let drawn = '';
+  function front() {
+    if (patient && !WAIT.every(k => told.has(k))) return;
+    const all = [...told.values()], todo = all.flatMap(t => t.todo).sort((a, b) => a.rank - b.rank), now = all.flatMap(t => t.now).sort((a, b) => a.rank - b.rank);
+    const key = JSON.stringify([todo, now]); if (key === drawn) return; drawn = key;
+    const [one, ...rest] = todo;
+    $('[data-home-first]').replaceChildren(...(one ? [el('p', { class: 'cr-first__tag', text: 'Do this first' }), el('h2', { text: one.title }), one.text && el('p', { text: one.text }), doIt(one, true)] : [el('p', { class: 'cr-first__tag', text: 'All done' }), el('h2', { text: 'Nothing needs you right now' }), el('p', { text: 'New messages and problems appear here by themselves.' })]).filter(Boolean));
+    $('[data-home-then]').hidden = !rest.length; $('[data-home-then] ol').replaceChildren(...rest.slice(0, 4).map(t => el('li', {}, el('div', {}, el('b', { text: t.title }), t.text && el('p', { text: t.text })), doIt(t))));
+    $('[data-home-now]').replaceChildren(...now.map(n => el('a', { href: `#${n.to}` }, el('span', { text: n.name }), el('strong', { text: n.value }), el('small', { text: n.note || '' }))));
+  }
+  document.addEventListener('cerevik:panel', () => { document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: at, part } })); setTimeout(() => { patient = false; front(); }, 5000); });
+
+  (window.CEREVIK = window.CEREVIK || {}).pages = { open, mark, tell, at: () => at };
+  route(true);
+})();

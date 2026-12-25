@@ -184,8 +184,8 @@
     Object.assign(n, { headlines: h.slice(0, f.headlines[1]), descriptions: ['search', 'video'].includes(format) ? uniq([...keep(c.descriptions, 90), ...s.descriptions]).slice(0, 4) : std.descriptions, long: n.long || s.long, primary: f.primary && n.primary && size(n.primary) <= f.primary && format !== 'tiktok' ? n.primary : std.primary, keywords: n.keywords.length ? n.keywords : [...s.keywords], blocked: n.blocked.length ? n.blocked : [...s.blocked], media: format === 'tiktok' && M(n)?.type !== 'video' ? 'ai-film' : n.media || s.media, button: buttonsOf(format).includes(n.button) ? n.button : buttonsOf(format)[0] });
     begin(n, 'words'); dirty++; save();
   }
-  function begin(c, at) { undo = null; open = c; step = stepsOf(c).some(([k]) => k === at) ? at : stepsOf(c)[0][0]; look = looksOf(c)[0][0]; mix = 0; scan = 0; note = c.code ? 'Saved' : 'Not saved yet'; readPage(c.page); maker(); box.closest('section').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); }
-  async function leave() { if (dirty) await save(); if (dirty) return; open = null; list(); box.closest('section').scrollIntoView({ behavior: 'auto', block: 'start' }); }
+  function begin(c, at) { undo = null; open = c; step = stepsOf(c).some(([k]) => k === at) ? at : stepsOf(c)[0][0]; look = looksOf(c)[0][0]; mix = 0; scan = 0; note = c.code ? 'Saved' : 'Not saved yet'; readPage(c.page); maker(); sheets.mark('ads', 'edit'); scrollTo(0, 0); }
+  async function leave() { if (dirty) await save(); if (dirty) { sheets.mark('ads', 'edit', true); return; } open = null; list(); sheets.mark('ads', PART[room]); scrollTo(0, 0); }
   function card(c) {
     const { stops, looks } = check(c), sure = el('span', { class: 'camp-sure', hidden: true }, 'Delete this ad here?', button('Yes, delete', async e => { e.currentTarget.disabled = true; try { await ask({ action: 'remove', code: c.code }); S.campaigns = S.campaigns.filter(x => x !== c); list(); } catch (x) { say(x.message); } }), button('Keep', () => { sure.hidden = true; }));
     return el('li', { class: 'camp-card', 'data-state': c.state },
@@ -202,7 +202,10 @@
   const say = text => { const n = $('[data-camp-say]'); if (n) n.textContent = text; };
   const ROOMS = [['home', 'Overview', 'grid'], ['all', 'My ads', 'megaphone'], ['boost', 'Boost a post', 'bolt'], ['email', 'Email', 'mail'], ['connect', 'Connect', 'globe']];
   const pick = { place: '', state: '' };
-  function rooms(to, at) { room = to; list(); if (at !== false) box.closest('section').scrollIntoView({ behavior: 'auto', block: 'start' }); }
+  /* Each room has its own address (#ads/boost), see admin-pages.js. An ad that is being made is "edit"; after a refresh that is the list of ads. */
+  const sheets = window.CEREVIK.pages, PART = { home: 'overview', all: 'mine', boost: 'boost', email: 'email', connect: 'connect' }, ROOM = Object.fromEntries(Object.entries(PART).map(([k, v]) => [v, k]));
+  function rooms(to, at) { room = to; list(); sheets.mark('ads', PART[to]); if (at !== false) scrollTo(0, 0); }
+  document.addEventListener('cerevik:page', e => { if (e.detail.page !== 'ads') return; const to = ROOM[e.detail.part]; if (!to) { if (!open) { room = 'all'; sheets.mark('ads', 'mine', true); if (S) list(); } return; } const same = room === to; room = to; if (open) leave(); else if (S && !same) list(); });
   function mine() {
     const all = S.campaigns.filter(c => c.format !== 'email'), there = f => all.filter(c => c.format === f).length, now = all.filter(c => (!pick.place || c.format === pick.place) && (!pick.state || c.state === pick.state)), chip = (key, value, text, n) => el('button', { type: 'button', 'aria-pressed': String(pick[key] === value), onclick: () => { pick[key] = value; list(); } }, text, n !== undefined && el('small', { text: n }));
     return [el('div', { class: 'camp-head' }, el('div', {}, el('h3', { text: 'My ads' }), el('p', { class: 'ops-note', text: 'Every ad of Cerevik, whatever place it is for.' })), button('New ad', () => fresh(pick.place), { main: true, icon: 'plus' })),
@@ -214,7 +217,7 @@
     box.dataset.view = 'list'; const body = el('div', { class: `camp-room is-${room}` }), at = document.activeElement?.dataset?.room; $('[data-camp-room]').replaceChildren(
       el('nav', { class: 'camp-tabs', 'aria-label': 'Rooms of the ad centre' }, ROOMS.map(([k, t, i]) => el('button', { type: 'button', 'data-room': k, 'aria-current': k === room ? 'page' : false, onclick: () => rooms(k, false) }, ico(i), t))),
       el('p', { class: 'ops-notify__say', role: 'status', 'data-camp-say': true }), body);
-    body.append(...(room === 'all' ? mine() : centre[room]()).flat(3).filter(Boolean)); if (at) $(`[data-room="${at}"]`)?.focus({ preventScroll: true });
+    body.append(...(room === 'all' ? mine() : centre[room]()).flat(3).filter(Boolean)); if (at) $(`[data-room="${at}"]`)?.focus({ preventScroll: true }); front();
   }
 
   // ── The maker ──
@@ -381,7 +384,12 @@
   const centre = window.CEREVIK.centre({ el, ico, ask, num, one, size, MONEY, USD, STATES, ADS, ICON, NETS, WHO, PAGE, EMOJI, F, V, still, today, cash, button, pill, check, card, agreed, face, fresh, begin, fromPost, say, list, rooms, pick, readPage, changed: () => { if (open) maker(); }, S: () => S, isOpen: () => Boolean(open), leave });
   document.addEventListener('cerevik:boost', async e => { if (open) { await leave(); if (open) return; } room = 'boost'; if (!S) await load(); else rooms('boost'); centre.push(e.detail); });
 
-  async function load() { try { const now = await ask(); if (open || dirty) { S.left = now.left; return; } S = now; window.CEREVIK.campaigns = Object.fromEntries(S.campaigns.map(c => [c.code, c.name])); document.dispatchEvent(new CustomEvent('cerevik:campaigns')); [...new Set(S.campaigns.map(c => c.page))].forEach(readPage); list(); } catch (e) { $('[data-camp-room]').replaceChildren(el('p', { class: 'ops-empty', text: e.message })); } }
-  let opened = false; document.addEventListener('cerevik:panel', () => { if (opened && !S) opened = false; if (opened) return; opened = true; load().then(() => { if (location.hash === '#campaigns') setTimeout(() => box.closest('section').scrollIntoView({ behavior: 'smooth' }), 900); }); });
+  /** What the front page may say about the ads: the next step, and whether anything is noted as running. */
+  function front() {
+    const [first] = centre.nextSteps(), run = S.campaigns.filter(c => c.state === 'running').length, made = S.campaigns.filter(c => c.format !== 'email').length;
+    sheets.tell('ads', { todo: first ? [{ rank: 30, title: first[0], text: first[1], button: first[2] || 'Open Paid ads', on: async () => { sheets.open('ads'); if (open) await leave(); if (!open) first[3]?.(); } }] : [], now: [{ rank: 5, name: 'Ads prepared', value: num(made), note: run ? `${num(run)} noted as running` : 'None is running', to: 'ads/mine' }] });
+  }
+  async function load() { try { const now = await ask(); if (open || dirty) { S.left = now.left; return; } S = now; window.CEREVIK.campaigns = Object.fromEntries(S.campaigns.map(c => [c.code, c.name])); document.dispatchEvent(new CustomEvent('cerevik:campaigns')); [...new Set(S.campaigns.map(c => c.page))].forEach(readPage); list(); } catch (e) { $('[data-camp-room]').replaceChildren(el('p', { class: 'ops-empty', text: e.message })); sheets.tell('ads', {}); } }
+  let opened = false; document.addEventListener('cerevik:panel', () => { if (opened && !S) opened = false; if (opened) return; opened = true; load(); });
   setInterval(() => { if (S?.counting && !document.hidden && !open) load(); }, 120000);
 })();

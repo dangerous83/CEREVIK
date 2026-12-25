@@ -37,7 +37,7 @@
       ['you', 'app', 'Register at TikTok’s API for Business', 'TikTok checks it before it opens.', ['About it', 'https://ads.tiktok.com/help/article/marketing-api?lang=en']],
       ['duet', 'build', 'Build the line', 'After TikTok has said yes.']] },
     { id: 'email', icon: 'mail', name: 'Email', places: 'People who asked for your news', gain: 'Emails go out from cerevik.com to people who said yes, each with a working unsubscribe link.', steps: [
-      ['you', 'sending', 'Open a free Resend account with info@cerevik.com', 'Its free plan holds 1,000 people for marketing mail. Save the key under Alerts. It also brings your client messages to your inbox.', ['Resend', 'https://resend.com/pricing']],
+      ['you', 'sending', 'Open a free Resend account with info@cerevik.com', 'Its free plan holds 1,000 people for marketing mail. Save the key in Settings. It also brings your client messages to your inbox.', ['Resend', 'https://resend.com/pricing']],
       ['you', 'domain', 'Prove that cerevik.com is yours', 'Some lines go into the settings of your domain, so that Gmail trusts your mail. I write them, you sign in.', ['Gmail’s rules', PAGE.gmail[1]]],
       ['you', 'postal', 'Write down your postal address', 'Marketing mail has to show one. A post office box is enough.', ['The US rule', PAGE.ftc[1]]],
       ['you', 'privacy', 'Say yes to a new part of your privacy page', 'It tells people what happens with their address. I write it, you approve it.'],
@@ -64,7 +64,7 @@
           !here.length && el('button', { type: 'button', class: 'ctr-new', onclick: () => fresh(f) }, ico('plus'), f === 'email' ? 'Write the first email' : 'Make the first ad'))))));
   }
   /** What to do next, the nearest thing first. */
-  function next() {
+  function nextSteps() {
     const s = S(), l = [], ads = s.campaigns.filter(c => c.format !== 'email' && ['draft', 'ready'].includes(c.state)), open = ads.find(c => !c.budget), google = LINKS[0], g = nextOf(google), fix = ads.find(c => c.budget && check(c).stops), go = ads.find(c => c.budget && !check(c).stops);
     if (open) l.push([`Choose the budget of “${open.name}”`, 'It is the one thing only you can decide. Nothing is spent when you do.', 'Choose it', () => begin(open, 'money')]);
     if (g) l.push([g[2], g[3], 'Show me', () => { shown = 'google'; rooms('connect'); }]);
@@ -74,7 +74,10 @@
     if (!agreed().length) l.push(['Collect the first people for your emails', 'Only those who asked for your news. The form at the foot of your website counts.', 'Open the list', () => rooms('email')]);
     else if (!s.campaigns.some(c => c.format === 'email')) l.push(['Write your first email', `${one(agreed().length, 'person', 'people')} asked for your news.`, 'Write it', () => fresh('email')]);
     if (!s.campaigns.some(c => c.boost)) l.push(['Push a post that is already out', 'The fastest ad there is: the picture and the words exist.', 'Choose a post', () => rooms('boost')]);
-    return el('section', { class: 'ctr-next' }, el('h3', { text: 'What to do next' }), el('ol', {}, l.slice(0, 4).map(([t, p, b, on]) => el('li', {}, el('div', {}, el('b', { text: t }), el('p', { text: p })), b && button(b, on)))));
+    return l;
+  }
+  function next() {
+    return el('section', { class: 'ctr-next' }, el('h3', { text: 'What to do next' }), el('ol', {}, nextSteps().slice(0, 3).map(([t, p, b, on]) => el('li', {}, el('div', {}, el('b', { text: t }), el('p', { text: p })), b && button(b, on)))));
   }
   function results() {
     const s = S(), all = s.campaigns, add = k => all.reduce((n, c) => n + (c[k] || 0), 0), tile = (name, value, small, real) => el('div', { 'data-real': real }, el('p', { class: 'ops-label', text: name }), el('strong', { text: value }), el('p', { class: 'ops-small', text: small }));
@@ -85,9 +88,11 @@
   }
   function state(p) { const y = yours(p), n = y.filter(s => did(p, s[1])).length; return [n, y.length]; }
   const home = () => [
-    el('div', { class: 'camp-head is-big' }, el('div', {}, el('p', { class: 'camp-big' }, 'Every ad of Cerevik. ', el('em', { text: 'One place.' }))), el('div', { class: 'ctr-acts' }, button('New ad', () => fresh(), { main: true, icon: 'plus' }), button('Boost a post', () => rooms('boost'), { icon: 'bolt' }), button('New email', () => fresh('email'), { icon: 'mail' }))),
-    board(), el('div', { class: 'ctr-two' }, next(), results()),
-    el('section', { class: 'ctr-links' }, el('div', { class: 'camp-head' }, el('h3', { text: 'Connections' }), button('See what each one needs', () => rooms('connect'))), el('ul', {}, LINKS.map(p => { const [n, of] = state(p); return el('li', {}, el('button', { type: 'button', onclick: () => { shown = p.id; rooms('connect'); } }, ico(p.icon), el('b', { text: p.name }), el('small', { text: 'Not connected' }), el('i', { style: `--v:${n / of}` }), el('em', { text: `${n} of ${of} of your steps` }))); })))];
+    el('div', { class: 'ctr-acts' }, button('New ad', () => fresh(), { main: true, icon: 'plus' }), button('Boost a post', () => rooms('boost'), { icon: 'bolt' }), button('New email', () => fresh('email'), { icon: 'mail' })),
+    next(), board(), fold('Results', 'Visits, leads and money', results()),
+    fold('Connections', 'What Google, Meta, LinkedIn and TikTok still need', el('section', { class: 'ctr-links' }, el('ul', {}, LINKS.map(p => { const [n, of] = state(p); return el('li', {}, el('button', { type: 'button', onclick: () => { shown = p.id; rooms('connect'); } }, ico(p.icon), el('b', { text: p.name }), el('small', { text: 'Not connected' }), el('i', { style: `--v:${n / of}` }), el('em', { text: `${n} of ${of} of your steps` }))); }))))];
+  /** Kept out of the way until somebody asks for it. It stays open while the page is drawn again. */
+  const unfolded = new Set(), fold = (title, text, body) => el('details', { class: 'ctr-fold', open: unfolded.has(title), ontoggle: e => { if (e.currentTarget.open) unfolded.add(title); else unfolded.delete(title); } }, el('summary', {}, el('b', { text: title }), el('span', { text }), ico('plus')), body);
 
   // ── Boost a post ──
   let out_ = null, looking = false, net = '', wait = '';
@@ -99,7 +104,7 @@
     if (!out_ && !looking) look();
     const tools = button(looking ? 'Looking…' : 'Look again', () => { look(true); list(); }, { icon: 'eye', disabled: looking }), top = head('Boost a post', 'Take a post that is already out and show it to more people. You choose who, how long and how much. Then you press Boost in Instagram, Facebook, LinkedIn or TikTok yourself.', tools);
     if (!out_) return [top, el('div', { class: 'ctr-posts is-wait', role: 'status', 'aria-label': 'Fetching your posts' }, [0, 1, 2, 3].map(() => el('i')))];
-    if (!out_.linked) return [top, el('div', { class: 'camp-none' }, ico('bolt'), el('p', { text: 'Your posts come from Buffer, and Buffer is not connected in the post planner yet.' }), el('a', { class: 'ops-button', href: '#instagram' }, 'Go to the post planner'))];
+    if (!out_.linked) return [top, el('div', { class: 'camp-none' }, ico('bolt'), el('p', { text: 'Your posts come from Buffer, and Buffer is not connected in the post planner yet.' }), el('a', { class: 'ops-button', href: '#social' }, 'Go to Social media'))];
     const all = out_.posts, now = all.filter(p => !net || p.net === net), best = Math.max(0, ...all.map(SEEN)), used = new Set(S().campaigns.filter(c => c.boost).map(c => c.boost.id));
     return [top, out_.problem && el('p', { class: 'camp-hint is-gold', text: `${out_.problem}${all.length ? ' These are the posts from the last time.' : ''}` }),
       all.length > 0 && el('div', { class: 'ops-chips', role: 'group', 'aria-label': 'Where the post is' }, el('button', { type: 'button', 'aria-pressed': String(!net), onclick: () => { net = ''; list(); } }, 'All', el('small', { text: all.length })), [...new Set(all.map(p => p.net))].map(k => el('button', { type: 'button', 'aria-pressed': String(net === k), onclick: () => { net = k; list(); } }, ico(k), NETS[k], el('small', { text: all.filter(p => p.net === k).length })))),
@@ -165,5 +170,5 @@
   }
   /** From an open ad to what its platform needs. The ad is saved on the way out. */
   function steps(id) { leave().then(() => { if (!isOpen()) { shown = id; rooms('connect'); } }); }
-  return { home, boost, email, connect, before, push, steps };
+  return { home, boost, email, connect, before, push, steps, nextSteps };
 };

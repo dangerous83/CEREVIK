@@ -19,9 +19,30 @@ const panel = ({ id = '', cls = '', title, note = '', tools = '', body }) => `<s
 /* The bell of the panel. */
 const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2zM10 21h4"/></svg>';
 
+/* The pages of the panel. One page is one job, with an address of its own (/admin#social). The second name is one part of a page
+   (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
+const GROUPS = [['', ['home', 'messages']], ['Get seen', ['social', 'trends', 'ads']], ['Results', ['analytics']], ['', ['settings']]];
+const SHEETS = {
+  home: { name: 'Home', icon: 'home', lead: 'What needs you first.' },
+  messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
+  social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
+  trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },
+  ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
+  analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
+  settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, and who signed in.', parts: [['alerts', 'Alerts and email'], ['security', 'Sign-ins']] }
+};
+const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const SIGN = { home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4') };
+const sheet = (id, body) => { const { name, lead, parts } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''} hidden>
+      <p class="cr-lead">${lead}</p>
+      ${parts ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
+      ${body}
+    </div>`; };
+const leaf = (id, body) => `<div data-leaf="${id}" hidden>${body}</div>`;
+
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css'], scripts: ['admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -37,12 +58,12 @@ export const admin = {
       <p class="ops-gate__check" data-gate-check><span></span>Checking your session</p>
       <div class="ops-gate__form">
         <p class="ops-tag">${icon('lock')}Private access</p>
-        <h1>Audience command&nbsp;centre</h1>
-        <p class="ops-gate__lead">See who is on your website, which pages work, and which ones need you.</p>
+        <h1>Cerevik admin</h1>
+        <p class="ops-gate__lead">Your messages, posts, trends, ads and visitors, each on its own page.</p>
         <form data-admin-form>
           <label for="admin-password">Password</label>
           <span class="ops-gate__field">${icon('fingerprint')}<input id="admin-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"><button type="button" data-password-show aria-pressed="false" aria-label="Show password">${icon('eye')}</button></span>
-          <button class="ops-gate__go" type="submit"><span>Open the panel</span>${icon('arrowRight')}</button>
+          <button class="ops-gate__go" type="submit"><span>Open the admin</span>${icon('arrowRight')}</button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-admin-message></p>
         </form>
         <ul class="ops-gate__facts"><li>${icon('shield')}Encrypted sign-in</li><li>${icon('clock')}Signs out after 8 hours</li><li>${icon('eye')}Every try is logged</li></ul>
@@ -51,63 +72,39 @@ export const admin = {
   </section>
 
   <div class="ops-room" data-admin-dashboard hidden>
-    <header class="ops-bar">
-      <a class="ops-bar__brand" href="index.html" aria-label="CEREVIK, back to the website">${symbol}<span><b>CEREVIK</b><i>Audience command</i></span></a>
-      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['campaigns', 'Ads'], ['instagram', 'Posts'], ['trends', 'Trends'], ['alerts', 'Alerts'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : id === 'trends' ? '<b data-trends-badge hidden></b>' : ''}</a>`).join('')}</nav>
-      <div class="ops-bar__side">
-        <div class="ops-seg" role="group" aria-label="Period">${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
+    <aside class="cr-menu" id="cr-menu" data-menu>
+      <a class="cr-brand" href="#home" aria-label="CEREVIK admin, home">${symbol}<span><b>CEREVIK</b><i>Admin</i></span></a>
+      <nav aria-label="Pages of the admin">${GROUPS.map(([title, ids]) => `<div class="cr-group">${title ? `<p>${title}</p>` : ''}${ids.map(id => `<a href="#${id}" data-to="${id}">${SIGN[SHEETS[id].icon]}<span>${SHEETS[id].name}</span>${SHEETS[id].badge ? `<b ${SHEETS[id].badge} hidden></b>` : ''}</a>`).join('')}</div>`).join('')}</nav>
+      <div class="cr-menu__foot">
         <p class="ops-clock"><span class="ops-live" data-live aria-hidden="true"></span><time data-clock>--:--:--</time><i>Philippines</i></p>
-        <button class="ops-icon" type="button" data-refresh aria-label="Refresh now">${icon('scan')}</button>
+        <a href="index.html">${icon('globe')}<span>Open the website</span></a>
+        <button type="button" data-admin-logout><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg><span>Sign out</span></button>
+      </div>
+    </aside>
+    <button class="cr-shade" type="button" data-menu-close aria-label="Close the menu" tabindex="-1" hidden></button>
+    <div class="cr-main">
+    <header class="cr-top">
+      <button class="cr-open" type="button" data-menu-open aria-controls="cr-menu" aria-expanded="false">${line('M4.5 7h15M4.5 12h15M4.5 17h15')}<span>Menu</span><b data-menu-dot hidden></b></button>
+      <h1 data-title tabindex="-1">Home</h1>
+      <div class="cr-top__side">
+        <div class="ops-seg" role="group" aria-label="Period" data-period hidden>${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
+        <button class="ops-icon" type="button" data-refresh aria-label="Refresh now">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button>
         <button class="ops-icon ops-bell" type="button" data-bell aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-alerts" aria-label="Notifications"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2zM10 21h4"/></svg><b data-bell-count hidden></b></button>
-        <button class="ops-icon" type="button" data-admin-logout aria-label="Sign out"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
       </div>
     </header>
     <p class="ops-error" role="alert" data-admin-error hidden></p>
-    <p class="ops-call" data-notify-call hidden>${BELL}<span><b>Alerts are off on this device.</b> Switch them on and your phone or computer tells you when somebody writes to you.</span><a class="ops-button ops-button--main" href="#alerts">Switch on alerts</a></p>
 
-    <section class="ops-hero" id="overview" aria-label="Overview">
-      <div class="ops-hero__world" data-room-world>
-        <canvas data-globe role="img" aria-label="Globe with the countries your visitors came from. The same numbers are in the list of countries."></canvas>
-        <p class="ops-tip" data-globe-tip hidden></p>
-        <div class="ops-seg ops-hero__switch" role="group" aria-label="World view"><button type="button" data-world="globe" aria-pressed="true">Globe</button><button type="button" data-world="map" aria-pressed="false">Map</button></div>
+    ${sheet('home', `<div class="cr-home" data-home>
+        <section class="cr-first" data-home-first aria-live="polite"><p class="cr-wait"><span></span>Looking at what is new</p></section>
+        <section class="cr-then" data-home-then hidden><h2>After that</h2><ol></ol></section>
+        <section class="cr-now" aria-labelledby="cr-now-title"><h2 id="cr-now-title">Right now</h2><div data-home-now></div></section>
+        <section class="cr-want" aria-labelledby="cr-want-title"><h2 id="cr-want-title">What do you want to do?</h2><ul>${[['social/write', 'calendar', 'Write a post'], ['trends', 'bolt', 'Find an idea'], ['ads', 'megaphone', 'Prepare an ad'], ['messages', 'mail', 'Read my messages'], ['analytics', 'chart', 'See my visitors']].map(([to, sign, text]) => `<li><a href="#${to}">${SIGN[sign]}<span>${text}</span>${icon('arrowRight')}</a></li>`).join('')}</ul></section>
       </div>
-      <div class="ops-hero__figures">
-        <h1 class="sr-only">Audience command centre</h1>
-        <div class="ops-today">
-          <p class="ops-label">Audience today</p>
-          <p class="ops-today__number"><strong data-today>0</strong><span data-today-unit>people</span></p>
-          <p class="ops-delta" data-today-delta></p>
-          <p class="ops-small" data-today-split></p>
-          <div class="ops-spark" data-today-spark aria-hidden="true"></div>
-        </div>
-        <div class="ops-pair">
-          <div class="ops-now"><p class="ops-label"><span class="ops-live" aria-hidden="true"></span>On the site now</p><strong data-now>0</strong><p class="ops-small" data-now-note>Nobody right now</p></div>
-          <div><p class="ops-label">Total audience</p><strong data-total>0</strong><p class="ops-small" data-total-note></p><p class="ops-small" data-different-note></p><p class="ops-small" data-skipped-note></p></div>
-        </div>
-      </div>
-      <aside class="ops-countries" aria-label="Countries">
-        <div class="ops-countries__head"><h2 class="ops-label">Target countries</h2><span class="ops-small" data-period-note></span></div>
-        <ul class="ops-markets" data-markets></ul>
-        <h2 class="ops-label ops-countries__more">All countries</h2>
-        <ol class="ops-bars" data-list="countries"></ol>
-      </aside>
-    </section>
+      <p class="ops-call" data-notify-call hidden>${BELL}<span><b>Alerts are off on this device.</b> Switch them on and your phone or computer tells you when somebody writes to you.</span><a class="ops-button ops-button--main" href="#settings/alerts">Switch on alerts</a></p>`)}
 
-    <section class="ops-signals" id="signals" aria-labelledby="signals-title">
-      <header class="ops-panel__head"><h2 id="signals-title">Signals</h2><p class="ops-panel__note" data-signals-note></p></header>
-      <div class="ops-signals__grid">
-        <div class="ops-signals__col" data-tone="strong"><h3>${icon('arrowUp')}Strong</h3><ul data-signals="strong"></ul></div>
-        <div class="ops-signals__col" data-tone="weak"><h3><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Needs work</h3><ul data-signals="weak"></ul></div>
-        <div class="ops-signals__col" data-tone="news"><h3>${icon('bolt')}Good to know</h3><ul data-signals="news"></ul></div>
-      </div>
-    </section>
+    ${sheet('messages', `${panel({ id: 'inbox', title: 'Inbox', note: '<span data-inbox-status role="status"></span>', tools: '<a class="ops-button" href="/api/admin/backup" download data-backup>Save a copy</a><div class="ops-seg" role="group" aria-label="Inbox folder"><button type="button" data-inbox-view="inbox" aria-pressed="true">Inbox</button><button type="button" data-inbox-view="trash" aria-pressed="false">Trash</button></div>', body: '<div class="ops-inbox" data-admin-enquiries></div><p class="ops-note">Trash can be restored for up to 30 days. Enquiries are kept for up to 90 days. “Email sent” means the mail service accepted the notification. The website keeps a second copy of every message in your private storage. “Save a copy” puts all messages in one table on this device, without the attached files. <span data-backup-note></span></p>' })}`)}
 
-    ${panel({ id: 'campaigns', cls: 'camp', title: 'Ads', note: 'Google, YouTube, Instagram, Facebook, LinkedIn, TikTok and email, for Cerevik only', body: `<div data-camp data-view="list">
-        <div hidden data-camp-symbol>${symbol}</div><div hidden>${['search', 'play', 'image', 'eye', 'plus', 'copy', 'megaphone', 'grid', 'bolt', 'mail', 'globe', 'users', 'heart', 'message', 'youtube', 'instagram', 'facebook', 'linkedin', 'tiktok', 'arrowUpRight', 'arrowRight', 'arrowDown', 'sparkles', 'close', 'layers', 'check'].map(name => `<span data-i="${name}">${icon(name)}</span>`).join('')}</div>
-        <div data-camp-room><p class="ops-empty">Opening your ads</p></div>
-      </div>` })}
-
-    ${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', note: 'Write it, tick where it goes, choose the day, and it goes out by itself', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
+    ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
           <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
             <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
@@ -139,28 +136,43 @@ export const admin = {
         </div>
         <p class="ops-post__owner" data-post-owner hidden></p>
         <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
-      </div>` })}
+      </div>` })}`)}
 
-    ${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', note: 'What people search for now, news for your work, and what your team reports', body: trendsBlock(true) })}
+    ${sheet('trends', `${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', body: trendsBlock(true) })}`)}
 
-    ${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this panel', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
-        <section class="ops-notify__device"><h3>${BELL}<span data-notify-state>Checking this device</span></h3><p data-notify-note></p><button type="button" class="ops-button ops-button--main" data-notify-on hidden>Switch on alerts</button><ul class="ops-notify__devices" data-notify-devices></ul></section>
-        <section><h3>${icon('clock')}<span>Report about your visitors</span></h3><div class="ops-seg" role="group" aria-label="Report"><button type="button" data-notify-report="daily" aria-pressed="false">Every morning</button><button type="button" data-notify-report="weekly" aria-pressed="false">Every Monday</button><button type="button" data-notify-report="off" aria-pressed="false">Off</button></div><p>Comes shortly after 8:00, Philippine time: how many people, from where, what they opened, and what to fix first.</p>
-          <h3>${icon('mail')}<span>Email</span></h3><p data-notify-mail></p><form class="ops-notify__key" data-notify-key hidden><label for="ops-mail-key">Resend key</label><span><input id="ops-mail-key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" maxlength="130" required><button type="submit" class="ops-button">Connect</button></span><a class="ops-link" href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">Get the key at resend.com${icon('arrowUpRight')}</a></form><button type="button" class="ops-link" data-notify-unlink hidden>Disconnect Resend</button></section>
-        <section class="ops-notify__sent"><h3>${icon('bolt')}<span>Sent lately</span></h3><ol data-notify-log></ol></section>
-        <p class="ops-notify__say" role="status" aria-live="polite" data-notify-say></p>
-      </div>` })}
+    ${sheet('ads', `${panel({ id: 'campaigns', cls: 'camp', title: 'Paid ads', body: `<div data-camp data-view="list">
+        <div hidden data-camp-symbol>${symbol}</div><div hidden>${['search', 'play', 'image', 'eye', 'plus', 'copy', 'megaphone', 'grid', 'bolt', 'mail', 'globe', 'users', 'heart', 'message', 'youtube', 'instagram', 'facebook', 'linkedin', 'tiktok', 'arrowUpRight', 'arrowRight', 'arrowDown', 'sparkles', 'close', 'layers', 'check'].map(name => `<span data-i="${name}">${icon(name)}</span>`).join('')}</div>
+        <div data-camp-room><p class="ops-empty">Opening your ads</p></div>
+      </div>` })}`)}
 
-    ${panel({ id: 'audience', cls: 'ops-places', title: 'Audience by country', note: '<span data-places-period></span>', body: `<p class="ops-places__early" data-places-early hidden></p>
-      <dl class="ops-facts" data-places-facts></dl>
-      <div class="ops-places__table" role="table" aria-label="Visitors and leads by country">
-        <div class="ops-places__head" role="row">${['Country', 'Visitors', 'Went to contact you', 'Leads', 'Looked at most after Home'].map(t => `<span role="columnheader">${t}</span>`).join('')}</div>
-        <div data-places role="rowgroup"></div>
+    ${sheet('analytics', `${leaf('visitors', `<section class="ops-hero" id="overview" aria-label="Overview">
+      <div class="ops-hero__world" data-room-world>
+        <canvas data-globe role="img" aria-label="Globe with the countries your visitors came from. The same numbers are in the list of countries."></canvas>
+        <p class="ops-tip" data-globe-tip hidden></p>
+        <div class="ops-seg ops-hero__switch" role="group" aria-label="World view"><button type="button" data-world="globe" aria-pressed="true">Globe</button><button type="button" data-world="map" aria-pressed="false">Map</button></div>
       </div>
-      <button type="button" class="ops-link" data-places-all hidden></button>
-      <p class="ops-places__none" data-places-none></p><p class="ops-note" data-places-note></p>` })}
-
-    <div class="ops-row ops-row--audience" id="days">
+      <div class="ops-hero__figures">
+        
+        <div class="ops-today">
+          <p class="ops-label">Audience today</p>
+          <p class="ops-today__number"><strong data-today>0</strong><span data-today-unit>people</span></p>
+          <p class="ops-delta" data-today-delta></p>
+          <p class="ops-small" data-today-split></p>
+          <div class="ops-spark" data-today-spark aria-hidden="true"></div>
+        </div>
+        <div class="ops-pair">
+          <div class="ops-now"><p class="ops-label"><span class="ops-live" aria-hidden="true"></span>On the site now</p><strong data-now>0</strong><p class="ops-small" data-now-note>Nobody right now</p></div>
+          <div><p class="ops-label">Total audience</p><strong data-total>0</strong><p class="ops-small" data-total-note></p><p class="ops-small" data-different-note></p><p class="ops-small" data-skipped-note></p></div>
+        </div>
+      </div>
+      <aside class="ops-countries" aria-label="Countries">
+        <div class="ops-countries__head"><h2 class="ops-label">Target countries</h2><span class="ops-small" data-period-note></span></div>
+        <ul class="ops-markets" data-markets></ul>
+        <h2 class="ops-label ops-countries__more">All countries</h2>
+        <ol class="ops-bars" data-list="countries"></ol>
+      </aside>
+    </section>`)}
+    ${leaf('days', `<div class="ops-row ops-row--audience" id="days">
       ${panel({ cls: 'ops-days', title: 'Audience by day', note: '<span data-days-note></span>', tools: '<button type="button" class="ops-link" data-table="days" aria-expanded="false">Show as table</button>', body: `<p class="ops-sum"><strong data-period-total>0</strong> <span data-period-sum></span></p><div class="ops-return" data-return hidden><dl class="ops-facts" data-return-facts></dl><p class="ops-note" data-return-note></p></div><div class="ops-chart" data-chart="days" tabindex="0" role="group" aria-label="Audience by day. Use the left and right arrow keys to choose a day."></div><div class="ops-table-wrap" data-table-for="days" hidden></div>
         <div class="ops-hours"><div class="ops-hours__head"><p class="ops-label">When people visit</p><p data-hours-note></p></div><div class="ops-heat" data-heat role="img"></div></div>` })}
       ${panel({ cls: 'ops-day', title: '<span data-day-title>Today</span>', tools: `<div class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-day-step="-1" aria-label="Day before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><label class="sr-only" for="ops-date">Choose a day</label><input id="ops-date" type="date" data-day-input><button type="button" class="ops-icon ops-icon--sm" data-day-step="1" aria-label="Day after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>`, body: `<div class="ops-day__body" data-day aria-live="polite">
@@ -170,14 +182,28 @@ export const admin = {
         <div class="ops-chart ops-chart--hours" data-chart="hours"></div><div class="ops-table-wrap" data-table-for="hours" hidden></div>
         <div class="ops-day__lists"><div><p class="ops-label">Most opened that day</p><ol class="ops-bars" data-day-pages></ol></div><div><p class="ops-label">Where they came from</p><ol class="ops-bars" data-day-countries></ol></div></div>
       </div>` })}
-    </div>
-
-    ${panel({ id: 'pages', title: 'Page strength', note: '<span data-pages-note></span>', tools: `<div class="ops-chips" role="group" aria-label="Show pages">${[['all', 'All'], ['strong', 'Strong'], ['weak', 'Needs work'], ['quiet', 'Almost unseen'], ['unseen', 'No visitors']].map(([k, t]) => `<button type="button" data-filter="${k}" aria-pressed="${k === 'all'}">${t}<b data-filter-count="${k}"></b></button>`).join('')}</div>`, body: `<div class="ops-pages" role="table" aria-label="Pages of the website">
+    </div>`)}
+    ${leaf('countries', `${panel({ id: 'audience', cls: 'ops-places', title: 'Audience by country', note: '<span data-places-period></span>', body: `<p class="ops-places__early" data-places-early hidden></p>
+      <dl class="ops-facts" data-places-facts></dl>
+      <div class="ops-places__table" role="table" aria-label="Visitors and leads by country">
+        <div class="ops-places__head" role="row">${['Country', 'Visitors', 'Went to contact you', 'Leads', 'Looked at most after Home'].map(t => `<span role="columnheader">${t}</span>`).join('')}</div>
+        <div data-places role="rowgroup"></div>
+      </div>
+      <button type="button" class="ops-link" data-places-all hidden></button>
+      <p class="ops-places__none" data-places-none></p><p class="ops-note" data-places-note></p>` })}`)}
+    ${leaf('pages', `<section class="ops-signals" id="signals" aria-labelledby="signals-title">
+      <header class="ops-panel__head"><h2 id="signals-title">What works, and what needs work</h2><p class="ops-panel__note" data-signals-note></p></header>
+      <div class="ops-signals__grid">
+        <div class="ops-signals__col" data-tone="strong"><h3>${icon('arrowUp')}Strong</h3><ul data-signals="strong"></ul></div>
+        <div class="ops-signals__col" data-tone="weak"><h3><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Needs work</h3><ul data-signals="weak"></ul></div>
+        <div class="ops-signals__col" data-tone="news"><h3>${icon('bolt')}Good to know</h3><ul data-signals="news"></ul></div>
+      </div>
+    </section>
+    ${panel({ id: 'pages', title: 'All your pages', note: '<span data-pages-note></span>', tools: `<div class="ops-chips" role="group" aria-label="Show pages">${[['all', 'All'], ['strong', 'Strong'], ['weak', 'Needs work'], ['quiet', 'Almost unseen'], ['unseen', 'No visitors']].map(([k, t]) => `<button type="button" data-filter="${k}" aria-pressed="${k === 'all'}">${t}<b data-filter-count="${k}"></b></button>`).join('')}</div>`, body: `<div class="ops-pages" role="table" aria-label="Pages of the website">
         <div class="ops-pages__head" role="row">${[['audience', 'Page'], ['status', 'State'], ['audience', 'People'], ['time', 'Time on page'], ['depth', 'How far down'], ['leave', 'Left here'], ['change', 'Change']].map(([k, t], i) => `<span role="columnheader">${i > 1 ? `<button type="button" data-sort="${k}"${k === 'audience' ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${t}</button>` : t}</span>`).join('')}</div>
         <div data-pages></div>
-      </div><button type="button" class="ops-link ops-pages__all" data-pages-all hidden></button>` })}
-
-    <div class="ops-row ops-row--activity" id="activity">
+      </div><button type="button" class="ops-link ops-pages__all" data-pages-all hidden></button>` })}`)}
+    ${leaf('activity', `<div class="ops-row ops-row--activity" id="activity">
       ${panel({ cls: 'ops-feed', title: 'Live activity', note: '<span data-feed-note></span>', body: '<ol class="ops-feed__list" data-feed tabindex="0" aria-label="Latest activity on the website"></ol>' })}
       <div class="ops-stack">
         ${panel({ cls: 'ops-path', title: 'From visit to enquiry', body: '<ol class="ops-funnel" data-funnel></ol>' })}
@@ -187,17 +213,20 @@ export const admin = {
         </div>
       </div>
     </div>
-    <details class="ops-panel ops-more"><summary><span>All clicks and form activity</span>${icon('plus')}</summary><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th scope="col">Action</th><th scope="col">Page</th><th scope="col">Detail</th><th scope="col">Count</th></tr></thead><tbody data-admin-actions></tbody></table></div></details>
+    <details class="ops-panel ops-more"><summary><span>All clicks and form activity</span>${icon('plus')}</summary><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th scope="col">Action</th><th scope="col">Page</th><th scope="col">Detail</th><th scope="col">Count</th></tr></thead><tbody data-admin-actions></tbody></table></div></details>`)}
+    <details class="cr-how"><summary>${icon('shield')}How people are counted</summary><p>Only people who touch a page are counted: no robots, and never your own devices. They are never counted by name. The same person on the same day counts once; on another day they count again, as a returning visitor. New and returning can only be told apart for visitors who press Accept on the cookie question. A visitor who presses Decline is not counted any further. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p></details>`)}
 
-    <div class="ops-row ops-row--inbox">
-      ${panel({ id: 'inbox', title: 'Enquiry inbox', note: '<span data-inbox-status role="status"></span>', tools: '<a class="ops-button" href="/api/admin/backup" download data-backup>Save a copy</a><div class="ops-seg" role="group" aria-label="Inbox folder"><button type="button" data-inbox-view="inbox" aria-pressed="true">Inbox</button><button type="button" data-inbox-view="trash" aria-pressed="false">Trash</button></div>', body: '<div class="ops-inbox" data-admin-enquiries></div><p class="ops-note">Trash can be restored for up to 30 days. Enquiries are kept for up to 90 days. “Email sent” means the mail service accepted the notification. The website keeps a second copy of every message in your private storage. “Save a copy” puts all messages in one table on this device, without the attached files. <span data-backup-note></span></p>' })}
-      ${panel({ id: 'access', title: 'Who opened this panel', body: '<dl class="ops-facts" data-access-facts></dl><ol class="ops-log" data-access-log></ol><button type="button" class="ops-button" data-logout-all>Sign out on every device</button>' })}
+    ${sheet('settings', `${leaf('alerts', `${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this page', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
+        <section class="ops-notify__device"><h3>${BELL}<span data-notify-state>Checking this device</span></h3><p data-notify-note></p><button type="button" class="ops-button ops-button--main" data-notify-on hidden>Switch on alerts</button><ul class="ops-notify__devices" data-notify-devices></ul></section>
+        <section><h3>${icon('clock')}<span>Report about your visitors</span></h3><div class="ops-seg" role="group" aria-label="Report"><button type="button" data-notify-report="daily" aria-pressed="false">Every morning</button><button type="button" data-notify-report="weekly" aria-pressed="false">Every Monday</button><button type="button" data-notify-report="off" aria-pressed="false">Off</button></div><p>Comes shortly after 8:00, Philippine time: how many people, from where, what they opened, and what to fix first.</p>
+          <h3>${icon('mail')}<span>Email</span></h3><p data-notify-mail></p><form class="ops-notify__key" data-notify-key hidden><label for="ops-mail-key">Resend key</label><span><input id="ops-mail-key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" maxlength="130" required><button type="submit" class="ops-button">Connect</button></span><a class="ops-link" href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">Get the key at resend.com${icon('arrowUpRight')}</a></form><button type="button" class="ops-link" data-notify-unlink hidden>Disconnect Resend</button></section>
+        <section class="ops-notify__sent"><h3>${icon('bolt')}<span>Sent lately</span></h3><ol data-notify-log></ol></section>
+        <p class="ops-notify__say" role="status" aria-live="polite" data-notify-say></p>
+      </div>` })}`)}
+    ${leaf('security', `${panel({ id: 'access', title: 'Who opened this admin', body: '<dl class="ops-facts" data-access-facts></dl><ol class="ops-log" data-access-log></ol><button type="button" class="ops-button" data-logout-all>Sign out on every device</button>' })}`)}`)}
+
+    <footer class="cr-foot"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
     </div>
-
-    <footer class="ops-foot">
-      <p>${icon('shield')}Only people who touch a page are counted: no robots, and never your own devices. They are never counted by name. The same person on the same day counts once; on another day they count again, as a returning visitor. New and returning can only be told apart for visitors who press Accept on the cookie question. A visitor who presses Decline is not counted any further. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p>
-      <p><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="index.html">Website</a></p>
-    </footer>
 
     <aside class="ops-alerts" id="ops-alerts" data-alerts role="dialog" aria-label="Notifications" tabindex="-1" hidden><header><h2>Notifications</h2><button type="button" class="ops-icon ops-icon--sm" data-alerts-close aria-label="Close notifications">${icon('close')}</button></header><ul data-alerts-list></ul></aside>
   </div>

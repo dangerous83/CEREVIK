@@ -13,8 +13,28 @@ A private panel that shows who is on the website, how many people came on each d
 | Ad centre (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/js/admin-centre.js`, and their styles |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
+| The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `GROUPS`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
 | Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
+
+## The pages of the panel
+
+One page is one job. Never put a second job on a page, and never show two pages at once (the owner's wish, 25 December 2026).
+
+| Page | Address | Parts |
+|---|---|---|
+| Home | `/admin#home` | What to do first, the next steps, five real numbers |
+| Messages | `#messages` | Inbox, Trash, Save a copy |
+| Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list) |
+| Trends | `#trends` | Trending now, News (`/news`), From your team (`/team`, with the password of the team) |
+| Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`) |
+| Analytics | `#analytics` | Visitors, Day by day (`/days`), Countries (`/countries`), Your pages (`/pages`), Live activity (`/activity`) |
+| Settings | `#settings` | Alerts and email, Sign-ins (`/security`) |
+
+- The addresses from before (`#inbox`, `#campaigns`, `#instagram`, `#alerts`, `#access` …) stand in alerts that were already sent and in `server/`. `BEFORE` in `admin-pages.js` leads them to their new place. Keep it.
+- `CEREVIK.pages.open('messages')` opens a page, `mark` writes the address of a room of the ads, and the event `cerevik:page` says that a page was opened. A chart has no width on a closed page, so it is drawn again on that event.
+- **Home** shows only what the other scripts report with `CEREVIK.pages.tell`: `todo` (the smallest `rank` comes first) and `now`. Nothing on it is counted or made up there.
+- Every page is in the document all the time and only hidden, so words that are half written stay when another page is opened.
 
 ## How people are counted
 

@@ -4,7 +4,7 @@
   'use strict';
   const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const ops = $('[data-ops]'); if (!ops) return;
-  const { assess, signals, people, length, percent } = window.CEREVIK.signals;
+  const { assess, signals, people, length, percent } = window.CEREVIK.signals, sheets = window.CEREVIK.pages;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gate = $('[data-admin-login]'), room = $('[data-admin-dashboard]'), form = $('[data-admin-form]'), message = $('[data-admin-message]'), errorBox = $('[data-admin-error]');
   const catalogue = JSON.parse($('[data-admin-catalogue]').textContent), markets = JSON.parse($('[data-admin-markets]').textContent);
@@ -166,9 +166,9 @@
     renderOnline();
   }
   function renderOnline() {
-    const list = data.online || []; number($('[data-now]'), list.length); ops.classList.toggle('has-visitors', list.length > 0);
+    const list = data.online || []; number($('.ops-now [data-now]'), list.length); ops.classList.toggle('has-visitors', list.length > 0);
     const where = [...new Set(list.map(v => v.page))]; $('[data-now-note]').textContent = !list.length ? 'Nobody right now' : where.length === 1 ? `Looking at ${pageName(where[0])}` : `On ${where.slice(0, 2).map(pageName).join(', ')}${where.length > 2 ? ` and ${where.length - 2} more` : ''}`;
-    renderPlaces();
+    renderPlaces(); front();
   }
   function renderPlaces() { const live = new Set((data.online || []).map(v => v.country)), codes = new Set(data.countries.map(c => c.label)); globe?.data([...data.countries.filter(c => c.label).map(c => ({ code: c.label, count: c.count, live: live.has(c.label) })), ...[...live].filter(c => c && !codes.has(c)).map(code => ({ code, count: 1, live: true }))]); }
   function renderSpark() {
@@ -205,8 +205,8 @@
 
   const TONES = { strong: 'up', gem: 'star', weak: 'down', quiet: 'off', good: 'check', notice: 'dot', wait: 'clock' };
   function act(signal) {
-    if (signal.page) { filter = 'all'; openPage = signal.page; renderPages(); const row = $(`[data-page="${CSS.escape(signal.page)}"]`); row?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); row?.classList.add('is-flash'); setTimeout(() => row?.classList.remove('is-flash'), 1800); }
-    else if (signal.filter) { filter = signal.filter; renderPages(); jump('pages'); } else if (signal.jump) jump(signal.jump);
+    if (signal.page) { sheets.open('pages'); filter = 'all'; openPage = signal.page; renderPages(); const row = $(`[data-page="${CSS.escape(signal.page)}"]`); row?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); row?.classList.add('is-flash'); setTimeout(() => row?.classList.remove('is-flash'), 1800); }
+    else if (signal.filter) { filter = signal.filter; renderPages(); sheets.open('pages'); jump('pages'); } else if (signal.jump) sheets.open(signal.jump);
     closeAlerts();
   }
   const jump = id => { const target = document.getElementById(id); if (!target) return; target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); };
@@ -215,7 +215,19 @@
     report = assess({ pages: data.pages, before: data.pagesBefore, catalogue, audience: data.totals.audience });
     notes = signals(report, { days: data.range.days, total: data.totals, before: data.before, inbox: inboxView === 'inbox' ? inbox : [], seenInbox: store.get('cerevik-ops-inbox', now() - 3 * DAY), countries: data.countries, markets, formErrors: data.totals.formErrors, refused: data.access.refused });
     for (const key of ['strong', 'weak', 'news']) fill($(`[data-signals="${key}"]`), notes[key].map(s => signalCard(s)));
-    $('[data-signals-note]').textContent = `Last ${data.range.days} days`; renderBell();
+    $('[data-signals-note]').textContent = `Last ${data.range.days} days`; renderBell(); front();
+  }
+  /** What the front page may say about messages, problems and visitors. Trash is open: the messages stay as they were. */
+  let mails = [];
+  function front() {
+    if (!data || !notes) return; const t = data.headline.today, y = data.headline.yesterday, seen = store.get('cerevik-ops-inbox', now() - 3 * DAY), list = data.online || [];
+    if (inboxView === 'inbox') mails = inbox.filter(e => e.delivery !== 'held' && e.created > seen);
+    const wrong = notes.all.filter(s => /^(mail|refused|form):/.test(s.id)), slow = notes.weak.find(s => s.page), [last] = mails;
+    sheets.tell('site', { todo: [
+      ...(last ? [{ rank: 10, title: mails.length === 1 ? `${last.payload.name || last.payload.email} wrote to you` : `${mails.length} new messages are waiting`, text: mails.length === 1 ? (last.kind === 'newsletter' ? 'A signup for your newsletter.' : last.payload.message || last.payload.services || '').slice(0, 140) : `The last one is from ${last.payload.name || last.payload.email}.`, button: mails.length === 1 ? 'Read it' : 'Read them', to: 'messages' }] : []),
+      ...wrong.map(s => ({ rank: 15, title: s.title, text: s.text, button: 'Show me', on: () => act(s) })),
+      ...(slow ? [{ rank: 60, title: `The page “${pageName(slow.page)}” needs work`, text: slow.tip || slow.text, button: 'See the numbers', on: () => act(slow) }] : [])],
+    now: [{ rank: 1, name: 'Visitors today', value: count(t.audience), note: y ? `${count(y.audience)} yesterday by this time` : '', to: 'analytics' }, { rank: 2, name: 'On the website now', value: count(list.length), note: $('[data-now-note]').textContent, to: 'analytics/activity' }, { rank: 3, name: 'New messages', value: count(mails.length), note: mails.length ? 'Not opened yet' : 'You have seen them all', to: 'messages' }] });
   }
 
   const STATES = { strong: ['Strong', 'up'], gem: ['Holds attention', 'star'], steady: ['Steady', 'check'], weak: ['Needs work', 'down'], quiet: ['Almost unseen', 'off'], unseen: ['No visitors', 'off'], new: ['Too early', 'clock'], none: ['Not judged', 'flat'] };
@@ -405,7 +417,7 @@
   $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));
   // Looking at the inbox for two seconds marks everything in it as seen.
   let looking = 0;
-  new IntersectionObserver(([entry]) => { clearTimeout(looking); if (!entry.isIntersecting || !inbox.length || inboxView !== 'inbox') return; looking = setTimeout(() => { store.set('cerevik-ops-inbox', Math.max(...inbox.map(e => e.created))); $('[data-inbox-badge]').hidden = true; }, 2000); }, { threshold: .35 }).observe($('#inbox'));
+  new IntersectionObserver(([entry]) => { clearTimeout(looking); if (!entry.isIntersecting || !inbox.length || inboxView !== 'inbox') return; looking = setTimeout(() => { store.set('cerevik-ops-inbox', Math.max(...inbox.map(e => e.created))); $('[data-inbox-badge]').hidden = true; renderSignals(); }, 2000); }, { threshold: 0 }).observe($('#inbox'));
 
   // ── Notifications ──
   const bell = $('[data-bell]'), alerts = $('[data-alerts]');
@@ -436,7 +448,8 @@
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
       pickDay(day, true);
-      if (first) { first = false; const fresh = renderBell(), pick = [fresh.find(s => s.jump === 'inbox'), fresh.find(s => s.tone === 'strong'), fresh.find(s => s.tone === 'weak' && s.page)].filter(Boolean).slice(0, 2); pick.forEach((s, i) => setTimeout(() => { if (data) toast(s, 9000); }, 1500 + i * 900)); }
+      if (first) { first = false; const fresh = sheets.at() === 'home' ? [] : renderBell(), // The front page already says it.
+        pick = [fresh.find(s => s.jump === 'inbox'), fresh.find(s => s.tone === 'strong'), fresh.find(s => s.tone === 'weak' && s.page)].filter(Boolean).slice(0, 2); pick.forEach((s, i) => setTimeout(() => { if (data) toast(s, 9000); }, 1500 + i * 900)); }
       sendWaiting().catch(() => {});
     } catch (e) { fail(e); if (ops.dataset.state !== 'open') throw e; } finally { ops.classList.remove('is-loading'); }
   }
@@ -469,9 +482,7 @@
 
   // ── Page furniture ──
   let width = 0; new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; draw(); } }).observe(room);
-  const links = new Map($$('.ops-bar__nav a').map(a => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver(entries => { for (const e of entries) if (e.isIntersecting) { links.forEach((a, id) => { if (id === e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const a = links.get(e.target.id), nav = a.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: still ? 'auto' : 'smooth' }); } }, { rootMargin: '-30% 0px -60%' });
-  links.forEach((a, id) => { const target = document.getElementById(id); if (target) spy.observe(target); a.addEventListener('click', event => { event.preventDefault(); jump(id); history.replaceState(null, '', `#${id}`); }); });
+  document.addEventListener('cerevik:page', draw); // Charts can only be measured on the page that is open.
 
   api('session').then(s => s.authenticated ? load() : showGate()).catch(e => showGate(e.status ? '' : e.message));
 })();
