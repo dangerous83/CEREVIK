@@ -372,21 +372,41 @@
       files.length > 0 && el('p', { class: 'ops-note', text: 'The kind of each file is checked, but not for viruses. Open files only from people you expect.' }),
       missing > 0 && el('p', { class: 'ops-note', text: `${missing} of ${chosen} ${chosen === 1 ? 'file' : 'files'} did not arrive. The client chose ${payload.files.replace(/^\d+ files?: /, '').replace(/\. Open them.*$/, '')}. Ask for it in your reply.` }));
   }
+  // ── Trash: Restore and Delete forever stand in the list, for one message, for the ticked ones, or for all of them ──
+  let bin = { now: 0, total: 0 }, picked = new Set(), asking = '', emptying = false; // asking: the id of a message, 'picked' or 'all'
+  const told = text => { $('[data-inbox-status]').textContent = text; }, letters = n => one(n, 'message');
+  async function binDo(work, text) { if (emptying) return; emptying = true; errorBox.hidden = true; told(''); renderInbox(); try { const n = await work(); picked.clear(); asking = ''; await loadInbox(); told(text(n)); renderSignals(); } catch (e) { if (e.status === 401) fail(e); else { asking = ''; await loadInbox().catch(() => {}); told('That did not work just now. What is listed here is still in Trash. Please try again.'); } } finally { emptying = false; renderInbox(); } }
+  const putBack = ids => binDo(async () => { for (const id of ids) await api('enquiry', { id, action: 'restore' }); return ids.length; }, n => `${letters(n)} back in your inbox.`);
+  const forever = ids => binDo(async () => { let n = 0; for (let i = 0; i < ids.length; i += 80) n += (await api('enquiry', { action: 'forever', ids: ids.slice(i, i + 80) })).removed; return n; }, n => `${letters(n)} deleted forever.`);
+  const emptyBin = () => binDo(async () => { let n = 0; for (let round = 0; round < 20; round++) { const { removed } = await api('enquiry', { action: 'empty', before: bin.now }); n += removed; if (removed < 500) break; } return n; }, n => `Trash is empty. ${letters(n)} deleted forever.`);
+  const ask = what => { asking = what; renderInbox(); $('.ops-bin__ask button:last-child')?.focus(); };
+  const push = (text, on, cls = '', label) => el('button', { type: 'button', class: `ops-button${cls}`, disabled: emptying, 'aria-label': label, onclick: on, text });
+  const question = (n, yes, files) => el('div', { class: 'ops-bin__ask', role: 'alertdialog', 'aria-label': 'Delete forever?' }, el('p', {}, el('b', { text: n === 1 ? 'Delete this message forever?' : `Delete ${letters(n)} forever?` }), `${files ? ` ${n === 1 ? 'Its' : 'Their'} attached files go too.` : ''} This can’t be undone.`), push(emptying ? 'Deleting…' : n === 1 ? 'Yes, delete it' : `Yes, delete all ${count(n)}`, yes, ' ops-button--bad'), push(n === 1 ? 'Keep it' : 'Keep them', () => { asking = ''; renderInbox(); }));
+  function binBar() {
+    const n = picked.size; if (asking === 'all') return question(bin.total, emptyBin, inbox.some(e => e.files.length)); if (asking === 'picked') return question(n, () => forever([...picked]), inbox.some(e => picked.has(e.id) && e.files.length));
+    return el('div', { class: 'ops-bin__bar' }, el('p', { text: n ? `${letters(n)} ticked` : `${letters(bin.total)} in Trash. Each leaves by itself after 30 days.` }), n ? [push('Restore', () => putBack([...picked])), push('Delete forever', () => ask('picked'), ' ops-button--bad')] : push('Empty trash', () => ask('all'), ' ops-button--bad'));
+  }
+  const binRow = (item, mail) => { const id = item.id, name = item.payload.name || item.payload.email; return el('div', { class: 'ops-bin__row' },
+    el('label', { class: 'ops-bin__tick' }, el('input', { type: 'checkbox', 'aria-label': `Tick the message of ${name}`, 'data-tick': id, disabled: emptying, ...(picked.has(id) ? { checked: '' } : {}), onchange: e => { if (e.target.checked) picked.add(id); else picked.delete(id); asking = ''; renderInbox(); $(`[data-tick="${id}"]`)?.focus({ preventScroll: true }); } })), mail,
+    asking === id ? question(1, () => forever([id]), item.files.length > 0) : el('div', { class: 'ops-bin__acts' }, push('Restore', () => putBack([id]), '', `Restore the message of ${name}`), push('Delete forever', () => ask(id), ' ops-button--bad', `Delete the message of ${name} forever`))); };
+
   function renderInbox() {
     const box = $('[data-admin-enquiries]'), seen = store.get('cerevik-ops-inbox', now() - 3 * DAY), badge = $('[data-inbox-badge]');
     const fresh = inboxView === 'inbox' ? inbox.filter(e => e.created > seen && e.delivery !== 'held').length : 0; badge.hidden = !fresh; badge.textContent = fresh;
     $$('[data-inbox-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.inboxView === inboxView)));
-    if (!inbox.length) { fill(box, el('p', { class: 'ops-empty', text: inboxView === 'trash' ? 'Trash is empty.' : 'No enquiries yet. When someone writes to you, the message lands here first.' })); return; }
+    if (!inbox.length) { fill(box, el('p', { class: 'ops-empty', text: inboxView === 'trash' ? 'Trash is empty. Messages you move here can be restored for 30 days.' : 'No enquiries yet. When someone writes to you, the message lands here first.' })); return; }
     const open = new Set($$('details[open]', box).map(d => d.dataset.id));
-    fill(box, inbox.map(item => {
+    const trash = inboxView === 'trash'; for (const id of picked) if (!inbox.some(e => e.id === id)) picked.delete(id);
+    fill(box, trash && binBar(), inbox.map(item => {
       const p = item.payload, news = item.kind === 'newsletter', [mail, tone] = MAIL[item.delivery] || [item.delivery, 'wait'];
-      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const sent = name === 'retry' ? await retryMail(item.id) : (await api('enquiry', { id: item.id, action: name }), null); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
-      return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
+      const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const sent = name === 'retry' ? await retryMail(item.id) : (await api('enquiry', { id: item.id, action: name }), null); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : 'Moved to Trash. You can restore it.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
+      const mailed = el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
         el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || p.services || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
         el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: k === 'ad' ? window.CEREVIK.campaigns?.[v] || `A deleted ad (${v})` : v })))),
           p.files && filesOf(item),
           item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),
-          el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action(item.delivery === 'held' ? 'Not spam, email it to me' : 'Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
+          !trash && el('div', { class: 'ops-mail__actions' }, [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action(item.delivery === 'held' ? 'Not spam, email it to me' : 'Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
+      return trash ? binRow(item, mailed) : mailed;
     }));
   }
   /* Sends one email again: true when it went out, false when it was refused, null when our server does it (Resend).
@@ -410,11 +430,14 @@
     if (gone) toast({ tone: 'good', jump: 'inbox', title: gone === 1 ? 'A waiting email is on its way' : `${gone} waiting emails are on their way`, text: 'They bring you client messages that had not reached your email yet.' }, 12000);
   }
   document.addEventListener('cerevik:mail', () => { store.set('cerevik-ops-refused', 0); sendWaiting().catch(() => {}); });
-  function takeMail({ enquiries, saved }) { inbox = enquiries; const line = $('[data-backup-note]'); line.textContent = saved ? `Last copy: ${stamp(saved)}.` : 'No copy saved on a device of yours yet.'; }
-  async function loadInbox() { takeMail(await api(`enquiries?view=${inboxView}`)); renderInbox(); }
+  function takeMail({ enquiries, saved, now: seenAt, total }) { inbox = enquiries; bin = { now: seenAt, total }; const line = $('[data-backup-note]'); line.textContent = saved ? `Last copy: ${stamp(saved)}.` : 'No copy saved on a device of yours yet.'; }
+  async function loadInbox() { const view = inboxView, mail = await api(`enquiries?view=${view}`); if (view !== inboxView) return; takeMail(mail); renderInbox(); }
   $('[data-backup]').addEventListener('click', () => setTimeout(() => loadInbox().catch(() => {}), 4000));
   document.addEventListener('cerevik:campaigns', () => { if (inbox.some(e => e.payload.ad)) renderInbox(); }); // The names of the ads arrive a moment later.
-  $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));
+  $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => openFolder(b.dataset.inboxView)));
+  function openFolder(view) { inboxView = view; picked.clear(); asking = ''; told(''); loadInbox().catch(fail); }
+  // Messages always opens with the inbox, also after a look into Trash.
+  document.addEventListener('cerevik:page', e => { if (data && e.detail.page !== 'messages' && inboxView === 'trash') openFolder('inbox'); });
   // Looking at the inbox for two seconds marks everything in it as seen.
   let looking = 0;
   new IntersectionObserver(([entry]) => { clearTimeout(looking); if (!entry.isIntersecting || !inbox.length || inboxView !== 'inbox') return; looking = setTimeout(() => { store.set('cerevik-ops-inbox', Math.max(...inbox.map(e => e.created))); $('[data-inbox-badge]').hidden = true; renderSignals(); }, 2000); }, { threshold: 0 }).observe($('#inbox'));

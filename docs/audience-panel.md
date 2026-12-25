@@ -71,6 +71,8 @@ The form shows no prices and asks for no budget, because prices differ from coun
 - *Save a copy* in the inbox (`/api/admin/backup`, only after the sign-in) gives one table with every message, Trash included. A week before messages leave that were never saved this way, a pop-up says so. Attached files are not in it, and they have no second copy.
 - Both copies are in the same Cloudflare account. Only the saved table helps if that account is lost.
 
+- *Delete forever* and *Empty trash* (`removeForever` in `server/care.mjs`) work only on messages that already lie in Trash, and only after the sign-in. They remove the second copy first, because the hourly check would bring the message back from it, then the files, the pop-up with its first words, and the message. *Empty trash* takes only what lay there when the list was read. The email that was sent, and a table saved on the owner's computer, stay.
+
 **Spam** (`server/guard.mjs`): one place may send 5 messages in ten minutes and 20 a day. A message with the hidden field filled in, with code of links or more than 4 links, or one after the first 100 of a day, is kept and marked *Looks like spam* (`held`), at the end of the list, with one quiet pop-up a day and without an email. *Not spam, email it to me* sends it on.
 
 ## Files from clients

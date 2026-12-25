@@ -148,6 +148,13 @@ export async function openFile(env, id) {
   } });
 }
 
+/** The files of these messages, at once: first in the storage, then in the list. */
+export async function dropFiles(env, db, ids) {
+  const rows = (await db.prepare('SELECT id, enquiry FROM enquiry_files WHERE enquiry IN (SELECT value FROM json_each(?))').bind(JSON.stringify(ids)).all()).results; if (!rows.length) return;
+  if (!env.FILM_BUCKET) throw new Error('The storage of the files is not connected.');
+  for (let i = 0; i < rows.length; i += 1000) await env.FILM_BUCKET.delete(rows.slice(i, i + 1000).map(row => place(row.enquiry, row.id)));
+  await db.prepare('DELETE FROM enquiry_files WHERE enquiry IN (SELECT value FROM json_each(?))').bind(JSON.stringify(ids)).run();
+}
 /** Files leave together with their enquiry. An upload that broke off leaves after an hour. */
 export async function sweepFiles(env, now) {
   if (!env.FILM_BUCKET) return;

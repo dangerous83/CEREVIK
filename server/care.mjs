@@ -3,6 +3,7 @@
    message until the database is back. Nothing here is public, and a copy never stays longer than its message (90 days, or 30 in Trash). */
 import { ensureEnquiries } from './enquiries.mjs';
 import { enquiryAlert, raise } from './alerts.mjs';
+import { dropFiles } from './files.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, KEEP = 90 * DAY, TRASH = 30 * DAY, WARN = 7 * DAY;
 const SHELF = 'enquiry-copies/', BATCH = 40;
@@ -62,6 +63,22 @@ export async function careForEnquiries(env, db, now) {
   await bringBack(env, db, now, found, known);
   const alone = [...known.keys()].filter(id => !found.has(id)).slice(0, BATCH);
   for (const row of alone.length ? (await db.prepare('SELECT id, created, kind, payload, delivery, country FROM enquiries WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(alone)).all()).results : []) await keepCopy(env, row);
+}
+
+/** Delete forever: only what already lies in Trash, either these messages (`ids`) or everything put there up to `before`.
+    The second copy goes first, or it would bring the message back within the hour. If a step fails the message stays in Trash. */
+export async function removeForever(env, db, { ids, before }) {
+  const rows = (await (ids ? db.prepare('SELECT id, created FROM enquiries WHERE trashed > 0 AND id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(ids))
+    : db.prepare('SELECT id, created FROM enquiries WHERE trashed > 0 AND trashed <= ? LIMIT 500').bind(before)).all()).results;
+  if (!rows.length) return 0;
+  const gone = JSON.stringify(rows.map(row => row.id));
+  if (env.FILM_BUCKET) await env.FILM_BUCKET.delete(rows.map(keyOf));
+  await dropFiles(env, db, rows.map(row => row.id));
+  await db.batch([
+    db.prepare("DELETE FROM alerts WHERE id IN (SELECT 'enquiry:' || value FROM json_each(?))").bind(gone), // The pop-up kept the name and the first words.
+    db.prepare('DELETE FROM enquiries WHERE trashed > 0 AND id IN (SELECT value FROM json_each(?))').bind(gone)
+  ]);
+  return rows.length;
 }
 
 // ── One file with every message, for the owner's own computer ──

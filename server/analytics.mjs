@@ -1,7 +1,7 @@
 import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayFor } from './enquiries.mjs';
 import { filesFor, openFile, sweepFiles } from './files.mjs';
 import { ALERTS_SCHEMA, alertsAction, alertsState, guessingAlert, newPlaceAlert, noticed, runDue } from './alerts.mjs';
-import { careForEnquiries, everyMessage } from './care.mjs';
+import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
@@ -278,7 +278,8 @@ export async function handleAnalytics(context) {
       const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0 ORDER BY delivery='held',created DESC LIMIT 200`).all();
       const files=await filesFor(db,trash);
       const saved=await db.prepare("SELECT value FROM analytics_meta WHERE key='copy:saved'").first();
-      return json({saved:Number(saved?.value||0),enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload),files:files[row.id]||[]}))});
+      const total=trash?Number((await db.prepare('SELECT COUNT(*) AS n FROM enquiries WHERE trashed > 0').first())?.n||0):0;
+      return json({now,total,saved:Number(saved?.value||0),enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload),files:files[row.id]||[]}))});
     }
     if (route === '/api/admin/backup' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
@@ -288,6 +289,12 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/enquiry' && request.method === 'POST') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
       const data=await bodyJSON(request);
+      // For good, and only out of Trash. "empty" takes what lay there when the owner looked, never what came later.
+      if(data.action==='forever'||data.action==='empty'){
+        const ids=data.action==='forever'?data.ids:null,before=Number(data.before);
+        if(ids?!Array.isArray(ids)||!ids.length||ids.length>80||!ids.every(id=>/^[a-f0-9-]{36}$/.test(id)):!(before>0&&before<=now)||data.action==='forever')return json({error:'Invalid action.'},400);
+        return json({ok:true,removed:await removeForever(env,db,{ids,before})});
+      }
       if(!/^[a-f0-9-]{36}$/.test(data.id||'')||!['trash','restore','retry'].includes(data.action))return json({error:'Invalid action.'},400);
       const exists=await db.prepare('SELECT id,trashed,kind,payload,created FROM enquiries WHERE id=?').bind(data.id).first();
       if(!exists)return json({error:'Enquiry not found.'},404);
