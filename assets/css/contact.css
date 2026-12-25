@@ -1,7 +1,7 @@
 /* The lead form of the Start a project page. The shared parts of a form are in main.css.
    A small dark card. The glowing edge, the title and the one bright button say "this is the form". */
 @media (min-width: 961px) { .contact-hero__grid:has(.lead-card) { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); } }
-.contact-hero .lead-card.brief-form { --input-bg: rgba(1, 15, 11, .72); --line-2: rgba(153, 239, 214, .3); --ink-3: #93ADA2; border: 1px solid rgba(81, 217, 184, .55); border-radius: 26px; background: linear-gradient(180deg, rgba(10, 44, 34, .93), rgba(4, 21, 16, .95)); box-shadow: 0 0 0 5px rgba(81, 217, 184, .07), 0 0 54px -8px rgba(81, 217, 184, .42), 0 34px 80px -30px #000; }
+.contact-hero .lead-card.brief-form { --input-bg: rgba(1, 15, 11, .72); --line-2: rgba(153, 239, 214, .3); --ink-3: #93ADA2; border: 1px solid rgba(81, 217, 184, .55); border-radius: 26px; background: linear-gradient(180deg, rgba(10, 44, 34, .965), rgba(4, 21, 16, .975)); box-shadow: 0 0 0 5px rgba(81, 217, 184, .07), 0 0 54px -8px rgba(81, 217, 184, .42), 0 34px 80px -30px #000; }
 .lead-card::before { content: ""; position: absolute; z-index: 1; top: 0; inset-inline: 12%; height: 2px; background: linear-gradient(90deg, transparent, #99EFD6 50%, transparent); box-shadow: 0 0 18px 2px rgba(81, 217, 184, .7); }
 .lead-card__head { display: flex; align-items: center; gap: 15px; padding: 24px 28px 0; }
 .lead-card__head h2 { margin: 0; font-size: clamp(23px, 1.9vw, 28px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; color: var(--ink); }
@@ -19,7 +19,7 @@
 .lead-card .brief-drop { border-radius: 12px; }
 .lead-card .brief-drop__zone { min-height: 54px; padding: 8px 14px; gap: 12px; }
 .lead-card .brief-drop__zone > .ico { width: 30px; height: 30px; padding: 7px; }
-.lead-card .brief-drop__zone b { font-size: 14.5px; }
+.lead-card .brief-drop__zone b { font-size: 14.5px; } .lead-card .brief-drop__zone .opt { display: inline; }
 .lead-card .consent { grid-template-columns: 22px 1fr; gap: 12px; font-size: 13.5px; line-height: 1.5; }
 .lead-card .consent__box { width: 22px; height: 22px; border-radius: 7px; }
 .lead-card .consent + .field__msg { margin-top: 6px; }
