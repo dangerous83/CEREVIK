@@ -149,6 +149,7 @@ ${playerDialog()}`;
 const DESIGNS = [
   ['crypto-company', 'SecureVisa Group', 'Start your crypto company', 'Purple story design with three phones that show a trading app'],
   ['digital-privacy', 'ITSEC', 'Elite digital privacy', 'Black and white story design with a man in a suit, an orange tie and orange words'],
+  ['security-assessment', 'ITSEC', 'Cybersecurity assessment', 'Dark story design with a glowing purple padlock on chains'],
   ['chess-king', 'SecureVisa Group', 'Register your crypto company', 'Dark blue story design with a glowing orange chess king'],
   ['cyber-threats', 'ITSEC', 'Protect your business from cyber threats', 'Dark story design with a hand that touches a round screen'],
   ['crypto-exchange', 'SecureVisa Group', 'Launch your crypto exchange', 'Black story design with a silver Bitcoin sign and a glass panel']
