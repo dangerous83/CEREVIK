@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CEREVIK — project brief (multi-step lead form)
+   CEREVIK — the lead form of the Start a project page (one step)
    · Real-time validation with friendly, accessible messages
    · Input sanitisation + length limits
    · Spam protection: a hidden field, time-trap and client-side rate limit. The hidden field never drops a brief, because a
@@ -21,14 +21,11 @@
   const EMAIL = V.EMAIL || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const clean = V.clean || ((v, m = 2000) => String(v || '').trim().slice(0, m));
 
-  const steps = $$('[data-form-step]'), stepper = $$('[data-stepper]');
-  const prog = $('[data-form-progress]'), hint = $('[data-form-hint]'), err = $('[data-form-error]');
-  const btnPrev = $('[data-form-prev]'), btnNext = $('[data-form-next]'), btnSubmit = $('[data-form-submit]');
-  const LABELS = ['Your project', 'About you'];
+  const err = $('[data-form-error]'), btnSubmit = $('[data-form-submit]');
   const endpoint = (form.dataset.endpoint || '').trim();
   const studioEmail = form.dataset.email || '';
   const T0 = Date.now();
-  let cur = 0, sending = false;
+  let sending = false;
 
   /* ---------- Validation ----------------------------------------------- */
   const isURL = v => { try { const u = new URL(v); return u.protocol === 'https:' || u.protocol === 'http:'; } catch (e) { return false; } };
@@ -37,10 +34,9 @@
     email: v => EMAIL.test(v) || 'Please enter a valid email address.',
     company: () => true,
     phone: v => !v || /^[+()\d\s.-]{6,24}$/.test(v) || 'Use digits, spaces, brackets and + only.',
-    message: v => v.length >= 20 || `A little more detail, please (${Math.max(0, 20 - v.length)} more characters).`,
     links: v => !v || isURL(v) || 'Please enter a full link starting with https://'
   };
-  const limits = { name: 80, email: 120, company: 100, phone: 24, message: 2000, links: 300 };
+  const limits = { name: 80, email: 120, company: 100, phone: 24, links: 300 };
 
   function validateField(el, show = true) {
     const rule = RULES[el.name];
@@ -62,26 +58,21 @@
     const m = $(`#lf-${name}-msg`);
     if (m) { m.textContent = text; m.classList.toggle('is-error', !!text); }
   }
-  function validateStep(i, show = true) {
-    const step = steps[i]; let ok = true, firstBad = null;
-    $$('input[name]:not([type="checkbox"]):not([type="radio"]), textarea, select', step).forEach(el => {
-      if (el.name === 'website') return;
-      if (!validateField(el, show)) { ok = false; firstBad = firstBad || el; }
-    });
-    if (i === 0) {
-      const any = $$('input[name="services"]:checked').length > 0;
-      if (!any) { ok = false; firstBad = firstBad || $('input[name="services"]'); }
-      if (show) groupMsg('services', any ? '' : 'Choose at least one service.');
-    }
-    if (i === 1) {
-      const c = $('input[name="consent"]');
-      if (!c.checked) { ok = false; firstBad = firstBad || c; }
-      if (show) { const m = $('#lf-consent-msg'); m.textContent = c.checked ? '' : 'Please confirm so we can reply to you.'; m.classList.toggle('is-error', !c.checked); }
-    }
+  function validateForm() {
+    let ok = true, firstBad = null;
+    const miss = el => { ok = false; firstBad = firstBad || el; };
+    $$('input[name]:not([type="checkbox"]):not([name="website"])').forEach(el => { if (!validateField(el)) miss(el); });
+    const services = $$('input[name="services"]'), any = services.some(b => b.checked), consent = $('input[name="consent"]'), note = $('#lf-consent-msg');
+    if (!any) miss(services[0]);
+    groupMsg('services', any ? '' : 'Choose at least one service.');
+    if (!consent.checked) miss(consent);
+    note.textContent = consent.checked ? '' : 'Please confirm so we can reply to you.'; note.classList.toggle('is-error', !consent.checked);
+    // The first problem in reading order gets the focus. A link lies in a part that can be closed.
+    if (firstBad) { const more = firstBad.closest('details'); if (more) more.open = true; }
     return { ok, firstBad };
   }
 
-  $$('input[name], textarea').forEach(el => {
+  $$('input[name]').forEach(el => {
     el.addEventListener('blur', () => { if (el.value) validateField(el); });
     el.addEventListener('input', () => {
       const f = el.closest('.field');
@@ -90,8 +81,14 @@
       if (el.name === 'consent' && el.checked) $('#lf-consent-msg').textContent = '';
     });
   });
-  const msgEl = $('#lf-message'), counter = $('[data-count-for="lf-message"]');
-  if (msgEl && counter) msgEl.addEventListener('input', () => { counter.textContent = `${msgEl.value.length} / 2000`; });
+
+  /* What a visitor made or wrote on another page travels with the form, and the form shows it. The unfinished last line
+     of an idea ("I want a film about: ") is left out, because there is nothing to finish it in. */
+  const msgEl = $('#lf-message'), carried = $('[data-brief-note]');
+  function bring(text, show = true) {
+    msgEl.value = clean(text.replace(/[^\n.]*:\s*$/, ''), 1800);
+    if (show && carried) { carried.hidden = !msgEl.value; $('[data-brief-note-text]').textContent = msgEl.value; }
+  }
 
   /* ---------- Prefill (quick brief hand-off + ?interest=) -------------- */
   try {
@@ -116,14 +113,11 @@
     const selection = $('[data-wl-selection]');
     selection.hidden = false;
     $('[data-wl-selection-label]').textContent = chosenDesign.textContent;
-    if (msgEl && !msgEl.value) {
-      msgEl.value = document.documentElement.lang === 'ar' ? `أهتم بتصميم الموقع ${chosenDesign.textContent} لتخصيصه لعلامتي التجارية.\n\nنشاطي ومتطلبات المشروع: ` : `I'm interested in the ${chosenDesign.textContent} white label website design.\n\nMy business and requirements: `;
-      if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
-    }
+    bring(document.documentElement.lang === 'ar' ? `أهتم بتصميم الموقع ${chosenDesign.textContent} لتخصيصه لعلامتي التجارية.` : `I'm interested in the ${chosenDesign.textContent} white label website design.`, false);
   }
   // An idea made on a service page waits in this tab until the form opens. It never travels in the link.
-  let idea = ''; try { idea = sessionStorage.getItem('cerevik-idea') || ''; sessionStorage.removeItem('cerevik-idea'); } catch { /* Start with an empty message. */ }
-  if (idea && msgEl) { msgEl.value = msgEl.value ? `${idea.slice(0, 900)}\n${msgEl.value}` : idea.slice(0, 1600); if (counter) counter.textContent = `${msgEl.value.length} / 2000`; }
+  let idea = ''; try { idea = sessionStorage.getItem('cerevik-idea') || ''; sessionStorage.removeItem('cerevik-idea'); } catch { /* Nothing to bring along. */ }
+  if (idea) bring(msgEl.value ? `${idea.slice(0, 900)}\n${msgEl.value}` : idea);
 
   // A shot directed on the AI Video page arrives as world.light.lens.move.format.
   const SHOT = [
@@ -131,18 +125,16 @@
     { wide: '24 mm', normal: '50 mm', close: '85 mm' }, { push: 'Push in', orbit: 'Orbit', crane: 'Crane up', hand: 'Handheld' }, { '16x9': '16:9', '9x16': '9:16', '1x1': '1:1' }
   ];
   const picked = String(params.get('shot') || '').split('.').map((v, i) => SHOT[i] && Object.hasOwn(SHOT[i], v) ? SHOT[i][v] : '');
-  if (picked.length === 5 && picked.every(Boolean) && msgEl && !msgEl.value) {
+  if (picked.length === 5 && picked.every(Boolean) && !msgEl.value) {
     const arabic = document.documentElement.lang === 'ar', names = picked.map(name => arabic ? window.CEREVIK_AR?.[name] || name : name);
-    msgEl.value = arabic ? `اللقطة التي أخرجتها على موقعكم: ${names.join('، ')}.\n\nأريد فيلماً عن: ` : `The shot I directed on your site: ${names.join(', ')}.\n\nI want a film about: `;
-    if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
+    bring(arabic ? `اللقطة التي أخرجتها على موقعكم: ${names.join('، ')}.\n\nأريد فيلماً عن: ` : `The shot I directed on your site: ${names.join(', ')}.\n\nI want a film about: `);
   }
   // A style made in the design playground arrives as hue.corners.size.space.face.theme.
   const style = String(params.get('style') || '').match(/^(\d{1,3})\.(\d{1,2})\.(\d{2,3})\.(\d{2,3})\.(sans|serif|mono)\.(dark|light)$/);
-  if (style && msgEl && !msgEl.value) {
+  if (style && !msgEl.value) {
     const arabic = document.documentElement.lang === 'ar', [, hue, corners, size, space, face, theme] = style;
     const look = { sans: ['Sans', 'Sans'], serif: ['Serif', 'Serif'], mono: ['Mono', 'Mono'], dark: ['dark', 'داكن'], light: ['light', 'فاتح'] };
-    msgEl.value = arabic ? `الأسلوب الذي صممته على موقعكم: لون ${hue}°، زوايا ${corners} px، نص ${size}%، مسافات ${space}%، خط ${look[face][1]}، مظهر ${look[theme][1]}.\n\nموقعي عن: ` : `The style I made on your site: colour ${hue}°, corners ${corners} px, text ${size}%, space ${space}%, ${look[face][0]} type, ${look[theme][0]} theme.\n\nMy website is about: `;
-    if (counter) counter.textContent = `${msgEl.value.length} / 2000`;
+    bring(arabic ? `الأسلوب الذي صممته على موقعكم: لون ${hue}°، زوايا ${corners} px، نص ${size}%، مسافات ${space}%، خط ${look[face][1]}، مظهر ${look[theme][1]}.\n\nموقعي عن: ` : `The style I made on your site: colour ${hue}°, corners ${corners} px, text ${size}%, space ${space}%, ${look[face][0]} type, ${look[theme][0]} theme.\n\nMy website is about: `);
   }
   function checkInterest(v) {
     const val = String(v).startsWith('platform') ? 'platform' : String(v);
@@ -157,33 +149,7 @@
   if (film) { film.addEventListener('change', showAsk); showAsk(); }
   const filmLines = () => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = option(n); return v ? `${t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
 
-  /* ---------- Step navigation ------------------------------------------ */
-  function goTo(i, focus = true) {
-    if (i > cur) document.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_step', target: String(i + 1) } }));
-    steps[cur].hidden = true; steps[cur].classList.remove('is-active');
-    cur = i;
-    steps[cur].hidden = false; steps[cur].classList.add('is-active');
-    stepper.forEach((s, n) => { s.classList.toggle('is-active', n === cur); s.classList.toggle('is-done', n < cur); });
-    if (prog) prog.style.transform = `scaleX(${(cur + 1) / steps.length})`;
-    btnPrev.hidden = cur === 0;
-    btnNext.hidden = cur === steps.length - 1;
-    btnSubmit.hidden = cur !== steps.length - 1;
-    hint.textContent = cur === steps.length - 1 ? 'Almost done' : `Next: ${LABELS[cur + 1]}`;
-    err.textContent = '';
-    const top = form.getBoundingClientRect().top;
-    if (top < 0) window.scrollBy({ top: top - 110, behavior: 'smooth' });
-    if (focus) { const f = $('input:not([type="hidden"]):not([tabindex="-1"]):not([type="file"]), textarea, select', steps[cur]); if (f) setTimeout(() => f.focus({ preventScroll: true }), 80); }
-  }
-  btnNext.addEventListener('click', () => {
-    const { ok, firstBad } = validateStep(cur);
-    if (!ok) { err.textContent = 'A few fields need a little attention before you continue.'; shake(); if (firstBad) firstBad.focus(); return; }
-    goTo(cur + 1);
-  });
-  btnPrev.addEventListener('click', () => goTo(cur - 1));
   function shake() { form.classList.remove('is-shake'); void form.offsetWidth; form.classList.add('is-shake'); }
-  form.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && cur < steps.length - 1 && e.target.tagName === 'INPUT' && !['checkbox', 'radio'].includes(e.target.type)) { e.preventDefault(); btnNext.click(); }
-  });
 
   /* ---------- Collect -------------------------------------------------- */
   // The studio gets every choice in English. 
@@ -241,7 +207,7 @@
   drop.addEventListener('dragleave', () => { over = Math.max(0, over - 1); if (!over) drop.classList.remove('is-over'); });
   // A file dropped beside the field would open in the tab and take the half-written brief with it.
   form.addEventListener('dragover', e => { if (carriesFiles(e)) e.preventDefault(); });
-  form.addEventListener('drop', e => { if (!carriesFiles(e)) return; e.preventDefault(); over = 0; drop.classList.remove('is-over'); if (cur === 0) addFiles(e.dataTransfer.files); });
+  form.addEventListener('drop', e => { if (!carriesFiles(e)) return; e.preventDefault(); over = 0; drop.classList.remove('is-over'); addFiles(e.dataTransfer.files); });
 
   /** Sends the files of a saved brief. Returns the ones that did not arrive. */
   async function sendFiles(enquiry, ticket) {
@@ -289,7 +255,8 @@
     if (d.links) lines.push(`Link: ${d.links}`);
     if (d.files) lines.push(`Files: ${d.files}`);
     if (d.source) lines.push(`Source: ${d.source}`);
-    lines.push('', 'Project:', d.message.slice(0, 1200), '', `Reference: ${d.ref || ''}`);
+    if (d.message) lines.push('', 'Project:', d.message.slice(0, 1200));
+    lines.push('', `Reference: ${d.ref || ''}`);
     return lines.join('\n');
   }
   const mailtoFor = d => `mailto:${studioEmail}?subject=${encodeURIComponent(`Project brief — ${d.name}${d.company ? ' · ' + d.company : ''}`)}&body=${encodeURIComponent(briefLines(d))}`;
@@ -311,18 +278,16 @@
   const submitLabel = $('[data-submit-label]');
   function busy(on) {
     sending = on;
-    btnSubmit.disabled = on; btnPrev.disabled = on;
+    btnSubmit.disabled = on;
     btnSubmit.classList.toggle('is-loading', on);
-    if (submitLabel) submitLabel.textContent = on ? 'Sending…' : 'Send my brief';
+    if (submitLabel) submitLabel.textContent = on ? 'Sending…' : 'Send my project';
   }
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (sending) return;
-    if (cur !== steps.length - 1) { btnNext.click(); return; }
-    const { ok, firstBad } = validateStep(cur);
-    if (!ok) { err.textContent = firstBad && firstBad.name === 'consent' ? 'Please tick the box so we can reply to you.' : 'A few fields need a little attention before you continue.'; shake(); if (firstBad) firstBad.focus(); return; }
-    for (let i = 0; i < steps.length - 1; i++) { if (!validateStep(i, false).ok) { goTo(i); validateStep(i); err.textContent = 'An earlier step needs a quick look.'; return; } }
+    const { ok, firstBad } = validateForm();
+    if (!ok) { err.textContent = firstBad.name === 'consent' ? 'Please tick the box so we can reply to you.' : 'A few fields need a little attention before you continue.'; shake(); firstBad.focus(); return; }
 
     const trap = $('input[name="website"]').value;
     if (Date.now() - T0 < 4000) { err.textContent = 'That was quick! Please take a moment to check your brief.'; return; }

@@ -27,7 +27,8 @@ export async function onRequestPost({request,env,waitUntil}) {
   const email=clean(data.email,120),type=data.type;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !['project-enquiry','newsletter'].includes(type)) return reply({success:false,error:'Please enter a valid email address.'},400);
   const name=clean(data.name,80),message=clean(data.message,2000);
-  if(type==='project-enquiry'&&(!name||message.length<20||data.consent!==true))return reply({success:false,error:'Please complete the project details and consent checkbox.'},400);
+  // The form has no message field: the chosen services say what the client needs. A message comes along when the visitor made something on another page.
+  if(type==='project-enquiry'&&(!name||!(clean(data.services,300)||message.length>=20)||data.consent!==true))return reply({success:false,error:'Please complete the project details and consent checkbox.'},400);
   const now=Date.now(),id=clean(data.requestId,50)||crypto.randomUUID();
   if(!/^[a-f0-9-]{36}$/.test(id))return reply({success:false,error:'Invalid request reference.'},400);
   const stored={name:type==='newsletter'?'Newsletter signup':name,email,type};
