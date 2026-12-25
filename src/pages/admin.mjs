@@ -21,7 +21,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'trends.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-campaigns.js', 'trends.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -102,8 +102,8 @@ export const admin = {
       </div>
     </section>
 
-    ${panel({ id: 'campaigns', cls: 'camp', title: 'Ads', note: 'Make an ad for Google or Meta, check it, and take it live in your own account', tools: '<ul class="camp-links"><li>Google Ads: not connected</li><li>Meta: not connected</li></ul>', body: `<div data-camp data-view="list">
-        <div hidden data-camp-symbol>${symbol}</div><div hidden>${['search', 'play', 'image', 'eye', 'plus', 'copy', 'megaphone', 'arrowUpRight', 'arrowRight', 'arrowDown', 'sparkles', 'close', 'layers', 'check'].map(name => `<span data-i="${name}">${icon(name)}</span>`).join('')}</div>
+    ${panel({ id: 'campaigns', cls: 'camp', title: 'Ads', note: 'Google, YouTube, Instagram, Facebook, LinkedIn, TikTok and email, for Cerevik only', body: `<div data-camp data-view="list">
+        <div hidden data-camp-symbol>${symbol}</div><div hidden>${['search', 'play', 'image', 'eye', 'plus', 'copy', 'megaphone', 'grid', 'bolt', 'mail', 'globe', 'users', 'heart', 'message', 'youtube', 'instagram', 'facebook', 'linkedin', 'tiktok', 'arrowUpRight', 'arrowRight', 'arrowDown', 'sparkles', 'close', 'layers', 'check'].map(name => `<span data-i="${name}">${icon(name)}</span>`).join('')}</div>
         <div data-camp-room><p class="ops-empty">Opening your ads</p></div>
       </div>` })}
 

@@ -211,6 +211,22 @@ export async function socialDue(env, db, now, { panel = 0 } = {}) {
   } catch (e) { if (e.out && !mine.broken) await keyEnded(env, db, now, mine); }
 }
 
+/** What is already out, for the ad centre: "Boost this post" (campaigns.mjs). The list comes from Buffer, which also knows posts that were not
+    made here, with the numbers it has for each. It is kept for some hours, because the free plan allows few questions. */
+export async function postsOut(db, now, { gap }) {
+  const mine = await account(db), old = await saved(db, 'campaigns:posts'); if (!mine) return { linked: false, posts: [], seen: 0 };
+  if (old && (now - old.seen < gap || mine.broken)) return { linked: true, ...old };
+  if (gap === Infinity) return { linked: true, posts: [], seen: 0 };
+  const ask = (more, sort = ', sort: [{ field: dueAt, direction: desc }]') => buffer(mine.key, `query ($org: OrganizationId!) { posts(first: 40, input: { organizationId: $org, filter: { status: [sent] }${sort} }) { edges { node { id text sentAt channelId channelService externalLink assets { thumbnail mimeType } ${more} } } } }`, { org: mine.organization });
+  try {
+    let found; try { found = await ask('metrics { type value } metricsUpdatedAt'); } catch (e) { if (e.out || e.lost) throw e; found = await ask('', ''); } // A key without the right to read numbers.
+    const rows = (await db.prepare("SELECT container FROM social_posts WHERE container <> '' ORDER BY created DESC LIMIT 200").all()).results, story = new Set(rows.flatMap(r => Object.values(planOf(r, mine).to).filter(t => t.type === 'story').map(t => t.id)));
+    // A story is gone after a day, so there is nothing left to push.
+    const posts = (found.posts?.edges || []).map(e => e.node).filter(p => ['instagram', 'facebook', 'linkedin', 'tiktok'].includes(p.channelService) && !story.has(p.id)).map(p => ({ id: String(p.id), net: p.channelService, text: String(p.text || '').slice(0, 5000), sent: Date.parse(p.sentAt) || 0, link: String(p.externalLink || ''), video: /^video/.test(p.assets?.[0]?.mimeType || ''), pic: String(p.assets?.[0]?.thumbnail || ''), counted: Date.parse(p.metricsUpdatedAt) || 0, numbers: Object.fromEntries((p.metrics || []).filter(m => ['impressions', 'views', 'reach', 'reactions', 'comments', 'shares', 'saves', 'clicks'].includes(m.type)).map(m => [m.type, Number(m.value) || 0])) })).sort((a, b) => b.sent - a.sent);
+    const next = { posts, seen: now }; await setMeta(db, 'campaigns:posts', JSON.stringify(next)); return { linked: true, ...next };
+  } catch (e) { return { linked: true, posts: old?.posts || [], seen: old?.seen || 0, problem: e.message }; }
+}
+
 /** Once a day: check the connection, and remove files that no post needs any more. */
 export async function socialCare(env, db, now) {
   await checkAccount(env, db, now);
@@ -284,7 +300,7 @@ async function state(env, db, now, fresh) {
   await Promise.race([Promise.allSettled([refresh(env, db, now, fresh ? 2 * MINUTE : HOUR), socialDue(env, db, now, { panel: fresh ? 2 * MINUTE : 45 * MINUTE })]), new Promise(done => setTimeout(done, 5000))]);
   const mine = await account(db);
   const posts = (await db.prepare("SELECT id, created, due, state, hook, body, cta, tags, contact, media, thumb, ai, error, link, published, container FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 200").all()).results;
-  return { now, account: mine ? { broken: mine.broken || '', owner: mine.owner || '', channels: mine.channels } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(({ container, ...p }) => { const P = planOf({ ...p, container }, mine); return { ...p, media: list(p.media), ai: Boolean(p.ai), contact: Boolean(p.contact), shape: P.shape, to: Object.entries(P.to).map(([channel, t]) => ({ channel, type: t.type || '', state: t.state || '', due: t.due || 0, link: t.link || '', error: t.error || '', hold: Boolean(t.hold), sure: Boolean(t.sure) })) }; }) };
+  return { now, account: mine ? { broken: mine.broken || '', owner: mine.owner || '', channels: mine.channels } : null, ai: Boolean(env.AI), left: await suggestionsLeft(db, now), posts: posts.map(({ container, ...p }) => { const P = planOf({ ...p, container }, mine); return { ...p, media: list(p.media), ai: Boolean(p.ai), contact: Boolean(p.contact), shape: P.shape, to: Object.entries(P.to).map(([channel, t]) => ({ channel, id: t.id || '', type: t.type || '', state: t.state || '', due: t.due || 0, link: t.link || '', error: t.error || '', hold: Boolean(t.hold), sure: Boolean(t.sure) })) }; }) };
 }
 const GONE = 'This post is not here any more.', BUSY = 'This post is on its way right now, so it cannot be changed.';
 async function takeBack(mine, id) {

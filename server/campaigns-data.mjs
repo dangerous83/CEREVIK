@@ -1,10 +1,17 @@
 /* What the ad maker knows: services with ready words, countries, films and pictures. Everything here already stands on the website.
-   Limits: Google search ads (support.google.com/google-ads/answer/17092074), Demand Gen (17141078), Meta (the Instagram feed page of its Ads Guide). */
+   Limits: Google search ads (support.google.com/google-ads/answer/17092074), Demand Gen (17141078), Meta (the Instagram feed page of its Ads Guide),
+   LinkedIn (single image and video pages of its Ads Guide, lowest budget on "Making the most of your budget"), TikTok (in-feed ad specifications,
+   "About Budget", and the video rules of "Ad Format and Functionality"). Read on 25 December 2026. `least`: the smallest budget for a day in USD. */
 export const FORMATS = {
   search: { name: 'Google Search', where: 'google', kind: 'Text ad', headlines: [3, 15, 30], descriptions: [2, 4, 90] },
   video: { name: 'YouTube and partner sites', where: 'google', kind: 'Film or picture ad', headlines: [1, 5, 40], descriptions: [1, 5, 90], long: 90 },
-  meta: { name: 'Instagram and Facebook', where: 'meta', kind: 'Film or picture ad', headlines: [1, 5, 40], descriptions: [0, 1, 30], primary: 125 }
+  meta: { name: 'Instagram and Facebook', where: 'meta', kind: 'Film or picture ad', headlines: [1, 5, 40], descriptions: [0, 1, 30], primary: 125 },
+  linkedin: { name: 'LinkedIn', where: 'linkedin', kind: 'Film or picture ad', headlines: [1, 1, 70], descriptions: [0, 0, 70], primary: 150, least: 10, buttons: ['Learn more', 'View quote', 'Request demo', 'Sign up'] },
+  tiktok: { name: 'TikTok', where: 'tiktok', kind: 'Film ad', headlines: [0, 0, 0], descriptions: [0, 0, 0], primary: 100, least: 20, buttons: ['Learn more', 'Contact us'] },
+  email: { name: 'Email', where: 'email', kind: 'Email', headlines: [0, 0, 0], descriptions: [0, 0, 0], buttons: ['See our work', 'Tell us your idea', 'Learn more', 'Contact us'] }
 };
+/* Where a post can be pushed with money, and which kind of ad that is. */
+export const BOOST = { instagram: 'meta', facebook: 'meta', linkedin: 'linkedin', tiktok: 'tiktok' };
 
 /* cost: how the click price compares with the US (WordStream, no date given: a rough guide). geo: Google's number of the country. */
 export const COUNTRIES = [

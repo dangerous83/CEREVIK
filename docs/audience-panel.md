@@ -10,7 +10,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
 | Post planner | `server/social.mjs`, `assets/js/admin-social.js` |
-| Ad maker (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/css/admin-campaigns.css` |
+| Ad centre (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/js/admin-centre.js`, and their styles |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
@@ -91,15 +91,28 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 - **Contacts** (`CONTACT`, checked against `src/site.mjs` by the build) stand above the hashtags of every new post; a switch leaves them out (`contact` in `social_posts`).
 - **Amount:** 25 looks and 30 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Words typed by hand are never replaced without asking, and Undo brings the old ones back. Without the AI, everything works by hand.
 
-## Ads (the ad maker)
+## Ads (the ad centre)
 
-Make an ad for Google Search, for YouTube and Google's partner sites, or for Instagram and Facebook: goal, service, countries, budget, dates, film or picture, words, a live preview, a check, and a way out. Files, addresses and class names say *campaigns* or *camp*, because ad blockers hide anything called "ads".
+One place for the paid ads of Cerevik, and only of Cerevik: Google Search, YouTube and partner sites, Instagram and Facebook, LinkedIn, TikTok, and email. Files, addresses and class names say *campaigns*, *camp* or *centre*, because ad blockers hide anything called "ads".
 
-- **No connection to Google Ads or Meta.** Nothing here publishes or pays, and no button may pretend it does. *Running* and the other states are only notes of the owner. A direct connection needs his accounts and the approval of Google and Meta.
-- **Out:** a Google search ad leaves as a CSV for Google Ads Editor (`csv`), with every campaign paused. Google's question about political ads is left to the owner. The import was not tried in a real account. The other two leave as a list to copy (`paper`).
-- **The check** (`RULES` and `check`) names the policy page behind each point (`PAGE`). It also opens the page of the ad and reads it like a reviewer: crypto words, and ForgeCrypto in the menu. Read those pages again before you change a rule. The page never suggests a way round a restriction of Meta.
+| Room | What it does | Where |
+|---|---|---|
+| Overview | One line to each place with its ads, the planned budget, what to do next, results | `home` in `admin-centre.js` |
+| My ads | Every ad, by place and state, and the maker with its live previews and its check | `admin-campaigns.js` |
+| Boost a post | Posts that are already out, with Buffer's numbers. "Boost" in the post planner leads here too | `boost`, `postsOut` in `server/social.mjs` |
+| Email | Emails and the people who agreed to get them | `email`, `people` in `server/campaigns.mjs` |
+| Connect | What each platform needs, and whose step it is | `LINKS` |
+
+- **Nothing is connected.** Nothing here publishes, sends or pays, and no button may pretend it does. *Running* and the ticks on the connect page are only notes of the owner.
+- **Real numbers only.** An empty field says what is missing. Budgets of different currencies stand beside each other, they are never converted.
+- **Out:** a Google search ad leaves as a CSV for Google Ads Editor (`csv`), with every campaign paused. Google's question about political ads is left to the owner. The import was not tried in a real account. All others leave as a list to copy (`paper`).
+- **The check** (`RULES` and `check`) names the policy page behind each point (`PAGE`, `src`). It also opens the page of the ad and reads it like a reviewer: crypto words, and ForgeCrypto in the menu. Read those pages again before you change a rule. LinkedIn's policy page and help centre refuse automatic reading, so its lengths come from its ads guide and the check says so. The page never suggests a way round a restriction of Meta.
 - **Films and pictures** are listed in `MEDIA`. Only the studio's own work without flags or other brands belongs there; the NEXO TV films do not.
-- **Words from the AI** (`wordsFor`) share the 30 free ideas a day with the post planner. Every line passes `flaws` and the length limit, and the ready words of the service (`SERVICES`) fill the gaps.
+- **Words from the AI** (`wordsFor`, `letterFor`) share the 30 free ideas a day with the post planner. Every line passes `flaws` and the length limit, and the ready words of the service (`SERVICES`) fill the gaps.
+- **Boost:** the words belong to the post, so they are checked but never changed here. The list is kept for six hours, because Buffer's free plan allows few questions. Its pictures come through `?pic=`, only from Buffer's own addresses.
+- **The email list** (`campaign_people`) takes nobody without a day and a way of saying yes. Briefs, bought lists and found addresses do not count. Signups of the newsletter form count, and are read from the inbox each time instead of copied, because the privacy page promises 90 days. Somebody who says no stays as `out` and cannot be added again.
+- **Email cannot be sent yet.** It needs a Resend account and a verified domain, new privacy words the owner approves, a mail that asks each new person to confirm, and a real unsubscribe page (one press, with the `List-Unsubscribe` headers). Every preview already carries the unsubscribe line, the contacts and the postal address, and they cannot be taken out.
+- **Direct lines:** since 9 September 2026 Google needs no developer token any more, only a Google Cloud project with Explorer access. The other platforms are described in `LINKS`, read on 25 December 2026.
 - **The first campaign** comes from the plan of 25 December 2026, once (`campaigns:first`). Its budget is open on purpose.
 - **Visits and leads for each ad are switched off** (`adSource` in `src/site.mjs`). The link of an ad already ends in its code (`?ad=`). Switching it on loads `assets/js/ad-source.js` on the public pages, keeps the code with a brief (`payload.ad`), and changes the cookie question and the privacy notice in English and Arabic. Do that only after the owner has approved those words. After Accept the tab keeps the code; without an answer it only travels in the links; after Decline it is not used.
 

@@ -269,7 +269,7 @@ export async function handleAnalytics(context) {
     }
     if (route === '/api/admin/campaigns') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
-      const done = await handleCampaigns({ request, env }, db, now);
+      const done = await handleCampaigns({ request, env }, db, now); if (done instanceof Response) return done;
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {
