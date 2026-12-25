@@ -53,9 +53,9 @@ export function readFilm(answer) {
   const field = name => tidy(text.match(new RegExp(`^\\W*${name}\\s*[:：]\\s*(.+)$`, 'im'))?.[1], name === 'TITLE' ? 48 : 150);
   const film = { title: field('TITLE').replace(/[.。]$/, ''), line: field('LINE'), mood: field('MOOD').split(/[,،]/).map(x => tidy(x, 24)).filter(Boolean).slice(0, 3), sound: field('SOUND'), look: field('LOOK').toLowerCase().match(/[a-z]+/)?.[0], shots: [] };
   for (const [, row] of text.matchAll(/^\W*[1-4]\s*[|.):]\s*(.+)$/gm)) {
-    const cells = row.split('|').map(x => x.trim()), what = tidy(cells.slice(6).join(' '), 170), one = (i, list, spare) => { const w = (cells[i] || '').toLowerCase().match(/[a-z]+/)?.[0]; return list.includes(w) ? w : spare; };
-    const shot = { thing: one(0, WORDS.thing), place: one(1, WORDS.place, 'studio'), time: one(2, WORDS.time, 'dusk'), weather: one(3, WORDS.weather, 'clear'), size: one(4, WORDS.size, 'medium'), camera: one(5, WORDS.camera, 'push'), text: what };
-    if (shot.thing && what.length > 8) film.shots.push(shot);
+    const cells = row.replace(/\|\s*$/, '').split('|').map(x => x.trim()), what = tidy(cells.length > 6 ? cells.slice(6).join(' ') : cells.at(-1), 170), one = (i, list, spare) => { const w = (cells[i] || '').toLowerCase().match(/[a-z]+/)?.[0]; return list.includes(w) ? w : spare; };
+    const shot = { thing: one(0, WORDS.thing, 'person'), place: one(1, WORDS.place, 'studio'), time: one(2, WORDS.time, 'dusk'), weather: one(3, WORDS.weather, 'clear'), size: one(4, WORDS.size, 'medium'), camera: one(5, WORDS.camera, 'push'), text: what };
+    if (what.length > 8) film.shots.push(shot);
   }
   film.shots = film.shots.slice(0, 4); if (!WORDS.look.includes(film.look)) film.look = 'evergreen';
   const all = [film.title, film.line, film.sound, ...film.mood, ...film.shots.map(s => s.text)].join(' ');
@@ -79,5 +79,5 @@ export async function handleLab({ request, env }) {
     if (!await labAllowed(request, env.ANALYTICS_DB, Date.now(), LIMITS)) return json({ error: 'limit' }, 429);
     const film = await direct(env, idea, page);
     return film === 'no' ? json({ error: 'no' }, 422) : film ? json({ film }) : json({ error: 'answer' }, 502);
-  } catch { return json({ error: 'off' }, 503); }
+  } catch (error) { console.error('lab', String(error?.message || error).slice(0, 200)); return json({ error: 'off' }, 503); }
 }
