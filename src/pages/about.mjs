@@ -1,7 +1,37 @@
-import { SITE } from '../site.mjs';
+import { SITE, TEAM } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, label, petalMark } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
+
+// The people. Names and roles come from TEAM in src/site.mjs.
+// A real photo takes the place of the drawn portrait: save it as assets/img/team/<file>.webp, upright 4:5, 1200 x 1500,
+// and add photo: '<file>' to that person in TEAM.
+const initials = name => name.split(' ').map(w => w[0]).join('');
+const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
+  ? `<img src="${r}assets/img/team/${p.photo}.webp" alt="${esc(p.name)}" width="1200" height="1500" loading="lazy" decoding="async">`
+  : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
+const [lead, ...crew] = TEAM;
+const people = r => `<section class="section people" id="team">
+  <div class="container">
+    ${sectionHead({ index: '01', label: 'The team', title: 'The people behind CEREVIK.', lead: 'A small team, and everyone has a clear part in your project.' })}
+    <article class="lead-card" data-reveal>
+      ${portrait(lead, 0, r)}
+      <div class="lead-card__text">
+        <p class="lead-card__role">${esc(lead.role)}</p>
+        <h3 class="lead-card__name" data-no-translate>${esc(lead.name)}</h3>
+        <p class="lead-card__bio">Alvin leads CEREVIK and comes from design. Before AI, Alvin’s films were made by hand in After Effects, storyboards included. That craft still guides how we work with AI.</p>
+        <dl class="lead-card__facts">
+          ${[['13 years', 'of design experience in Dubai'], ['2D and 3D', 'films made by hand, before AI'], ['Philippines', 'where Alvin works today']]
+            .map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('\n          ')}
+        </dl>
+        ${btn({ href: `${r}films.html`, text: 'See the films', variant: 'ghost' })}
+      </div>
+    </article>
+    <ul class="crew" data-stagger>
+      ${crew.map((p, i) => `<li class="crew__card" data-reveal>${portrait(p, i + 1, r)}<div><h3 class="crew__name" data-no-translate>${esc(p.name)}</h3><p class="crew__role">${esc(p.role)}</p></div></li>`).join('\n      ')}
+    </ul>
+  </div>
+</section>`;
 
 export default {
   path: 'about.html',
@@ -9,7 +39,7 @@ export default {
   description: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
   nav: 'about',
   bodyClass: 'page-about',
-  brandFilm: true, films: [brandFilmEntry], styles: ['brand-film.css'], scripts: ['brand-film.js'],
+  brandFilm: true, films: [brandFilmEntry], styles: ['brand-film.css', 'about-team.css'], scripts: ['brand-film.js'],
   body: r => `
 ${pageHero({
   r, artwork: 'agency-team', crumbs: [['', 'About']], label: 'About CEREVIK',
@@ -20,9 +50,11 @@ ${pageHero({
 
 ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we believe, in one minute: the tools are intelligent, the judgement is human. Best with the sound on.' })}
 
+${people(r)}
+
 <section class="section name-story" id="name">
   <div class="container">
-    <div data-reveal>${label('The name, the reason', '01')}</div>
+    <div data-reveal>${label('The name, the reason', '02')}</div>
     <div class="name-split">
       <div class="name-split__part" data-reveal data-tilt><p class="name-split__word">CERE</p><h2 class="h3 accent">From cerebral</h2><p>CERE comes from cerebral, suggesting thinking, intelligence and ideas.</p></div>
       <div class="name-split__part" data-reveal data-tilt><p class="name-split__word">VIK</p><h2 class="h3 accent">A distinctive sound</h2><p>VIK is a distinctive ending chosen for its sound: confident, short and memorable.</p></div>
@@ -43,7 +75,7 @@ ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we b
       <img src="${r}assets/brand/cerevik-symbol.webp" alt="The CEREVIK symbol: three tapered surfaces converging on one point" width="267" height="273" loading="lazy">
     </div>
     <div>
-      <div data-reveal>${label('The visual idea', '02')}</div>
+      <div data-reveal>${label('The visual idea', '03')}</div>
       <h2 class="h2" data-reveal="words">Three expressions. One point of focus.</h2>
       <ol class="triad" data-stagger>
         ${[['Ideas', 'An open, human starting point: curiosity, imagination and a useful question.'], ['Intelligence', 'A thoughtful way to explore possibilities, find patterns and refine the work.'], ['Impact', 'The point where strategy and craft become an experience people can recognise.']]
@@ -56,7 +88,7 @@ ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we b
 
 <section class="section" id="approach">
   <div class="container">
-    ${sectionHead({ index: '03', label: 'Our approach', title: 'Human judgement. Intelligent execution.', lead: 'Advertising gives the work a reason to exist. Intelligent tools expand the ways it can be explored and produced. Creative direction connects both to a coherent brand experience.' })}
+    ${sectionHead({ index: '04', label: 'Our approach', title: 'Human judgement. Intelligent execution.', lead: 'Advertising gives the work a reason to exist. Intelligent tools expand the ways it can be explored and produced. Creative direction connects both to a coherent brand experience.' })}
     <div class="caps" data-stagger>
       ${[['Brand thinking', 'Positioning, campaign ideas and a clear creative direction.', 'target'], ['Creative design', 'Identity, art direction and communication across touchpoints.', 'pen'], ['Intelligent production', 'AI-assisted exploration, image-making and moving content.', 'sparkles'], ['Experience delivery', 'A consistent identity from the first impression to the final application.', 'layers']]
         .map(([t, d, i], n) => `<article class="cap" data-reveal data-tilt><span class="cap__num">0${n + 1}</span><span class="cap__ico">${icon(i)}</span><h3 class="h3">${t}</h3><p>${d}</p></article>`).join('\n      ')}
@@ -67,7 +99,7 @@ ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we b
 <section class="section is-tinted voice">
   <div class="container voice__grid">
     <div data-reveal>
-      ${label('A clear creative voice', '04')}
+      ${label('A clear creative voice', '05')}
       <h2 class="h2">Confident. Curious. Considered.</h2>
     </div>
     <ol class="voice__list" data-stagger>
@@ -79,7 +111,7 @@ ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we b
 
 <section class="section team">
   <div class="container">
-    ${sectionHead({ index: '05', label: 'Creative disciplines', title: 'People direct the intelligence.', lead: 'Strategy, production, design and technology come together under one creative direction. Explore the disciplines behind the work.' })}
+    ${sectionHead({ index: '06', label: 'Creative disciplines', title: 'People direct the intelligence.', lead: 'Strategy, production, design and technology come together under one creative direction. Explore the disciplines behind the work.' })}
     <div class="team-grid" data-stagger>
       ${[['Creative Direction', 'Strategy & ideas', 'strategy'], ['AI Production', 'Directed intelligence', 'editing'], ['Brand & Design', 'Distinctive by design', 'brand'], ['Technology', 'Digital experiences', 'web']]
         .map(([role, n, artwork]) => `<article class="member" data-reveal data-tilt>${ph({ r, artwork, label: role, ratio: '4x5', size: '1000 × 1250' })}<h3 class="member__name">${n}</h3><p class="member__role">${role}</p></article>`).join('\n      ')}
@@ -90,7 +122,7 @@ ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we b
 <section class="section is-dark careers" id="careers">
   <div class="container careers__grid">
     <div>
-      <div data-reveal>${label('Careers', '06')}</div>
+      <div data-reveal>${label('Careers', '07')}</div>
       <h2 class="h2" data-reveal="words">Build the future of creative work.</h2>
       <p class="lead" data-reveal>We are always happy to meet talented people who combine craft with curiosity about intelligent tools.</p>
       <div data-reveal>${btn({ href: `mailto:${SITE.email}?subject=${encodeURIComponent('Portfolio for CEREVIK careers')}`, text: 'Send your portfolio', ico: 'mail' })}</div>
