@@ -361,7 +361,7 @@
      The next press on the symbol opens the journey. */
   const hear = $('[data-hear]'), hint = $('[data-hear-label]'), mouse = matchMedia('(hover: hover) and (pointer: fine)').matches; let known = false;
   function tell() {
-    const sound = !!voice?.on; hear.hidden = !voice; hear.setAttribute('aria-pressed', String(sound)); hear.classList.toggle('is-on', sound); known = sound && touches > 2;
+    const sound = !!voice?.on; hear.hidden = !voice || B < 0; hear.setAttribute('aria-pressed', String(sound)); hear.classList.toggle('is-on', sound); known = sound && touches > 2;
     const text = say(B < 0 ? mouse ? 'Click the light' : 'Tap the light' : !sound ? mouse ? 'Click for sound' : 'Tap for sound' : known ? mouse ? 'Scroll to begin' : 'Swipe up' : mouse ? 'Stroke the petals' : 'Touch the petals');
     if (hint.textContent !== text) { hint.textContent = text; hint.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' }); }
   }
@@ -393,7 +393,7 @@
     e.preventDefault(); reveal();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && distance && root.classList.contains('in-prologue') && !document.querySelector('dialog[open]')) { C.scroll.to(heroTop + distance * .9, { ms: 0 }); P = goal; B = END; compose(); }
+    if (e.key === 'Escape' && distance && root.classList.contains('in-prologue') && !document.querySelector('dialog[open]')) { C.scroll.to(heroTop + distance * .9, { ms: 0 }); P = goal; B = END; tell(); compose(); }
   });
 
   // ── Music: the theme song starts with the journey, unless the visitor has switched it off ──
@@ -428,7 +428,7 @@
 
   resize();
   // Arriving in the middle of the page: show the finished state, no replay.
-  if (goal > 0) { P = goal; B = END; compose(); }
+  if (goal > 0) { P = goal; B = END; tell(); compose(); }
   root.classList.add('studio-ready');
   new ResizeObserver(() => { if (stage.clientWidth !== w || stage.clientHeight !== h) resize(); }).observe(stage);
   const flow = new ResizeObserver(() => { const box = hero.getBoundingClientRect(); heroTop = box.top + scrollY; heroHeight = box.height; distance = distance && heroHeight - h; journey?.measure(); follow(); });

@@ -34,7 +34,7 @@
   if (calm || root.dataset.theme === 'light' || scrollY > 4 || location.hash || !CSS.supports('height', '100svh')) { call(); return; }
 
   hero.classList.add('is-scrubbing'); root.classList.add('in-studio', 'logo-only', 'in-prologue', 'can-enter');
-  const label = hear.querySelector('[data-hear-label]'), text = mouse ? 'Click the light' : 'Tap the light'; label.textContent = window.CEREVIK_AR?.[text] || text; hear.hidden = false;
+  const label = hear.querySelector('[data-hear-label]'), text = mouse ? 'Click the light' : 'Tap the light'; label.textContent = window.CEREVIK_AR?.[text] || text; // read by cookies.js, never shown: the light alone invites the press
   SIGNS.forEach(type => addEventListener(type, sign, { capture: true, passive: true })); addEventListener('click', early, true); addEventListener('cerevik:theme', call); d.addEventListener('cerevik:theme', call);
   const rest = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 200);
   const play = () => rest(() => {
