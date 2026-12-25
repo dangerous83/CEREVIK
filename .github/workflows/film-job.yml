@@ -3,7 +3,7 @@ name: Film job
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   film:
     runs-on: ubuntu-latest
@@ -18,10 +18,15 @@ jobs:
       - if: steps.src.outputs.cache-hit != 'true'
         run: curl -fsSL --retry 3 -o src.mp4 "https://drive.usercontent.google.com/download?id=1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2&export=download&confirm=t"
       - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
-      - run: mkdir -p out && bash film-job/run.sh
+      - run: mkdir -p out look && bash film-job/run.sh
       - uses: actions/upload-artifact@v4
         with:
           name: film
           path: out
           retention-days: 2
           compression-level: 0
+      - name: Small stills for checking, on a temporary branch
+        run: |
+          cd look && git init -q && git add -A
+          git -c user.name=film-job -c user.email=film-job@users.noreply.github.com commit -qm "[skip ci] Temporary stills"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/film-look
