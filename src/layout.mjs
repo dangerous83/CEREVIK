@@ -2,7 +2,7 @@ import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
 import { readFileSync } from 'node:fs';
 import { asset } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
-import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
+import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
 import { icon, esc, ph, label, PETALS } from './helpers.mjs';
 
 const CSP = [
@@ -145,9 +145,9 @@ function platformsMega(r) {
   return `<div class="mega" id="mega-platforms" data-mega data-native-scroll role="region" aria-label="Digital Platform">
   <div class="container mega__inner mega__inner--platforms">
     <div class="mega__col">
-      <p class="mega__heading"><span>Platforms we've built</span><b class="mega__count">${LIVE_PLATFORMS.length}</b></p>
-      <ul class="mega__clients" style="--rows:${Math.ceil(LIVE_PLATFORMS.length / 3)}">
-        ${LIVE_PLATFORMS.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer"><span class="mega__mini-ico">${icon(p.icon || 'globe')}</span><span class="mega__title">${esc(p.name)}</span><span class="mega__desc">${esc(p.tagline)}</span>${icon('arrowUpRight', 'mega__ext')}</a></li>`).join('\n        ')}
+      <p class="mega__heading"><span>Platforms we've built</span></p>
+      <ul class="mega__clients" style="--rows:${Math.ceil(MENU_PLATFORMS.length / 3)}">
+        ${MENU_PLATFORMS.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener noreferrer"><span class="mega__mini-ico">${icon(p.icon || 'globe')}</span><span class="mega__title">${esc(p.name)}</span><span class="mega__desc">${esc(p.tagline)}</span>${icon('arrowUpRight', 'mega__ext')}</a></li>`).join('\n        ')}
       </ul>
       <p class="mega__heading mega__heading--sub"><span>CEREVIK platform suite</span></p>
       <ul class="mega__inline">
@@ -348,7 +348,7 @@ function drawer(page, r) {
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
       ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
-      ${acc('platforms.html', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
+      ${acc('platforms.html', 'Digital Platform', MENU_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
       ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Work') + ln(`${r}where-we-work.html`, 'Where we work'))}
     </nav>
@@ -398,7 +398,7 @@ function footer(r) {
       ${socialLinks('social')}
     </div>
     ${col('Services', featuredFirst(SERVICES).map(s => [`${r}services/${s.slug}.html`, s.title]), { keep: 7 })}
-    ${col('Digital Platform', [...LIVE_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], ...(SITE.clientLogin ? [[SITE.clientLogin, 'Client login']] : [])], { keep: 7 })}
+    ${col('Digital Platform', [...MENU_PLATFORMS.map(p => [p.url, p.name, true]), [`${r}platforms.html`, 'All platforms'], ...(SITE.clientLogin ? [[SITE.clientLogin, 'Client login']] : [])], { keep: 7 })}
     ${col('Company', [[`${r}work.html`, 'Work'], [`${r}logo-branding.html`, 'Logo Branding'], [`${r}interactive-screens.html`, 'Interactive Screens'], [`${r}client-websites.html`, 'Client websites'], [`${r}about.html`, 'About'], [`${r}where-we-work.html`, 'Where we work'], [`${r}about.html#careers`, 'Careers'], [`${r}contact.html`, 'Contact']])}
     <div class="footer__news">
       <p class="footer__heading">Newsletter</p>

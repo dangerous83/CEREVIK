@@ -683,8 +683,11 @@ export const LIVE_PLATFORMS = [
   { name: 'Pixela', url: 'https://www.pixela-ai.com', domain: 'pixela-ai.com', icon: 'pen', tagline: 'Icons, Animations & UI Kits', description: 'A marketplace for icons, animated graphics and UI kits, with AI tools that make new icons and animations.', features: ['AI Icons', 'Animated Icons', 'UI Kits', 'Arabic-First Design'], impact: 'Design assets, ready to use' },
   { name: 'Global Harvest', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', icon: 'globe', tagline: 'Church & Ministry Platform', description: 'The online home of Global Harvest Christian Fellowship. Visitors read the daily Bible verse, follow messages and join the ministry’s global platform.', features: ['Bible Verse', 'Messages', 'Global Platform', 'Community Hub'], impact: 'One home for a worldwide ministry' },
   { name: 'ForgeSuite', url: 'https://www.forgesuite.online', domain: 'forgesuite.online', icon: 'folder', tagline: 'Online Office Suite', description: 'Presentations, documents and spreadsheets in one workspace in the browser, with AI help for slides and speaker notes.', features: ['Presentations', 'Documents', 'Spreadsheets', 'AI Slides'], impact: 'Three office tools in one place' },
-  { name: 'ForgeCrypto', url: 'https://forge-crypto-omega.vercel.app', domain: 'forge-crypto-omega.vercel.app', icon: 'chart', tagline: 'Crypto Interface Demo', description: 'A design demo of a crypto exchange with live market prices and a demo account. It shows how such a platform can look and work. Nothing is traded on it.', features: ['Interface Demo', 'Live Market Prices', 'Demo Account', 'No Real Trading'], impact: 'A design study for fintech teams', status: 'Demo' }
+  { name: 'ForgeCrypto', url: 'https://forge-crypto-omega.vercel.app', domain: 'forge-crypto-omega.vercel.app', icon: 'chart', tagline: 'Crypto Interface Demo', description: 'A design demo of a crypto exchange with live market prices and a demo account. It shows how such a platform can look and work. Nothing is traded on it.', features: ['Interface Demo', 'Live Market Prices', 'Demo Account', 'No Real Trading'], impact: 'A design study for fintech teams', status: 'Demo', inMenu: false }
 ];
+
+// The menus and the footer leave out platforms marked inMenu: false; the platforms page shows all.
+export const MENU_PLATFORMS = LIVE_PLATFORMS.filter(p => p.inMenu !== false);
 
 export const CLIENT_CATEGORIES = [
   { id: 'corporate', title: 'Business & Advisory', icon: 'globe' },
