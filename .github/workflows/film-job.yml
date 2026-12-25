@@ -4,29 +4,22 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - id: src
-        uses: actions/cache@v4
-        with:
-          path: src.mp4
-          key: ceo-film-source-1
-      - if: steps.src.outputs.cache-hit != 'true'
-        run: curl -fsSL --retry 3 -o src.mp4 "https://drive.usercontent.google.com/download?id=1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2&export=download&confirm=t"
-      - run: for i in 1 2 3; do command -v ffmpeg && break; sudo timeout 60 apt-get update -q; sudo timeout 100 apt-get install -yq --no-install-recommends ffmpeg python3-opencv && break; done; ffmpeg -version | head -1
-      - run: mkdir -p out look && bash film-job/run.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: film
           path: out
-          retention-days: 7
-          compression-level: 0
-      - name: Small stills for checking, on a temporary branch
+          run-id: 51789544386
+          github-token: ${{ github.token }}
+      - name: Cut the finished film into pieces of 8 MB, on the temporary branch
         run: |
+          mkdir look && ls -l out && sha256sum out/ceo-film-green.mp4 > look/sum.txt
+          split -b 8388608 -d -a 2 --additional-suffix=.bin out/ceo-film-green.mp4 look/ && ls -l look
           cd look && git init -q && git add -A
-          git -c user.name=film-job -c user.email=film-job@users.noreply.github.com commit -qm "[skip ci] Temporary stills"
+          git -c user.name=film-job -c user.email=film-job@users.noreply.github.com commit -qm "[skip ci] Film pieces"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/film-look
