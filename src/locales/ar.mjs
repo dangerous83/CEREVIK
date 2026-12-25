@@ -1827,7 +1827,7 @@ Object.assign(AR, {
  'We have worked for':'عملنا مع',
  'Company profile':'ملف الشركة',
  'CEREVIK company profile':'ملف شركة CEREVIK',
- 'CEREVIK in 30 pages.':'CEREVIK في 30 صفحة.',
+ 'CEREVIK at a glance.':'CEREVIK في لمحة.',
  'Who we are, what we do and the work we have made. Tap any picture or icon inside to open the real thing.':'من نحن وماذا نقدم وما أنجزناه من أعمال. اضغط أي صورة أو أيقونة داخل الملف لتفتح العمل نفسه.',
  'Open the profile':'افتح الملف',
  'Open the company profile':'افتح ملف الشركة',

@@ -14,7 +14,7 @@ const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
 const [lead, ...crew] = TEAM;
 const people = r => `<section class="section people" id="team">
   <div class="container">
-    ${sectionHead({ index: '01', label: 'The team', title: 'The people behind CEREVIK.', lead: 'A small team, and everyone has a clear part in your project.' })}
+    ${sectionHead({ index: '02', label: 'The team', title: 'The people behind CEREVIK.', lead: 'A small team, and everyone has a clear part in your project.' })}
     <article class="lead-card" data-reveal>
       ${portrait(lead, 0, r)}
       <div class="lead-card__text">
@@ -44,8 +44,8 @@ const profile = r => `<section class="section is-dark profile" id="company-profi
       ${[['10', 'back'], ['21', 'mid'], ['01', 'front']].map(([n, c]) => `<img class="profile__page profile__page--${c}" src="${book(r)}sm-${n}.webp" alt="" width="640" height="905" loading="lazy" decoding="async">`).join('\n      ')}
     </button>
     <div class="profile__text">
-      <div data-reveal>${label('Company profile', '02')}</div>
-      <h2 class="h2" data-reveal="words">CEREVIK in 30 pages.</h2>
+      <div data-reveal>${label('Company profile', '01')}</div>
+      <h2 class="h2" data-reveal="words">CEREVIK at a glance.</h2>
       <p class="lead" data-reveal>Who we are, what we do and the work we have made. Tap any picture or icon inside to open the real thing.</p>
       <div class="profile__actions" data-reveal>
         <button class="btn btn--primary" type="button" ${opens(r)}><span class="btn__text">Open the profile</span><span class="btn__ico">${icon('arrowRight')}</span></button>
@@ -71,11 +71,11 @@ ${pageHero({
   actions: `${btn({ href: `${r}contact.html`, text: 'Work with us' })}${btn({ href: '#careers', text: 'Join the team', variant: 'ghost', ico: 'arrowRight' })}`
 })}
 
+${profile(r)}
+
 ${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we believe, in one minute: the tools are intelligent, the judgement is human. Best with the sound on.' })}
 
 ${people(r)}
-
-${profile(r)}
 
 <section class="section name-story" id="name">
   <div class="container">
