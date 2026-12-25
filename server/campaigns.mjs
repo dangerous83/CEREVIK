@@ -17,7 +17,8 @@ const STATES = ['draft', 'ready', 'running', 'paused', 'ended'], GOALS = ['leads
 export const CODE = /^[a-z0-9]{6}$/;
 const line = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const lines = (value, most, max) => (Array.isArray(value) ? value : []).slice(0, most).map(v => line(v, max)).filter(Boolean);
-const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && !Number.isNaN(Date.parse(value)) ? value : '';
+/** A year that is not whole yet, like 0002, is no day. */
+const day = value => /^20\d{2}-\d{2}-\d{2}$/.test(value || '') && !Number.isNaN(Date.parse(value)) ? value : '';
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
 
 const ready = new WeakMap();

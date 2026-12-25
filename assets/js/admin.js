@@ -332,7 +332,7 @@
     bars($('[data-day-pages]'), d.pages.map(p => ({ label: p.page, count: p.audience })), { name: r => pageName(r.label), empty: 'No pages opened.', max: 5 });
     bars($('[data-day-countries]'), d.countries, { name: r => country(r.label), empty: 'No visitors.', max: 5 });
     $('[data-day-key]').textContent = d.current ? 'Today' : 'This day'; $('.ops-legend .is-before').hidden = !d.before;
-    const input = $('[data-day-input]'); input.value = d.day; input.max = data.today; input.min = shift(data.today, -89);
+    const input = $('[data-day-input]'); if (document.activeElement !== input) Object.assign(input, { max: data.today, min: shift(data.today, -89), value: d.day });
     $('[data-day-step="1"]').disabled = d.day >= data.today; $('[data-day-step="-1"]').disabled = d.day <= shift(data.today, -89);
     drawHours();
   }
@@ -344,7 +344,8 @@
     box.classList.add('is-loading');
     try { const result = await api(`day?date=${day}`); cache.set(result.day, result); if (result.day === data?.today) renderSpark(); if (ticket !== asked || !data) return; dayData = result; renderDay(); } catch (e) { if (ticket === asked) fail(e); } finally { if (ticket === asked) box.classList.remove('is-loading'); }
   }
-  $('[data-day-input]').addEventListener('change', event => pickDay(event.target.value));
+  /** While a date is being typed the box is left alone. A date that was not finished gives way to the shown day. */
+  $('[data-day-input]').addEventListener('change', event => pickDay(event.target.value)); $('[data-day-input]').addEventListener('blur', event => { if (day) event.target.value = day; });
   $$('[data-day-step]').forEach(b => b.addEventListener('click', () => pickDay(shift(day, Number(b.dataset.dayStep)))));
   $('[data-chart="days"]').addEventListener('keydown', event => { const by = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -7, ArrowUp: 7, Home: -999, End: 999 }[event.key]; if (!by) return; event.preventDefault(); const next = by === -999 ? data.range.from : by === 999 ? data.today : shift(day, by); if (next >= data.range.from && next <= data.today) pickDay(next); });
 

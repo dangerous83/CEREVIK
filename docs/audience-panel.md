@@ -93,6 +93,8 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 
 ## Ads (the ad centre)
 
+Date boxes: a browser reports `0002-12-05` after the first figure of a year, so a date counts only once its year starts with 20, and the box is never drawn again while it is being typed in. The budget is a plan; paying always happens in the owner's account at the platform.
+
 One place for the paid ads of Cerevik, and only of Cerevik: Google Search, YouTube and partner sites, Instagram and Facebook, LinkedIn, TikTok, and email. Files, addresses and class names say *campaigns*, *camp* or *centre*, because ad blockers hide anything called "ads".
 
 | Room | What it does | Where |

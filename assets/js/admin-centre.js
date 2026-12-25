@@ -117,7 +117,7 @@
   function person() {
     const f = el('form', { class: 'ctr-form', onsubmit: async e => { e.preventDefault(); const d = new FormData(f), b = f.querySelector('[type=submit]'); b.disabled = true; try { const r = await ask({ action: 'person', email: d.get('email'), name: d.get('name'), how: d.get('how'), agreed: d.get('agreed'), note: d.get('note'), sure: d.get('sure') === 'on' }); S().people = r.people; note = `${d.get('email')} is on your list.`; tone = 'good'; form = false; list(); } catch (x) { b.disabled = false; const n = f.querySelector('[role=status]'); n.textContent = x.message; } } },
       el('label', {}, 'Email', el('input', { name: 'email', type: 'email', required: true, maxlength: 250, autocomplete: 'off' })), el('label', {}, 'Name, if you know it', el('input', { name: 'name', maxlength: 80, autocomplete: 'off' })),
-      el('label', {}, 'How did this person say yes?', el('select', { name: 'how', required: true }, el('option', { value: '', text: 'Choose' }), Object.entries(S().hows).filter(([k]) => k !== 'website').map(([k, t]) => el('option', { value: k, text: t })))), el('label', {}, 'On which day?', el('input', { name: 'agreed', type: 'date', required: true, max: today() })),
+      el('label', {}, 'How did this person say yes?', el('select', { name: 'how', required: true }, el('option', { value: '', text: 'Choose' }), Object.entries(S().hows).filter(([k]) => k !== 'website').map(([k, t]) => el('option', { value: k, text: t })))), el('label', {}, 'On which day?', el('input', { name: 'agreed', type: 'date', required: true, min: '2005-01-01', max: today() })),
       el('label', { class: 'is-wide' }, 'Where is the proof? For example: the email of 3 December', el('input', { name: 'note', maxlength: 200, autocomplete: 'off' })),
       el('label', { class: 'ctr-sure is-wide' }, el('input', { name: 'sure', type: 'checkbox', required: true }), el('span', { text: 'This person asked for news and offers from Cerevik by email. It is not just somebody who sent a brief, and not an address I bought or found.' })),
       el('div', { class: 'is-wide' }, el('button', { type: 'submit', class: 'ops-button ops-button--main' }, 'Add this person'), el('button', { type: 'button', class: 'ops-link', text: 'Cancel', onclick: () => { form = false; list(); } }), el('p', { class: 'ops-notify__say', 'data-tone': 'bad', role: 'status' }))); return f;
@@ -148,7 +148,7 @@
     return [el('h3', { text: 'Before this email can go' }), el('p', { class: 'ops-note', text: 'Sending is not connected, so there is no send button here. This is what it still needs.' }), el('ul', { class: 'ctr-ready' },
       item(!r.out.some(o => o.tone === 'stop' && o.step === 'words'), 'The words', 'Subject, heading and text pass the check.'), item(n > 0, 'People who said yes', n ? `${one(n, 'person', 'people')} on your list.` : 'Nobody yet.'), item(Boolean(S().mail.postal), 'Your postal address', S().mail.postal || 'It has to stand in every marketing email.', !S().mail.postal && postal(true)),
       item(S().mail.key, 'A sending account', S().mail.key ? 'Your Resend key is saved.' : 'A free Resend account that belongs to info@cerevik.com. Only you can open it.'), item(false, 'Your domain, the privacy words and the unsubscribe page', 'These come with the sending itself. I build them once your account is open.')),
-      button('What only you can do', () => { leave().then(() => { if (!isOpen()) { shown = p.id; rooms('connect'); } }); })];
+      button('What only you can do', () => steps(p.id))];
   }
 
   // ── Connect ──
@@ -163,5 +163,7 @@
           el('p', { class: 'ops-note', text: n === of ? 'All your steps are ticked. Tell Duet in the chat, and I check them and build the line.' : 'A tick is only your own note. It connects nothing.' }))),
       posting.length > 0 && el('div', { class: 'camp-hint' }, el('p', {}, el('b', { text: 'Your posts already go out through Buffer. ' }), `That is ${posting.map(k => NETS[k] || k).join(', ')}. It is a line for normal posts only and cannot run or pay for ads.`))];
   }
-  return { home, boost, email, connect, before, push };
+  /** From an open ad to what its platform needs. The ad is saved on the way out. */
+  function steps(id) { leave().then(() => { if (!isOpen()) { shown = id; rooms('connect'); } }); }
+  return { home, boost, email, connect, before, push, steps };
 };
