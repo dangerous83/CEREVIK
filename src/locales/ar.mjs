@@ -1616,7 +1616,10 @@ Object.assign(AR, {
  'Vertical videos':'فيديوهات عمودية',
  'Short film':'فيلم قصير','AI at war':'الذكاء الاصطناعي في الحرب','One long zoom, from a glass of water into the future of warfare.':'لقطة تقريب واحدة طويلة، من كأس ماء إلى مستقبل الحروب.',
  'Reel for SecureVisa Group':'ريل لمجموعة SecureVisa','Dream big, start small':'احلم كبيراً وابدأ صغيراً','Bold words over Dubai, for people who want to open a company.':'كلمات جريئة فوق مشاهد دبي، لمن يريد تأسيس شركة.',
- 'Story for SecureVisa Group':'قصة لمجموعة SecureVisa','Start a blockchain company':'أسّس شركة بلوك تشين','One offer, one clear list and one call, in 15 seconds.':'عرض واحد وقائمة واضحة ودعوة واحدة إلى التواصل، في 15 ثانية.'
+ 'Story for SecureVisa Group':'قصة لمجموعة SecureVisa','Start a blockchain company':'أسّس شركة بلوك تشين','One offer, one clear list and one call, in 15 seconds.':'عرض واحد وقائمة واضحة ودعوة واحدة إلى التواصل، في 15 ثانية.',
+ '2D animation ad for CEREVIK':'إعلان رسوم متحركة ثنائية الأبعاد لـ CEREVIK','An idea with a heart':'فكرة لها قلب','A small idea, lost in the rain, gets a face, a heart and a way up.':'فكرة صغيرة ضائعة تحت المطر، تحصل على وجه وقلب وطريق إلى الأعلى.',
+ 'Motion design ad for CEREVIK':'إعلان موشن ديزاين لـ CEREVIK','Sharpened by intelligence':'يصقلها الذكاء','One small dot carries the story from the first idea to the logo.':'نقطة صغيرة واحدة تحمل القصة من الفكرة الأولى إلى الشعار.',
+ 'Interactive screens story for CEREVIK':'قصة عن الشاشات التفاعلية لـ CEREVIK','This wall just noticed you':'هذا الجدار لاحظك للتو','Someone walks up to a wall of light, and the wall answers.':'شخص يقترب من جدار من الضوء، فيستجيب له الجدار.',
 });
 
 // Social Media: the static story designs. Names of companies stay as the designs write them.
