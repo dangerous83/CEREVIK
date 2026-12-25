@@ -12,6 +12,7 @@
 .who--2 { --gx: 80%; --gy: 40%; --px: 22%; --py: -4%; --lean: -35deg; }
 .who--3 { --gx: 50%; --gy: 6%; --px: 0%; --py: -22%; --lean: 85deg; }
 .who--4 { --gx: 12%; --gy: 46%; --px: -22%; --py: 0%; --lean: 150deg; }
+.who--6 { --gx: 24%; --gy: 80%; --px: -10%; --py: 14%; --lean: 250deg; }
 .who--5 { --gx: 88%; --gy: 10%; --px: 14%; --py: -20%; --lean: 200deg; }
 
 .lead-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(28px, 5vw, 76px); padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
@@ -23,7 +24,7 @@
 .lead-card__facts dt { font-size: 20px; font-weight: 500; color: var(--ink); text-wrap: balance; }
 .lead-card__facts dd { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-wrap: balance; }
 
-.crew { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.crew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
 .crew__card { display: grid; align-content: start; gap: 16px; padding: 10px 10px 20px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); }
 .crew__card > div { padding-inline: 8px; }
 .crew__name { font-size: 18px; font-weight: 500; color: var(--ink); }
@@ -31,18 +32,16 @@
 .crew__card:hover .who__petals, .lead-card:hover .who__petals { transform: translate(var(--px, 18%), var(--py, -12%)) rotate(calc(var(--lean, 0deg) + 14deg)); }
 
 @media (max-width: 1200px) { .lead-card__facts { grid-template-columns: 1fr; gap: 18px; } .lead-card__facts dd { margin-top: 2px; } }
-@media (max-width: 1080px) {
-  .crew { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .crew__card { grid-column: span 2; }
-  .crew__card:nth-child(n + 4) { grid-column: span 3; grid-template-columns: 112px minmax(0, 1fr); align-items: center; padding: 10px; }
-}
 @media (max-width: 760px) {
   .lead-card { grid-template-columns: 1fr; gap: 8px; padding: 10px; }
   .lead-card .who { aspect-ratio: 1; }
   .lead-card__text { padding: 18px 12px 16px; }
   .lead-card__facts dt { font-size: 17px; }
-  .crew { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
-  .crew__card, .crew__card:nth-child(n + 4) { grid-column: auto; grid-template-columns: 84px minmax(0, 1fr); align-items: center; padding: 8px; }
+  .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .crew__card { gap: 12px; padding: 8px 8px 16px; }
+  .crew__card > div { padding-inline: 4px; }
+  .crew__name { font-size: 16px; }
+  .crew__role { font-size: 13px; }
   .crew__card .who { border-radius: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .who__petals { transition: none; } }
