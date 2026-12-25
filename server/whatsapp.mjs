@@ -166,8 +166,8 @@ async function answer(env, db, mine, id, { wait = PAUSE } = {}) {
   }
   // Messages in a row become one.
   const chatText = []; for (const r of talk) { const role = ROLE[r.who], end = chatText.at(-1); if (end?.role === role) end.content += `\n${r.text}`; else chatText.push({ role, content: r.text }); }
-  const ai = await limit(db, `chat:everyone:${today(now)}`, LIMITS.everyone, now + DAY);
-  const said = await think(env, { chat: chatText, lead, ai, lang: chat.lang });
+  const free = () => limit(db, `chat:everyone:${today(now)}`, LIMITS.everyone, now + DAY);
+  const said = await think(env, { chat: chatText, lead, ai: await free(), again: free, lang: chat.lang });
   lead = said.lead; chat.lang = said.lang; if (said.person) set('person');
   // The owner may have taken over while the AI was thinking.
   const still = await db.prepare('SELECT state FROM wa_chats WHERE id = ?').bind(id).first(), late = await db.prepare('SELECT 1 AS yes FROM analytics_limits WHERE key = ? AND expires > ?').bind(`wa:quiet:${id}`, Date.now()).first();
