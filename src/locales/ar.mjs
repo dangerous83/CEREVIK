@@ -90,7 +90,7 @@ Object.assign(AR, {
  'Choose a service':'اختر خدمة',
  'Please choose a service.':'يرجى اختيار خدمة.',
  'More than one service':'أكثر من خدمة',
- 'Up to 5 files, 10 MB each':'حتى 5 ملفات، 10 ميغابايت لكل ملف',
+ 'Optional. Up to 5 files, 10 MB each':'اختياري. حتى 5 ملفات، 10 ميغابايت لكل ملف',
  'Send my project':'أرسل مشروعي',
  'Step 1 of 2':'الخطوة 1 من 2',
  'Step 2 of 2':'الخطوة 2 من 2',

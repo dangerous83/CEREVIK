@@ -13,13 +13,14 @@
 .lead-card .field { gap: 6px; min-width: 0; align-content: start; }
 .lead-card .field input, .lead-card .field select { height: 48px; padding-inline: 15px; border-radius: 12px; }
 .lead-card .field select { padding-inline-end: 40px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2351D9B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+html[dir=rtl] .lead-card .field select { background-position: left 15px center; }
 .lead-card .field option { background: #071C15; color: #EFF9F5; }
 .lead-card :is(.field__msg, .brief-form__error) { color: #FF9D97; }
 .lead-card .field.is-invalid :is(input, select) { border-color: #FF8A83; }
 .lead-card .brief-drop { border-radius: 12px; }
 .lead-card .brief-drop__zone { min-height: 54px; padding: 8px 14px; gap: 12px; }
 .lead-card .brief-drop__zone > .ico { width: 30px; height: 30px; padding: 7px; }
-.lead-card .brief-drop__zone b { font-size: 14.5px; } .lead-card .brief-drop__zone .opt { display: inline; }
+.lead-card .brief-drop__zone b { font-size: 14.5px; }
 .lead-card .consent { grid-template-columns: 22px 1fr; gap: 12px; font-size: 13.5px; line-height: 1.5; }
 .lead-card .consent__box { width: 22px; height: 22px; border-radius: 7px; }
 .lead-card .consent + .field__msg { margin-top: 6px; }

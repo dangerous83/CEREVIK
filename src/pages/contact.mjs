@@ -60,7 +60,7 @@ export default {
         <div class="field">
           <div class="brief-drop" data-drop>
             <input class="brief-drop__input" id="lf-files" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.pptx,.xlsx" aria-labelledby="lf-files-cta" aria-describedby="lf-files-hint lf-files-msg">
-            <label class="brief-drop__zone" for="lf-files">${icon('plus')}<span><b id="lf-files-cta">Add a PDF, photo or document <span class="opt">optional</span></b><small id="lf-files-hint">Up to 5 files, 10 MB each</small></span></label>
+            <label class="brief-drop__zone" for="lf-files">${icon('plus')}<span><b id="lf-files-cta">Add a PDF, photo or document</b><small id="lf-files-hint">Optional. Up to 5 files, 10 MB each</small></span></label>
             <ul class="brief-drop__list" data-files hidden></ul>
           </div>
           <p class="field__msg" id="lf-files-msg" role="status" data-files-msg></p>
