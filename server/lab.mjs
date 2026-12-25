@@ -5,7 +5,7 @@ import { labAllowed } from './analytics.mjs';
 
 const MODEL = '@cf/zai-org/glm-4.7-flash';
 /* Every film also counts as one of the assistant's answers of the day, so both together stay inside the free amount (see chat.mjs):
-   about 900 tokens read and 560 written are 26 neurons at most. `total` keeps the larger part of the day for the assistant. */
+   about 1,000 tokens read and 560 written are 26 neurons at most. `total` keeps the larger part of the day for the assistant. */
 const LIMITS = { burst: 5, daily: 10, total: 70, everyone: 280 };
 const ASK = 160;
 
@@ -35,6 +35,18 @@ weather: ${WORDS.weather.join(', ')}
 size: ${WORDS.size.join(', ')}
 camera: ${WORDS.camera.join(', ')}
 
+An example for the idea "a coffee van for nurses on the night shift":
+TITLE: The Warm Hour
+LINE: At three in the morning, one small light waits outside the hospital.
+MOOD: tender, tired, golden
+SOUND: Rain, a coffee machine, soft footsteps
+LOOK: golden
+1 | tower | city | night | rain | wide | crane | The hospital is awake while the whole city sleeps.
+2 | person | street | night | rain | medium | track | A nurse walks through the rain with her last bit of strength.
+3 | cup | street | night | clear | macro | push | Steam rises from the first cup and warms two cold hands.
+4 | people | street | dawn | sparks | wide | pull | Night shift and morning meet around one small light.
+
+- Tell one story: first the world, then a person or a journey, then a small detail, then the ending with the product. Every shot belongs to this idea and could belong to no other. Never reuse the example.
 - The sentence must be about the thing you chose, in that place. Choose the thing nearest to the idea, and show the product itself in the last shot when the list has it.
 - Use at least three different things or places, and a different size and camera in every shot. bowl is food, cup is a hot drink, house is a villa, tower is a skyscraper.
 - Write TITLE, LINE, MOOD, SOUND and the sentences in LANGUAGE. Everyday words. No quotation marks.
@@ -64,7 +76,7 @@ export function readFilm(answer) {
 
 export async function direct(env, idea, page) {
   const language = /[\u0600-\u06ff]/.test(idea) ? 'Arabic' : page === 'ar' ? 'Arabic' : 'the language of the idea';
-  const result = await env.AI.run(MODEL, { messages: [{ role: 'system', content: RULES.replace('LANGUAGE', language) }, { role: 'user', content: `The idea: ${idea}` }], max_completion_tokens: 560, temperature: 0.85, chat_template_kwargs: { enable_thinking: false } });
+  const result = await env.AI.run(MODEL, { messages: [{ role: 'system', content: RULES.replace('LANGUAGE', language) }, { role: 'user', content: `The idea: ${idea}` }], max_completion_tokens: 560, temperature: 0.7, chat_template_kwargs: { enable_thinking: false } });
   return readFilm(result?.choices?.[0]?.message?.content ?? result?.response);
 }
 
