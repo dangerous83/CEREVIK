@@ -24,7 +24,7 @@ const people = r => `<section class="section people" id="team">
         <h3 class="lead-card__name" data-no-translate>${esc(lead.name)}</h3>
         <p class="lead-card__bio">Alvin leads CEREVIK and comes from design. Before AI, Alvin’s films were made by hand in After Effects, storyboards included. That craft still guides how we work with AI.</p>
         <dl class="lead-card__facts">
-          ${[['13 years', 'of design experience in Dubai'], ['2D and 3D', 'films made by hand, before AI'], ['Philippines', 'where Alvin works today']]
+          ${[['13 years', 'of design experience in Dubai'], ['AI Specialist & Digital Marketing', 'Graphic Designer and 2D & 3D Animation Expert'], ['Philippines', 'where Alvin works today']]
             .map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('\n          ')}
         </dl>
         ${btn({ href: '#watch-alvin', text: 'See the films', variant: 'ghost', attrs: CEO_FILM })}
