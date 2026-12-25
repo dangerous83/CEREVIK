@@ -152,7 +152,7 @@ export async function think(env, { chat, lead = {}, ai = true, again = async () 
   const list = chat.slice(-TURNS).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: tidy(m.content, ASK) })).filter(m => m.content);
   while (list.length && list[0].role !== 'user') list.shift();
   const last = list.at(-1)?.content || '', lang = languageOf(last, before), first = !list.some(m => m.role === 'assistant');
-  const opened = text => first && !/AI assistant|\(AI\)|مساعد/i.test(text) ? `${say(lang, 'hello')} ${text}` : text;
+  const opened = text => first && !/AI assistant|\(AI\)|مساعد/i.test(text) ? `${say(lang, 'hello')} ${text.replace(/^(?:hello|hi|hey|bonjour|hola)(?: there)?[,.! ]+(?=\S)/i, '').replace(/^\p{Ll}/u, c => c.toUpperCase())}` : text;
   const spare = extra => { const r = ready(last, lead, lang); return { ...r, ...extra, lead: { ...r.lead, ...extra?.lead }, reply: opened(r.reply), lang, by: 'ready' }; };
   // A clear wish for a person never waits for the AI, and the question "are you a person?" gets a true answer.
   if (WHAT.test(last)) return { reply: first ? `${say(lang, 'hello')} ${say(lang, 'what')}` : say(lang, 'what'), lead, lang, person: false, by: 'ready' };
@@ -166,6 +166,9 @@ export async function think(env, { chat, lead = {}, ai = true, again = async () 
   // A wish that shares no word with what the client wrote is a guess of the AI. In Arabic the notes are a translation, so it cannot be told there.
   const plainly = text => text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, ''), wrote = plainly(asked);
   if (found.need && lang !== 'ar' && !(plainly(found.need).match(/[a-z]{4,}/g) || []).some(w => wrote.includes(w.slice(0, 5)))) found.need = '';
+  if (/^\W*(?:i|me|my|we|us|you|he|she|they|it|sir|madam|.)\W*$/iu.test(found.name || '')) found.name = '';
+  // Questions of the client are no wishes and no facts.
+  for (const key of ['need', 'details']) if (found[key]) found[key] = found[key].split(/(?<=[.?!؟])\s+/).filter(part => !/[?؟]$/.test(part)).join(' ').trim();
   // They are only the AI's reading of the client. A newer line wins, an empty one never wipes what is known, and without them the client's own words stand.
   const next = { ...lead }, polite = GREETING.test(last) || THANKS.test(last);
   for (const key of ['name', 'need', 'details']) if (found[key] && !(polite && key !== 'name') && (!barred(found[key]) || barred(asked))) next[key] = found[key];
