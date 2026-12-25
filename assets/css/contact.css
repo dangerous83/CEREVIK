@@ -47,6 +47,7 @@
   .lead-card.brief-form { box-shadow: 0 0 0 1px rgba(153, 239, 214, .5), 0 0 0 5px rgba(81, 217, 184, .13), 0 30px 70px -20px rgba(81, 217, 184, .42); }
   .lead-card__head { gap: 14px; }
   .lead-card__ico { width: 46px; height: 46px; }
+  .lead-card__petals { width: 150px; height: 150px; top: -40px; opacity: .13; }
   .lead-card .check-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lead-card .check-chip span { padding: 8px 10px; gap: 7px; font-size: 13.5px; }
   .lead-card .check-chip span .ico { width: 15px; height: 15px; }
