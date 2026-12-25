@@ -1,8 +1,56 @@
-/* The two-step brief on the Contact page. The shared parts of the form are in main.css. */
-.brief-form .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.brief-form__progress span { transform: scaleX(.5); }
-.brief-form__step > .field-grid { margin-bottom: 22px; }
-.brief-form__step > .field-grid:last-child { margin-bottom: 0; }
+/* The lead form of the Start a project page. The shared parts of a form are in main.css.
+   The page is dark, so the form is a light card with a mint head: nobody can take it for a part of the picture. */
+.lead-card.brief-form { --input-bg: #fff; --line-2: rgba(1, 15, 11, .26); --ink-3: #566A62; background: #F3FAF7; color: var(--ink); border: 0; box-shadow: 0 0 0 1px rgba(153, 239, 214, .5), 0 0 0 9px rgba(81, 217, 184, .13), 0 40px 110px -20px rgba(81, 217, 184, .42); }
+.lead-card__head { position: relative; display: flex; align-items: center; gap: 18px; padding: clamp(20px, 2.2vw, 28px) clamp(20px, 2.6vw, 36px); overflow: hidden; background: linear-gradient(112deg, #A5F3DB 0%, #51D9B8 58%, #2CC49F 100%); color: #010F0B; }
+.lead-card__head > div { position: relative; }
+.lead-card__head h2 { margin: 0; font-size: clamp(25px, 2.35vw, 35px); font-weight: 600; letter-spacing: -.03em; line-height: 1.12; color: inherit; }
+.lead-card__head p { margin: 6px 0 0; font-size: 15.5px; font-weight: 500; line-height: 1.45; color: #06352A; }
+.lead-card__ico { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #010F0B; color: #51D9B8; }
+.lead-card__ico .ico { width: 24px; height: 24px; }
+.lead-card__ico::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #010F0B; opacity: 0; animation: leadCall 2.6s var(--ease-out) 1s 3; }
+@keyframes leadCall { 0% { opacity: .55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.55); } }
+.lead-card__petals { position: absolute; inset-inline-end: -34px; top: -46px; width: 210px; height: 210px; opacity: .2; color: #010F0B; pointer-events: none; }
+.contact-hero .lead-card .brief-form__body { display: grid; gap: 26px; padding: clamp(20px, 2.2vw, 30px) clamp(20px, 2.6vw, 36px) clamp(22px, 2.6vw, 34px); }
+.lead-part { min-width: 0; margin: 0; padding: 0; border: 0; }
+.lead-part > legend { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; padding: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+.lead-part > legend > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #010F0B; color: #51D9B8; font-size: 14px; letter-spacing: 0; }
+.lead-part .field-grid { gap: 16px 18px; }
+.lead-part .field input, .lead-part .field select { height: 50px; border-radius: 12px; }
+.lead-part__hint { margin: -8px 0 12px; font-size: 14.5px; color: var(--ink-2); }
+.lead-card .check-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lead-card .check-chip span { display: flex; width: 100%; height: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.25; color: var(--ink); }
+.lead-card .check-chip span .ico { flex: none; }
+.lead-card .check-chip input:checked + span { background: #51D9B8; border-color: #05916F; box-shadow: inset 0 0 0 1px #05916F; color: #010F0B; transform: none; }
+.lead-part > .field__msg { margin-top: 10px; }
+.lead-part > :is(.field, .film-ask, .lead-note, .lead-more) { margin: 18px 0 0; }
+.lead-part .field__label { margin-bottom: 0; }
+.lead-part .film-ask { padding: 18px; background: #fff; border-radius: 16px; }
+.lead-part .film-ask > .field-grid + .field { margin-top: 16px; }
+.lead-note { padding: 16px 18px; border-radius: 14px; background: var(--accent-soft); }
+.lead-note[hidden] { display: none; }
+.lead-note p + p { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; }
+.lead-more > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14.5px; font-weight: 600; color: var(--accent-ink); cursor: pointer; list-style: none; }
+.lead-more > summary::-webkit-details-marker { display: none; }
+.lead-more > summary .ico { width: 18px; height: 18px; transition: transform .4s var(--ease-out); }
+.lead-more[open] > summary .ico { transform: rotate(45deg); }
+.lead-more > .field-grid { padding-top: 10px; }
+.lead-card .hp { margin: 0; }
+.lead-card__send { width: 100%; min-height: 62px; justify-content: center; font-size: 18px; font-weight: 600; }
+.brief-form.is-done .lead-card__head, .brief-form.is-done .wl-selection { display: none; }
+@media (max-width: 700px) {
+  /* The form comes straight after the headline. The WhatsApp buttons follow it. */
+  .contact-hero__copy { display: contents; }
+  .contact-hero .contact-hero__grid { gap: 0; }
+  .contact-hero .page-hero__lead { margin-bottom: 18px; }
+  .contact-hero .contact-hero__direct { order: 3; margin-top: 26px; }
+  .contact-hero .contact-hero__direct p { display: block; }
+  .lead-card.brief-form { box-shadow: 0 0 0 1px rgba(153, 239, 214, .5), 0 0 0 5px rgba(81, 217, 184, .13), 0 30px 70px -20px rgba(81, 217, 184, .42); }
+  .lead-card__head { gap: 14px; }
+  .lead-card__ico { width: 46px; height: 46px; }
+  .lead-card .check-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lead-card .check-chip span { padding: 8px 10px; gap: 7px; font-size: 13.5px; }
+  .lead-card .check-chip span .ico { width: 15px; height: 15px; }
+}
 
 .brief-drop { position: relative; border: 1px dashed var(--line-2); border-radius: 18px; transition: border-color .3s, background-color .3s, box-shadow .3s; }
 .brief-drop:hover { border-color: var(--accent-line); }
@@ -22,4 +70,4 @@
 .brief-drop__list button { min-height: 44px; padding: 0 4px; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: var(--accent-ink); cursor: pointer; }
 .done-files { max-width: 48ch; margin: 0 auto; padding: 14px 18px; border: 1px solid var(--danger); border-radius: 16px; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
 .done-files[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .brief-drop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .brief-drop, .lead-more > summary .ico { transition: none; } .lead-card__ico::after { animation: none; } }
