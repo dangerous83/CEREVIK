@@ -30,10 +30,41 @@ async function clip(request, env, name) {
   return new Response(request.method === 'HEAD' ? null : range ? body.slice(range.offset, range.offset + range.length) : body, { status: range ? 206 : 200, headers });
 }
 
+/* A long film of our own, kept with the site in pieces of 8 MB (a site file may hold 25 MB at most): assets/film-pieces/<name>/00.bin, 01.bin ...
+   Visitors get one film; a jump in the film only touches the pieces it needs. */
+const PIECE = 8388608, IN_PIECES = { 'ceo-film.mp4': 114258724 };
+async function pieces(request, env, name, size) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
+  const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+  if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers });
+  const ifRange = request.headers.get('If-Range'); let range;
+  try { range = byteRange(!ifRange || ifRange === etag ? request.headers.get('Range') : null, size); }
+  catch { headers.set('Content-Range', `bytes */${size}`); return new Response(null, { status: 416, headers }); }
+  const from = range ? range.offset : 0, length = range ? range.length : size, end = from + length;
+  headers.set('Content-Length', String(length)); if (range) headers.set('Content-Range', `bytes ${from}-${end - 1}/${size}`);
+  if (request.method === 'HEAD') return new Response(null, { status: range ? 206 : 200, headers });
+  const get = async i => { const file = await env.ASSETS.fetch(new URL(`/assets/film-pieces/${name.slice(0, -4)}/${String(i).padStart(2, '0')}.bin`, request.url)); if (!file.ok) throw new Error(`Piece ${i} is missing`); return file; };
+  const first = Math.floor(from / PIECE), last = Math.floor((end - 1) / PIECE);
+  let opening; try { opening = await get(first); } catch { return no(503, 'This film is being prepared.'); }
+  const out = new FixedLengthStream(length);
+  (async () => {
+    try {
+      for (let i = first; i <= last; i++) {
+        const file = i === first ? opening : await get(i), a = Math.max(0, from - i * PIECE), b = Math.min(PIECE, end - i * PIECE), whole = a === 0 && b === Math.min(PIECE, size - i * PIECE);
+        if (whole) { await file.body.pipeTo(out.writable, { preventClose: true }); continue; }
+        const pen = out.writable.getWriter(); await pen.write(new Uint8Array(await file.arrayBuffer(), a, b - a)); pen.releaseLock();
+      }
+      await out.writable.close();
+    } catch (e) { out.writable.abort(e).catch(() => {}); }
+  })();
+  return new Response(out.readable, { status: range ? 206 : 200, headers });
+}
+
 export async function handlePublicFilm({ request, env, params }) {
   const name = [].concat(params.path || []).join('/');
   if (name.startsWith('post/')) return postFile(request, env, name);
   if (/^(people|moment|ride|social|wait)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
+  if (Object.hasOwn(IN_PIECES, name)) return pieces(request, env, name, IN_PIECES[name]);
   if (!env.FILM_BUCKET) return no(503, 'This film is being prepared.');
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   if (!NAME.test(name)) return no(404, 'Not found.');

@@ -1836,7 +1836,7 @@ Object.assign(AR, {
  'Open the profile':'افتح الملف',
  'Open the company profile':'افتح ملف الشركة',
  'Download the PDF':'نزّل ملف PDF',
- 'PDF in English, 10.7 MB':'ملف PDF باللغة الإنجليزية، 10.7 ميغابايت',
+ 'PDF in English, 11.2 MB':'ملف PDF باللغة الإنجليزية، 11.2 ميغابايت',
  'The team':'الفريق',
  'The people behind CEREVIK.':'الأشخاص وراء CEREVIK.',
  'A small team, and everyone has a clear part in your project.':'فريق صغير، ولكل شخص فيه دور واضح في مشروعك.',

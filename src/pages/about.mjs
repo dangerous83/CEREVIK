@@ -13,7 +13,7 @@ const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
 // The button in the CEO's card opens Alvin's own film in a window on this page.
-const CEO_FILM = watchAttrs({ id: 'alvin', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', title: 'Alvin Jampazar' }).replace(/^href="[^"]*" /, '');
+const ceoFilm = r => watchAttrs({ id: 'alvin', type: 'site', url: '/media/ceo-film.mp4', title: 'Alvin Jampazar', poster: `${r}assets/img/films/door-my-services.webp` }).replace(/^href="[^"]*" /, '');
 const people = r => `<section class="section people" id="team">
   <div class="container">
     ${sectionHead({ index: '02', label: 'The team', title: 'The people behind CEREVIK.', lead: 'A small team, and everyone has a clear part in your project.' })}
@@ -27,7 +27,7 @@ const people = r => `<section class="section people" id="team">
           ${[['13 years', 'of design experience in Dubai'], ['AI Specialist & Digital Marketing', 'Graphic Designer and 2D & 3D Animation Expert'], ['Philippines', 'where Alvin works today']]
             .map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('\n          ')}
         </dl>
-        ${btn({ href: '#watch-alvin', text: 'See the films', variant: 'ghost', attrs: CEO_FILM })}
+        ${btn({ href: '#watch-alvin', text: 'See the films', variant: 'ghost', attrs: ceoFilm(r) })}
       </div>
     </article>
     <ul class="crew" data-stagger>
@@ -36,9 +36,9 @@ const people = r => `<section class="section people" id="team">
   </div>
 </section>`;
 
-// The company profile. Its pages are pictures in assets/books/company-profile-2026 (made from the PDF), so it opens
+// The company profile. Its pages are pictures in assets/books/company-profile-2026-2 (made from the PDF), so it opens
 // inside the page on every phone. A new edition gets a new folder name, because browsers keep the old pictures.
-const book = r => `${r}assets/books/company-profile-2026/`;
+const book = r => `${r}assets/books/company-profile-2026-2/`;
 const opens = r => `data-book="${book(r)}" data-book-pages="30" data-book-title="CEREVIK company profile" data-book-kind="Company profile" data-book-ratio="0.7075" data-book-links="${book(r)}links.json" aria-haspopup="dialog"`;
 const profile = r => `<section class="section is-dark profile" id="company-profile">
   <div class="container profile__grid">
@@ -53,7 +53,7 @@ const profile = r => `<section class="section is-dark profile" id="company-profi
         <button class="btn btn--primary" type="button" ${opens(r)}><span class="btn__text">Open the profile</span><span class="btn__ico">${icon('arrowRight')}</span></button>
         <a class="btn btn--ghost" href="${r}${asset('files/Cerevik-Company-Profile.pdf')}" download="Cerevik-Company-Profile.pdf"><span class="btn__text">Download the PDF</span><span class="btn__ico">${icon('arrowDown')}</span></a>
       </div>
-      <p class="fine" data-reveal>PDF in English, 10.7 MB</p>
+      <p class="fine" data-reveal>PDF in English, 11.2 MB</p>
     </div>
   </div>
 </section>`;
