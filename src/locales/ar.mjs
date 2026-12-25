@@ -1828,7 +1828,6 @@ Object.assign(AR, {
  'Demo':'نموذج',
  'Open a platform to see it for yourself. NexoMedia and WorshipPlatform ask for a sign-in, because they belong to a team.':'افتح أي منصة لتراها بنفسك. تطلب NexoMedia وWorshipPlatform تسجيل الدخول لأنهما تخصان فرقاً محددة.',
  'Launched, live and open to visit.':'مواقع أطلقناها، تعمل الآن ويمكنك زيارتها.',
- 'We have worked for':'عملنا مع',
  'Company profile':'ملف الشركة',
  'CEREVIK company profile':'ملف شركة CEREVIK',
  'CEREVIK at a glance.':'CEREVIK في لمحة.',
