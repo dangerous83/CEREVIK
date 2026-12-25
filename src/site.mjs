@@ -31,9 +31,9 @@ export const SITE = {
     instagram: 'https://www.instagram.com/cerevik.art/',
     facebook: 'https://www.facebook.com/profile.php?id=61597720340205',
     linkedin: 'https://www.linkedin.com/in/cerevik-design-9597a7457/',
-    youtube: '#',
+    youtube: 'https://www.youtube.com/channel/UCOq42Zd5_ujpG2Jmtu_D8vQ',
     behance: '#',
-    tiktok: '#',
+    tiktok: 'https://www.tiktok.com/@cerevik.art',
     x: '#'
   },
   year: 2026
