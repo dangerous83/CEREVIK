@@ -21,7 +21,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'trends.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'trends.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'trends.css'], scripts: ['admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-campaigns.js', 'trends.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -53,7 +53,7 @@ export const admin = {
   <div class="ops-room" data-admin-dashboard hidden>
     <header class="ops-bar">
       <a class="ops-bar__brand" href="index.html" aria-label="CEREVIK, back to the website">${symbol}<span><b>CEREVIK</b><i>Audience command</i></span></a>
-      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['instagram', 'Posts'], ['trends', 'Trends'], ['alerts', 'Alerts'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : id === 'trends' ? '<b data-trends-badge hidden></b>' : ''}</a>`).join('')}</nav>
+      <nav class="ops-bar__nav" aria-label="Panel sections">${[['overview', 'Overview'], ['signals', 'Signals'], ['campaigns', 'Ads'], ['instagram', 'Posts'], ['trends', 'Trends'], ['alerts', 'Alerts'], ['audience', 'Audience'], ['pages', 'Pages'], ['activity', 'Activity'], ['inbox', 'Inbox'], ['access', 'Access']].map(([id, name]) => `<a href="#${id}">${name}${id === 'inbox' ? '<b data-inbox-badge hidden></b>' : id === 'trends' ? '<b data-trends-badge hidden></b>' : ''}</a>`).join('')}</nav>
       <div class="ops-bar__side">
         <div class="ops-seg" role="group" aria-label="Period">${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
         <p class="ops-clock"><span class="ops-live" data-live aria-hidden="true"></span><time data-clock>--:--:--</time><i>Philippines</i></p>
@@ -101,6 +101,11 @@ export const admin = {
         <div class="ops-signals__col" data-tone="news"><h3>${icon('bolt')}Good to know</h3><ul data-signals="news"></ul></div>
       </div>
     </section>
+
+    ${panel({ id: 'campaigns', cls: 'camp', title: 'Ads', note: 'Make an ad for Google or Meta, check it, and take it live in your own account', tools: '<ul class="camp-links"><li>Google Ads: not connected</li><li>Meta: not connected</li></ul>', body: `<div data-camp data-view="list">
+        <div hidden data-camp-symbol>${symbol}</div><div hidden>${['search', 'play', 'image', 'eye', 'plus', 'copy', 'megaphone', 'arrowUpRight', 'arrowRight', 'arrowDown', 'sparkles', 'close', 'layers', 'check'].map(name => `<span data-i="${name}">${icon(name)}</span>`).join('')}</div>
+        <div data-camp-room><p class="ops-empty">Opening your ads</p></div>
+      </div>` })}
 
     ${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', note: 'Write it, tick where it goes, choose the day, and it goes out by itself', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>

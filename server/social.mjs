@@ -254,6 +254,8 @@ const today = now => new Date(now).toISOString().slice(0, 10); // Cloudflare's f
 const usedToday = async (db, now, what) => Number((await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(`social-${what}:${today(now)}`).first())?.count || 0);
 const use = async (db, now, what) => Number((await db.prepare('INSERT INTO analytics_limits (key, count, expires) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = count + 1 RETURNING count').bind(`social-${what}:${today(now)}`, now + DAY).first()).count);
 const suggestionsLeft = async (db, now) => Math.max(0, SUGGESTIONS - await usedToday(db, now, 'ai'));
+/** The ad maker takes its words from the same free amount. */
+export const ideasLeft = suggestionsLeft, useIdea = async (db, now) => SUGGESTIONS - await use(db, now, 'ai');
 const OFF = 'The AI is not switched on yet. You can write the words yourself.';
 /** The AI looks at the whole post and says what it is for. Pictures and sound are made small in the panel, they are not stored. */
 async function look(env, db, now, data) {

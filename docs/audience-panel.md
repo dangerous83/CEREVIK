@@ -10,6 +10,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
 | Post planner | `server/social.mjs`, `assets/js/admin-social.js` |
+| Ad maker (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/css/admin-campaigns.css` |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
@@ -89,6 +90,18 @@ Write a post, let the AI suggest the hook, description, call to action and hasht
 - **The line "What is this post about?"** says the purpose. When the owner corrects it, his line wins over everything the AI understood. All writing buttons are locked until the look is finished; when the purpose stays unclear, the panel asks for one line and unlocks on the answer.
 - **Contacts** (`CONTACT`, checked against `src/site.mjs` by the build) stand above the hashtags of every new post; a switch leaves them out (`contact` in `social_posts`).
 - **Amount:** 25 looks and 30 suggestions a day, on the same free amount as the assistant (`server/chat.mjs`). Words typed by hand are never replaced without asking, and Undo brings the old ones back. Without the AI, everything works by hand.
+
+## Ads (the ad maker)
+
+Make an ad for Google Search, for YouTube and Google's partner sites, or for Instagram and Facebook: goal, service, countries, budget, dates, film or picture, words, a live preview, a check, and a way out. Files, addresses and class names say *campaigns* or *camp*, because ad blockers hide anything called "ads".
+
+- **No connection to Google Ads or Meta.** Nothing here publishes or pays, and no button may pretend it does. *Running* and the other states are only notes of the owner. A direct connection needs his accounts and the approval of Google and Meta.
+- **Out:** a Google search ad leaves as a CSV for Google Ads Editor (`csv`), with every campaign paused. Google's question about political ads is left to the owner. The import was not tried in a real account. The other two leave as a list to copy (`paper`).
+- **The check** (`RULES` and `check`) names the policy page behind each point (`PAGE`). It also opens the page of the ad and reads it like a reviewer: crypto words, and ForgeCrypto in the menu. Read those pages again before you change a rule. The page never suggests a way round a restriction of Meta.
+- **Films and pictures** are listed in `MEDIA`. Only the studio's own work without flags or other brands belongs there; the NEXO TV films do not.
+- **Words from the AI** (`wordsFor`) share the 30 free ideas a day with the post planner. Every line passes `flaws` and the length limit, and the ready words of the service (`SERVICES`) fill the gaps.
+- **The first campaign** comes from the plan of 25 December 2026, once (`campaigns:first`). Its budget is open on purpose.
+- **Visits and leads for each ad are switched off** (`adSource` in `src/site.mjs`). The link of an ad already ends in its code (`?ad=`). Switching it on loads `assets/js/ad-source.js` on the public pages, keeps the code with a brief (`payload.ad`), and changes the cookie question and the privacy notice in English and Arabic. Do that only after the owner has approved those words. After Accept the tab keeps the code; without an answer it only travels in the links; after Decline it is not used.
 
 ## Trends (`/trends`)
 

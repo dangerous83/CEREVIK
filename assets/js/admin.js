@@ -278,7 +278,7 @@
     const t = data.totals, steps = [['Visits', t.visits, 'came to the website'], ['Interested', t.interested, 'opened Contact or tapped a contact link'], ['Started the form', t.formStarts, 'began to write to you'], ['Sent an enquiry', t.sent, 'reached your inbox']];
     fill($('[data-funnel]'), steps.map(([name, value, note], i) => el('li', {}, el('span', { class: 'ops-funnel__bar', style: `--v:${(t.visits ? value / t.visits : 0).toFixed(4)}` }), el('b', { text: count(value) }), el('div', {}, el('strong', { text: name }), el('span', { text: note })), i ? el('i', { text: t.visits ? percent(value / t.visits) : '–' }) : el('i'))));
   }
-  const ACTIONS = { lead_click: 'Went to Contact', form_start: 'Started the form', form_step: 'Next step in the form', form_submit: 'Sent an enquiry', form_error: 'Form failed', newsletter_submit: 'Joined the newsletter', newsletter_error: 'Newsletter failed', design_select: 'Chose a White Label design', contact_click: 'Tapped a contact link' };
+  const ACTIONS = { lead_click: 'Went to Contact', form_start: 'Started the form', form_step: 'Next step in the form', form_submit: 'Sent an enquiry', form_error: 'Form failed', newsletter_submit: 'Joined the newsletter', newsletter_error: 'Newsletter failed', design_select: 'Chose a White Label design', contact_click: 'Tapped a contact link', ad_visit: 'Came from an ad' };
   function renderLists() {
     const merged = new Map(); for (const s of data.sources) { const name = source(s.label); merged.set(name, (merged.get(name) || 0) + s.count); }
     bars($('[data-list="sources"]'), [...merged].map(([label, n]) => ({ label, count: n })).sort((a, b) => b.count - a.count), { note: part, empty: 'No visits in this period yet.' });
@@ -350,7 +350,7 @@
 
   // ── Inbox ──
   const MAIL = { queued: ['Email on its way', 'wait'], sending: ['Sending email', 'wait'], deferred: ['Email not sent', 'bad'], accepted: ['Email sent', 'good'], 'activation-required': ['Email needs activation', 'bad'], held: ['Looks like spam', 'wait'] };
-  const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', files: 'Files', ref: 'Reference', message: 'Message' };
+  const FIELDS = { name: 'Name', email: 'Email', company: 'Company', phone: 'Phone', services: 'Services', budget: 'Budget', timeline: 'Timeline', source: 'Found CEREVIK through', links: 'Links', files: 'Files', ref: 'Reference', ad: 'Came from the ad', message: 'Message' };
   /* What a client attached. Pictures open in a new tab, everything else is saved to this computer. */
   function filesOf({ payload, files = [] }) {
     const chosen = parseInt(payload.files, 10) || 0, size = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`, missing = chosen - files.length;
@@ -370,7 +370,7 @@
       const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const sent = name === 'retry' ? await retryMail(item.id) : (await api('enquiry', { id: item.id, action: name }), null); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : name === 'trash' ? 'Moved to Trash. You can restore it.' : 'Enquiry restored.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
       return el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
         el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || p.services || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
-        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: v })))),
+        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: k === 'ad' ? window.CEREVIK.campaigns?.[v] || `A deleted ad (${v})` : v })))),
           p.files && filesOf(item),
           item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),
           el('div', { class: 'ops-mail__actions' }, inboxView === 'trash' ? action('Restore', 'restore', 'up') : [/^[^\s@<>?&]+@[^\s@<>?&]+$/.test(p.email || '') && el('a', { class: 'ops-button ops-button--main', href: `mailto:${p.email}?subject=${encodeURIComponent(news ? 'CEREVIK' : 'Your project with CEREVIK')}` }, icon('mail'), 'Reply by email'), !['accepted', 'sending'].includes(item.delivery) && action(item.delivery === 'held' ? 'Not spam, email it to me' : 'Retry email', 'retry', 'bolt'), action('Move to Trash', 'trash')])));
@@ -400,6 +400,7 @@
   function takeMail({ enquiries, saved }) { inbox = enquiries; const line = $('[data-backup-note]'); line.textContent = saved ? `Last copy: ${stamp(saved)}.` : 'No copy saved on a device of yours yet.'; }
   async function loadInbox() { takeMail(await api(`enquiries?view=${inboxView}`)); renderInbox(); }
   $('[data-backup]').addEventListener('click', () => setTimeout(() => loadInbox().catch(() => {}), 4000));
+  document.addEventListener('cerevik:campaigns', () => { if (inbox.some(e => e.payload.ad)) renderInbox(); }); // The names of the ads arrive a moment later.
   $$('[data-inbox-view]').forEach(b => b.addEventListener('click', () => { inboxView = b.dataset.inboxView; $('[data-inbox-status]').textContent = ''; loadInbox().catch(fail); }));
   // Looking at the inbox for two seconds marks everything in it as seen.
   let looking = 0;

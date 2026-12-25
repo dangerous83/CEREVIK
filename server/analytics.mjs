@@ -8,8 +8,10 @@ import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audien
 import { adminLock, lockStatus, renew } from './lock.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
+import { handleCampaigns } from './campaigns.mjs';
+import { AD_SOURCE } from './catalogue.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
-const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click']);
+const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', ...(AD_SOURCE ? ['ad_visit'] : [])]);
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
 const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays on a device that has opened the panel: its visits never count.
@@ -217,7 +219,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -263,6 +265,11 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       const done = await handleSocial({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route);
+      return json(done, done.error ? 400 : 200);
+    }
+    if (route === '/api/admin/campaigns') {
+      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      const done = await handleCampaigns({ request, env }, db, now);
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {

@@ -123,7 +123,7 @@ export function parts(answer, keys) {
   return Object.keys(out).length ? out : null;
 }
 const said = r => r?.choices?.[0]?.message?.content ?? r?.response ?? '';
-const ask = (AI, system, content, most, temperature) => AI.run(MODEL, { messages: [{ role: 'system', content: system }, { role: 'user', content }], max_completion_tokens: most, temperature, chat_template_kwargs: { enable_thinking: false } }).then(said);
+export const ask = (AI, system, content, most, temperature) => AI.run(MODEL, { messages: [{ role: 'system', content: system }, { role: 'user', content }], max_completion_tokens: most, temperature, chat_template_kwargs: { enable_thinking: false } }).then(said);
 
 // ── Step 1: what is this post for? ──
 const WATCH = `You work at CEREVIK, a creative studio. A colleague will write the words under a social media post but will never see the post. You look at it and tell that colleague what it is FOR: what it sells or says, and to whom. You never tell what it looks like.

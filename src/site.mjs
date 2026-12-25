@@ -24,6 +24,9 @@ export const SITE = {
   // Real answers in the chatbot, written by an AI on Cloudflare (server/chat.mjs). false: only the ready-made replies
   // in assets/js/assistant.js, and the notes about privacy change by themselves.
   assistantAI: true,
+  // Count visits and leads for each of our own ads (assets/js/ad-source.js). true also changes the cookie question and the privacy
+  // notice, so switch it on only after the owner has read and approved those words.
+  adSource: false,
   // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
   showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
   clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere

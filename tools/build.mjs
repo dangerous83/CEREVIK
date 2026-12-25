@@ -46,7 +46,7 @@ const pages = [...englishPages, ...localized.map(arabicPage)];
 admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html', 'trends.html'].includes(p.path)).map(catalogueEntry);
 const NAMES = Object.fromEntries(admin.catalogue.map(p => [p.path === '/' ? 'index.html' : `${p.path.slice(1)}.html`, p.name]));
 // The morning report on the server uses the same page names and target countries as the panel.
-writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n`);
+writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n/** Are visits and leads counted for each ad? SITE.adSource in src/site.mjs. */\nexport const AD_SOURCE = ${SITE.adSource === true};\n`);
 // Share the same copy catalog with dynamic UI (form errors, gallery controls, screening status).
 writeFileSync(join(ROOT, 'assets/js/arabic-copy.js'), `window.CEREVIK_AR = ${JSON.stringify(translations).replace(/</g, '\\u003c')};\n`);
 

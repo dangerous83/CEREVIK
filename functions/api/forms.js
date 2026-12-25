@@ -4,6 +4,7 @@ import { fileTicket, readUpTo } from '../../server/files.mjs';
 import { keepCopy } from '../../server/care.mjs';
 import { count, limit, networkOf, suspicious } from '../../server/guard.mjs';
 import { countryOf, initialise } from '../../server/analytics.mjs';
+import { AD_SOURCE } from '../../server/catalogue.mjs';
 // First-party form endpoint: one activated recipient and one canonical origin.
 // Never let a visitor choose the recipient, forwarding URL or mail headers.
 const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -33,6 +34,8 @@ export async function onRequestPost({request,env,waitUntil}) {
   if(!/^[a-f0-9-]{36}$/.test(id))return reply({success:false,error:'Invalid request reference.'},400);
   const stored={name:type==='newsletter'?'Newsletter signup':name,email,type};
   if(type==='project-enquiry')for(const [key,max] of Object.entries({company:100,phone:24,services:300,budget:80,timeline:80,source:60,links:300,files:900,ref:80}))stored[key]=clean(data[key],max);
+  // Which of our ads brought this client: only while the privacy page says so (SITE.adSource in src/site.mjs).
+  if(AD_SOURCE&&type==='project-enquiry'&&/^[a-z0-9]{6}$/.test(data.ad||''))stored.ad=data.ad;
   stored.message=type==='newsletter'?'Please add this email address to the CEREVIK newsletter.':message;
   let why=suspicious(stored,data.website||data.company_website);
   const entry={id,created:now,kind:type,payload:JSON.stringify(stored),delivery:why?'held':'queued',country:type==='project-enquiry'?countryOf(request):''};
