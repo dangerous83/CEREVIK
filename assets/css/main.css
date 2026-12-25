@@ -286,14 +286,13 @@ main:focus { outline: none; }
 .scroll-progress span { display: block; height: 100%; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); }
 /* Always in reach: the header stays fixed in both scroll directions. */
 .site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; }
-/* The bar above the navigation. It is there at the top of a page and folds away with the first scroll. */
+/* The bar above the navigation. It stays in view with the navigation while the page scrolls. */
 .topbar { height: var(--bar-h); overflow: hidden; background: linear-gradient(90deg, #043c2d, #01160f 38%, #01110c 62%, #03291f); color: #d5f1e6; box-shadow: inset 0 -1px #51d9b82e; font-size: 13px; line-height: 1; transition: height .45s var(--ease), opacity .3s, visibility 0s; }
 .topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--bar-h); }
 .topbar__line { margin: 0; color: #99efd6; font-size: 13.5px; font-weight: 600; letter-spacing: .05em; white-space: nowrap; }
 .topbar__list { display: flex; align-items: center; height: 100%; white-space: nowrap; } .topbar__list li { display: flex; align-items: center; height: 100%; } .topbar__list li + li::before { content: ''; width: 1px; height: 14px; margin-inline: 18px; background: #99efd638; }
 .topbar__list a { display: inline-flex; align-items: center; gap: 9px; height: 100%; color: inherit; font-variant-numeric: tabular-nums; transition: color .3s; } .topbar__list a:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; text-decoration-color: #51d9b8; text-underline-offset: 4px; } .topbar__list a:focus-visible { outline: 2px solid #51d9b8; outline-offset: -3px; border-radius: 6px; }
 .topbar__list .ico { width: 16px; height: 16px; color: #51d9b8; } .topbar__flag { display: block; flex: none; width: 20px; height: 15px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(150, 190, 175, .4); }
-.site-header.is-scrolled .topbar { height: 0; opacity: 0; visibility: hidden; transition: height .45s var(--ease), opacity .25s, visibility 0s .45s; }
 .site-header:not(.is-scrolled) .nav { height: calc(var(--nav-h) - 28px); } .site-header:not(.is-scrolled) .mega { max-height: calc(100dvh - 64px - var(--bar-h)); }
 .nav {
   position: relative; height: var(--nav-h);
@@ -1761,7 +1760,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 .markets__time small { font-size: 13px; font-weight: 400; color: var(--ink-3); }
 .markets__list .ico { width: 18px; height: 18px; align-self: center; }
 
-.place { display: grid; grid-template-columns: minmax(200px, .8fr) 2fr; gap: 20px 6vw; padding: clamp(36px, 4.6vw, 72px) 0; border-top: 1px solid var(--line-2); scroll-margin-top: 80px; }
+.place { display: grid; grid-template-columns: minmax(200px, .8fr) 2fr; gap: 20px 6vw; padding: clamp(36px, 4.6vw, 72px) 0; border-top: 1px solid var(--line-2); scroll-margin-top: 100px; }
 .place__name { font-size: clamp(22px, 2vw, 30px); font-weight: 400; letter-spacing: -.02em; margin-bottom: 8px; }
 .place__body { max-width: 44em; display: grid; gap: 18px; }
 .place__body > p { color: var(--ink-2); }
@@ -1858,3 +1857,17 @@ html[dir="rtl"] .partner__eyebrow { letter-spacing: 0; font-size: 14px; }
 @keyframes partnerRise { from { opacity: 0; transform: translateY(22px); filter: blur(8px); } }
 @media (max-height: 640px) { .partner__face { width: 76px; height: 76px; margin-bottom: 12px; } .partner__title { font-size: 28px; } .partner__actions { margin-top: 18px; } }
 @media (prefers-reduced-motion: reduce) { .partner-btn::after { display: none; } .partner[open], .partner::before, .partner::after, .partner[open] .partner__stage > * { animation: none !important; } }
+/* The banner stays while scrolling, so the navigation under it slims down and the two together stay low. An open phone menu still covers the banner. */
+@media (min-height: 521px) {
+  .site-header.is-scrolled .nav { height: 54px; }
+  .site-header.is-scrolled .mega { max-height: calc(100dvh - 92px); }
+}
+/* Phones: once the page moves, the two rows of the banner become one, with the numbers kept as their flags. */
+@media (max-width: 760px) and (min-height: 521px) {
+  .site-header.is-scrolled { --bar-h: 36px; }
+  .site-header.is-scrolled .topbar__inner { flex-direction: row; justify-content: space-between; gap: 8px; }
+  .site-header.is-scrolled .topbar__list a[href^="tel:"] > span[dir="ltr"] { display: none; }
+  .site-header.is-scrolled .topbar__list li + li::before { margin-inline: 6px; }
+  .site-header.is-scrolled .topbar__list a { min-width: 30px; justify-content: center; }
+  .site-header.is-scrolled .nav { height: 52px; }
+}

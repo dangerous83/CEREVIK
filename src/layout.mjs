@@ -266,7 +266,7 @@ const searchWindow = r => `<dialog class="find" data-find data-root="${r}" data-
   <div class="find__out" data-find-out data-native-scroll></div>
 </dialog>`;
 
-// The slim bar above the navigation: who we are on one side, the search in the middle, how to reach us on the other. It folds away while reading.
+// The slim bar above the navigation: who we are on one side, the search in the middle, how to reach us on the other. It stays in view while reading.
 const partnerButton = cls => `<button class="${cls}" type="button" data-partner-open aria-haspopup="dialog">Become our partner</button>`;
 
 // "Become our partner" asks first, then opens WhatsApp on the UAE line.
