@@ -71,7 +71,8 @@ export const wantsPerson = text => PERSON.test(text) || /^\W*(?:a |real )?(?:per
 export const wantsStop = text => /^\W*(?:stop|unsubscribe|stop messaging me|don'?t message me|توقف|إيقاف|ايقاف|الغاء الاشتراك|itigil|tigil(?: na)?)\W*$/iu.test(text.trim());
 export const wantsStart = text => /^\W*(?:start|ابدأ|ابدا|simulan)\W*$/iu.test(text.trim());
 const WHAT = /\b(?:are|r) (?:you|u) (?:a |an )?(?:real|human|bot|robot|ai|person|machine|chatbot)\b|\bis this (?:a )?(?:bot|robot|ai|real person|human)\b|(?:tao|bot|robot|ai) (?:po )?(?:ka|kayo|ba)(?: po)?(?: ba)?\b|هل (?:أنت|انت|هذا) (?:إنسان|انسان|شخص|روبوت|بوت|آلي|ذكاء)/iu;
-const MONEY = /price|pricing|cost|how much|quot|rate|budget|discount|magkano|presyo|bayad|سعر|أسعار|اسعار|بكم|تكلفة|كم يكلف/i;
+const MONEY = /price|pricing|cost|how much|quot|rate|budget|discount|magkano|presyo|bayad|سعر|أسعار|اسعار|بكم|تكلفة|كم يكلف|\$ ?\d|\d ?(?:usd|aed|php|dollars?|dirhams?|pesos?)\b|درهم|دولار/i;
+const PRICE = /how much|price|pricing|cost|quot|magkano|presyo|سعر|أسعار|اسعار|بكم|تكلفة|كم يكلف/i;
 const WHEN = /how (?:long|fast|soon|quick)|when (?:can|will|could|would)|deadline|finish|deliver|ready (?:by|in|on)|by (?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow|\bweeks?\b|\bdays?\b|kailan|gaano|matatapos|متى|يستغرق|خلال|أسبوع|اسبوع|موعد|غدا/i;
 const GREETING = /^\W*(?:hi+|hello+|hey+|good (?:morning|afternoon|evening|day)|kumusta(?: po)?|kamusta(?: po)?|magandang \p{L}+(?: po)?|salam|السلام عليكم|سلام|مرحبا|مرحباً|هلا|أهلا|اهلا|صباح الخير|مساء الخير)(?: (?:there|po|cerevik|sir|team))*\W*$/iu;
 
@@ -127,7 +128,7 @@ function ready(text, lead, lang) {
   const next = { ...lead }, words = tidy(text, 300);
   let first = '';
   if (wantsPerson(text)) return { reply: say(lang, 'person'), lead: next, person: true };
-  const money = MONEY.test(text), question = /[?؟]\s*$/.test(text.trim()), polite = GREETING.test(text) || THANKS.test(text);
+  const money = PRICE.test(text) || MONEY.test(text) && /[?؟]\s*$/.test(text.trim()), question = /[?؟]\s*$/.test(text.trim()), polite = GREETING.test(text) || THANKS.test(text);
   if (money) first = say(lang, 'price');
   // A question is not the answer to ours: it is noted, and ours comes again.
   if (question && !money && next.need) { first = say(lang, 'unsure'); next.details = tidy(`${next.details ? `${next.details}; ` : ''}Asked: ${words}`, 600); }
@@ -158,13 +159,13 @@ export async function think(env, { chat, lead = {}, ai = true, again = async () 
   const passages = find(list).filter(text => !barred(text)).join('\n'), asked = list.filter(m => m.role === 'user').map(m => m.content).join('\n');
   // First the notes, because they say what to ask next.
   let found = {};
-  try { found = read(await asks(env, [{ role: 'system', content: NOTES }, { role: 'user', content: list.map(m => `${m.role === 'user' ? 'Client' : 'Assistant'}: ${m.content}`).join('\n') }], 160, 0)); } catch { return spare({ away: true }); }
+  try { found = read(await asks(env, [{ role: 'system', content: NOTES }, { role: 'user', content: `${list.map(m => `${m.role === 'user' ? 'Client' : 'Assistant'}: ${m.content}`).join('\n')}\n---\nNow write the three lines NAME, NEED and DETAILS about the client, in English.` }], 160, 0)); } catch { return spare({ away: true }); }
   // They are only the AI's reading of the client. A newer line wins, an empty one never wipes what is known, and without them the client's own words stand.
   const next = { ...lead }, polite = GREETING.test(last) || THANKS.test(last);
   for (const key of ['name', 'need', 'details']) if (found[key] && (!barred(found[key]) || barred(asked))) next[key] = found[key];
   if (!next.need && !polite && !found.told) next.need = tidy(last, 300);
   const ask = !next.need ? 'need' : !next.details ? 'details' : !next.name ? 'name' : '', over = lead.asked === 'done'; next.asked = ask || 'done';
-  const money = MONEY.test(last), question = /[?؟]\s*$/.test(last) || money || /^(?:ano|sino|saan|paano|kailan|may|meron|pwede|puwede)\b/i.test(last);
+  const money = PRICE.test(last) || MONEY.test(last) && /[?؟]\s*$/.test(last), question = /[?؟]\s*$/.test(last) || money || /^(?:ano|sino|saan|paano|kailan|may|meron|pwede|puwede)\b/i.test(last);
   const when = question && WHEN.test(last);
   const own = extra => ({ reply: opened([money && say(lang, 'price'), when && say(lang, 'when'), question && !money && !when && say(lang, 'unsure'), ask ? say(lang, ask) : money || question ? '' : say(lang, !over ? 'done' : polite ? 'welcome' : 'more')].filter(Boolean).join(' ')), lead: next, lang, person: false, by: 'ready', ...extra });
   // This free AI writes clumsy Tagalog, so our own words answer there. Only a real question goes to it, and it answers that in plain English.
