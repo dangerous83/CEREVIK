@@ -15,6 +15,7 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
   <div class="container prose" data-reveal>
     <h2>What we collect</h2>
     <p>When you send a brief or subscribe to updates, we receive the details you choose to share, such as your name, email address, company, phone number, project information and any files you attach.</p>
+    <p>When you send a brief, we also keep the country it was sent from, so that we know where our enquiries come from.</p>
     <h2>How we use it</h2>
     <p>We use these details only to respond to your enquiry, prepare proposals and, if you subscribed, send occasional updates. We do not sell or rent your information.</p>
     <h2 id="cookies">Cookies and storage</h2>

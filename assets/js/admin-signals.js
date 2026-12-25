@@ -76,7 +76,7 @@
     if (missing.length) { const visits = sum(missing, 'views'); news.push({ id: `missing:${missing[0].page}:${missing.length}`, tone: 'notice', title: missing.length === 1 ? 'A broken link brings people in' : `${missing.length} broken links bring people in`, text: `${missing.slice(0, 3).map(p => p.page).join(', ')} ${missing.length === 1 ? 'does' : 'do'} not exist, but ${visits === 1 ? 'one visit' : `${visits} visits`} went there.` }); }
     if (before && before.audience >= 10 && total) {
       const change = share(total.audience - before.audience, before.audience);
-      if (Math.abs(change) >= .1) news.push({ id: `trend:${change > 0}`, tone: change > 0 ? 'good' : 'notice', jump: 'audience', title: `Audience ${change > 0 ? 'up' : 'down'} ${percent(Math.abs(change))}`, text: `${people(total.audience)} in ${period}, against ${before.audience.toLocaleString('en')} in the ${days} days before.` });
+      if (Math.abs(change) >= .1) news.push({ id: `trend:${change > 0}`, tone: change > 0 ? 'good' : 'notice', jump: 'days', title: `Audience ${change > 0 ? 'up' : 'down'} ${percent(Math.abs(change))}`, text: `${people(total.audience)} in ${period}, against ${before.audience.toLocaleString('en')} in the ${days} days before.` });
     }
     if (enough && markets.length) {
       const got = new Set(countries.filter(c => c.count).map(c => c.label)), none = markets.filter(m => !got.has(m.code));

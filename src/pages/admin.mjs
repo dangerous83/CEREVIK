@@ -146,7 +146,16 @@ export const admin = {
         <p class="ops-notify__say" role="status" aria-live="polite" data-notify-say></p>
       </div>` })}
 
-    <div class="ops-row ops-row--audience" id="audience">
+    ${panel({ id: 'audience', cls: 'ops-places', title: 'Audience by country', note: '<span data-places-period></span>', body: `<p class="ops-places__early" data-places-early hidden></p>
+      <dl class="ops-facts" data-places-facts></dl>
+      <div class="ops-places__table" role="table" aria-label="Visitors and leads by country">
+        <div class="ops-places__head" role="row">${['Country', 'Visitors', 'Went to contact you', 'Leads', 'Looked at most after Home'].map(t => `<span role="columnheader">${t}</span>`).join('')}</div>
+        <div data-places role="rowgroup"></div>
+      </div>
+      <button type="button" class="ops-link" data-places-all hidden></button>
+      <p class="ops-places__none" data-places-none></p><p class="ops-note" data-places-note></p>` })}
+
+    <div class="ops-row ops-row--audience" id="days">
       ${panel({ cls: 'ops-days', title: 'Audience by day', note: '<span data-days-note></span>', tools: '<button type="button" class="ops-link" data-table="days" aria-expanded="false">Show as table</button>', body: `<p class="ops-sum"><strong data-period-total>0</strong> <span data-period-sum></span></p><div class="ops-return" data-return hidden><dl class="ops-facts" data-return-facts></dl><p class="ops-note" data-return-note></p></div><div class="ops-chart" data-chart="days" tabindex="0" role="group" aria-label="Audience by day. Use the left and right arrow keys to choose a day."></div><div class="ops-table-wrap" data-table-for="days" hidden></div>
         <div class="ops-hours"><div class="ops-hours__head"><p class="ops-label">When people visit</p><p data-hours-note></p></div><div class="ops-heat" data-heat role="img"></div></div>` })}
       ${panel({ cls: 'ops-day', title: '<span data-day-title>Today</span>', tools: `<div class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-day-step="-1" aria-label="Day before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><label class="sr-only" for="ops-date">Choose a day</label><input id="ops-date" type="date" data-day-input><button type="button" class="ops-icon ops-icon--sm" data-day-step="1" aria-label="Day after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>`, body: `<div class="ops-day__body" data-day aria-live="polite">

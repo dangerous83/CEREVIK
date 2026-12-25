@@ -17,7 +17,7 @@ const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays 
    It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
    message); everybody else is "cannot tell", and a cookie from before is taken away. */
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
-const SCHEMA_VERSION = '7';
+const SCHEMA_VERSION = '8';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -66,6 +66,8 @@ async function prepare(db) {
   await extend('social_posts', { contact: 'INTEGER NOT NULL DEFAULT 0' });
   // New and returning visitors can only be told apart from this moment on.
   await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('returning_since', ?)").bind(String(Date.now())).run();
+  // Every brief keeps the country it was sent from (enquiries.country) from this moment on.
+  await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('lead_country_since', ?)").bind(String(Date.now())).run();
   await db.batch([PEOPLE, ...(cleaning ? FIRST_DAYS : [])].map(sql => db.prepare(sql)));
   await db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('schema', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(SCHEMA_VERSION).run();
 }
@@ -90,7 +92,7 @@ async function authenticated(request, db, now) {
   const session = await db.prepare('SELECT expires FROM admin_sessions WHERE token = ? AND expires > ?').bind(await digest(token), now).first();
   return Number(session?.expires || 0);
 }
-const countryOf = request => /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : '';
+export const countryOf = request => /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : '';
 function deviceOf(request) {
   const ua = request.headers.get('User-Agent') || '';
   return /ipad|tablet/i.test(ua) ? 'Tablet' : /mobile|android|iphone/i.test(ua) ? 'Mobile' : 'Desktop';

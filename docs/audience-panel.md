@@ -103,6 +103,14 @@ Headlines about social media, design and AI creative work, and a form with which
 - **Refresh:** each source at most every two hours, started by somebody opening Trends or by `/api/pulse`. No AI is used, so nothing is taken from the free amount of the assistant.
 - **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.
 
+## Audience by country
+
+`places` in the summary (`placesOf` in `server/audience.mjs`), shown by `renderPlacesTable` in `assets/js/admin.js` under *Audience*. For each country: visitors, visits that went on to Contact, leads, and the page opened most after Home and Contact.
+
+- Visitors carry the country that Cloudflare names (`analytics_events.country`), since the first day of the counter.
+- A brief keeps the country it was sent from in `enquiries.country`, and the second copy holds it too. `lead_country_since` in `analytics_meta` is the start. Earlier leads have no country, and the panel says so; they are never guessed from a phone number or joined to a visit. Newsletter signups keep none. The privacy page names this.
+- The network address is never kept with it.
+
 ## Strong and weak pages
 
 The panel starts to judge pages once 20 people have visited in the chosen period (`ENOUGH` in `admin-signals.js`).

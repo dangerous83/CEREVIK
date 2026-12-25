@@ -182,6 +182,27 @@
     $('[data-period-note]').textContent = `Last ${data.range.days} days`;
   }
 
+  /* Where visitors and leads come from, side by side, to see where an ad is worth its money. Only counted numbers, no guesses. */
+  let allPlaces = false;
+  function renderPlacesTable() {
+    const { rows, since } = data.places, named = rows.filter(r => r.country), short = 8, total = data.totals.audience, targets = new Map(markets.map(m => [m.code, m.short]));
+    const land = code => targets.get(code) || country(code), best = (list, key) => list.reduce((top, r) => key(r) > (top ? key(top) : 0) ? r : top, null), share = r => r.visits ? r.interested / r.visits : 0;
+    const most = best(named, r => r.audience), keen = best(named.filter(r => r.visits >= 5), share), won = best(named, r => r.leads);
+    fill($('[data-places-facts]'), [['Most visitors', most && land(most.country), most && people(most.audience)], ['Most interested', keen && land(keen.country), keen ? `${count(keen.interested)} of ${one(keen.visits, 'visit')} went to contact you` : 'Needs 5 visits from one country'], ['Most leads', won && land(won.country), won ? one(won.leads, 'lead') : 'No lead with a country yet']].map(([k, v, t]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v || '–' }), el('dd', { class: 'ops-small', text: t || 'Nobody yet' }))));
+    const early = $('[data-places-early]'); early.hidden = total >= window.CEREVIK.signals.ENOUGH; early.textContent = `Too early to choose a country for ads: ${people(total)} so far in this period.`;
+    const top = Math.max(1, ...rows.map(r => r.audience)), shown = rows.filter(r => r.audience || r.country), cell = (label, value, note, cls = '') => el('span', { role: 'cell', class: `ops-places__cell${cls}`, 'data-label': label }, el('b', { text: value }), note && el('i', { text: note }));
+    fill($('[data-places]'), shown.length ? shown.slice(0, allPlaces ? undefined : short).map(r => el('div', { role: 'row', class: 'ops-places__row' },
+      el('span', { role: 'rowheader', class: 'ops-places__name' }, el('b', { text: land(r.country) }), targets.has(r.country) && el('i', { text: 'Target' })),
+      el('span', { role: 'cell', class: 'ops-places__cell ops-places__people', 'data-label': 'Visitors' }, el('b', { text: count(r.audience) }), el('i', { text: percent(total ? r.audience / total : 0) }), el('span', { class: 'ops-bars__track' }, el('i', { style: `--v:${(r.audience / top).toFixed(4)}` }))),
+      cell('Went to contact you', count(r.interested), r.visits ? `of ${one(r.visits, 'visit')}` : ''), cell('Leads', count(r.leads), '', r.leads ? ' is-won' : ''), cell('Looked at most after Home', r.page ? pageName(r.page) : '–', '', ' ops-places__page'))) : el('p', { class: 'ops-empty', text: 'No visitors in this period yet.' }));
+    const more = $('[data-places-all]'); more.hidden = shown.length <= short; more.textContent = allPlaces ? 'Show fewer countries' : 'Show all countries';
+    const got = new Set(named.map(r => r.country)), none = markets.filter(m => !got.has(m.code)).map(m => m.short), lost = rows.find(r => !r.country)?.leads || 0, day = since && dateYear(noon(since));
+    $('[data-places-none]').textContent = none.length ? `Target countries without a visitor or lead in this period: ${none.join(', ')}.` : '';
+    $('[data-places-note]').textContent = `Visitors are counted by country since ${dateYear(noon(data.since))}${day ? `, leads since ${day}` : ''}. ${lost ? `${one(lost, 'lead')} in your inbox ${lost === 1 ? 'has' : 'have'} no country, because ${lost === 1 ? 'it' : 'they'} came before that day or the network did not say. ` : ''}Leads are briefs in your inbox, without Trash, spam and newsletter signups. A visitor on a VPN shows the country of the VPN.`;
+    $('[data-places-period]').textContent = `Last ${data.range.days} days`;
+  }
+  $('[data-places-all]').addEventListener('click', () => { allPlaces = !allPlaces; renderPlacesTable(); if (!allPlaces) jump('audience'); });
+
   const TONES = { strong: 'up', gem: 'star', weak: 'down', quiet: 'off', good: 'check', notice: 'dot', wait: 'clock' };
   function act(signal) {
     if (signal.page) { filter = 'all'; openPage = signal.page; renderPages(); const row = $(`[data-page="${CSS.escape(signal.page)}"]`); row?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); row?.classList.add('is-flash'); setTimeout(() => row?.classList.remove('is-flash'), 1800); }
@@ -409,7 +430,7 @@
     try {
       const [summary, mail] = await Promise.all([api(`summary?days=${days}`), api(`enquiries?view=${inboxView}`)]);
       data = summary; takeMail(mail); offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
-      showRoom(); renderHeadline(); renderCountries(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
+      showRoom(); renderHeadline(); renderCountries(); renderPlacesTable(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
       pickDay(day, true);

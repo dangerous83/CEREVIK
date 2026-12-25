@@ -52,6 +52,24 @@ function groups(rows) {
   return { sources: pick('source').slice(0, 60), countries: pick('country'), devices: pick('device') };
 }
 
+// Audience by country: visits, how many of them went on to Contact, the pages opened most after Home, and the briefs in the inbox.
+const INTEREST = `SELECT country, COUNT(DISTINCT session) AS visits,
+  COUNT(DISTINCT CASE WHEN event IN ('lead_click', 'contact_click', 'form_start', 'form_submit') OR (event = 'page_view' AND ${PAGE} = '/contact') THEN session END) AS interested
+  FROM analytics_people WHERE ts >= ? AND ts < ? GROUP BY country`;
+const FAVOURITES = `SELECT country, page FROM (SELECT country, page, ROW_NUMBER() OVER (PARTITION BY country ORDER BY COUNT(DISTINCT who) DESC, COUNT(*) DESC, page) AS place
+  FROM (SELECT country, ${PAGE} AS page, ${WHO} AS who FROM analytics_people WHERE ts >= ? AND ts < ? AND event = 'page_view') WHERE page NOT IN ('/', '/contact') GROUP BY country, page) WHERE place = 1`;
+// Without Trash, spam and newsletter signups.
+const LEADS = "SELECT country, COUNT(*) AS leads FROM enquiries WHERE kind = 'project-enquiry' AND trashed = 0 AND delivery <> 'held' AND created >= ? AND created < ? GROUP BY country";
+const LEADS_SINCE = "SELECT value FROM analytics_meta WHERE key = 'lead_country_since'";
+function placesOf(countries, interest, favourites, leads, since) {
+  const rows = new Map(), row = named => { const code = named === 'XX' ? '' : named; if (!rows.has(code)) rows.set(code, { country: code, audience: 0, visits: 0, interested: 0, leads: 0, page: '' }); return rows.get(code); };
+  for (const c of countries) row(c.label).audience += c.count;
+  for (const r of interest) { const at = row(r.country); at.visits += Number(r.visits); at.interested += Number(r.interested); }
+  for (const r of favourites) row(r.country).page = r.page;
+  for (const r of leads) row(r.country).leads += Number(r.leads);
+  return { since: splitDay(since), rows: [...rows.values()].sort((a, b) => !a.country - !b.country || b.audience - a.audience || b.leads - a.leads || a.country.localeCompare(b.country)) };
+}
+
 // Comparisons need the whole earlier period to have been measured.
 const INSTALLED = "SELECT value FROM analytics_meta WHERE key = 'installed_at'";
 const installedAt = (rows, now) => Date.parse(`${String(rows[0]?.value || '').replace(' ', 'T')}Z`) || now;
@@ -78,7 +96,7 @@ export async function summary(db, now, requested) {
   const today = dayOf(now), midnight = dayStart(today);
   const from = midnight - (days - 1) * DAY, until = now + 1;
   const earlier = [from - days * DAY, until - days * DAY];
-  const [totals, daily, dailyBefore, pages, pagesBefore, grouped, actions, feed, online, headline, all, installed, hours, skipped, returns, splitSince] = (await db.batch([
+  const [totals, daily, dailyBefore, pages, pagesBefore, grouped, actions, feed, online, headline, all, installed, hours, skipped, returns, splitSince, interest, favourites, leads, leadsSince] = (await db.batch([
     db.prepare(`SELECT ts >= ?1 AS current, ${TOTALS} FROM analytics_people WHERE (ts >= ?1 AND ts < ?2) OR (ts >= ?3 AND ts < ?4) GROUP BY current`).bind(from, until, ...earlier),
     db.prepare(`SELECT ${SQL_DAY} AS day, COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS visits, SUM(event = 'page_view') AS views, SUM(event = 'form_submit') AS enquiries FROM analytics_people WHERE ts >= ? AND ts < ? GROUP BY day ORDER BY day`).bind(from, until),
     db.prepare(`SELECT SUM(audience) AS audience FROM (SELECT COUNT(DISTINCT ${WHO}) AS audience FROM analytics_people WHERE ts >= ? AND ts < ? GROUP BY ${SQL_DAY})`).bind(...earlier),
@@ -94,7 +112,8 @@ export async function summary(db, now, requested) {
     db.prepare(`SELECT CAST(strftime('%w', (ts + ${HOME}) / 1000, 'unixepoch') AS INTEGER) AS weekday, ${SQL_HOUR} AS hour, COUNT(DISTINCT session) AS visits FROM analytics_people WHERE ts >= ? AND ts < ? AND event = 'page_view' GROUP BY weekday, hour`).bind(from, until),
     db.prepare('SELECT COUNT(DISTINCT session) AS visits FROM analytics_events WHERE human = 0 AND ts >= ? AND ts < ?').bind(from, until),
     db.prepare(RETURNS).bind(from, until, dayOf(from)),
-    db.prepare(SPLIT_SINCE)
+    db.prepare(SPLIT_SINCE),
+    db.prepare(INTEREST).bind(from, until), db.prepare(FAVOURITES).bind(from, until), db.prepare(LEADS).bind(from, until), db.prepare(LEADS_SINCE)
   ])).map(r => r.results);
   const era = (rows, current) => numbers(rows.find(r => Number(r.current) === current));
   const now24 = era(headline, 1), before = era(headline, 0), past = all[0] || {}, start = installedAt(installed, now);
@@ -103,6 +122,7 @@ export async function summary(db, now, requested) {
   const byDay = new Map(returns.map(r => [r.day, r])), now24split = split(byDay.get(today));
   const add = key => returns.reduce((total, r) => total + Number(r[key] || 0), 0);
   const sum = daily.reduce((total, d) => total + Number(d.audience), 0);
+  const lists = groups(grouped);
   return {
     now, today, since, range: { days, from: dayOf(from), to: today },
     online,
@@ -116,7 +136,7 @@ export async function summary(db, now, requested) {
     daily: daily.map(d => ({ ...split(byDay.get(d.day)), ...numbers({ audience: d.audience, visits: d.visits, views: d.views, enquiries: d.enquiries }), day: d.day })),
     pages: pages.map(({ page, ...rest }) => ({ page, ...numbers(rest) })),
     pagesBefore: comparable ? pagesBefore.map(r => ({ page: r.page, audience: Number(r.audience) })) : null,
-    ...groups(grouped), actions, feed, hours: hours.map(numbers), skipped: Number(skipped[0]?.visits || 0)
+    ...lists, places: placesOf(lists.countries, interest, favourites, leads, leadsSince), actions, feed, hours: hours.map(numbers), skipped: Number(skipped[0]?.visits || 0)
   };
 }
 

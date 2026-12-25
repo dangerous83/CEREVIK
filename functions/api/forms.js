@@ -3,7 +3,7 @@ import { enquiryAlert, heldAlert } from '../../server/alerts.mjs';
 import { fileTicket, readUpTo } from '../../server/files.mjs';
 import { keepCopy } from '../../server/care.mjs';
 import { count, limit, networkOf, suspicious } from '../../server/guard.mjs';
-import { initialise } from '../../server/analytics.mjs';
+import { countryOf, initialise } from '../../server/analytics.mjs';
 // First-party form endpoint: one activated recipient and one canonical origin.
 // Never let a visitor choose the recipient, forwarding URL or mail headers.
 const reply = (body, status = 200) => new Response(JSON.stringify(body), {status, headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -35,7 +35,7 @@ export async function onRequestPost({request,env,waitUntil}) {
   if(type==='project-enquiry')for(const [key,max] of Object.entries({company:100,phone:24,services:300,budget:80,timeline:80,source:60,links:300,files:900,ref:80}))stored[key]=clean(data[key],max);
   stored.message=type==='newsletter'?'Please add this email address to the CEREVIK newsletter.':message;
   let why=suspicious(stored,data.website||data.company_website);
-  const entry={id,created:now,kind:type,payload:JSON.stringify(stored),delivery:why?'held':'queued'};
+  const entry={id,created:now,kind:type,payload:JSON.stringify(stored),delivery:why?'held':'queued',country:type==='project-enquiry'?countryOf(request):''};
   try {
     const db=env.ANALYTICS_DB;if(!db)throw new Error('Storage unavailable');
     await initialise(db);await ensureEnquiries(db);
@@ -44,8 +44,8 @@ export async function onRequestPost({request,env,waitUntil}) {
     const flood=await count(db,`forms-site:${today}`,now+DAY)>LIMITS.site;
     if(flood&&!why){why='Far more messages than usual came in today.';entry.delivery='held';}
     // Pressing Send again after a lost answer keeps one message, with its newest words.
-    const row=await db.prepare(`INSERT INTO enquiries (id,created,kind,payload,delivery,delivery_detail) VALUES (?1,?2,?3,?4,?5,?6)
-      ON CONFLICT(id) DO UPDATE SET payload=excluded.payload WHERE enquiries.kind=excluded.kind AND enquiries.trashed=0 AND enquiries.created>?2-3600000 RETURNING created,delivery`).bind(id,now,type,entry.payload,entry.delivery,why).first();
+    const row=await db.prepare(`INSERT INTO enquiries (id,created,kind,payload,delivery,delivery_detail,country) VALUES (?1,?2,?3,?4,?5,?6,?7)
+      ON CONFLICT(id) DO UPDATE SET payload=excluded.payload WHERE enquiries.kind=excluded.kind AND enquiries.trashed=0 AND enquiries.created>?2-3600000 RETURNING created,delivery`).bind(id,now,type,entry.payload,entry.delivery,why,entry.country).first();
     if(row)waitUntil(keepCopy(env,{...entry,...row}));
     const held=why||row?.delivery==='held',ticket=held?'':await relayTicket(env,id).catch(()=>'');
     // A brief with files gets the permission to add them now. They follow one by one to /api/files.

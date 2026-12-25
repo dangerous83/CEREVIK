@@ -10,9 +10,9 @@ const dayOf = ts => new Date(ts).toISOString().slice(0, 10), uuid = value => /^[
 const keyOf = ({ id, created }) => `${SHELF}${dayOf(Number(created))}/${id}.json`;
 
 /** Saves the second copy. True when it is really there. */
-export async function keepCopy(env, { id, created, kind, payload, delivery = 'queued' }) {
+export async function keepCopy(env, { id, created, kind, payload, delivery = 'queued', country = '' }) {
   if (!env.FILM_BUCKET) return false;
-  try { await env.FILM_BUCKET.put(keyOf({ id, created }), JSON.stringify({ id, created, kind, payload, delivery }), { httpMetadata: { contentType: 'application/json' } }); return true; }
+  try { await env.FILM_BUCKET.put(keyOf({ id, created }), JSON.stringify({ id, created, kind, payload, delivery, country }), { httpMetadata: { contentType: 'application/json' } }); return true; }
   catch { return false; }
 }
 
@@ -32,7 +32,7 @@ async function bringBack(env, db, now, found, known) {
     if (known.has(id) || !left--) continue;
     const object = await env.FILM_BUCKET.get(key), m = object && await object.json().catch(() => null);
     if (!m || m.id !== id || !['project-enquiry', 'newsletter'].includes(m.kind) || !(m.created > now - KEEP)) continue;
-    const held = m.delivery === 'held', back = await db.prepare('INSERT OR IGNORE INTO enquiries (id, created, kind, payload, delivery) VALUES (?, ?, ?, ?, ?)').bind(id, m.created, m.kind, m.payload, held ? 'held' : 'queued').run();
+    const held = m.delivery === 'held', back = await db.prepare('INSERT OR IGNORE INTO enquiries (id, created, kind, payload, delivery, country) VALUES (?, ?, ?, ?, ?, ?)').bind(id, m.created, m.kind, m.payload, held ? 'held' : 'queued', m.country || '').run();
     if (back.meta?.changes && !held) await enquiryAlert(env, now, id, m.kind, JSON.parse(m.payload)).catch(() => {});
   }
 }
@@ -61,7 +61,7 @@ export async function careForEnquiries(env, db, now) {
   if (stale.length) await env.FILM_BUCKET.delete(stale);
   await bringBack(env, db, now, found, known);
   const alone = [...known.keys()].filter(id => !found.has(id)).slice(0, BATCH);
-  for (const row of alone.length ? (await db.prepare('SELECT id, created, kind, payload, delivery FROM enquiries WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(alone)).all()).results : []) await keepCopy(env, row);
+  for (const row of alone.length ? (await db.prepare('SELECT id, created, kind, payload, delivery, country FROM enquiries WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(alone)).all()).results : []) await keepCopy(env, row);
 }
 
 // ── One file with every message, for the owner's own computer ──

@@ -11,7 +11,7 @@ export async function ensureEnquiries(db) {
     await db.prepare('CREATE TABLE IF NOT EXISTS enquiry_files (id TEXT PRIMARY KEY, enquiry TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL, stored INTEGER NOT NULL DEFAULT 0)').run();
     await db.prepare('CREATE INDEX IF NOT EXISTS enquiry_files_enquiry ON enquiry_files(enquiry)').run();
     const columns = await db.prepare('PRAGMA table_info(enquiries)').all();
-    for (const [name, definition] of Object.entries({trashed:'INTEGER NOT NULL DEFAULT 0',last_attempt:'INTEGER NOT NULL DEFAULT 0',attempts:'INTEGER NOT NULL DEFAULT 0',delivery_detail:"TEXT NOT NULL DEFAULT ''"})) {
+    for (const [name, definition] of Object.entries({trashed:'INTEGER NOT NULL DEFAULT 0',last_attempt:'INTEGER NOT NULL DEFAULT 0',attempts:'INTEGER NOT NULL DEFAULT 0',delivery_detail:"TEXT NOT NULL DEFAULT ''",country:"TEXT NOT NULL DEFAULT ''"})) {
       if (!columns.results.some(c => c.name === name)) {
         try { await db.prepare(`ALTER TABLE enquiries ADD COLUMN ${name} ${definition}`).run(); }
         catch (error) { if (!/duplicate column/i.test(error.message)) throw error; }
