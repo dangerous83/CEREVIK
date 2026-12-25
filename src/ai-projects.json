@@ -62,8 +62,8 @@
   },
   {
     "title": "My Services — Showreel",
-    "url": "https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view",
-    "type": "drive",
+    "url": "/media/ceo-film.mp4",
+    "type": "site",
     "sourceThumbnail": "https://www.alvinjampazar.com/assets/thumb-my-services-B-ZNuGxu.jpg",
     "thumbnail": "assets/img/ai-projects/my-services-showreel.webp",
     "width": 1280,

@@ -80,7 +80,7 @@ const play = (p, r) => p.page ? `href="${r}${p.page}" aria-label="Watch ${esc(p.
 
 // The three ways in, one for each reason to look for an AI film. The card plays its film on this page, the arrow leads to the service.
 const DOORS = [
-  { to: 'ai-brand-films', title: 'Brand films', line: 'The story of a company, a founder or a launch, told like cinema.', film: { id: 'my-services', name: 'My Services — Showreel', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', seconds: 175, cover: 'door-my-services' } },
+  { to: 'ai-brand-films', title: 'Brand films', line: 'The story of a company, a founder or a launch, told like cinema.', film: { id: 'my-services', name: 'My Services — Showreel', type: 'site', url: '/media/ceo-film.mp4', still: true, seconds: 175, cover: 'door-my-services' } },
   { to: 'ai-commercials', title: 'Commercials and product films', line: 'One idea in a few seconds, cut for every screen.', film: { id: 'alcon-mobile', name: 'Alcon Mobile', type: 'site', url: '/media/alcon-mobile.mp4', seconds: 44, cover: 'alcon-mobile' } },
   { to: 'ai-video-dubai', title: 'For Dubai and the UAE', line: 'Films for English and Arabic audiences, and the rules to know.', film: { id: 'cyber-knuckle', name: 'Cyber Knuckle: Endless Battle', type: 'site', url: '/media/cyber-knuckle.mp4', seconds: 347, cover: 'door-cyber-knuckle' } }
 ];

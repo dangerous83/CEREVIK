@@ -13,7 +13,7 @@ const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
 // The button in the CEO's card opens Alvin's own film in a window on this page.
-const CEO_FILM = watchAttrs({ id: 'alvin', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', title: 'Alvin Jampazar' }).replace(/^href="[^"]*" /, '');
+const ceoFilm = r => watchAttrs({ id: 'alvin', type: 'site', url: '/media/ceo-film.mp4', title: 'Alvin Jampazar', poster: `${r}assets/img/films/door-my-services.webp` }).replace(/^href="[^"]*" /, '');
 const people = r => `<section class="section people" id="team">
   <div class="container">
     ${sectionHead({ index: '02', label: 'The team', title: 'The people behind CEREVIK.', lead: 'A small team, and everyone has a clear part in your project.' })}
@@ -27,7 +27,7 @@ const people = r => `<section class="section people" id="team">
           ${[['13 years', 'of design experience in Dubai'], ['AI Specialist & Digital Marketing', 'Graphic Designer and 2D & 3D Animation Expert'], ['Philippines', 'where Alvin works today']]
             .map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('\n          ')}
         </dl>
-        ${btn({ href: '#watch-alvin', text: 'See the films', variant: 'ghost', attrs: CEO_FILM })}
+        ${btn({ href: '#watch-alvin', text: 'See the films', variant: 'ghost', attrs: ceoFilm(r) })}
       </div>
     </article>
     <ul class="crew" data-stagger>

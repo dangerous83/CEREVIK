@@ -202,7 +202,7 @@
   }
 
   // ── Picking a piece up ──
-  const intro = $('[data-wk-intro]'), panel = $('[data-wk-card]'), link = $('[data-wk-link]'), play = $('[data-wk-play]'), GO = { drive: 'Play the film', video: 'Play the film', private: 'Watch the film', book: 'Page through it', link: 'Open it live', page: 'See the collection' };
+  const intro = $('[data-wk-intro]'), panel = $('[data-wk-card]'), link = $('[data-wk-link]'), play = $('[data-wk-play]'), GO = { drive: 'Play the film', video: 'Play the film', site: 'Play the film', private: 'Watch the film', book: 'Page through it', link: 'Open it live', page: 'See the collection' };
   const chosen = () => list.filter(p => only === 'all' || p.kind === only || only === 'design' && group(p.kind) === 'design');
   function take(i, { focus = false, quiet = false } = {}) {
     if (i < 0 || i === held) return; if (held >= 0) { list[held].grow = Math.max(.001, hold); } held = i; hold = list[i].grow || 0; hot = -1; const p = list[i];

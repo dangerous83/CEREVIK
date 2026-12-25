@@ -11,7 +11,7 @@ import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
 
 // Boss Alvin's choice of films for the home page (Dec 25). They play in the window on this page.
 const HOME_FILMS = [
-  { id: 'my-services', title: 'My Services — Showreel', line: 'Presented by Alvin Jampazar', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', seconds: 175, cover: 'door-my-services' },
+  { id: 'my-services', title: 'My Services — Showreel', line: 'Presented by Alvin Jampazar', type: 'site', url: '/media/ceo-film.mp4', still: true, seconds: 175, cover: 'door-my-services' },
   { id: 'cyber-knuckle', title: 'Cyber Knuckle: Endless Battle', line: 'Self-initiated', type: 'site', url: '/media/cyber-knuckle.mp4', seconds: 347, cover: 'door-cyber-knuckle' },
   { id: 'alcon-mobile', title: 'Alcon Mobile', line: 'Self-initiated', type: 'site', url: '/media/alcon-mobile.mp4', seconds: 44, cover: 'alcon-mobile' }
 ];
