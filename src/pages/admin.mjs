@@ -29,7 +29,7 @@ const SHEETS = {
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
-  settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, and who signed in.', parts: [['alerts', 'Alerts and email'], ['security', 'Sign-ins']] }
+  settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const SIGN = { home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4') };
@@ -42,7 +42,7 @@ const leaf = (id, body) => `<div data-leaf="${id}" hidden>${body}</div>`;
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css'], scripts: ['admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css'], scripts: ['admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -222,6 +222,13 @@ export const admin = {
           <h3>${icon('mail')}<span>Email</span></h3><p data-notify-mail></p><form class="ops-notify__key" data-notify-key hidden><label for="ops-mail-key">Resend key</label><span><input id="ops-mail-key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" maxlength="130" required><button type="submit" class="ops-button">Connect</button></span><a class="ops-link" href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">Get the key at resend.com${icon('arrowUpRight')}</a></form><button type="button" class="ops-link" data-notify-unlink hidden>Disconnect Resend</button></section>
         <section class="ops-notify__sent"><h3>${icon('bolt')}<span>Sent lately</span></h3><ol data-notify-log></ol></section>
         <p class="ops-notify__say" role="status" aria-live="polite" data-notify-say></p>
+      </div>` })}`)}
+    ${leaf('whatsapp', `${panel({ id: 'whatsapp', cls: 'wag', title: 'WhatsApp agent', note: '<span data-wag-state>Checking</span>', body: `<div class="wag__grid" data-wag>
+        <section class="wag__try" aria-labelledby="wag-try"><h3 id="wag-try">Try it</h3><p>Write like a client, in any language. Nothing is sent or saved.</p>
+          <div class="wag__phone"><ol data-wag-talk aria-live="polite"></ol><form data-wag-form><label class="sr-only" for="wag-say">Your message as a client</label><input id="wag-say" autocomplete="off" maxlength="600" placeholder="Write as a client" required><button type="submit" class="ops-button ops-button--main">Send</button></form></div>
+          <div class="wag__note"><h4>What you would find in Messages</h4><p data-wag-note>Nothing yet.</p><button type="button" class="ops-link" data-wag-again hidden>Start again</button></div>
+        </section>
+        <section class="wag__link" aria-labelledby="wag-link"><h3 id="wag-link">Your number</h3><div data-wag-link></div><p class="ops-notify__say" role="status" aria-live="polite" data-wag-say></p></section>
       </div>` })}`)}
     ${leaf('security', `${panel({ id: 'access', title: 'Who opened this admin', body: '<dl class="ops-facts" data-access-facts></dl><ol class="ops-log" data-access-log></ol><button type="button" class="ops-button" data-logout-all>Sign out on every device</button>' })}`)}`)}
 

@@ -24,7 +24,8 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
     <p><span role="status" data-cookies-state></span> <button class="link-btn" type="button" data-cookies-open>Change your cookie settings</button></p>
     <h2>WhatsApp</h2>
     <p>The WhatsApp button opens WhatsApp with a message you can read and change first. This website does not store that message. Once you send it, WhatsApp handles it under its own terms and privacy policy.</p>
-${SITE.assistantAI ? `    <h2>The CEREVIK assistant</h2>
+${SITE.whatsappAgent ? `    <p>Our WhatsApp number may be answered by an AI assistant, and it says so in its first message. The number shown in the chat, your profile name and what you write reach us through WhatsApp. An AI model on Cloudflare reads them to write the answer, and we save the chat and a short summary for our team for 90 days. Ask for a person at any time, or send STOP and the assistant writes no more. To have your chat deleted, email us.</p>
+` : ''}${SITE.assistantAI ? `    <h2>The CEREVIK assistant</h2>
     <p>When you write to the assistant in the corner, your message and the last few messages of that chat go to an AI model on Cloudflare, which writes the answer. We do not save the chat, and it is gone when you leave the page. Cloudflare says that it does not keep these messages after answering and does not train AI models with them. Please do not type passwords, payment details or other sensitive information.</p>
     <p>The AI Creative Lab works the same way: when you ask it for a film, the idea you type goes to an AI model on Cloudflare, which writes the film, and this website does not save it unless you send it to us with a project brief.</p>
     <p>To prevent misuse we count questions with a code made from your network address and a random key that changes every midnight. The answers are automated and can be wrong. Only a written quotation confirms a price or a date.</p>

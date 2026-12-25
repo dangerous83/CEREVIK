@@ -4,6 +4,7 @@
 import { ensureEnquiries } from './enquiries.mjs';
 import { enquiryAlert, raise } from './alerts.mjs';
 import { dropFiles } from './files.mjs';
+import { dropChats } from './whatsapp.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, KEEP = 90 * DAY, TRASH = 30 * DAY, WARN = 7 * DAY;
 const SHELF = 'enquiry-copies/', BATCH = 40;
@@ -33,7 +34,7 @@ async function bringBack(env, db, now, found, known) {
     if (known.has(id) || !left--) continue;
     const object = await env.FILM_BUCKET.get(key), m = object && await object.json().catch(() => null);
     if (!m || m.id !== id || !['project-enquiry', 'newsletter'].includes(m.kind) || !(m.created > now - KEEP)) continue;
-    const held = m.delivery === 'held', back = await db.prepare('INSERT OR IGNORE INTO enquiries (id, created, kind, payload, delivery, country) VALUES (?, ?, ?, ?, ?, ?)').bind(id, m.created, m.kind, m.payload, held ? 'held' : 'queued', m.country || '').run();
+    const held = m.delivery === 'held', back = await db.prepare('INSERT OR IGNORE INTO enquiries (id, created, kind, payload, delivery, country) VALUES (?, ?, ?, ?, ?, ?)').bind(id, m.created, m.kind, m.payload, held ? 'held' : m.delivery === 'whatsapp' ? 'whatsapp' : 'queued', m.country || '').run();
     if (back.meta?.changes && !held) await enquiryAlert(env, now, id, m.kind, JSON.parse(m.payload)).catch(() => {});
   }
 }
@@ -49,6 +50,7 @@ export async function careForEnquiries(env, db, now) {
     const old = (await db.prepare('SELECT id, created FROM enquiries WHERE created < ? OR (trashed > 0 AND trashed < ?) LIMIT 500').bind(now - KEEP, now - TRASH).all()).results;
     if (old.length) {
       if (env.FILM_BUCKET) await env.FILM_BUCKET.delete(old.map(keyOf));
+      await dropChats(db, old.map(row => row.id)); // The WhatsApp chat behind a message, if there is one.
       await db.prepare('DELETE FROM enquiries WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(old.map(row => row.id))).run();
     }
     const leaving = await db.prepare("SELECT COUNT(*) AS n FROM enquiries WHERE kind = 'project-enquiry' AND trashed = 0 AND delivery <> 'held' AND created < ? AND created > COALESCE((SELECT CAST(value AS INTEGER) FROM analytics_meta WHERE key = 'copy:saved'), 0)").bind(now - KEEP + WARN).first();
@@ -74,6 +76,7 @@ export async function removeForever(env, db, { ids, before }) {
   const gone = JSON.stringify(rows.map(row => row.id));
   if (env.FILM_BUCKET) await env.FILM_BUCKET.delete(rows.map(keyOf));
   await dropFiles(env, db, rows.map(row => row.id));
+  await dropChats(db, rows.map(row => row.id));
   await db.batch([
     db.prepare("DELETE FROM alerts WHERE id IN (SELECT 'enquiry:' || value FROM json_each(?))").bind(gone), // The pop-up kept the name and the first words.
     db.prepare('DELETE FROM enquiries WHERE trashed > 0 AND id IN (SELECT value FROM json_each(?))').bind(gone)

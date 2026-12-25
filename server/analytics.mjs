@@ -9,6 +9,7 @@ import { adminLock, lockStatus, renew } from './lock.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
 import { handleCampaigns } from './campaigns.mjs';
+import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
 import { AD_SOURCE } from './catalogue.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', ...(AD_SOURCE ? ['ad_visit'] : [])]);
@@ -226,7 +227,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -244,11 +245,12 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM admin_access WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
-      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now)])).catch(() => {}));
+      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), whatsappCare(db, now)])).catch(() => {}));
     }
     if (schemaReady.get(db).careHour !== Math.floor(now / 3600000)) { schemaReady.get(db).careHour = Math.floor(now / 3600000); context.waitUntil(careForEnquiries(env, db, now).catch(() => {})); }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
     context.waitUntil(runDue(env, db, now).catch(() => {}));
+    context.waitUntil(whatsappDue(env, db, now).catch(() => {}));
     if (route === '/api/pulse' && request.method === 'GET') {
       await socialDue(env, db, now).catch(() => {});
       context.waitUntil(trendsDue(db, now).catch(() => {}));
@@ -277,6 +279,11 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/campaigns') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       const done = await handleCampaigns({ request, env }, db, now); if (done instanceof Response) return done;
+      return json(done, done.error ? 400 : 200);
+    }
+    if (route === '/api/admin/whatsapp') {
+      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      const done = await handleWhatsAppPanel({ request, env }, db, now);
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {

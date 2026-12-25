@@ -1,0 +1,73 @@
+/* The WhatsApp agent in the panel: a test chat, the connection of the number, and the chat behind a message in the inbox (server/whatsapp.mjs).
+   Everything a client wrote is set as plain text, never as HTML. */
+(() => {
+  'use strict';
+  const box = document.querySelector('[data-wag]'); if (!box) return;
+  const $ = (s, c = box) => c.querySelector(s);
+  const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.flat().filter(Boolean)); return n; };
+  const ask = async (data, query = '') => { const r = await fetch(`/api/admin/whatsapp${query}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}), result = await r.json().catch(() => ({})); if (!r.ok) throw new Error(result.error || 'Please try again.'); return result; };
+  const when = ts => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Manila' }).format(ts);
+  const say = (text, tone = '') => { const line = $('[data-wag-say]'); line.textContent = text; line.dataset.tone = tone; };
+  const bubble = (who, text) => el('li', { 'data-who': who }, el('p', { dir: 'auto', text }));
+
+  // ── Try it ──
+  let talk = [], lead = {}, lang = 'en', busy = false;
+  const list = $('[data-wag-talk]'), form = $('[data-wag-form]'), again = $('[data-wag-again]');
+  const noted = person => { const lines = [person && 'Asked for a person', lead.name && `Name: ${lead.name}`, lead.need && `Wants: ${lead.need}`, lead.details && `Details: ${lead.details}`].filter(Boolean); $('[data-wag-note]').textContent = lines.join('\n') || 'Nothing yet.'; };
+  form.addEventListener('submit', async event => {
+    event.preventDefault(); const input = $('input', form), text = input.value.trim(); if (!text || busy) return;
+    busy = true; input.value = ''; talk.push({ role: 'user', content: text }); list.append(bubble('client', text)); const wait = el('li', { 'data-who': 'agent', class: 'is-writing' }, el('p', { text: 'Writing…' })); list.append(wait); list.scrollTop = list.scrollHeight;
+    try { const r = await ask({ action: 'try', messages: talk.slice(-11).map(m => ({ role: m.role, content: m.content.slice(0, 700) })), lead, lang }); lead = r.lead; lang = r.lang; talk.push({ role: 'assistant', content: r.reply }); wait.replaceWith(bubble('agent', r.reply)); noted(r.person); }
+    catch (e) { talk.pop(); wait.replaceWith(el('li', { 'data-who': 'info' }, el('p', { text: e.message }))); }
+    busy = false; again.hidden = false; list.scrollTop = list.scrollHeight; input.focus();
+  });
+  again.addEventListener('click', () => { talk = []; lead = {}; lang = 'en'; list.replaceChildren(); noted(); again.hidden = true; $('input', form).focus(); });
+
+  // ── The number ──
+  let state = null, door = 'meta';
+  const FIELDS = { meta: [['phone', 'Phone number ID', 'text'], ['waba', 'WhatsApp account ID', 'text'], ['token', 'Access key', 'password'], ['secret', 'App secret', 'password']], kapso: [['phone', 'Phone number ID', 'text'], ['token', 'API key', 'password'], ['secret', 'Webhook secret', 'password']] };
+  const copy = (label, value) => el('div', { class: 'wag__copy' }, el('span', { text: label }), el('code', { text: value }), el('button', { type: 'button', class: 'ops-button', text: 'Copy', 'aria-label': `Copy ${label}`, onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(value); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); } }));
+  const act = async (data, text) => { say(''); try { await ask(data); say(text, 'good'); await load(); } catch (e) { say(e.message, 'bad'); } };
+  function render() {
+    const a = state.account, view = $('[data-wag-link]'), name = $('[data-wag-state]', document);
+    name.textContent = !a ? 'Not connected yet' : a.broken ? 'Needs you' : a.on ? 'Answering' : 'Connected, switched off';
+    if (!a) {
+      const fields = FIELDS[door].map(([key, label, type]) => el('label', {}, el('span', { text: label }), el('input', { name: key, type, autocomplete: 'off', spellcheck: 'false', maxlength: '600', required: '' })));
+      view.replaceChildren(
+        el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'How the number is connected' }, [['meta', 'A separate number'], ['kapso', 'Your current number']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(door === k), text: t, onclick: () => { door = k; render(); } }))),
+        el('p', { text: door === 'meta' ? 'A new number, connected directly to Meta. Your own WhatsApp stays as it is.' : 'Your number stays in the WhatsApp Business app and is connected through Kapso, a partner of Meta.' }),
+        copy('Address for messages', state.address), door === 'meta' && copy('Verify word', state.verify),
+        el('form', { class: 'wag__keys', onsubmit: async e => { e.preventDefault(); const f = e.currentTarget, b = f.querySelector('button'); b.disabled = true; await act({ action: 'connect', door, ...Object.fromEntries(new FormData(f)) }, 'Connected. It is still switched off.'); b.disabled = false; } }, fields, el('button', { type: 'submit', class: 'ops-button ops-button--main', text: 'Connect' })),
+        el('p', { class: 'ops-note', text: 'The keys are kept on your server and never shown again.' }));
+      return;
+    }
+    view.replaceChildren(...[
+      el('p', { class: 'wag__number' }, el('b', { text: a.number || a.phone }), a.name && el('span', { text: a.name })),
+      a.broken && el('p', { class: 'wag__bad', text: `${a.broken} Disconnect it and connect it again with a new key.` }),
+      state.refused && el('p', { class: 'wag__bad', text: 'Messages arrive, but the secret does not fit. Disconnect and copy the secret again.' }),
+      !state.heard && !state.refused && el('p', { class: 'ops-note', text: 'No message has arrived yet. Write to this number from another phone to test it.' }),
+      state.heard > 0 && el('p', { class: 'ops-note', text: `Last sign from WhatsApp: ${when(state.heard)}.` }),
+      el('button', { type: 'button', class: `ops-button${a.on ? '' : ' ops-button--main'}`, text: a.on ? 'Switch it off' : 'Switch it on', onclick: () => act({ action: 'switch', on: !a.on }, a.on ? 'It is off. Nobody gets an answer from it now.' : 'It is on.') }),
+      !state.allowed && el('p', { class: 'ops-note', text: 'Before it can go on, the privacy page needs one new sentence that you approve.' }),
+      el('h4', { text: 'When it answers' }), el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'When it answers' }, [['always', 'Day and night'], ['night', '22:00 to 8:00']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(a.hours === k), text: t, onclick: () => act({ action: 'hours', hours: k }, 'Saved.') }))),
+      el('button', { type: 'button', class: 'ops-link', text: 'Disconnect', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect'; }, 5000); return; } act({ action: 'disconnect' }, 'Disconnected.'); } })
+    ].filter(Boolean));
+  }
+  async function load() { try { state = await ask(); render(); } catch (e) { say(e.message, 'bad'); } }
+  document.addEventListener('cerevik:page', e => { if (e.detail.page === 'settings' && e.detail.part === 'whatsapp') load(); });
+
+  // ── The chat behind a message in the inbox ──
+  const WHO = { client: 'Client', agent: 'AI assistant', owner: 'You' };
+  (window.CEREVIK = window.CEREVIK || {}).whatsappChat = item => {
+    const talkBox = el('ol', { class: 'wag__talk' }), acts = el('div', { class: 'ops-mail__actions' }), number = String(item.payload.phone || '').replace(/\D/g, '');
+    const quiet = async on => { try { await ask({ action: 'quiet', id: item.id, on }); await fill(); } catch (e) { acts.append(el('p', { class: 'ops-note', text: e.message })); } };
+    async function fill() {
+      const { chat, messages } = await ask(null, `?chat=${item.id}`);
+      talkBox.replaceChildren(...messages.map(m => el('li', { 'data-who': m.who }, el('small', { text: `${WHO[m.who] || ''}, ${when(m.ts)}${m.failed ? ', not delivered' : ''}` }), el('p', { dir: 'auto', text: m.text }))));
+      if (!messages.length) talkBox.append(el('li', { 'data-who': 'info' }, el('p', { text: 'The chat is not here any more.' })));
+      acts.replaceChildren(...[number && el('a', { class: 'ops-button ops-button--main', href: `https://wa.me/${number}`, target: '_blank', rel: 'noopener noreferrer', text: 'Answer on WhatsApp', onclick: () => { if (chat && !chat.quiet) quiet(true); } }), chat && el('button', { type: 'button', class: 'ops-button', text: chat.quiet ? 'Let the assistant answer again' : 'Stop the assistant in this chat', onclick: () => quiet(!chat.quiet) }), chat?.quiet && el('p', { class: 'ops-note', text: 'The assistant is quiet here for a day.' })].filter(Boolean));
+    }
+    const more = el('details', { class: 'wag__chat', ontoggle: () => { if (more.open) { more.open && fill().catch(e => talkBox.replaceChildren(el('li', { 'data-who': 'info' }, el('p', { text: e.message })))); } } }, el('summary', { text: 'Read the chat and answer' }), talkBox, acts);
+    return more;
+  };
+})();

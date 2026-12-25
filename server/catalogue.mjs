@@ -3,3 +3,5 @@ export const CATALOGUE = [{"path":"/","name":"Home","kind":"page"},{"path":"/ser
 export const TARGETS = [{"code":"AE","name":"United Arab Emirates"},{"code":"SA","name":"Saudi Arabia"},{"code":"QA","name":"Qatar"},{"code":"SG","name":"Singapore"},{"code":"AU","name":"Australia"},{"code":"NZ","name":"New Zealand"},{"code":"CA","name":"Canada"},{"code":"US","name":"United States"},{"code":"ES","name":"Spain"},{"code":"PH","name":"Philippines"}];
 /** Are visits and leads counted for each ad? SITE.adSource in src/site.mjs. */
 export const AD_SOURCE = false;
+/** May the WhatsApp agent answer? SITE.whatsappAgent in src/site.mjs. */
+export const WHATSAPP_AGENT = false;

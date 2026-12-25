@@ -27,6 +27,9 @@ export const SITE = {
   // Count visits and leads for each of our own ads (assets/js/ad-source.js). true also changes the cookie question and the privacy
   // notice, so switch it on only after the owner has read and approved those words.
   adSource: false,
+  // The AI agent on WhatsApp (server/whatsapp.mjs). true adds its paragraph to the privacy notice and lets the switch in the panel work,
+  // so change it only after the owner has read and approved those words.
+  whatsappAgent: false,
   // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
   showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
   clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere

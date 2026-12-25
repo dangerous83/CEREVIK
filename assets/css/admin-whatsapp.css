@@ -1,0 +1,19 @@
+/* The WhatsApp agent in the panel (assets/js/admin-whatsapp.js). */
+.wag__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px clamp(20px, 3vw, 52px); align-items: start; }
+.wag h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--ink); } .wag h4 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.wag section > p, .wag__link p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.wag__phone { border: 1px solid var(--edge); border-radius: 14px; background: rgba(1, 15, 11, .6); overflow: hidden; }
+.wag__phone ol, .wag__talk { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.wag__phone ol { height: min(430px, 56vh); } .wag__talk { max-height: 420px; }
+.wag__phone li, .wag__talk li { max-width: 82%; align-self: flex-start; } .wag__phone li p, .wag__talk li p { margin: 0; padding: 9px 13px; border-radius: 4px 14px 14px; background: rgba(153, 239, 214, .1); color: var(--ink); font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wag__phone li[data-who="client"], .wag__talk li[data-who="agent"], .wag__talk li[data-who="owner"] { align-self: flex-end; } .wag__phone li[data-who="client"] p, .wag__talk li[data-who="agent"] p, .wag__talk li[data-who="owner"] p { border-radius: 14px 4px 14px 14px; background: #0E6B53; }
+.wag li[data-who="info"] p, .wag__talk li[data-who="info"] p { background: none; color: var(--ink-3); } .wag li.is-writing p { color: var(--ink-3); }
+.wag__talk small { display: block; margin: 0 0 3px; font-size: 12px; color: var(--ink-3); } .wag__talk li[data-who="agent"] small, .wag__talk li[data-who="owner"] small { text-align: end; }
+.wag__phone form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--edge); } .wag input { width: 100%; min-width: 0; height: 42px; padding: 0 13px; border: 1px solid var(--edge-2); border-radius: 8px; background: rgba(1, 15, 11, .6); color: var(--ink); font-size: 16px; } .wag__phone input { flex: 1; }
+.wag__note { margin-top: 16px; } .wag__note p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.wag__link .ops-seg { margin-bottom: 14px; } .wag__copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; margin-bottom: 12px; } .wag__copy span { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-2); } .wag__copy code { padding: 10px 12px; border: 1px solid var(--edge); border-radius: 7px; font-family: var(--mono); font-size: 12.5px; color: var(--mint-pale); overflow-wrap: anywhere; }
+.wag__keys { display: grid; gap: 12px; margin: 18px 0 12px; } .wag__keys label span { display: block; margin-bottom: 5px; font-size: 12.5px; color: var(--ink-2); } .wag__keys button { justify-self: start; }
+.wag__number b { display: block; font-size: 20px; color: var(--ink); } .wag__bad { color: var(--weak) !important; } .wag__link h4 { margin-top: 22px; } .wag__link .ops-link { display: block; margin-top: 10px; }
+.wag__chat { margin-top: 14px; border-top: 1px solid var(--edge); } .wag__chat summary { padding: 12px 0; font-size: 13.5px; color: var(--mint-pale); cursor: pointer; } .wag__chat .wag__talk { padding: 4px 0 14px; }
+.wag .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 860px) { .wag__grid { grid-template-columns: minmax(0, 1fr); } }
