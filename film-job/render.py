@@ -18,7 +18,10 @@ while True:
         hold.append(f.copy())
         if len(hold)==job[1]:
             x,y,cw,ch=job[2]; fixed=job[3]([h[y:y+ch,x:x+cw].copy() for h in hold],job[4],job[5])
-            for h,c in zip(hold,fixed): h[y:y+ch,x:x+cw]=c; out(h)
+            for h,c in zip(hold,fixed): h[y:y+ch,x:x+cw]=c
+            # the very last frame before the cut still held the old spelling: it repeats the frame before
+            if job[3] in (w.w2,w.w4): hold[job[5]]=hold[job[5]-1].copy()
+            for h in hold: out(h)
             job=None
     else: out(f)
     i+=1
