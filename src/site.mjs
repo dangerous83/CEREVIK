@@ -45,13 +45,13 @@ export const SITE = {
 // ── The team. The chatbot answers "who is the CEO?" and "who is on the team?" from this list, in the order written here. ──
 // words: what a visitor may ask for ("who does your finance?").
 export const TEAM = [
-  { name: 'Alvin Jampazar', role: 'CEO', roleAr: 'الرئيس التنفيذي', words: 'ceo chief executive boss owner founder رئيس مدير مؤسس صاحب مالك' },
+  { name: 'Alvin Jampazar', photo: 'alvin-jampazar', role: 'CEO', roleAr: 'الرئيس التنفيذي', words: 'ceo chief executive boss owner founder رئيس مدير مؤسس صاحب مالك' },
   { name: 'Francis Jampazar', role: 'Graphic design and UI/UX', roleAr: 'التصميم الجرافيكي وواجهات الاستخدام', words: 'design designer graphic ui ux مصمم تصميم واجهات' },
+  { name: 'Connie Jampazar', photo: 'connie-jampazar', role: 'Finance manager', roleAr: 'الإدارة المالية', words: 'finance financial accounting accounts invoice billing payment مالية محاسبة فواتير' },
+  { name: 'Joe Marie Balais', photo: 'joe-marie-balais', role: 'Social media analysis', roleAr: 'تحليل وسائل التواصل الاجتماعي', words: 'social media analysis analyst analytics insights تحليل تواصل اجتماعي سوشيال' },
   { name: 'Darwin', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Regine Balonon', photo: 'regine-balonon', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
-  { name: 'Hearty', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
-  { name: 'Joe Marie Balais', photo: 'joe-marie-balais', role: 'Social media analysis', roleAr: 'تحليل وسائل التواصل الاجتماعي', words: 'social media analysis analyst analytics insights تحليل تواصل اجتماعي سوشيال' },
-  { name: 'Connie Jampazar', role: 'Finance manager', roleAr: 'الإدارة المالية', words: 'finance financial accounting accounts invoice billing payment مالية محاسبة فواتير' }
+  { name: 'Hearty', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' }
 ];
 
 // ── Markets we serve remotely. Used by the home page, where-we-work.html and structured data. ──

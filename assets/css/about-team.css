@@ -1,7 +1,7 @@
 /* The people on the About page: one wide card for the CEO, one card each for the team.
    A portrait is drawn from the CEREVIK petals and the initials until a photo takes its place. */
 .who { position: relative; overflow: hidden; margin: 0; aspect-ratio: 4 / 5; border-radius: 16px; background: radial-gradient(90% 70% at var(--gx, 70%) var(--gy, 20%), rgba(81, 217, 184, .34), transparent 70%), linear-gradient(160deg, #0B3327, #010F0B 78%); color: var(--mint); isolation: isolate; container-type: inline-size; }
-.who > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.who > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .who__petals { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; transform: translate(var(--px, 18%), var(--py, -12%)) rotate(var(--lean, 0deg)); transition: transform 1.2s var(--ease-out); }
 .who__petals .petal-mark { width: 118%; height: auto; stroke-width: 1.2; opacity: .6; }
 .who__petals .petal-mark path { fill: rgba(81, 217, 184, .05); }
@@ -31,7 +31,7 @@
 .crew__role { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
 .crew__card:hover .who__petals, .lead-card:hover .who__petals { transform: translate(var(--px, 18%), var(--py, -12%)) rotate(calc(var(--lean, 0deg) + 14deg)); }
 
-@media (max-width: 1200px) { .lead-card__facts { grid-template-columns: 1fr; gap: 18px; } .lead-card__facts dd { margin-top: 2px; } }
+@media (max-width: 1200px) { .lead-card .who { align-self: stretch; aspect-ratio: auto; } .lead-card__facts { grid-template-columns: 1fr; gap: 18px; } .lead-card__facts dd { margin-top: 2px; } }
 @media (max-width: 760px) {
   .lead-card { grid-template-columns: 1fr; gap: 8px; padding: 10px; }
   .lead-card .who { aspect-ratio: 1; }
