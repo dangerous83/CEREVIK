@@ -119,7 +119,9 @@ export function read(text) {
   const notes = String(text || '').replace(/<think>[\s\S]*?<\/think>/g, ''), line = key => note(notes.match(new RegExp(`^\\W*${key}\\W*:[ \\t]*(.*)$`, 'mi'))?.[1]);
   const name = line('NAME'); return { name: /cerevik|^(?:client|assistant)$|blue boats/i.test(name) ? '' : name, need: line('NEED'), details: line('DETAILS'), told: /^\W*NEED\W*:/mi.test(notes) };
 }
-const asks = async (env, messages, tokens, temperature) => { const r = await env.AI.run(MODEL, { messages, max_completion_tokens: tokens, temperature, chat_template_kwargs: { enable_thinking: false } }); return String(r?.choices?.[0]?.message?.content ?? r?.response ?? ''); };
+/** An AI that hangs must not cost the client his answer: after ten seconds our own words go out. */
+const inTime = (work, ms = 10000) => { let bell; return Promise.race([work, new Promise((_, no) => { bell = setTimeout(() => no(new Error('late')), ms); })]).finally(() => clearTimeout(bell)); };
+const asks = async (env, messages, tokens, temperature) => { const r = await inTime(env.AI.run(MODEL, { messages, max_completion_tokens: tokens, temperature, chat_template_kwargs: { enable_thinking: false } })); return String(r?.choices?.[0]?.message?.content ?? r?.response ?? ''); };
 /** True when an answer is in the wrong language. Only Arabic and Latin letters can be told apart here. */
 const foreign = (reply, lang, last) => { const arabic = (reply.match(/[\u0600-\u06ff]/g) || []).length, latin = (reply.replace(/CEREVIK|\S+@\S+|\bAI\b/g, '').match(/[a-z]/gi) || []).length; return lang === 'ar' ? arabic < latin : arabic > latin && !/[\u0600-\u06ff]/.test(last); };
 
@@ -156,7 +158,8 @@ export async function think(env, { chat, lead = {}, ai = true, again = async () 
   if (WHAT.test(last)) return { reply: first ? `${say(lang, 'hello')} ${say(lang, 'what')}` : say(lang, 'what'), lead, lang, person: false, by: 'ready' };
   if (wantsPerson(last)) return { reply: opened(say(lang, 'person')), lead, lang, person: true, by: 'ready' };
   if (!ai || !env.AI) return spare();
-  const passages = find(list).filter(text => !barred(text)).join('\n'), asked = list.filter(m => m.role === 'user').map(m => m.content).join('\n');
+  // The pages of the website help with a question. Without one they only tempt the AI to talk about something else.
+  const passages = /[?؟]|^(?:who|what|where|which|do|does|can|have|is|are)\b/i.test(last) ? find(list).filter(text => !barred(text)).slice(0, 3).join('\n') : '', asked = list.filter(m => m.role === 'user').map(m => m.content).join('\n');
   // First the notes, because they say what to ask next.
   let found = {};
   try { found = read(await asks(env, [{ role: 'system', content: NOTES }, { role: 'user', content: `${list.map(m => `${m.role === 'user' ? 'Client' : 'Assistant'}: ${m.content}`).join('\n')}\n---\nNow write the three lines NAME, NEED and DETAILS about the client, in English.` }], 160, 0)); } catch { return spare({ away: true }); }
