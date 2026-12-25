@@ -230,11 +230,12 @@ function languageSwitch(page, r) {
   return `<a class="language-switch" data-language-switch href="${r}${arabic ? '' : 'ar/'}${page.sourcePath || page.path}" hreflang="${arabic ? 'en' : 'ar'}" lang="${arabic ? 'en' : 'ar'}" aria-label="${arabic ? 'Switch to English' : 'التبديل إلى العربية'}">${arabic ? 'English' : 'العربية'}</a>`;
 }
 
+// data-nosnippet: Google used to take the line in the footer as the description of a page. It now has to use the page itself.
 // ── The cookie question (assets/js/cookies.js). It stands early in the page, so a keyboard reaches it first. ───
 function cookies(r) {
   const path = d => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
   return `<p class="sr-only" role="status" data-cookies-say></p>
-<section class="ck" data-cookies data-style="${r}${asset('css/cookies.css')}" role="dialog" aria-modal="false" aria-labelledby="ck-title" aria-describedby="ck-text" tabindex="-1" hidden>
+<section class="ck" data-nosnippet data-cookies data-style="${r}${asset('css/cookies.css')}" role="dialog" aria-modal="false" aria-labelledby="ck-title" aria-describedby="ck-text" tabindex="-1" hidden>
   <div class="ck__top">
     <svg class="ck__cookie" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ck__dough" cx="24" cy="24" r="22"/><circle class="ck__rim" cx="24" cy="24" r="18.6"/><g class="ck__chip" transform="translate(27 27) scale(.082)">${PETALS.map(d => `<path d="${d}"/>`).join('')}</g><circle class="ck__chip" cx="34.5" cy="33" r="1.9"/><circle class="ck__chip" cx="36" cy="23" r="1.3"/><circle class="ck__chip" cx="14" cy="14" r="1.5"/><circle class="ck__bite" cx="39" cy="9" r="10.5"/><ellipse class="ck__crumb" cx="37" cy="13" rx="2" ry="2"/><ellipse class="ck__crumb" cx="40" cy="17" rx="1.4" ry="1.4"/><ellipse class="ck__crumb" cx="32" cy="8" rx="1.6" ry="1.6"/></svg>
     <div><p class="ck__title" id="ck-title">A small cookie question</p>
@@ -343,7 +344,7 @@ function drawer(page, r) {
       <div class="drawer__panel">${body}</div>
     </details></div>`;
   const ln = (href, t, ext = false) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a>`;
-  return `<div class="drawer" id="drawer" data-drawer aria-label="Menu" hidden>
+  return `<div class="drawer" id="drawer" data-nosnippet data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
     <nav class="drawer__nav" aria-label="Mobile">
       ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
@@ -390,7 +391,7 @@ function footer(r) {
     </div>
   </div>
   <div class="container footer__grid">
-    <div class="footer__brand">
+    <div class="footer__brand" data-nosnippet>
       <a class="footer__logo" href="${r}index.html" aria-label="CEREVIK — home"><img src="${r}assets/brand/cerevik-logo-horizontal-dark.webp" alt="CEREVIK — Intelligent Brand Experiences" width="1033" height="274" loading="lazy"></a>
       <p>An AI advertising specialist media studio — design, AI video, animation, photography, websites and digital platforms for brands that want to be remembered.</p>
       <p class="footer__status"><span class="pulse-dot"></span> Booking new projects</p>
@@ -446,7 +447,7 @@ const flag = (region, name = 'wa__flag', width = 48, height = 36) => {
 const WA_LINES = [['AE', 'United Arab Emirates', 'Asia/Dubai'], ['PH', 'Philippines', 'Asia/Manila']];
 function whatsApp(r) {
   const lines = WA_LINES.map(([region, country, zone]) => ({ ...SITE.phones.find(p => p.region === region), country, zone }));
-  return `<section class="wa" data-wa aria-label="WhatsApp">
+  return `<section class="wa" data-nosnippet data-wa aria-label="WhatsApp">
   <div class="wa__panel" id="wa-panel" data-wa-panel data-native-scroll role="dialog" aria-modal="false" aria-labelledby="wa-title" hidden>
     <div class="wa__head">
       <span class="wa__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-logo"/></svg></span>
@@ -492,7 +493,7 @@ function widgets(page, r) {
 
 ${(page.sourcePath || page.path) === 'contact.html' ? '' : `<a class="btn btn--primary btn--sm go" data-go href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>`}
 
-<section class="assistant" data-assistant data-engine="${r}${asset('js/assistant-chat.js')}" data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" data-team="${esc(JSON.stringify(TEAM.map(p => [p.name, p.role, p.roleAr, p.words])))}"${SITE.assistantAI ? ' data-ai="/api/chat"' : ''} aria-label="CEREVIK assistant">
+<section class="assistant" data-nosnippet data-assistant data-engine="${r}${asset('js/assistant-chat.js')}" data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" data-team="${esc(JSON.stringify(TEAM.map(p => [p.name, p.role, p.roleAr, p.words])))}"${SITE.assistantAI ? ' data-ai="/api/chat"' : ''} aria-label="CEREVIK assistant">
   <div class="assistant__teaser" data-assistant-teaser hidden>
     <button class="assistant__teaser-close" type="button" data-assistant-dismiss aria-label="Dismiss">${icon('close')}</button>
     <p><b>Planning an AI film or campaign?</b> I can point you to the right service in seconds.</p>

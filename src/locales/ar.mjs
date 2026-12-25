@@ -1829,4 +1829,5 @@ Object.assign(AR, {
  'One workspace for the media team':'مساحة عمل واحدة لفريق الوسائط',
  'Open a platform to see it for yourself. NexoMedia, WorshipPlatform and SecureVisa Marketing ask for a sign-in, because they belong to a team.':'افتح أي منصة لتراها بنفسك. تطلب NexoMedia وWorshipPlatform وSecureVisa Marketing تسجيل الدخول لأنها تخص فرقاً محددة.',
  'Launched, live and open to visit.':'مواقع أطلقناها، تعمل الآن ويمكنك زيارتها.',
+ 'We have worked for':'عملنا مع',
 });

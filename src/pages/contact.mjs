@@ -1,7 +1,10 @@
 import { SITE, SERVICES } from '../site.mjs';
 import { whiteLabelSelection } from '../white-label.mjs';
-import { icon, esc, sectionHead, faqList, label, petalMark } from '../helpers.mjs';
+import { icon, esc, sectionHead, faqList, label, petalMark, btn } from '../helpers.mjs';
 import { imagePath } from '../media.mjs';
+
+// Every name here has a finished piece on the Work, Films or Client websites page. Add one only when its work is shown there.
+const NAMES = ['SecureVisa Group', 'ITSEC', 'ILS', 'INOW', 'Malath', 'Koll', 'Arcane', 'Purely Freeze', 'MTS GmbH', 'NEXO TV'];
 
 const field = ({ id, label, type = 'text', req = false, auto = '', max = 120, ph = '', mode = '', hint = '' }) => `<div class="field">
   <label for="${id}">${label}${req ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="opt">optional</span>'}</label>
@@ -97,6 +100,11 @@ export default {
 </section>
 
 <section class="section section--flush-top contact">
+  <div class="container contact-names" data-reveal>
+    ${label('We have worked for')}
+    <ul class="contact-names__list">${NAMES.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+    ${btn({ href: `${r}work.html`, text: 'See the work', variant: 'ghost' })}
+  </div>
   <div class="container contact__more">
       <div class="contact-card is-dark" data-reveal>
         <canvas class="silk" data-silk="band" aria-hidden="true"></canvas>

@@ -1273,7 +1273,7 @@ html.has-bookview { overflow: hidden; }
 .voice__list li { display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 24px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); transition: transform .6s var(--ease-out), box-shadow .4s; }
 .voice__list li:hover { transform: translateX(8px); box-shadow: var(--shadow); }
 .voice__list li > span { font-size: 13px; font-weight: 600; color: var(--accent-ink); padding-top: 3px; }
-.voice__list p { margin-top: 4px; color: var(--ink-3); font-size: 15.5px; }
+.voice__list p { margin-top: 4px; color: var(--ink-2); font-size: 15.5px; }
 .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .member { position: relative; display: grid; gap: 4px; padding: 12px 12px 20px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); overflow: hidden; isolation: isolate; transition: transform .6s var(--ease-out); }
 .member .ph { margin-bottom: 14px; border-radius: 14px; }
@@ -1368,6 +1368,11 @@ html.has-bookview { overflow: hidden; }
 .contact-hero .brief-form { background: rgba(5, 26, 20, .94); } .contact-hero .brief-form__head { padding-top: clamp(20px, 3svh, 32px); } .contact-hero .brief-form__body { padding-block: clamp(20px, 3.4svh, 38px); }
 .contact__more { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px clamp(20px, 2.4vw, 32px); align-items: stretch; } .contact__more .privacy-note { grid-column: 1 / -1; } .contact__more .next-steps ol { gap: clamp(22px, 2.8vw, 42px); } .contact__more .next-steps li:not(:last-child)::after { bottom: calc(6px - clamp(22px, 2.8vw, 42px)); }
 .contact-hero .step__title, .contact-hero .brief-form :is(h2, h3) { text-wrap: balance; }
+/* Names we have already worked for, right under the form. They are all shown on the Work page too. */
+.contact-names { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 40px; align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
+.contact-names .label { grid-column: 1 / -1; } .contact-names__list { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0; padding: 0; list-style: none; font-size: clamp(21px, 2.1vw, 30px); font-weight: 300; line-height: 1.4; letter-spacing: -.015em; color: var(--ink); }
+.contact-names__list li:not(:last-child)::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline: 16px; border-radius: 50%; background: var(--accent-line); vertical-align: middle; }
+@media (max-width: 760px) { .contact-names { grid-template-columns: minmax(0, 1fr); gap: 16px; } .contact-names__list li:not(:last-child)::after { margin-inline: 11px; } .contact-names .btn { justify-self: start; } }
 .contact-card { position: relative; padding: clamp(26px, 3vw, 36px); border-radius: var(--radius); overflow: hidden; isolation: isolate; box-shadow: var(--shadow-lg); }
 .contact-card .silk { z-index: -1; opacity: .8; }
 .contact-card .label { margin-bottom: 12px; }
