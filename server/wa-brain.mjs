@@ -107,8 +107,8 @@ NAME: Tom, Blue Boats
 NEED: a website for a boat rental
 DETAILS: in Malta, wants online booking, modern look, ready before summer`;
 
-const PROMISE = /\b(?:start|begin|finish|deliver) (?:it |this )?(?:right away|immediately|now|today|tomorrow|by|within|on)\b|\bwork towards?\b|فور[اًا]|على الفور|نضمن/i;
-const PROMISED = /\b(?:i|we)(?:'ve| have|'ll| will| can)? (?:just )?(?:book(?:ed)?|schedul(?:e|ed)|reserv(?:e|ed)|guarantee|confirm(?:ed)? (?:your|the|a) (?:booking|meeting|call|date|price|appointment))\b|\b(?:is|are) (?:booked|scheduled|confirmed|guaranteed)\b|\bwithin (?:the|an|one|a few|\d+) (?:hour|minute|day)|\b(?:reply|answer|call|respond|get back)[^.?!]{0,40}\b(?:today|tomorrow|tonight|in the morning|shortly|soon|right away)\b/i;
+const PROMISE = /\b(?:start|begin|finish|deliver) (?:it |this )?(?:right away|immediately|now|today|tomorrow|by|within|on)\b|\bwork towards?\b|فور[اًا]|على الفور|نضمن|(?:غضون|خلال) (?:يوم|ساع|أيام|دقائق|\d)/i;
+const PROMISED = /\b(?:i|we)(?:'ve| have|'ll| will| can)? (?:just )?(?:book(?:ed)?|schedul(?:e|ed)|reserv(?:e|ed)|guarantee|confirm(?:ed)? (?:your|the|a) (?:booking|meeting|call|date|price|appointment))\b|\b(?:is|are) (?:booked|scheduled|confirmed|guaranteed)\b|\bwithin (?:the|an|one|a few|\d+) (?:business |working )?(?:hour|minute|day)|\b(?:reply|answer|call|respond|get back)[^.?!]{0,40}\b(?:today|tomorrow|tonight|in the morning|shortly|soon|right away)\b/i;
 const echo = (reply, last) => last.length > 24 && reply.toLowerCase().includes(last.toLowerCase().slice(0, 60));
 const HUMAN = /\bI(?:'m| am) (?:a |an )?(?:real |actual )?(?:human|person)\b|\bnot (?:a |an )?(?:bot|robot|AI)\b/i;
 const tidy = (value, max) => String(value ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, max);
@@ -165,7 +165,7 @@ export async function think(env, { chat, lead = {}, ai = true, again = async () 
   try { found = read(await asks(env, [{ role: 'system', content: NOTES }, { role: 'user', content: `${list.map(m => `${m.role === 'user' ? 'Client' : 'Assistant'}: ${m.content}`).join('\n')}\n---\nNow write the three lines NAME, NEED and DETAILS about the client, in English.` }], 160, 0)); } catch { return spare({ away: true }); }
   // They are only the AI's reading of the client. A newer line wins, an empty one never wipes what is known, and without them the client's own words stand.
   const next = { ...lead }, polite = GREETING.test(last) || THANKS.test(last);
-  for (const key of ['name', 'need', 'details']) if (found[key] && (!barred(found[key]) || barred(asked))) next[key] = found[key];
+  for (const key of ['name', 'need', 'details']) if (found[key] && !(polite && key !== 'name') && (!barred(found[key]) || barred(asked))) next[key] = found[key];
   if (!next.need && !polite && !found.told) next.need = tidy(last, 300);
   const ask = !next.need ? 'need' : !next.details ? 'details' : !next.name ? 'name' : '', over = lead.asked === 'done'; next.asked = ask || 'done';
   const money = PRICE.test(last) || MONEY.test(last) && /[?؟]\s*$/.test(last), question = /[?؟]\s*$/.test(last) || money || /^(?:ano|sino|saan|paano|kailan|may|meron|pwede|puwede)\b/i.test(last);
