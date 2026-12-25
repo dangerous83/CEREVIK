@@ -2,7 +2,6 @@ import { SITE, TEAM } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, label, petalMark } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 import { asset } from '../assets.mjs';
-import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
 
 // The people. Names and roles come from TEAM in src/site.mjs.
 // A real photo takes the place of the drawn portrait: save it as assets/img/team/<file>.webp, upright 4:5, 1200 x 1500,
@@ -62,7 +61,7 @@ export default {
   description: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
   nav: 'about',
   bodyClass: 'page-about',
-  brandFilm: true, films: [brandFilmEntry], styles: ['brand-film.css', 'about-team.css'], scripts: ['brand-film.js'],
+  styles: ['about-team.css'],
   body: r => `
 ${pageHero({
   r, artwork: 'agency-team', crumbs: [['', 'About']], label: 'About CEREVIK',
@@ -72,8 +71,6 @@ ${pageHero({
 })}
 
 ${profile(r)}
-
-${brandFilm(r, { label: 'Our film', title: 'Some things stay.', lead: 'What we believe, in one minute: the tools are intelligent, the judgement is human. Best with the sound on.' })}
 
 ${people(r)}
 

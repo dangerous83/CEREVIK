@@ -42,5 +42,5 @@ for(const file of everyone){
  for(const v of graph.filter(x=>x['@type']==='VideoObject')){films++;for(const k of ['name','description','thumbnailUrl','uploadDate','duration','contentUrl'])assert(v[k],`${path}: video ${k}`);assert(existsSync(resolve(root,v.thumbnailUrl.replace('https://www.cerevik.com/',''))),v.thumbnailUrl);assert(html.includes(`src="${v.contentUrl.replace('https://www.cerevik.com','')}"`),`${path}: the video is not on the page`);assert(path.startsWith('ar/')||sitemap.includes(`<video:content_loc>${v.contentUrl}</video:content_loc>`),v.contentUrl);}
  if(path.startsWith('guides/'))assert(!html.includes('hreflang="ar"'),path);
 }
-assert.equal(everyone.length,80);assert.equal(films,28);
+assert.equal(everyone.length,80);assert.equal(films,26);
 console.log(`PASS: ${arabic.length} language pairs, canonical/hreflang reciprocity, contact schema, local links, media counts and sitemap.`);
