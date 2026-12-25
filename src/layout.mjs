@@ -308,7 +308,6 @@ ${cookies(r)}
           ${title('about', 'about.html', 'About', 'drop-about')}
           ${aboutDrop(r)}
         </li>
-        <li class="nav__item nav__item--contact${a('contact')}"><a class="nav__link" href="${r}contact.html"${cur('contact')}>Contact</a></li>
       </ul>
       <div class="nav__actions">
         <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website">${icon('search')}</button>
@@ -343,7 +342,6 @@ function drawer(page, r) {
       ${acc('platforms.html', 'Digital Platform', LIVE_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
       ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Work') + ln(`${r}where-we-work.html`, 'Where we work'))}
-      <a class="drawer__link" href="${r}contact.html">Contact</a>
     </nav>
     <div class="drawer__foot">
       <a class="btn btn--primary btn--block" href="${r}contact.html"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
