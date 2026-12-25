@@ -23,7 +23,7 @@ jobs:
         with:
           name: film
           path: out
-          retention-days: 2
+          retention-days: 7
           compression-level: 0
       - name: Small stills for checking, on a temporary branch
         run: |
