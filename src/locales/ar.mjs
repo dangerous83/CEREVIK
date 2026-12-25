@@ -1619,7 +1619,7 @@ Object.assign(AR, {
  'Story for SecureVisa Group':'قصة لمجموعة SecureVisa','Start a blockchain company':'أسّس شركة بلوك تشين','One offer, one clear list and one call, in 15 seconds.':'عرض واحد وقائمة واضحة ودعوة واحدة إلى التواصل، في 15 ثانية.',
  '2D animation ad for CEREVIK':'إعلان رسوم متحركة ثنائية الأبعاد لـ CEREVIK','An idea with a heart':'فكرة لها قلب','A small idea, lost in the rain, gets a face, a heart and a way up.':'فكرة صغيرة ضائعة تحت المطر، تحصل على وجه وقلب وطريق إلى الأعلى.',
  'Motion design ad for CEREVIK':'إعلان موشن ديزاين لـ CEREVIK','Sharpened by intelligence':'يصقلها الذكاء','One small dot carries the story from the first idea to the logo.':'نقطة صغيرة واحدة تحمل القصة من الفكرة الأولى إلى الشعار.',
- 'Interactive screens story for CEREVIK':'قصة عن الشاشات التفاعلية لـ CEREVIK','This wall just noticed you':'هذا الجدار لاحظك للتو','Someone walks up to a wall of light, and the wall answers.':'شخص يقترب من جدار من الضوء، فيستجيب له الجدار.',
+ 'Story for CEREVIK':'قصة لـ CEREVIK','This wall just noticed you':'هذا الجدار لاحظك للتو','An interactive wall of light sees you come, and answers.':'جدار تفاعلي من الضوء يراك قادماً، فيستجيب لك.',
 });
 
 // Social Media: the static story designs. Names of companies stay as the designs write them.

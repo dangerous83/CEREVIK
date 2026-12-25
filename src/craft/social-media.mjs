@@ -125,7 +125,7 @@ const STORIES = [
   ['blockchain', '1oaj2B9uWAVETDdmlLexLsGuwM9D1cIAM', 15, 'Story for SecureVisa Group', 'Start a blockchain company', 'One offer, one clear list and one call, in 15 seconds.'],
   ['idea-with-a-heart', '1ksnj0DHO4YRUH6s9DRBDx7p_hpeQEzZg', 15, '2D animation ad for CEREVIK', 'An idea with a heart', 'A small idea, lost in the rain, gets a face, a heart and a way up.'],
   ['sharpened', '1IjqGpYcySxqNmwb6Cj2TSeG9ad1PTNmW', 15, 'Motion design ad for CEREVIK', 'Sharpened by intelligence', 'One small dot carries the story from the first idea to the logo.'],
-  ['wall-noticed', '1hs4z5ddHN9O2qblk3zOjIleo2WxRQyKU', 15, 'Interactive screens story for CEREVIK', 'This wall just noticed you', 'Someone walks up to a wall of light, and the wall answers.']
+  ['wall-noticed', '1hs4z5ddHN9O2qblk3zOjIleo2WxRQyKU', 15, 'Story for CEREVIK', 'This wall just noticed you', 'An interactive wall of light sees you come, and answers.']
 ];
 export function stories(r) {
   return `<section class="st is-dark" id="stories" aria-labelledby="st-title">
