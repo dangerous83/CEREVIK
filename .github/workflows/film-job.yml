@@ -17,7 +17,7 @@ jobs:
           key: ceo-film-source-1
       - if: steps.src.outputs.cache-hit != 'true'
         run: curl -fsSL --retry 3 -o src.mp4 "https://drive.usercontent.google.com/download?id=1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2&export=download&confirm=t"
-      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - run: for i in 1 2 3; do command -v ffmpeg && break; sudo timeout 60 apt-get update -q; sudo timeout 100 apt-get install -yq --no-install-recommends ffmpeg python3-opencv && break; done; ffmpeg -version | head -1
       - run: mkdir -p out look && bash film-job/run.sh
       - uses: actions/upload-artifact@v4
         with:
