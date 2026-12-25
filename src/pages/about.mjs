@@ -5,11 +5,11 @@ import { asset } from '../assets.mjs';
 import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 
 // The people. Names and roles come from TEAM in src/site.mjs.
-// A real photo takes the place of the drawn portrait: save it as assets/img/team/<file>.webp, upright 4:5, 1000 x 1250, and a smaller <file>-480.webp (the CEO's also <file>-1600.webp),
+// A real photo takes the place of the drawn portrait: save it as assets/img/team/<file>.webp, upright 4:5, 1000 x 1250, and a smaller <file>-480.webp (the CEO's also <file>-1600.webp). A smaller original keeps its own width in photoWidth,
 // and add photo: '<file>' to that person in TEAM.
 const initials = name => name.split(' ').map(w => w[0]).join('');
 const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
-  ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp 1000w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" sizes="${i ? '(max-width: 760px) 44vw, (max-width: 1080px) 30vw, 380px' : '(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px'}" alt="Portrait of ${esc(p.name)}" width="1000" height="1250" loading="lazy" decoding="async">`
+  ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp ${p.photoWidth || 1000}w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" sizes="${i ? '(max-width: 760px) 44vw, (max-width: 1080px) 30vw, 380px' : '(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px'}" alt="Portrait of ${esc(p.name)}" width="${p.photoWidth || 1000}" height="${(p.photoWidth || 1000) * 1.25}" loading="lazy" decoding="async">`
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
 // The button in the CEO's card opens Alvin's own film in a window on this page.
