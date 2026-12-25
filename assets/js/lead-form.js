@@ -25,18 +25,17 @@
   const endpoint = (form.dataset.endpoint || '').trim();
   const studioEmail = form.dataset.email || '';
   const T0 = Date.now();
+  const service = $('#lf-service');
   let sending = false;
 
   /* ---------- Validation ----------------------------------------------- */
-  const isURL = v => { try { const u = new URL(v); return u.protocol === 'https:' || u.protocol === 'http:'; } catch (e) { return false; } };
   const RULES = {
     name: v => v.length >= 2 || 'Please enter your full name.',
     email: v => EMAIL.test(v) || 'Please enter a valid email address.',
-    company: () => true,
     phone: v => !v || /^[+()\d\s.-]{6,24}$/.test(v) || 'Use digits, spaces, brackets and + only.',
-    links: v => !v || isURL(v) || 'Please enter a full link starting with https://'
+    services: v => !!v || 'Please choose a service.'
   };
-  const limits = { name: 80, email: 120, company: 100, phone: 24, links: 300 };
+  const limits = { name: 80, email: 120, phone: 24, services: 40 };
 
   function validateField(el, show = true) {
     const rule = RULES[el.name];
@@ -54,30 +53,21 @@
     }
     return ok;
   }
-  function groupMsg(name, text) {
-    const m = $(`#lf-${name}-msg`);
-    if (m) { m.textContent = text; m.classList.toggle('is-error', !!text); }
-  }
   function validateForm() {
     let ok = true, firstBad = null;
     const miss = el => { ok = false; firstBad = firstBad || el; };
-    $$('input[name]:not([type="checkbox"]):not([name="website"])').forEach(el => { if (!validateField(el)) miss(el); });
-    const services = $$('input[name="services"]'), any = services.some(b => b.checked), consent = $('input[name="consent"]'), note = $('#lf-consent-msg');
-    if (!any) miss(services[0]);
-    groupMsg('services', any ? '' : 'Choose at least one service.');
+    $$('input[name]:not([type="checkbox"]):not([name="website"]), select[name]').forEach(el => { if (!validateField(el)) miss(el); });
+    const consent = $('input[name="consent"]'), note = $('#lf-consent-msg');
     if (!consent.checked) miss(consent);
     note.textContent = consent.checked ? '' : 'Please confirm so we can reply to you.'; note.classList.toggle('is-error', !consent.checked);
-    // The first problem in reading order gets the focus. A link lies in a part that can be closed.
-    if (firstBad) { const more = firstBad.closest('details'); if (more) more.open = true; }
     return { ok, firstBad };
   }
 
-  $$('input[name]').forEach(el => {
+  $$('input[name], select[name]').forEach(el => {
     el.addEventListener('blur', () => { if (el.value) validateField(el); });
     el.addEventListener('input', () => {
       const f = el.closest('.field');
       if (f && (f.classList.contains('is-invalid') || f.classList.contains('is-valid'))) validateField(el);
-      if (el.name === 'services') groupMsg('services', '');
       if (el.name === 'consent' && el.checked) $('#lf-consent-msg').textContent = '';
     });
   });
@@ -138,29 +128,18 @@
   }
   function checkInterest(v) {
     const val = String(v).startsWith('platform') ? 'platform' : String(v);
-    const box = $$('input[name="services"]').find(b => b.value === val);
-    if (box) box.checked = true;
+    if ([...service.options].some(o => o.value === val)) service.value = val;
   }
-
-  // Three small questions appear when AI Video is chosen. Their answers become the first lines of the message.
-  const ask = $('[data-film-ask]'), film = $('input[name="services"][value="ai-video"]');
-  const FILM = [['film_kind', 'Film'], ['film_where', 'People see it'], ['film-countries', 'Countries']];
-  const showAsk = () => { if (ask && film) ask.hidden = !film.checked; };
-  if (film) { film.addEventListener('change', showAsk); showAsk(); }
-  const filmLines = () => ask && !ask.hidden ? FILM.map(([n, t]) => { const v = option(n); return v ? `${t}: ${v}` : ''; }).filter(Boolean).join('\n') : '';
 
   function shake() { form.classList.remove('is-shake'); void form.offsetWidth; form.classList.add('is-shake'); }
 
   /* ---------- Collect -------------------------------------------------- */
-  // The studio gets every choice in English. 
-  const chosen = n => $$(`input[name="${n}"]:checked`).map(i => i.dataset.en || i.value);
-  function option(n) { return clean(form.elements.namedItem(n).value, 120); }
+  // The studio gets the service in English, on the Arabic page too.
   function collect() {
     const fd = new FormData(form);
     return {
-      name: clean(fd.get('name'), 80), email: clean(fd.get('email'), 120), company: clean(fd.get('company'), 100), phone: clean(fd.get('phone'), 24),
-      services: chosen('services'), message: [filmLines(), clean(fd.get('message'), 2000)].filter(Boolean).join('\n\n').slice(0, 2000), links: clean(fd.get('links'), 300),
-      files: fileLine(), timeline: option('timeline'), source: option('source')
+      name: clean(fd.get('name'), 80), email: clean(fd.get('email'), 120), phone: clean(fd.get('phone'), 24),
+      services: service.selectedOptions[0].dataset.en || '', message: clean(fd.get('message'), 2000), files: fileLine()
     };
   }
 
@@ -248,18 +227,14 @@
   // The brief as plain lines, for an email or a WhatsApp message.
   function briefLines(d) {
     const lines = [`Name: ${d.name}`, `Email: ${d.email}`];
-    if (d.company) lines.push(`Company: ${d.company}`);
     if (d.phone) lines.push(`Phone: ${d.phone}`);
-    lines.push(`Services: ${d.services.join(', ')}`);
-    if (d.timeline) lines.push(`Timeline: ${d.timeline}`);
-    if (d.links) lines.push(`Link: ${d.links}`);
+    lines.push(`Services: ${d.services}`);
     if (d.files) lines.push(`Files: ${d.files}`);
-    if (d.source) lines.push(`Source: ${d.source}`);
     if (d.message) lines.push('', 'Project:', d.message.slice(0, 1200));
     lines.push('', `Reference: ${d.ref || ''}`);
     return lines.join('\n');
   }
-  const mailtoFor = d => `mailto:${studioEmail}?subject=${encodeURIComponent(`Project brief — ${d.name}${d.company ? ' · ' + d.company : ''}`)}&body=${encodeURIComponent(briefLines(d))}`;
+  const mailtoFor = d => `mailto:${studioEmail}?subject=${encodeURIComponent(`Project brief — ${d.name}`)}&body=${encodeURIComponent(briefLines(d))}`;
   // The number nearest to the visitor's own clock, as in the WhatsApp window.
   function whatsappFor(d, hello = '') {
     const ahead = -new Date().getTimezoneOffset() / 60, uae = ahead >= 0 && ahead < 6, all = Array.from(document.querySelectorAll('a[href*="wa.me/"]'), a => a.href.split('?')[0]);
@@ -303,7 +278,7 @@
     try {
       if (endpoint) {
         // A question that was left open gets no empty row in the email.
-        const brief = Object.fromEntries(Object.entries({ ...d, services: d.services.join(', '), files: d.files && `${d.files}. Open them in your inbox: https://www.cerevik.com/admin#inbox` }).filter(([, v]) => v));
+        const brief = Object.fromEntries(Object.entries({ ...d, files: d.files && `${d.files}. Open them in your inbox: https://www.cerevik.com/admin#inbox` }).filter(([, v]) => v));
         const saved = await window.CEREVIK.deliver(endpoint, { ...brief, ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
         // From here on the brief is safe, whatever happens to a file.
         if (files.length) lost = await sendFiles(d.requestId, saved.files).catch(() => files);
