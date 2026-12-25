@@ -36,9 +36,9 @@ const people = r => `<section class="section people" id="team">
   </div>
 </section>`;
 
-// The company profile. Its pages are pictures in assets/books/company-profile-2026 (made from the PDF), so it opens
+// The company profile. Its pages are pictures in assets/books/company-profile-2026-2 (made from the PDF), so it opens
 // inside the page on every phone. A new edition gets a new folder name, because browsers keep the old pictures.
-const book = r => `${r}assets/books/company-profile-2026/`;
+const book = r => `${r}assets/books/company-profile-2026-2/`;
 const opens = r => `data-book="${book(r)}" data-book-pages="30" data-book-title="CEREVIK company profile" data-book-kind="Company profile" data-book-ratio="0.7075" data-book-links="${book(r)}links.json" aria-haspopup="dialog"`;
 const profile = r => `<section class="section is-dark profile" id="company-profile">
   <div class="container profile__grid">
@@ -53,7 +53,7 @@ const profile = r => `<section class="section is-dark profile" id="company-profi
         <button class="btn btn--primary" type="button" ${opens(r)}><span class="btn__text">Open the profile</span><span class="btn__ico">${icon('arrowRight')}</span></button>
         <a class="btn btn--ghost" href="${r}${asset('files/Cerevik-Company-Profile.pdf')}" download="Cerevik-Company-Profile.pdf"><span class="btn__text">Download the PDF</span><span class="btn__ico">${icon('arrowDown')}</span></a>
       </div>
-      <p class="fine" data-reveal>PDF in English, 10.7 MB</p>
+      <p class="fine" data-reveal>PDF in English, 11.2 MB</p>
     </div>
   </div>
 </section>`;
