@@ -47,7 +47,7 @@ const PAGE_SEO = {
   },
   'platforms.html': {
     title: 'Digital Platforms: SaaS, AI Tools & Web Apps We Built',
-    description: `Explore ${LIVE_PLATFORMS.length} digital platforms, including CodeFarm, NexoMedia, design systems, AI tools and business platforms.`,
+    description: `${LIVE_PLATFORMS.length} digital platforms we designed and built: an AI website builder, a UI design tool, an online office suite, an icon marketplace and more.`,
     keywords: ['digital platform development', 'SaaS platform development', 'web app development', 'AI platform', 'custom web platforms', 'full-stack development', 'software development', 'UIForge', 'Alvin~AI', 'BuildFlow', 'Pixela', 'ForgeSuite']
   },
   'client-websites.html': {

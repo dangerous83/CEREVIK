@@ -319,7 +319,7 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'SEO', 'Graphic Design', 'White
     <header class="section-head">
       <div class="section-head__meta">
         <div data-reveal>${label('Client websites', '09')}</div>
-        <h2 class="h2" id="clients-title" data-reveal="words">Launched, live and loved by their teams.</h2>
+        <h2 class="h2" id="clients-title" data-reveal="words">Launched, live and open to visit.</h2>
       </div>
       <div class="section-head__side" data-reveal>
         <p class="lead">Fast, accessible websites for brands across industries, designed to be simple to update.</p>
