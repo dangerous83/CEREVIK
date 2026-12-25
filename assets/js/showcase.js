@@ -64,6 +64,7 @@
     if (el.img.complete && el.img.naturalWidth) done();
     el.img.alt = `${book.title}, page ${i} of ${book.pages}`;
     el.count.textContent = `${pad(i)} / ${pad(book.pages)}`;
+    spots();
     el.bar.style.width = `${(i / book.pages) * 100}%`;
     el.prev.disabled = i === 1; el.next.disabled = i === book.pages;
     el.strip.querySelectorAll('.is-current').forEach(b => { b.classList.remove('is-current'); b.removeAttribute('aria-current'); });
@@ -72,9 +73,22 @@
     preload(i + 1); preload(i + 2); preload(i - 1);
   }
 
+  // Places to tap on a page: a book with data-book-links has a list per page of [x, y, width, height, page or address, text], in thousandths
+  function spots() {
+    el.page.querySelectorAll('.bookview__spot').forEach(a => a.remove());
+    ((book.links || [])[book.current - 1] || []).forEach(([x, y, w, h, to, text]) => {
+      const a = document.createElement('a'), inside = typeof to === 'number';
+      a.className = 'bookview__spot'; a.href = inside ? '#' : to; a.draggable = false;
+      a.setAttribute('aria-label', text || (inside ? `Page ${to}` : to.replace(/^\w+:(\/\/)?/, '')));
+      a.style.cssText = `left:${x / 10}%;top:${y / 10}%;width:${w / 10}%;height:${h / 10}%`;
+      if (inside) a.addEventListener('click', e => { e.preventDefault(); show(to); });
+      else if (/^http/.test(to) && new URL(to).hostname.replace('www.', '') !== location.hostname.replace('www.', '')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      el.page.append(a);
+    });
+  }
   function openBook(trigger) {
     const d = trigger.dataset;
-    book = { base: d.book, pages: +d.bookPages, title: d.bookTitle || 'Brand book', current: 1, ready: false, ratio: +(d.bookRatio || 1.414) };
+    book = { links: null, base: d.book, pages: +d.bookPages, title: d.bookTitle || 'Brand book', current: 1, ready: false, ratio: +(d.bookRatio || 1.414) };
     el.title.textContent = book.title;
     el.kind.textContent = d.bookKind || 'Brand book';
     viewer.style.setProperty('--ratio', book.ratio);
@@ -85,6 +99,7 @@
     document.documentElement.classList.add('has-bookview');
     show(+(d.bookStart || 1));
     book.ready = true;
+    if (d.bookLinks) { const mine = book; fetch(d.bookLinks).then(r => r.json()).then(list => { mine.links = list; if (book === mine) spots(); }).catch(() => {}); }
   }
 
   function closeBook() { if (viewer.open) viewer.close(); }
@@ -103,7 +118,7 @@
   el.full.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else viewer.requestFullscreen().catch(() => {}); });
   // click on the dimmed area closes; click on the page turns forward
   viewer.addEventListener('click', e => { if (e.target === viewer || e.target.matches('[data-bv-stage]')) closeBook(); });
-  el.page.addEventListener('click', e => { const r = el.page.getBoundingClientRect(); show(book.current + (e.clientX - r.left < r.width * 0.3 ? -1 : 1)); });
+  el.page.addEventListener('click', e => { if (e.target.closest('.bookview__spot')) return; const r = el.page.getBoundingClientRect(); show(book.current + (e.clientX - r.left < r.width * 0.3 ? -1 : 1)); });
   viewer.addEventListener('keydown', e => {
     if (!book) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(book.current + 1); }

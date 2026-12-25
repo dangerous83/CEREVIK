@@ -48,3 +48,19 @@
   .crew__card .who { border-radius: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .who__petals { transition: none; } }
+
+/* The company profile: three of its pages in a fan, and the buttons beside it. */
+.profile__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(36px, 6vw, 96px); }
+.profile__stack { position: relative; display: block; width: min(100%, 440px); margin-inline: auto; padding: 0 0 8px; border: 0; background: none; cursor: pointer; }
+.profile__page { display: block; width: 74%; height: auto; margin-inline: auto; border-radius: 10px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); transition: transform .7s var(--ease-out); }
+.profile__page--back, .profile__page--mid { position: absolute; top: 0; left: 13%; }
+.profile__page--back { transform: translate(-15%, 2%) rotate(-7deg) scale(.94); }
+.profile__page--mid { transform: translate(15%, 2%) rotate(7deg) scale(.94); }
+.profile__page--front { position: relative; }
+.profile__stack:hover .profile__page--back { transform: translate(-20%, 2%) rotate(-10deg) scale(.94); }
+.profile__stack:hover .profile__page--mid { transform: translate(20%, 2%) rotate(10deg) scale(.94); }
+.profile__stack:hover .profile__page--front { transform: translateY(-6px); }
+.profile__text { display: grid; gap: 20px; justify-items: start; }
+.profile__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 760px) { .profile__grid { grid-template-columns: 1fr; } .profile__stack { width: min(100%, 320px); } }
+@media (prefers-reduced-motion: reduce) { .profile__page { transition: none; } }

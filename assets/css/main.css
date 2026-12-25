@@ -537,7 +537,7 @@ html.has-bookview { overflow: hidden; }
 .bookview__heading { display: grid; gap: 2px; min-width: 0; }
 .bookview__kind { font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mint); }
 .bookview__title { overflow: hidden; font-size: 17px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; color: #fff; }
-.bookview__count { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.bookview__count { direction: ltr; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .bookview__tools { display: flex; justify-content: flex-end; gap: 8px; }
 .bookview__btn { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(153, 239, 214, .16); border-radius: 50%; background: rgba(255, 255, 255, .04); color: #EFF9F5; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
 .bookview__btn:hover, .bookview__btn:focus-visible { background: var(--mint); border-color: var(--mint); color: var(--evergreen); }
@@ -549,6 +549,8 @@ html.has-bookview { overflow: hidden; }
 .bookview__page.is-turn img { animation: bvTurn .45s var(--ease-out); }
 @keyframes bvTurn { from { opacity: .35; transform: translateX(calc(var(--dir) * 18px)); } }
 .bookview__shield { position: absolute; inset: 0; z-index: 1; }
+.bookview__spot { position: absolute; z-index: 2; border-radius: 6px; -webkit-tap-highlight-color: rgba(81, 217, 184, .3); }
+.bookview__spot:hover, .bookview__spot:focus-visible { background: rgba(81, 217, 184, .14); outline: 2px solid var(--mint); }
 .bookview__spin { position: absolute; top: 50%; left: 50%; z-index: 2; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid rgba(153, 239, 214, .2); border-top-color: var(--mint); border-radius: 50%; opacity: 0; transition: opacity .2s; animation: bvSpin .8s linear infinite; }
 .bookview__page.is-loading .bookview__spin { opacity: 1; transition-delay: .25s; }
 @keyframes bvSpin { to { transform: rotate(360deg); } }
