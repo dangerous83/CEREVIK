@@ -1000,8 +1000,9 @@ Object.assign(AR,{
 Object.assign(AR,{
  'AI film production':'إنتاج أفلام بالذكاء الاصطناعي',
  'Brand films and commercials, made with AI.':'أفلام علامات وإعلانات، صُنعت بالذكاء الاصطناعي.',
- 'People write, direct and edit them. AI makes the pictures. Rest on a film to see it move, or open it and watch it in full.':'يكتبها البشر ويخرجونها ويمنتجونها، ويصنع الذكاء الاصطناعي صورها. ضع المؤشر على فيلم لتراه يتحرك، أو افتحه وشاهده كاملاً.',
+ 'People write, direct and edit them. AI makes the pictures. Rest on a film to see its colours, or open it and watch it in full.':'يكتبها البشر ويخرجونها ويمنتجونها، ويصنع الذكاء الاصطناعي صورها. ضع المؤشر على فيلم لترى ألوانه، أو افتحه وشاهده كاملاً.',
  'Two Souls, One Heartbeat':'روحان ونبض واحد',
+ 'Presented by Alvin Jampazar':'يقدّمه Alvin Jampazar',
  'Self-initiated':'مبادرة ذاتية',
  'SecureVisa licensing ads':'إعلانات التراخيص لشركة SecureVisa',
  'Made for SecureVisa Group':'لصالح SecureVisa Group',

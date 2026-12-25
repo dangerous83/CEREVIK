@@ -4,9 +4,17 @@ import { SITE, MARKETS, SERVICES, PLATFORMS, CLIENT_SITES } from '../site.mjs';
 import { RAIL } from '../work-data.mjs';
 import { icon, esc, ph, sectionHead, btn, faqList, marquee, label, PETALS, petalMark } from '../helpers.mjs';
 import { phoneMock, browserCard } from '../components.mjs';
-import { filmCard, filmOf } from '../films.mjs';
+import { watchCard } from '../films.mjs';
+import { playerDialog } from '../ai-projects.mjs';
 import { SERVICE_LINKS } from '../film-services.mjs';
 import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
+
+// Boss Alvin's choice of films for the home page (Dec 25). They play in the window on this page.
+const HOME_FILMS = [
+  { id: 'my-services', title: 'My Services — Showreel', line: 'Presented by Alvin Jampazar', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', seconds: 175, cover: 'door-my-services' },
+  { id: 'cyber-knuckle', title: 'Cyber Knuckle: Endless Battle', line: 'Self-initiated', type: 'site', url: '/media/cyber-knuckle.mp4', seconds: 347, cover: 'door-cyber-knuckle' },
+  { id: 'alcon-mobile', title: 'Alcon Mobile', line: 'Self-initiated', type: 'site', url: '/media/alcon-mobile.mp4', seconds: 44, cover: 'alcon-mobile' }
+];
 
 const STEPS = [
   ['Brief', 'We start with your audience, your message and the feeling you want to leave behind.', 'target'],
@@ -108,10 +116,10 @@ function studioHero(r) {
 export default {
   path: 'index.html',
   brandFilm: true, films: [brandFilmEntry],
-  styles: ['studio.css'], lateStyles: ['brand-film.css', 'film-cards.css', ...WORLD_FILES.styles],
+  styles: ['studio.css'], lateStyles: ['brand-film.css', 'film-cards.css', 'ai-projects.css', ...WORLD_FILES.styles],
   // The opening engine is heavy. wait.js brings it when somebody is there; until then a light recording of it plays.
   engine: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js'],
-  scripts: ['petal-sound.js', 'wait.js', 'brand-film.js', 'clocks.js', 'films.js', ...WORLD_FILES.scripts],
+  scripts: ['petal-sound.js', 'wait.js', 'brand-film.js', 'clocks.js', 'films.js', 'ai-projects.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -125,11 +133,12 @@ ${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay
 
 <section class="section films-home is-dark" id="ai-films" aria-labelledby="ai-films-title">
   <div class="container">
-    ${sectionHead({ label: 'AI film production', title: '<span id="ai-films-title">Brand films and commercials, made with AI.</span>', lead: 'People write, direct and edit them. AI makes the pictures. Rest on a film to see it move, or open it and watch it in full.' })}
-    <div class="fc-row">${['two-souls-one-heartbeat', 'securevisa-licensing-ads', 'alcon-mobile'].map(s => filmCard(filmOf(s), r, { sizes: '(max-width: 760px) 92vw, 33vw' })).join('')}</div>
+    ${sectionHead({ label: 'AI film production', title: '<span id="ai-films-title">Brand films and commercials, made with AI.</span>', lead: 'People write, direct and edit them. AI makes the pictures. Rest on a film to see its colours, or open it and watch it in full.' })}
+    <div class="fc-row">${HOME_FILMS.map(f => watchCard(f, r, { sizes: '(max-width: 760px) 92vw, 33vw' })).join('')}</div>
     <div class="films-home__foot"><p class="fp-links">${Object.entries(SERVICE_LINKS).map(([s, t]) => `<a class="link-arrow" href="${r}services/${s}.html">${t} ${icon('arrowRight')}</a>`).join('')}</p>${btn({ href: `${r}films.html`, text: 'See all films', variant: 'ghost', ico: 'film' })}</div>
   </div>
 </section>
+${playerDialog()}
 
 <section class="section capabilities ws-band is-dark" id="services">
   <div class="container">

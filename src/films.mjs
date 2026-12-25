@@ -114,6 +114,13 @@ export const filmCard = (f, r, { sizes = '(max-width: 760px) 92vw, 50vw', note =
   <span class="fc__text"><b>${esc(f.title)}</b><small>${esc(madeFor(f))}</small>${note ? `<em>${esc(note)}</em>` : ''}</span>
 </a>`; };
 
+/** A film as a card that plays in the window on the same page (playerDialog must be on it). line says whose film it is. */
+export const watchCard = ({ line, ...film }, r, { sizes = '(max-width: 760px) 92vw, 50vw' } = {}) => `<a class="fc" ${watchAttrs({ ...film, poster: `${r}assets/img/films/${film.cover}.webp` })} data-film-card${film.type === 'site' ? ` data-clip="${film.url}"` : ''} aria-label="Watch ${esc(film.title)}">
+  <span class="fc__pic"><img src="${r}assets/img/films/${film.cover}.webp" srcset="${r}assets/img/films/${film.cover}-sm.webp 800w, ${r}assets/img/films/${film.cover}.webp 1280w" sizes="${sizes}" alt="" width="1280" height="720" loading="lazy" decoding="async"></span>
+  <span class="fc__play" aria-hidden="true">${icon('play')}<i>${time(film.seconds)}</i></span>
+  <span class="fc__text"><b>${esc(film.title)}</b><small>${esc(line)}</small></span>
+</a>`;
+
 /** A reason to look for a film. The card plays its film in the window on the same page; the round arrow is the way to the service page. */
 export const serviceDoor = ({ to, title, line, film }, r) => `<div class="fc fc--door" data-film-card${film.type === 'site' ? ` data-clip="${film.url}"` : ''}>
   <span class="fc__pic"><img src="${r}assets/img/films/${film.cover}.webp" srcset="${r}assets/img/films/${film.cover}-sm.webp 800w, ${r}assets/img/films/${film.cover}.webp 1280w" sizes="(max-width: 640px) 92vw, (max-width: 900px) 46vw, 33vw" alt="" width="1280" height="720" loading="lazy" decoding="async"></span>
