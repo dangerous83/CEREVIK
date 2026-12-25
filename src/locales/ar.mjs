@@ -1751,6 +1751,7 @@ Object.assign(AR, {
  'The lab needs JavaScript. You can send us your idea through the Contact page.':'يحتاج المختبر إلى JavaScript. يمكنك إرسال فكرتك إلينا عبر صفحة التواصل.',
  'Your storyboard':'لوحة قصتك',
  'The AI writes the words and chooses the pieces. Your browser draws the light. The finished film is directed and made by our team.':'يكتب الذكاء الاصطناعي الكلمات ويختار العناصر، ويرسم متصفحك الضوء. أما الفيلم النهائي فيخرجه فريقنا وينفذه.',
+ 'The AI Creative Lab works the same way: when you ask it for a film, the idea you type goes to an AI model on Cloudflare, which writes the film, and this website does not save it unless you send it to us with a project brief.':'يعمل مختبر الإبداع بالذكاء الاصطناعي بالطريقة نفسها: عندما تطلب منه فيلماً، تنتقل الفكرة التي تكتبها إلى نموذج ذكاء اصطناعي على Cloudflare يكتب الفيلم، ولا يحفظها هذا الموقع إلا إذا أرسلتها إلينا مع موجز مشروعك.',
  'Make this film with us':'اصنع هذا الفيلم معنا','Keep the storyboard':'احتفظ بلوحة القصة','See films we finished':'شاهد أفلاماً أنجزناها',
 });
 
