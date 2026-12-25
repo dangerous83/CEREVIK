@@ -277,6 +277,14 @@ const topbar = () => `<div class="topbar">
     </div>
   </div>`;
 
+// "Start a project" carries the service of the page with it, so the form opens with it already chosen.
+function briefLink(page, r) {
+  const path = page.sourcePath || page.path, service = path.match(/^services\/([\w-]+)\.html$/)?.[1];
+  const about = /^(films|guides)[./]|^services\/ai-/.test(path) ? 'ai-video' : SERVICES.some(s => s.slug === service) ? service
+    : { 'logo-branding.html': 'brand-identity', 'interactive-screens.html': 'interactive-screens', 'client-websites.html': 'web-ui-ux-design', 'platforms.html': 'platform' }[path];
+  return `${r}contact.html${about ? `?interest=${about}` : ''}`;
+}
+
 function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
@@ -315,7 +323,7 @@ ${languageSwitch(page, r)}
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Toggle light / dark">
           <span class="theme-toggle__sun">${icon('sun')}</span><span class="theme-toggle__moon">${icon('moon')}</span>
         </button>
-        <a class="btn btn--primary btn--sm nav__cta" href="${r}contact.html"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
+        <a class="btn btn--primary btn--sm nav__cta" href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
         <button class="icon-btn nav__burger" type="button" data-drawer-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
           <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
@@ -479,8 +487,10 @@ function themeSong(r) {
 }
 
 // ── Global widgets: theme song, assistant, back-to-top, showreel dialog ───
-function widgets(r) {
+function widgets(page, r) {
   return `${themeSong(r)}
+
+${(page.sourcePath || page.path) === 'contact.html' ? '' : `<a class="btn btn--primary btn--sm go" data-go href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>`}
 
 <section class="assistant" data-assistant data-engine="${r}${asset('js/assistant-chat.js')}" data-email="${esc(SITE.email)}" data-phones="${esc(JSON.stringify(SITE.phones))}" data-address="${esc(SITE.location)}" data-team="${esc(JSON.stringify(TEAM.map(p => [p.name, p.role, p.roleAr, p.words])))}"${SITE.assistantAI ? ' data-ai="/api/chat"' : ''} aria-label="CEREVIK assistant">
   <div class="assistant__teaser" data-assistant-teaser hidden>
@@ -542,7 +552,7 @@ ${page.minimal ? '' : header(page, r)}
 ${page.body(r).replace('<!-- late styles -->', () => (page.lateStyles || []).map(file => `<link rel="stylesheet" href="${r}${asset('css/' + file)}">`).join('\n'))}
 </main>
 ${page.minimal ? '' : footer(r)}
-${page.minimal ? '' : widgets(r)}
+${page.minimal ? '' : widgets(page, r)}
 ${scripts.map(s => `<script src="${r}${asset('js/' + s)}" defer${s === 'wait.js' ? ` data-engine="${page.engine.map(f => r + asset('js/' + f)).join(' ')}"` : ''}></script>`).join('\n')}
 </body>
 </html>

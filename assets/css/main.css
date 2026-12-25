@@ -1577,6 +1577,17 @@ body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: o
   .float-card--a { left: -6%; }
   .float-card--b { right: -6%; }
 }
+/* "Start a project" at the lower edge, only where the navigation has no room for it (main.js decides when). */
+.go { display: none; }
+@media (max-width: 1140px) {
+  .go { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 71; display: inline-flex; width: max-content; margin-inline: auto; opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity .3s, transform .5s var(--ease-out), visibility 0s .5s; box-shadow: 0 14px 34px -12px rgba(1, 15, 11, .75); }
+  .go.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  body:has(.ck.is-on, .wa.is-open, .assistant.is-open, .song.is-open, .drawer:not([hidden])) .go { opacity: 0; visibility: hidden; transform: translateY(18px); }
+}
+/* One voice at a time: the hint of the assistant makes room for the cookie question, and on a phone for this button. */
+body:has(.ck.is-bar.is-on) .assistant__teaser { display: none; }
+@media (max-width: 700px) { body:has(.go.is-on) .assistant__teaser { display: none; } }
+@media print { .go { display: none; } }
 @media (max-width: 960px) {
   :root { --nav-h: 84px; --bar-h: 34px; }
   .section-head, .hpin__head { grid-template-columns: 1fr; align-items: start; }

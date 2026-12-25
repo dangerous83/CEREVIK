@@ -68,6 +68,14 @@
 /* Little room beside the landed name. */
 .ck.is-tight { padding: 13px 16px; border-radius: 22px; font-size: 13px; line-height: 1.45; } .ck.is-tight .ck__top { display: block; } .ck.is-tight .ck__cookie { display: none; } .ck.is-tight .ck__title { font-size: 14.5px; margin: 0; }
 .ck.is-tight .ck__acts { margin-top: 9px; } .ck.is-tight .ck__btn { min-height: 38px; font-size: 14px; } .ck.is-tight .ck__live { inset: auto 16px 13px; min-height: 38px; }
+/* On the pages: a slim bar at the lower edge, between the song and the round buttons. */
+.ck.is-bar { left: 0; right: 0; margin-inline: auto; width: min(800px, calc(100vw - 210px)); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 22px; padding: 11px 12px 11px 18px; border-radius: 26px; font-size: 13.5px; line-height: 1.5; transform-origin: 50% 100%; }
+[dir="rtl"] .ck.is-bar { padding: 11px 18px 11px 12px; } .ck.is-bar[hidden] { display: none; }
+.ck.is-bar .ck__top { grid-template-columns: 34px 1fr; gap: 0 13px; align-items: center; } .ck.is-bar .ck__cookie { width: 34px; height: 34px; }
+.ck.is-bar .ck__title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ck.is-bar .ck__acts { grid-template-columns: repeat(2, minmax(112px, auto)); gap: 8px; margin: 0; } .ck.is-bar .ck__btn { min-height: 44px; font-size: 14.5px; }
+.ck.is-bar .ck__live { inset: 0 20px 0 65px; min-height: 0; } [dir="rtl"] .ck.is-bar .ck__live { inset: 0 65px 0 20px; }
+.ck.is-bar:is(.is-yes, .is-no) .ck__text { opacity: 0; transition: opacity .35s .45s; }
 /* The browser itself says no: there is nothing to choose. */
 .ck.is-shut .ck__acts { display: none; }
 
@@ -77,6 +85,10 @@
   .ck__top { grid-template-columns: 38px 1fr; gap: 0 11px; } .ck__cookie { width: 38px; height: 38px; } .ck__title { font-size: 15.5px; }
   .ck__acts { margin-top: 13px; gap: 8px; } .ck__btn { min-height: 44px; padding: 0 8px; gap: 7px; font-size: 14.5px; } .ck__live { inset: auto 16px 14px; font-size: 12.5px; }
   body:has(.ck.is-on) .assistant__teaser { display: none; }
+  .ck.is-bar { left: 10px; right: auto; margin: 0; width: calc(100vw - 90px); max-width: 430px; grid-template-columns: 1fr; gap: 9px; padding: 11px 12px; border-radius: 22px; font-size: 12.5px; line-height: 1.45; } [dir="rtl"] .ck.is-bar { padding: 11px 12px; }
+  .ck.is-bar .ck__top { display: block; } .ck.is-bar .ck__cookie { display: none; } .ck.is-bar .ck__acts { grid-template-columns: 1fr 1fr; } .ck.is-bar .ck__btn { font-size: 14px; }
+  .ck.is-bar .ck__live, [dir="rtl"] .ck.is-bar .ck__live { inset: 0 14px; }
+  body:has(.ck.is-bar.is-on) .song { opacity: 0; visibility: hidden; }
 }
 @media (max-height: 520px) { .ck { padding: 14px 16px; } .ck__acts { margin-top: 10px; } .ck__btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) {

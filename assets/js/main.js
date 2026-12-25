@@ -74,6 +74,13 @@
     }
     scrollFns.forEach(f => f(y));
   }
+  /* On phones and tablets the navigation has no room for "Start a project". The button then waits at the lower edge: it comes
+     when the first screen is behind the visitor and leaves when the page ends with the same button. */
+  const go = $('[data-go]');
+  if (go) {
+    const first = $('#main > *'), last = $('.site-footer'), a = box(first), b = box(last);
+    scrollFns.push(y => go.classList.toggle('is-on', y > Math.max(vh * .75, first.matches('[data-hero]') ? a.top + a.height - vh * .5 : 0) && y + vh < b.top + 60));
+  }
   const scroller = window.CEREVIK.scroll;
   if (scroller) scroller.on(onScroll); else addEventListener('scroll', onScroll, { passive: true });
   if (toTop) toTop.addEventListener('click', () => { if (scroller) scroller.to(0); else scrollTo(0, 0); });

@@ -3,7 +3,8 @@
    Analytics cookies wait for a yes. Until then, and after a no, Google Analytics is not loaded and no analytics cookie is
    set (google-tag-manager.js and analytics.js listen to "cerevik:cookies"). The answer stays in this browser for a year.
    On the home page the card comes after the opening: when the petals are open, or when the name has landed. It steps aside
-   while the scroll scene plays, and never covers the name. Its styles (cookies.css) are only fetched when the card is needed.
+   while the scroll scene plays, and never covers the name. On every other page it is a slim bar at the lower edge, and it
+   comes once the visitor moves on: nobody meets it on top of a headline or a button. Its styles (cookies.css) are only fetched when the card is needed.
    ========================================================================== */
 (() => {
   'use strict';
@@ -34,9 +35,9 @@
   const landed = () => !!hero && root.classList.contains('in-studio') && !root.classList.contains('in-prologue') && !hero.classList.contains('is-leaving');
   /** The card stands above what is already in its corner: the song button, or the row of links of the opening. */
   function place() {
-    const small = innerWidth < 701, start = !!hero && root.classList.contains('logo-only');
-    flag('is-start', start);
-    let up = start ? small ? 92 : 28 : small ? 70 : 88;
+    const small = innerWidth < 701, start = !!hero && root.classList.contains('logo-only'), bar = !start && !landed() && !back;
+    flag('is-start', start); flag('is-bar', bar);
+    let up = start ? small ? 92 : 28 : bar ? small ? 12 : 18 : small ? 70 : 88;
     if (landed()) up = Math.max(up, innerHeight - hero.querySelector('[data-dock]').getBoundingClientRect().top + 16);
     box.style.setProperty('--up', `${Math.round(up)}px`);
     if (!landed()) { box.style.removeProperty('--w'); flag('is-tight', false); return true; }
@@ -89,9 +90,12 @@
   /* The right moment. On the home page: the petals need 7.3 seconds to open once the light is touched; a visitor who only
      looks at the light is asked after 12 seconds; whoever scrolls is asked when the scene is over. */
   const label = hero?.querySelector('[data-hear-label]'), asleep = ['Click the light', 'Tap the light'].map(say), born = performance.now(), OPEN = 7600, QUIET = 12000, SETTLED = 1100;
-  let woke = 0, steady = 0, stood = false;
+  let woke = 0, steady = 0, stood = false, met = false;
+  /** Pages without an opening: after the first scroll or a quiet while, but never while somebody is typing. */
+  const moved = now => met ||= (scrollY > 240 || now - born > QUIET) && !d.activeElement?.matches('input, textarea, select');
   function ready(now) {
-    if (!hero || calm) return now - born > 1500;
+    if (!hero) return moved(now);
+    if (calm) return now - born > 1500;
     if (!root.classList.contains('studio-ready') && !root.classList.contains('in-prologue')) return now - born > QUIET;
     if (label && !woke && !asleep.includes(label.textContent)) woke = now;
     if (root.classList.contains('logo-only')) { steady = now; return woke ? now - woke > OPEN : now - born > QUIET; }
