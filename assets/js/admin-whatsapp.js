@@ -27,6 +27,14 @@
   let state = null, door = 'meta';
   const FIELDS = { meta: [['phone', 'Phone number ID', 'text'], ['waba', 'WhatsApp account ID', 'text'], ['token', 'Access key', 'password'], ['secret', 'App secret', 'password']], kapso: [['phone', 'Phone number ID', 'text'], ['token', 'API key', 'password'], ['secret', 'Webhook secret', 'password']] };
   const copy = (label, value) => el('div', { class: 'wag__copy' }, el('span', { text: label }), el('code', { text: value }), el('button', { type: 'button', class: 'ops-button', text: 'Copy', 'aria-label': `Copy ${label}`, onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(value); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); } }));
+  /** On his own number the contacts are read first, so that the agent knows whom to leave alone. */
+  const turn = async on => {
+    const a = state.account; say('');
+    try {
+      if (on && a.who === 'new') { let r = { done: false }; for (let i = 0; !r.done && i < 60; i++) { r = await ask({ action: 'learn', begin: i === 0 }); say(`Reading your contacts first: ${r.known} people will be left alone.`); } }
+      await ask({ action: 'switch', on }); say(on ? 'It is on.' : 'It is off. Nobody gets an answer from it now.', 'good'); await load();
+    } catch (e) { say(e.message, 'bad'); }
+  };
   const act = async (data, text) => { say(''); try { await ask(data); say(text, 'good'); await load(); } catch (e) { say(e.message, 'bad'); } };
   function render() {
     const a = state.account, view = $('[data-wag-link]'), name = $('[data-wag-state]', document);
@@ -35,7 +43,7 @@
       const fields = FIELDS[door].map(([key, label, type]) => el('label', {}, el('span', { text: label }), el('input', { name: key, type, autocomplete: 'off', spellcheck: 'false', maxlength: '600', required: '' })));
       view.replaceChildren(
         el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'How the number is connected' }, [['meta', 'A separate number'], ['kapso', 'Your current number']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(door === k), text: t, onclick: () => { door = k; render(); } }))),
-        el('p', { text: door === 'meta' ? 'A new number, connected directly to Meta. Your own WhatsApp stays as it is.' : 'Your number stays in the WhatsApp Business app and is connected through Kapso, a partner of Meta.' }),
+        el('p', { text: door === 'meta' ? 'A new number, connected directly to Meta. Your own WhatsApp stays as it is.' : 'Your number stays in the WhatsApp Business app and is connected through Kapso, a partner of Meta. It starts with the safest setting: only at night, and only people who are new to you.' }),
         copy('Address for messages', state.address), door === 'meta' && copy('Verify word', state.verify),
         el('form', { class: 'wag__keys', onsubmit: async e => { e.preventDefault(); const f = e.currentTarget, b = f.querySelector('button'); b.disabled = true; await act({ action: 'connect', door, ...Object.fromEntries(new FormData(f)) }, 'Connected. It is still switched off.'); b.disabled = false; } }, fields, el('button', { type: 'submit', class: 'ops-button ops-button--main', text: 'Connect' })),
         el('p', { class: 'ops-note', text: 'The keys are kept on your server and never shown again.' }));
@@ -47,8 +55,12 @@
       state.refused && el('p', { class: 'wag__bad', text: 'Messages arrive, but the secret does not fit. Disconnect and copy the secret again.' }),
       !state.heard && !state.refused && el('p', { class: 'ops-note', text: 'No message has arrived yet. Write to this number from another phone to test it.' }),
       state.heard > 0 && el('p', { class: 'ops-note', text: `Last sign from WhatsApp: ${when(state.heard)}.` }),
-      el('button', { type: 'button', class: `ops-button${a.on ? '' : ' ops-button--main'}`, text: a.on ? 'Switch it off' : 'Switch it on', onclick: () => act({ action: 'switch', on: !a.on }, a.on ? 'It is off. Nobody gets an answer from it now.' : 'It is on.') }),
+      el('button', { type: 'button', class: `ops-button${a.on ? '' : ' ops-button--main'}`, text: a.on ? 'Switch it off' : 'Switch it on', onclick: e => { e.currentTarget.disabled = true; turn(!a.on).finally(() => render()); } }),
       !state.allowed && el('p', { class: 'ops-note', text: 'Before it can go on, the privacy page needs one new sentence that you approve.' }),
+      ...(a.who ? [
+        el('h4', { text: 'Who it answers' }), el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'Who it answers' }, [['new', 'Only new people'], ['all', 'Everyone']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(a.who === k), text: t, onclick: () => { if (a.who !== k) act({ action: 'who', who: k }, k === 'new' ? 'Saved. Switch it on again when you are ready.' : 'Saved.'); } }))),
+        el('p', { class: 'ops-note', text: a.who === 'new' ? `Your contacts, your older chats, everyone you write to yourself and anyone who hides the number never get an answer from it, and their messages are not read or kept. To take over a chat, just write there in WhatsApp.${a.known ? ` That is ${a.known} people now.` : ''}` : 'Careful: friends and family who write in these hours get an answer from it too. It is quiet for three hours after you write to somebody yourself.' })
+      ] : []),
       el('h4', { text: 'When it answers' }), el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'When it answers' }, [['always', 'Day and night'], ['night', '22:00 to 8:00']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(a.hours === k), text: t, onclick: () => act({ action: 'hours', hours: k }, 'Saved.') }))),
       el('button', { type: 'button', class: 'ops-link', text: 'Disconnect', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect'; }, 5000); return; } act({ action: 'disconnect' }, 'Disconnected.'); } })
     ].filter(Boolean));
@@ -65,7 +77,7 @@
       const { chat, messages } = await ask(null, `?chat=${item.id}`);
       talkBox.replaceChildren(...messages.map(m => el('li', { 'data-who': m.who }, el('small', { text: `${WHO[m.who] || ''}, ${when(m.ts)}${m.failed ? ', not delivered' : ''}` }), el('p', { dir: 'auto', text: m.text }))));
       if (!messages.length) talkBox.append(el('li', { 'data-who': 'info' }, el('p', { text: 'The chat is not here any more.' })));
-      acts.replaceChildren(...[number && el('a', { class: 'ops-button ops-button--main', href: `https://wa.me/${number}`, target: '_blank', rel: 'noopener noreferrer', text: 'Answer on WhatsApp', onclick: () => { if (chat && !chat.quiet) quiet(true); } }), chat && el('button', { type: 'button', class: 'ops-button', text: chat.quiet ? 'Let the assistant answer again' : 'Stop the assistant in this chat', onclick: () => quiet(!chat.quiet) }), chat?.quiet && el('p', { class: 'ops-note', text: 'The assistant is quiet here for a day.' })].filter(Boolean));
+      acts.replaceChildren(...[number && el('a', { class: 'ops-button ops-button--main', href: `https://wa.me/${number}`, target: '_blank', rel: 'noopener noreferrer', text: 'Answer on WhatsApp', onclick: () => { if (chat && !chat.quiet) quiet(true); } }), chat && el('button', { type: 'button', class: 'ops-button', text: chat.quiet ? 'Let the assistant answer again' : 'Stop the assistant in this chat', onclick: () => quiet(!chat.quiet) }), chat?.his && el('button', { type: 'button', class: 'ops-button', text: 'This is private, delete it', onclick: async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to delete it'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'This is private, delete it'; }, 5000); return; } try { await ask({ action: 'private', id: item.id }); talkBox.replaceChildren(); acts.replaceChildren(el('p', { class: 'ops-note', text: 'Deleted. The assistant never writes to this person again.' })); } catch (x) { acts.append(el('p', { class: 'ops-note', text: x.message })); } } }), chat?.quiet && el('p', { class: 'ops-note', text: chat.own ? 'This chat is yours. The assistant stays out until you let it back in.' : 'The assistant is quiet here for a day.' })].filter(Boolean));
     }
     const more = el('details', { class: 'wag__chat', ontoggle: () => { if (more.open) { more.open && fill().catch(e => talkBox.replaceChildren(el('li', { 'data-who': 'info' }, el('p', { text: e.message })))); } } }, el('summary', { text: 'Read the chat and answer' }), talkBox, acts);
     return more;
