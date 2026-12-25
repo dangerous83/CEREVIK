@@ -2,6 +2,7 @@ import { SITE, TEAM } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, label, petalMark } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 import { asset } from '../assets.mjs';
+import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 
 // The people. Names and roles come from TEAM in src/site.mjs.
 // A real photo takes the place of the drawn portrait: save it as assets/img/team/<file>.webp, upright 4:5, 1200 x 1500,
@@ -11,6 +12,8 @@ const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
   ? `<img src="${r}assets/img/team/${p.photo}.webp" alt="${esc(p.name)}" width="1200" height="1500" loading="lazy" decoding="async">`
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
+// The button in the CEO's card opens Alvin's own film in a window on this page.
+const CEO_FILM = watchAttrs({ id: 'alvin', type: 'drive', url: 'https://drive.google.com/file/d/1KivjsmvQD_rARb3d_MiVHXIkPxx05aT2/view', title: 'Alvin Jampazar' }).replace(/^href="[^"]*" /, '');
 const people = r => `<section class="section people" id="team">
   <div class="container">
     ${sectionHead({ index: '02', label: 'The team', title: 'The people behind CEREVIK.', lead: 'A small team, and everyone has a clear part in your project.' })}
@@ -24,7 +27,7 @@ const people = r => `<section class="section people" id="team">
           ${[['13 years', 'of design experience in Dubai'], ['2D and 3D', 'films made by hand, before AI'], ['Philippines', 'where Alvin works today']]
             .map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('\n          ')}
         </dl>
-        ${btn({ href: `${r}films.html`, text: 'See the films', variant: 'ghost' })}
+        ${btn({ href: '#watch-alvin', text: 'See the films', variant: 'ghost', attrs: CEO_FILM })}
       </div>
     </article>
     <ul class="crew" data-stagger>
@@ -61,7 +64,7 @@ export default {
   description: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
   nav: 'about',
   bodyClass: 'page-about',
-  styles: ['about-team.css'],
+  styles: ['ai-projects.css', 'about-team.css'], scripts: ['ai-projects.js'],
   body: r => `
 ${pageHero({
   r, artwork: 'agency-team', crumbs: [['', 'About']], label: 'About CEREVIK',
@@ -157,5 +160,6 @@ ${people(r)}
 </section>
 
 ${ctaBand(r)}
+${playerDialog()}
 `
 };
