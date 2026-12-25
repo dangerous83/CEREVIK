@@ -5,7 +5,7 @@
 .lead-card::before { content: ""; position: absolute; z-index: 1; top: 0; inset-inline: 12%; height: 2px; background: linear-gradient(90deg, transparent, #99EFD6 50%, transparent); box-shadow: 0 0 18px 2px rgba(81, 217, 184, .7); }
 .lead-card__head { display: flex; align-items: center; gap: 15px; padding: 24px 28px 0; }
 .lead-card__head h2 { margin: 0; font-size: clamp(23px, 1.9vw, 28px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; color: var(--ink); }
-.lead-card__head p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.lead-card__head p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .lead-card__ico { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(81, 217, 184, .5); background: rgba(81, 217, 184, .14); color: #51D9B8; }
 .lead-card__ico .ico { width: 20px; height: 20px; }
 .contact-hero .lead-card .brief-form__body { display: grid; gap: 17px; padding: 20px 28px 26px; }

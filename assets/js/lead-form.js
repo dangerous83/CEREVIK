@@ -25,7 +25,7 @@
   const endpoint = (form.dataset.endpoint || '').trim();
   const studioEmail = form.dataset.email || '';
   const T0 = Date.now();
-  const service = $('#lf-service');
+  const service = form.elements.namedItem('services');
   let sending = false;
 
   /* ---------- Validation ----------------------------------------------- */
