@@ -671,6 +671,16 @@ Object.assign(AR,{
  'The film could not load. Please try again, or write to info@cerevik.com.':'تعذّر تحميل الفيلم. يرجى المحاولة مرة أخرى أو مراسلتنا على info@cerevik.com.',
  'Please enable JavaScript to watch the films, or write to':'يرجى تفعيل JavaScript لمشاهدة الأفلام، أو مراسلتنا على',
 });
+// Become our partner
+Object.assign(AR,{
+ 'Become our partner':'كن شريكنا',
+ 'CEREVIK partnership':'شراكة CEREVIK',
+ 'Would you like to talk with our CEO?':'هل تود التحدث مع رئيسنا التنفيذي؟',
+ 'Tell us what you have in mind. The conversation starts on WhatsApp.':'أخبرنا بما يدور في ذهنك. تبدأ المحادثة على واتساب.',
+ 'Yes, open WhatsApp':'نعم، افتح واتساب',
+ 'Maybe later':'لاحقاً',
+ 'Alvin Jampazar':'Alvin Jampazar',
+});
 // WhatsApp
 Object.assign(AR,{
  'Chat on WhatsApp':'تحدث معنا عبر واتساب',

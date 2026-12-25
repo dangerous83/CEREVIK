@@ -43,7 +43,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../assets/js/theme-init.min.js?v=2ba04d83e8aa"></script>
 <link rel="preload" href="../assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.min.css?v=eb99bedeb633">
+<link rel="stylesheet" href="../assets/css/main.min.css?v=394b8eab869b">
 <link rel="stylesheet" href="../assets/css/arabic.min.css?v=7c631e6e2a37">
 <link rel="stylesheet" href="../assets/css/language.min.css?v=e057f4b60746">
 
@@ -70,7 +70,10 @@
 <header class="site-header is-dark" data-header>
   <div class="topbar">
     <div class="container topbar__inner">
-      <p class="topbar__line">تجارب ذكية للعلامات التجارية</p>
+      <div class="topbar__start">
+        <button class="partner-btn" type="button" data-partner-open aria-haspopup="dialog">كن شريكنا</button>
+        <p class="topbar__line">تجارب ذكية للعلامات التجارية</p>
+      </div>
       <button class="topfind" type="button" data-find-open aria-haspopup="dialog" aria-keyshortcuts="/"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>ابحث في الأفلام والخدمات والأعمال…</span><kbd aria-hidden="true">/</kbd></button>
       <ul class="topbar__list" aria-label="تواصل مع CEREVIK">
         <li><a href="tel:+639678798809"><svg class="topbar__flag" viewBox="0 0 640 480" width="20" height="15" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="#0038a8" d="M0 0h640v240H0z"/><path fill="#ce1126" d="M0 240h640v240H0z"/><path fill="#fff" d="M415.7 240 0 480V0"/><path fill="#fcd116" d="M26.7 42.4 41 55l16.6-9.2-7.4 17.5 14 13-19-1.6-8.1 17.2-4.3-18.5L14 71l16.3-10zm323.8 172.3.4 19 18 6.3-18 6.2-.4 19-11.5-15.1-18.2 5.5 10.8-15.6-10.8-15.6 18.2 5.5zM37.2 388.1l8 17.2 19-1.6-13.9 13 7.4 17.5-16.6-9.1-14.4 12.4 3.6-18.7L14 409l18.9-2.4zm114.2-249-6.2 6.2 3.1 47-3 .3-5.7-42.9-5.1 5 7.6 38.4a48 48 0 0 0-17.2 7.1l-21.7-32.4H96l26.4 34.3-2.4 2-31.1-35.5h-8.8v8.8l35.4 31-2 2.5-34.3-26.3v7.1l32.5 21.7q-5.2 7.8-7.1 17.2L66.3 223l-5.1 5 42.9 5.7q-.3 1.6-.3 3.1l-47-3-6.2 6.2 6.2 6.2 47-3.1.3 3.1-42.9 5.7 5 5 38.4-7.6a48 48 0 0 0 7.1 17.2l-32.5 21.7v7.2l34.3-26.3 2 2.4-35.4 31v8.8H89l31-35.4 2.5 2L96 312.2h7.2l21.7-32.5q7.8 5.2 17.2 7.1l-7.6 38.4 5 5 5.7-42.9q1.5.3 3.1.3l-3 47 6.1 6.2 6.3-6.2-3.1-47 3-.3 5.7 43 5.1-5.1-7.6-38.4a48 48 0 0 0 17.2-7.1l21.7 32.5h7.2l-26.4-34.3 2.4-2 31.1 35.4h8.8v-8.8l-35.4-31 2-2.4 34.3 26.3v-7.2l-32.5-21.7q5.2-7.8 7.1-17.2l38.3 7.6 5.1-5-42.9-5.7q.3-1.5.3-3.1l47 3 6.2-6.1-6.2-6.2-47 3-.3-3 42.9-5.7-5-5-38.4 7.5a48 48 0 0 0-7.1-17.2l32.5-21.7v-7.1l-34.3 26.3-2-2.4 35.4-31v-8.9H214l-31 35.5-2.5-2 26.4-34.3h-7.2L178 200.2q-7.8-5.2-17.2-7.1l7.6-38.3-5-5-5.7 42.8-3.1-.3 3-47z"/></svg><span class="sr-only">Philippines: </span><span dir="ltr">+63 967 879 8809</span></a></li>
@@ -354,6 +357,20 @@
   <p class="sr-only" role="status" data-find-status></p>
   <div class="find__out" data-find-out data-native-scroll></div>
 </dialog>
+<dialog class="partner" data-partner data-nosnippet aria-labelledby="partner-title">
+  <div class="partner__stage">
+    <button class="icon-btn partner__close" type="button" data-partner-close aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <img class="partner__face" src="../assets/img/team/alvin-jampazar-480.webp?v=df17d333" alt="Alvin Jampazar" width="480" height="480" loading="lazy">
+    <p class="partner__eyebrow">شراكة CEREVIK</p>
+    <h2 class="partner__title" id="partner-title">هل تود التحدث مع رئيسنا التنفيذي؟</h2>
+    <p class="partner__who"><b>Alvin Jampazar</b><span>الرئيس التنفيذي</span></p>
+    <p class="partner__line">أخبرنا بما يدور في ذهنك. تبدأ المحادثة على واتساب.</p>
+    <div class="partner__actions">
+      <a class="btn btn--primary" data-partner-go href="https://wa.me/971561643886?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20CEREVIK%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%A3%D9%86%20%D8%A3%D8%B5%D8%A8%D8%AD%20%D8%B4%D8%B1%D9%8A%D9%83%D9%83%D9%85%20%D9%88%D8%A3%D8%AA%D8%AD%D8%AF%D8%AB%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A." target="_blank" rel="noopener noreferrer" autofocus><span class="btn__text">نعم، افتح واتساب</span><span class="btn__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span></a>
+      <button class="partner__later" type="button" data-partner-close>لاحقاً</button>
+    </div>
+  </div>
+</dialog>
 <div class="mega-backdrop" data-mega-backdrop aria-hidden="true"></div>
 <div class="drawer" id="drawer" data-nosnippet data-drawer aria-label="القائمة" hidden>
   <div class="drawer__inner">
@@ -376,6 +393,7 @@
     </details></div>
     </nav>
     <div class="drawer__foot">
+      <button class="partner-btn partner-btn--block" type="button" data-partner-open aria-haspopup="dialog">كن شريكنا</button>
       <a class="btn btn--primary btn--block" href="../ar/contact"><span class="btn__text">ابدأ مشروعك</span><span class="btn__ico"><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>
       <div class="drawer__row">
         <button class="theme-switch" type="button" data-theme-toggle aria-label="تبديل المظهر"><span class="theme-switch__track"><span class="theme-switch__thumb"></span></span><span class="theme-switch__label" data-theme-label>الوضع الفاتح</span></button>
@@ -583,10 +601,10 @@
     </div>
   </div>
 </dialog>
-<script src="../assets/js/arabic-copy.js?v=821194e5b916" defer></script>
+<script src="../assets/js/arabic-copy.js?v=80d53bf7a439" defer></script>
 <script src="../assets/js/language.min.js?v=7a68228cd9ff" defer></script>
 <script src="../assets/js/smooth.min.js?v=ab314312b887" defer></script>
-<script src="../assets/js/main.min.js?v=97af15d453af" defer></script>
+<script src="../assets/js/main.min.js?v=fdeb5788a6d2" defer></script>
 <script src="../assets/js/search.min.js?v=a2a867f8e96a" defer></script>
 <script src="../assets/js/cursor.min.js?v=e2e43d36e850" defer></script>
 <script src="../assets/js/silk.min.js?v=5f41eadf5089" defer></script>

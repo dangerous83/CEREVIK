@@ -673,4 +673,18 @@
       location.href = `${ROOT}contact#interest=${encodeURIComponent(data.service)}`;
     });
   }
+
+  /* ---------- Become our partner ---------------------------------------- */
+  const partner = $('[data-partner]');
+  if (partner && partner.showModal) {
+    d.addEventListener('click', event => {
+      if (!event.target.closest('[data-partner-open]')) return;
+      const burger = $('[data-drawer-toggle]');
+      if (burger && burger.getAttribute('aria-expanded') === 'true') burger.click();
+      partner.showModal();
+    });
+    partner.addEventListener('click', event => {
+      if (event.target === partner || event.target.closest('[data-partner-close], [data-partner-go]')) partner.close();
+    });
+  }
 })();

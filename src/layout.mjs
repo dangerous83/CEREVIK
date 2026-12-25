@@ -267,9 +267,34 @@ const searchWindow = r => `<dialog class="find" data-find data-root="${r}" data-
 </dialog>`;
 
 // The slim bar above the navigation: who we are on one side, the search in the middle, how to reach us on the other. It folds away while reading.
+const partnerButton = cls => `<button class="${cls}" type="button" data-partner-open aria-haspopup="dialog">Become our partner</button>`;
+
+// "Become our partner" asks first, then opens WhatsApp on the UAE line.
+function partnerWindow(page, r) {
+  const uae = SITE.phones.find(p => p.region === 'AE').href.replace('+', ''), ceo = TEAM[0];
+  const hello = page.lang === 'ar' ? 'مرحباً CEREVIK، أود أن أصبح شريككم وأتحدث مع الرئيس التنفيذي.' : 'Hello CEREVIK, I would like to become your partner and talk with your CEO.';
+  return `<dialog class="partner" data-partner data-nosnippet aria-labelledby="partner-title">
+  <div class="partner__stage">
+    <button class="icon-btn partner__close" type="button" data-partner-close aria-label="Close">${icon('close')}</button>
+    <img class="partner__face" src="${r}assets/img/team/${ceo.photo}-480.webp" alt="${ceo.name}" width="480" height="480" loading="lazy">
+    <p class="partner__eyebrow">CEREVIK partnership</p>
+    <h2 class="partner__title" id="partner-title">Would you like to talk with our CEO?</h2>
+    <p class="partner__who"><b>${ceo.name}</b><span>CEO</span></p>
+    <p class="partner__line">Tell us what you have in mind. The conversation starts on WhatsApp.</p>
+    <div class="partner__actions">
+      <a class="btn btn--primary" data-partner-go href="https://wa.me/${uae}?text=${encodeURIComponent(hello)}" target="_blank" rel="noopener noreferrer" autofocus><span class="btn__text">Yes, open WhatsApp</span><span class="btn__ico">${icon('send')}</span></a>
+      <button class="partner__later" type="button" data-partner-close>Maybe later</button>
+    </div>
+  </div>
+</dialog>`;
+}
+
 const topbar = () => `<div class="topbar">
     <div class="container topbar__inner">
-      <p class="topbar__line">Intelligent Brand Experiences</p>
+      <div class="topbar__start">
+        ${partnerButton('partner-btn')}
+        <p class="topbar__line">Intelligent Brand Experiences</p>
+      </div>
       ${searchField()}
       <ul class="topbar__list" aria-label="Contact CEREVIK">
         ${SITE.phones.map(p => `<li><a href="tel:${p.href}">${flag(p.region, 'topbar__flag', 20, 15)}<span class="sr-only">${p.region === 'PH' ? 'Philippines' : 'United Arab Emirates'}: </span><span dir="ltr">${esc(p.number)}</span></a></li>`).join('\n        ')}
@@ -333,6 +358,7 @@ ${languageSwitch(page, r)}
   </nav>
 </header>
 ${searchWindow(r)}
+${partnerWindow(page, r)}
 <div class="mega-backdrop" data-mega-backdrop aria-hidden="true"></div>
 ${drawer(page, r)}`;
 }
@@ -353,6 +379,7 @@ function drawer(page, r) {
       ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Work') + ln(`${r}where-we-work.html`, 'Where we work'))}
     </nav>
     <div class="drawer__foot">
+      ${partnerButton('partner-btn partner-btn--block')}
       <a class="btn btn--primary btn--block" href="${r}contact.html"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
       <div class="drawer__row">
         <button class="theme-switch" type="button" data-theme-toggle aria-label="Toggle light / dark"><span class="theme-switch__track"><span class="theme-switch__thumb"></span></span><span class="theme-switch__label" data-theme-label>Light mode</span></button>
