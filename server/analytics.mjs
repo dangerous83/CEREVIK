@@ -131,6 +131,13 @@ export async function chatAllowed(request, db, now, { burst, daily, everyone }) 
   const slot = Math.floor(now / 600000), today = new Date(now).toISOString().slice(0, 10); // Cloudflare's free amount starts again at 00:00 UTC.
   return await limit(db, `chat:${who}:${slot}`, burst, now + 600000) && await limit(db, `chat:${who}:${today}`, daily, now + DAY) && await limit(db, `chat:everyone:${today}`, everyone, now + DAY);
 }
+/** For the films of the AI Creative Lab: its own small numbers first, and then one of the assistant's answers of the day, because both share the free amount. */
+export async function labAllowed(request, db, now, { burst, daily, total, everyone }) {
+  await initialise(db);
+  const who = (await digest(`lab:${await dayKey(db, now)}:${network(request.headers.get('CF-Connecting-IP') || 'unknown')}`)).slice(0, 24);
+  const slot = Math.floor(now / 600000), today = new Date(now).toISOString().slice(0, 10);
+  return await limit(db, `lab:${who}:${slot}`, burst, now + 600000) && await limit(db, `lab:${who}:${today}`, daily, now + DAY) && await limit(db, `lab:everyone:${today}`, total, now + DAY) && await limit(db, `chat:everyone:${today}`, everyone, now + DAY);
+}
 
 const seenCookie = (value, days) => ({ 'Set-Cookie': `${SEEN}=${value}; Path=/; Secure; SameSite=Lax; Max-Age=${days * 86400}` });
 /** What the cookie says about this visitor, and the header that keeps it up to date once a person has touched the page. */

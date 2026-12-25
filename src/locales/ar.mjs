@@ -1734,6 +1734,26 @@ Object.assign(AR, {
  'Film for Salam Centre for Learning Difficulties':'فيلم لمركز سلام لصعوبات التعلم','Welcome to Salam':'أهلاً بكم في سلام','From the waiting room to the front desk, where the balloons are.':'من غرفة الانتظار إلى مكتب الاستقبال، حيث البالونات.'
 });
 
+// AI Creative Lab: the words of light, the desk and the storyboard. The films themselves are in assets/js/creative-lab.js.
+Object.assign(AR, {
+ 'AI Creative Lab · Generative production engine':'مختبر الإبداع بالذكاء الاصطناعي · محرك الإنتاج التوليدي',
+ 'The words AI LAB, made of thousands of points of light':'كلمتا AI LAB مرسومتان بآلاف النقاط من الضوء',
+ 'Move through the letters, turn them, press for a wave.':'مرّر المؤشر بين الحروف، أدِرها، واضغط لتطلق موجة.',
+ 'Touch the letters. They feel your finger.':'المس الحروف، فهي تشعر بإصبعك.',
+ 'Give the lab an idea. Watch it become a film.':'أعطِ المختبر فكرة، وشاهدها تتحول إلى فيلم.',
+ 'A bakery that wakes up before the city':'مخبز يستيقظ قبل المدينة',
+ 'Direct my film':'أخرِج فيلمي',
+ 'Or play one we prepared':'أو شغّل فيلماً أعددناه',
+ 'Coffee at five in the morning':'قهوة في الخامسة صباحاً','A villa that waits for the sun':'فيلا تنتظر الشمس','A silent car in the desert':'سيارة صامتة في الصحراء','A perfume made of rain':'عطر مصنوع من المطر',
+ 'Your idea goes to an AI model on Cloudflare, which writes the film. We do not save it. Please leave out names and private details.':'تنتقل فكرتك إلى نموذج ذكاء اصطناعي على Cloudflare يكتب الفيلم. نحن لا نحفظها. نرجو عدم كتابة أسماء أو تفاصيل خاصة.',
+ 'Skip to the desk':'انتقل إلى طاولة المخرج','Shots':'اللقطات','Shot 1':'اللقطة 1','Shot 2':'اللقطة 2','Shot 3':'اللقطة 3','Shot 4':'اللقطة 4',
+ 'Direct this shot yourself':'أخرِج هذه اللقطة بنفسك','Play the film':'شغّل الفيلم','Another take':'محاولة أخرى','New idea':'فكرة جديدة','See the storyboard':'شاهد لوحة القصة',
+ 'The lab needs JavaScript. You can send us your idea through the Contact page.':'يحتاج المختبر إلى JavaScript. يمكنك إرسال فكرتك إلينا عبر صفحة التواصل.',
+ 'Your storyboard':'لوحة قصتك',
+ 'The AI writes the words and chooses the pieces. Your browser draws the light. The finished film is directed and made by our team.':'يكتب الذكاء الاصطناعي الكلمات ويختار العناصر، ويرسم متصفحك الضوء. أما الفيلم النهائي فيخرجه فريقنا وينفذه.',
+ 'Make this film with us':'اصنع هذا الفيلم معنا','Keep the storyboard':'احتفظ بلوحة القصة','See films we finished':'شاهد أفلاماً أنجزناها',
+});
+
 // Only while the visits and leads of our own ads are counted (SITE.adSource).
 if (SITE.adSource) Object.assign(AR, {
  'May we count your visit, and which of our ads brought you here, with Google Analytics and a small cookie of our own?':'هل تسمح لنا باحتساب زيارتك ومعرفة أي من إعلاناتنا أوصلك إلى هنا، عبر تحليلات Google وملف كوكيز صغير خاص بنا؟',

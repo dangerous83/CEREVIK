@@ -1,6 +1,7 @@
 import { PLATFORMS, LIVE_PLATFORMS, SITE } from '../site.mjs';
 import { icon, esc, sectionHead, btn, label, plain } from '../helpers.mjs';
 import { pageHero, ctaBand, platformMock } from '../components.mjs';
+import { LAB, hero as labHero, board } from '../craft/creative-lab.mjs';
 
 const CARE = [
   ['Simple to start', 'Sign in and your projects are already waiting for you.', 'sparkles'],
@@ -72,15 +73,16 @@ ${ctaBand(r, { interest: 'platform', title: 'See the platform in action.', lead:
 };
 
 export function platformPage(p) {
-  const others = PLATFORMS.filter(x => x.slug !== p.slug);
+  // The Creative Lab opens with a lab that visitors can use (src/craft/creative-lab.mjs).
+  const others = PLATFORMS.filter(x => x.slug !== p.slug), lab = p.slug === 'creative-lab';
   return {
     path: `platforms/${p.slug}.html`,
     title: `${p.title} — ${p.kicker}`,
     description: `${p.title}: ${p.intro}`.slice(0, 158),
     nav: 'platforms',
-    bodyClass: 'page-platform',
+    bodyClass: 'page-platform', ...(lab ? LAB : {}),
     body: r => `
-${pageHero({
+${lab ? `${labHero(p, r)}\n\n${board(p, r)}` : pageHero({
   r, artwork: ({ studio: 'workspace-review', 'creative-lab': 'image-generation', 'brand-hub': 'asset-library', insights: 'campaign-analytics' })[p.slug], crumbs: [[`${r}platforms.html`, 'Digital Platform'], ['', p.title]], label: `${p.title} · ${p.kicker}`,
   title: plain(p.h1),
   lead: esc(p.intro),

@@ -52,11 +52,13 @@ It is a fast static site in plain HTML, CSS and JavaScript, with no framework an
 | Photography | `photography-studio.mjs` | `photo-studio.js` | Hold the light over a still life and take the picture |
 | Video Editing | `video-editing.mjs` | `runner.js`, `video-editing.js` | Cut an eight-shot film to four bars of the theme song |
 | Work | `work.mjs` | `work.js`, `work-look.js` | 117 pieces of real work (`src/work-data.mjs`) form the symbol; `python3 tools/work-art.py` makes their small pictures |
+| AI Creative Lab (`/platforms/creative-lab`) | `creative-lab.mjs` | `lab-light.js`, `creative-lab.js` | Move through the words AI LAB, give an idea, watch it become a film of four shots made of light, and direct every shot |
 | Weekend Tutorials | `weekend-tutorials.mjs` | `poster.js`, `weekend.js` | A one-minute class with four drills and a score |
 
 - `assets/js/kit.js` holds the shared tools: drawing loops that stop off screen, dragging, scroll progress, WebGL set-up and small sounds.
 - **One brand:** every scene uses the palette from the brand guide: evergreen night, emerald, mint. Only client work, website templates and food keep their own colours. Do not give a page its own colour.
 - Logo Branding, 3D Animation and Photography show pictures that were rendered in advance (`assets/img/mark/`, `assets/img/house/`, `assets/img/still/`). A page never renders heavy 3D live, because some graphics cards give up and then show an empty page.
+- **AI Creative Lab:** `lab-light.js` draws every thing, place and weather with points of light; nothing is downloaded. The words of a visitor's film come from an AI (`server/lab.mjs`, `/api/lab`), which may only choose from the lists there. Each film counts as one of the assistant's 280 answers of the day, with at most 70 films a day, so both stay inside Cloudflare's free amount. Without the AI the page puts a film together by itself and says so. Ideas are never stored. The visitor's film brings its own colours; the room around it stays evergreen and mint.
 - Every scene has a version without a graphics card, one for reduced motion, one for phones and one that reads right to left.
 - The wall of services on the home and Services pages comes from `src/craft/worlds.mjs`. Its pictures in `assets/img/scenes/` are captures of the scenes and also serve as the sharing cards.
 - The names Tamarind and Murmur, the character Bo and the example week on Social Media are invented.
