@@ -1839,7 +1839,7 @@ Object.assign(AR, {
  'Alvin leads CEREVIK and comes from design. Before AI, Alvin’s films were made by hand in After Effects, storyboards included. That craft still guides how we work with AI.':'يقود Alvin فريق CEREVIK، وخلفيته في التصميم. قبل الذكاء الاصطناعي كانت أفلام Alvin تُصنع يدوياً في After Effects مع لوحات القصة، وما زالت هذه الحرفة توجه عملنا مع الذكاء الاصطناعي.',
  '13 years':'13 عاماً',
  'of design experience in Dubai':'من الخبرة في التصميم في دبي',
- 'Social media analysis':'تحليل وسائل التواصل الاجتماعي','Portrait of Regine Balonon':'صورة شخصية: Regine Balonon','Portrait of Alvin Jampazar':'صورة شخصية: Alvin Jampazar','Portrait of Connie Jampazar':'صورة شخصية: Connie Jampazar','Portrait of Hearty':'صورة شخصية: Hearty','Portrait of Joe Marie Balais':'صورة شخصية: Joe Marie Balais',
+ 'Social media analysis':'تحليل وسائل التواصل الاجتماعي','Portrait of Regine Balonon':'صورة شخصية: Regine Balonon','Portrait of Alvin Jampazar':'صورة شخصية: Alvin Jampazar','Portrait of Connie Jampazar':'صورة شخصية: Connie Jampazar','Portrait of Hearty Balais':'صورة شخصية: Hearty Balais','Portrait of Joe Marie Balais':'صورة شخصية: Joe Marie Balais',
  'AI Specialist & Digital Marketing':'اختصاصي ذكاء اصطناعي وتسويق رقمي',
  'Graphic Designer and 2D & 3D Animation Expert':'مصمم جرافيك وخبير رسوم متحركة ثنائية وثلاثية الأبعاد',
  'where Alvin works today':'مقر عمل Alvin اليوم',

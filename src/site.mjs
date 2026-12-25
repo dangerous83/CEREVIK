@@ -51,7 +51,7 @@ export const TEAM = [
   { name: 'Joe Marie Balais', photo: 'joe-marie-balais', role: 'Social media analysis', roleAr: 'تحليل وسائل التواصل الاجتماعي', words: 'social media analysis analyst analytics insights تحليل تواصل اجتماعي سوشيال' },
   { name: 'Darwin', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Regine Balonon', photo: 'regine-balonon', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
-  { name: 'Hearty', photo: 'hearty', photoWidth: 664, role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' }
+  { name: 'Hearty Balais', photo: 'hearty', photoWidth: 664, role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' }
 ];
 
 // ── Markets we serve remotely. Used by the home page, where-we-work.html and structured data. ──
