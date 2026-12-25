@@ -84,8 +84,6 @@ function studioHero(r) {
     </button>
     <div class="studio__lines" data-lines>
       <p>An idea <span>takes shape.</span></p>
-      <p>Three strands <span>intertwine.</span></p>
-      <p>A story finds <span>its rhythm.</span></p>
       <p>A brand <span>emerges.</span></p>
     </div>
     <div class="studio__signature" data-signature>

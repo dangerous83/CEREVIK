@@ -129,27 +129,23 @@
   // second coordinate traverses a twisting ribbon, not a flat outline.
   function project(surface,view,p) {
     const { steps,rows,start,end,noise,output } = surface;
-    const { r, knot, width, depth, word, lift, px, py } = view;
+    const { r, knot, depth, word, lift, px, py } = view;
     const curl = ease(0,.34,p);
-    const expand = ease(.33,.69,p);
     const yaw = (ease(.15,.66,p)-.5)*1.64 + px*.23;
     const pitch = .65*sin(11*p-1.8) + py*.25;
     const spin = -3.78 + 3.6*ease(.11,.65,p);
     const cy=cos(yaw),sy=sin(yaw),cx=cos(pitch),sx=sin(pitch),cz=cos(spin),sz=sin(spin);
     const rot = -.59*sin(curl*PI);
-    const lean = sin(expand*PI)*.33;
     for (let id=0; id<3; id++) {
       for (let i=0; i<steps; i++) {
         const u=i/(steps-1), t=(id+u)*TAU/3;
         const ct=cos(t), st=sin(t), c2=cos(2*t), s2=sin(2*t);
-        const z=sin(3*t), wave=u*TAU*1.16+id*TAU/3+p*7.6;
-        const a0=cos(wave), a1=sin(wave), neck=sin(u*PI);
+        const z=sin(3*t), neck=sin(u*PI);
         const twist=cos(t*3+p*10), tilt=sin(t*3+p*10);
         const unfurl=ease(.01+.055*(1-u),.34,p);
         const roll=rot*(.45+u);
         const rc=cos(roll),rs=sin(roll);
         const loosen=sin(unfurl*PI);
-        const stretch=ease(.35+.035*sin(PI*u),.67,p);
         const gather=ease(.635+.12*u,.835+.105*u,p);
         const wing=beat(view,id,u);
         for (let j=0; j<rows; j++) {
@@ -164,11 +160,6 @@
           const tx=X*cy-Z*sy, ty=Y*cx-(X*sy+Z*cy)*sx;
           x=mix(x0,(tx*cz-ty*sz)*knot,unfurl);
           y=mix(y0,(ty*cz+tx*sz)*knot,unfurl);
-          const strand=.19*v+.037*v*v;
-          const wx=(u-.5)*width + depth*(strand*a1+.13*a0)*neck;
-          const wy=depth*(a1*(.46+strand)+.23*v*a0+.05*v+(u-.5)*lean)*(.035+.965*neck);
-          x=mix(x,wx,stretch);
-          y=mix(y,wy,stretch);
           if (gather>0) {
             const n=noise[k]-.5;
             const settle = gather + n*.56*gather*(1-gather);

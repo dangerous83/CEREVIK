@@ -20,7 +20,11 @@
   const store = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* blocked */ } } };
 
   // The finished lettering holds for the last part of the pinned distance.
-  const HOLD = .84, REST = .1, BREAKS = [.03, .235, .46, .665, .837];
+  const HOLD = .84, REST = .1, CAPTIONS = [[.03, .5], [.5, .837]];
+  // P drives the drawing: petals, knot, name. The knot turns into the name (CUT) in a short stretch of scroll (PASS);
+  // the pinned distance in studio.css is shorter by the same amount (TRACK).
+  const CUT = [.3, .63], PASS = .1, TRACK = 1 - (CUT[1] - CUT[0]) + PASS;
+  const drawn = s => { const x = s * TRACK; return x < CUT[0] ? x : x < CUT[0] + PASS ? CUT[0] + (x - CUT[0]) * (CUT[1] - CUT[0]) / PASS : Math.min(1, x + 1 - TRACK); };
 
   // ── Renderer ──────────────────────────────────────────────────────────────
   let canvas = $('[data-canvas]');
@@ -184,7 +188,7 @@
   function follow() {
     const y = C.scroll ? C.scroll.y : scrollY, above = heroTop - y;
     bottom = above + heroHeight;
-    goal = distance ? clamp(clamp(-above / distance) / HOLD) : 1;
+    goal = distance ? drawn(clamp(clamp(-above / distance) / HOLD)) : 1;
     exit = distance ? clamp((h - bottom - 1) / h) : 0;
     visible = !!distance && bottom > 0;
     flag('in-studio', bottom >= h * .7);
@@ -200,7 +204,7 @@
     flag('logo-only', !!distance && P < .006); flag('in-prologue', prologue); flag('can-enter', !!distance && P < REST);
     if (hero.classList.contains('is-leaving') !== bottom < h * .975) hero.classList.toggle('is-leaving', bottom < h * .975);
     lines.forEach((line, i) => {
-      const enter = ease(BREAKS[i], BREAKS[i] + .06, P), leave = ease(BREAKS[i + 1] - .04, BREAKS[i + 1], P), on = enter * (1 - leave);
+      const [from, to] = CAPTIONS[i], enter = ease(from, from + .06, P), leave = ease(to - .04, to, P), on = enter * (1 - leave);
       put(line, 'opacity', on.toFixed(3)); put(line, 'visibility', on > .003 ? 'visible' : 'hidden');
       put(line, 'transform', `translate3d(0,${((1 - enter - leave) * .3).toFixed(3)}em,0)`);
       put(line, 'filter', on > .003 && on < .985 ? `blur(${((1 - on) * 9).toFixed(1)}px)` : 'none');
