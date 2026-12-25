@@ -191,7 +191,7 @@
           child.textContent.split(/(\s+)/).forEach(part => {
             if (!part) return;
             if (/^\s+$/.test(part)) { frag.appendChild(d.createTextNode(part)); return; }
-            const w = d.createElement('span'); w.className = 'w';
+            const w = d.createElement('span'); w.className = 'w'; w.dataset.noTranslate = ''; // The sentence is translated as a whole. Word by word, "Brand Hub" became half Arabic.
             const inner = d.createElement('span'); inner.textContent = part; inner.style.setProperty('--i', i++);
             w.appendChild(inner); frag.appendChild(w);
           });
@@ -244,7 +244,7 @@
   swEls.forEach(el => {
     const words = el.textContent.trim().split(/\s+/);
     el.textContent = '';
-    words.forEach((w, i) => { const s = d.createElement('span'); s.className = 'sw'; s.textContent = w; el.appendChild(s); if (i < words.length - 1) el.appendChild(d.createTextNode(' ')); });
+    words.forEach((w, i) => { const s = d.createElement('span'); s.className = 'sw'; s.dataset.noTranslate = ''; s.textContent = w; el.appendChild(s); if (i < words.length - 1) el.appendChild(d.createTextNode(' ')); });
     el._sw = $$('.sw', el);
   });
   swEls.forEach(el => { box(el); el._lit = -1; });
@@ -525,7 +525,7 @@
         it.classList.remove('is-shown');
         if (show) { n++; void it.offsetWidth; it.classList.add('is-shown', 'is-in'); }
       });
-      if (status) status.textContent = `Showing ${n} ${noun}${n === 1 ? '' : 's'}${f === 'all' ? '' : ' · ' + buttons.find(b => b.dataset.filter === f).firstChild.textContent.trim()}`;
+      if (status) status.textContent = `${html.lang === 'ar' ? `المعروض: ${n}` : `Showing ${n} ${noun}${n === 1 ? '' : 's'}`}${f === 'all' ? '' : ' · ' + buttons.find(b => b.dataset.filter === f).firstChild.textContent.trim()}`;
       if (push) history.replaceState(null, '', f === 'all' ? location.pathname + location.search : `#${f}`);
     }
     buttons.forEach(b => b.addEventListener('click', () => apply(b.dataset.filter, true)));
