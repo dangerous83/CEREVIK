@@ -196,6 +196,14 @@
   :is(.studio__bar,.studio__dock,.assistant,.wa,.song,.to-top,.scroll-progress):not(:has(:focus-visible)) {
   opacity: 0; pointer-events: none; transition: none;
 }
+/* The first screen says what the studio does, under the light that waits to be touched. */
+.studio__first { display: none; }
+:is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__first {
+  position: absolute; z-index: 4; left: 16px; right: 16px; bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; pointer-events: none;
+}
+.studio__first p { margin: 0; color: var(--ink); font-size: clamp(15px, 2.2svh, 19px); }
+.studio__first a { min-height: 44px; padding-block: 0; pointer-events: auto; }
 .page-home .assistant__teaser { display: none; }
 .studio.is-leaving .studio__bar:not(:focus-within) { opacity: 0; pointer-events: none; transition: opacity .12s; }
 .page-home .studio__bar, .page-home .assistant, .page-home .wa, .page-home .site-header { transition: opacity .35s, transform .55s var(--ease-out); }
