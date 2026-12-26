@@ -61,7 +61,7 @@ It is a fast static site in plain HTML, CSS and JavaScript, with no framework an
 - **AI Creative Lab:** `lab-light.js` draws every thing, place and weather with points of light; nothing is downloaded. The words of a visitor's film come from an AI (`server/lab.mjs`, `/api/lab`), which may only choose from the lists there. Each film counts as one of the assistant's 280 answers of the day, with at most 70 films a day, so both stay inside Cloudflare's free amount. Without the AI the page puts a film together by itself and says so. Ideas are never stored. The visitor's film brings its own colours; the room around it stays evergreen and mint.
 - Every scene has a version without a graphics card, one for reduced motion, one for phones and one that reads right to left.
 - The wall of services on the home and Services pages comes from `src/craft/worlds.mjs`. Its pictures in `assets/img/scenes/` are captures of the scenes and also serve as the sharing cards.
-- The names Tamarind (White Label) and Murmur, the character Bo and the example week on Social Media are invented.
+- The name Murmur, the character Bo and the example week on Social Media are invented.
 
 ---
 

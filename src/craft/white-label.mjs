@@ -4,7 +4,7 @@ import { WHITE_LABEL_DESIGNS } from '../white-label.mjs';
 import { imagePath } from '../media.mjs';
 
 /* White Label: an endless wall of all the designs. The visitor's name lands on every one of them. */
-export const NAME = 'Tamarind';
+export const NAME = 'Your Brand!';
 const INDUSTRIES = [['all', 'All 97'], ['Food & Hospitality', 'Food & Hospitality'], ['Property & Home', 'Property & Home'], ['Shops & Retail', 'Shops & Retail'], ['Technology', 'Technology'], ['Health & Wellness', 'Health & Wellness'], ['Creative & Events', 'Creative & Events']];
 
 export function hero(s, group, r) {
@@ -20,7 +20,7 @@ export function hero(s, group, r) {
     <div class="wall__side">
       ${serviceCopy(s, group, r, { lead: '97 finished designs, one missing thing: your name. Write it once and see it on all of them.', actions: ' ' })}
       <form class="wall__form" data-wall-form aria-label="Put your name on the wall">
-        ${text('wall', 'Your business name', NAME, { max: 18, attrs: 'data-wall-input' })}
+        ${text('wall', `Your business name <em class="wall__hint">${icon('pen')}<b>Type your logo name</b></em>`, NAME, { max: 18, placeholder: 'Type your logo name', attrs: 'dir="auto" data-wall-input' })}
         <div class="wall__acts">${btn({ href: '#white-label-designs', text: 'Browse all 97 designs', ico: 'grid' })}</div>
       </form>
     </div>
@@ -41,7 +41,7 @@ export function yours(s, r) {
     <div class="container yours__grid">
       <div class="yours__text">
         ${label('How it works')}
-        <h2 class="h2" id="yours-title">Blank label. Then <span data-wall-name>${NAME}</span>.</h2>
+        <h2 class="h2" id="yours-title">Blank label. Then <bdi data-wall-name data-wall-own>your brand</bdi>.</h2>
         ${stepList(s, 'data-yours-step')}
         <label class="k-range yours__hue"><span>Your colour</span><input type="range" min="0" max="359" value="168" data-yours-hue aria-label="Your colour"></label>
       </div>

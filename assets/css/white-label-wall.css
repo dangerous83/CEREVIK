@@ -27,3 +27,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .yours { height: auto; } .yours__stage { position: relative; } .yours .k-steps li, .yours__hue { opacity: 1; } .wl-dialog[open] .wl-tag { animation: none; } }
 [dir="rtl"] .wall__shade { transform: scaleX(-1); } [dir="rtl"] .wall__plain { inset: 0 34% 0 0; }
+/* The note by the name box. It points at the box and rests once the visitor has typed a name. */
+.wall__form .k-text > span { flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.wall__hint { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 10px; border-radius: 99px; background: #51D9B8; color: #0b1f19; font-style: normal; font-size: 13.5px; line-height: 1.2; } .wall__hint b { font-weight: 700; } .wall__hint .ico { width: 15px; height: 15px; flex: none; }
+.wall__hint::after { content: ''; position: absolute; inset-inline-start: 22px; bottom: -4px; width: 10px; height: 10px; rotate: 45deg; border-radius: 2px; background: inherit; }
+.wall:not(.is-named) .wall__hint { animation: wall-hint 1.8s ease-in-out infinite; } @keyframes wall-hint { 50% { transform: translateY(-4px); } }
+.wl-tag b { unicode-bidi: plaintext; } [dir="rtl"] .wall__form .k-text input { text-align: right; }
+@media (prefers-reduced-motion: reduce) { .wall:not(.is-named) .wall__hint { animation: none; } }

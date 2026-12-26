@@ -3,7 +3,9 @@
   'use strict';
   const K = window.CEREVIK?.kit, root = document.querySelector('[data-wall]'); if (!K || !root) return;
   const { $, $$, clamp, mix, ease, put, say, calm, rtl } = K, canvas = $('[data-wall-canvas]'), input = $('[data-wall-input]'), list = JSON.parse($('[data-wall-list]').textContent), N = list.length;
-  let name = input.value; const names = () => $$('[data-wall-name], [data-wl-tag-name]');
+  // Until a name is typed the page shows a sample; the heading says it in its own words.
+  const sample = input.defaultValue, own = $('[data-wall-own]'), ownText = own.textContent;
+  let name = input.value; const write = () => $$('[data-wall-name], [data-wl-tag-name]').forEach(n => { n.textContent = n === own && name === sample ? ownText : name; });
   const site = () => `${name.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]+/gu, '') || 'yourname'}.com`;
 
   // ── The wall is one shader: which website, where on it, then the sticker on top ──
@@ -33,7 +35,7 @@
   const label = () => { // Lower fifth: the web address. The rest: the sticker.
     const c = document.createElement('canvas'); c.width = 768; c.height = 384; const g = c.getContext('2d'), stack = '"Open Sans", "Noto Sans Arabic", Arial, sans-serif'; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
     let size = 46; g.font = `600 ${size}px ${stack}`; const url = site(); size = Math.min(46, size * 700 / g.measureText(url).width); g.font = `600 ${size}px ${stack}`; g.fillText(url, 384, 384 - 38);
-    g.font = `600 44px ${stack}`; g.fillText(say('This website belongs to'), 384, 50, 700); size = 150; g.font = `700 ${size}px ${stack}`; size = Math.min(150, size * 690 / g.measureText(name).width); g.font = `700 ${size}px ${stack}`; g.fillText(name, 384, 200); return c;
+    g.font = `600 44px ${stack}`; g.fillText(say('This website belongs to'), 384, 50, 700); size = 150; g.font = `700 ${size}px ${stack}`; size = Math.min(150, size * 690 / g.measureText(name).width); g.font = `700 ${size}px ${stack}`; g.direction = /^[^\p{L}]*[\u0590-\u08FF]/u.test(name) ? 'rtl' : 'ltr'; g.fillText(name, 384, 200); return c;
   };
   const cell = [.5, .43], off = { x: 40.3, y: 20.2 }, vel = { x: 0, y: 0 }; let pop = 9, hover = [-999, -999], down = null, goal = null, ready = false, dim = 0, held = 0, w = 1, h = 1;
   function measure() { w = canvas.clientWidth; h = canvas.clientHeight; const phone = w <= 900, tile = phone ? w * .66 : clamp(w * .285, 300, 520); cell[0] = tile / h; cell[1] = cell[0] * .87; }
@@ -54,12 +56,12 @@
     if (!calm) K.loop(root, (t, dt) => { if (!ready) return; dim += (1 - dim) * Math.min(1, dt * 2.2); pop += dt; if (goal) { const k = 1 - Math.exp(-dt * 3.2); off.x += (goal.x - off.x) * k; off.y += (goal.y - off.y) * k; if (Math.hypot(goal.x - off.x, goal.y - off.y) < .003) goal = null; } else if (!down) { const drift = performance.now() > held ? 1 : 0, f = Math.exp(-dt * 2.4); vel.x = vel.x * f + drift * .11 * (1 - f); vel.y = vel.y * f + drift * .035 * (1 - f); off.x += vel.x * dt; off.y += vel.y * dt; } render(t); });
   } else { canvas.hidden = true; $('[data-wall-plain]').hidden = false; $('.wall__foot .k-hint').hidden = true; $('.wall__pick').hidden = true; }
 
-  input.addEventListener('input', () => { clearTimeout(input.t); input.t = setTimeout(() => { name = input.value.trim() || input.defaultValue; names().forEach(n => { n.textContent = name; }); url(); stick(); if (calm && ready) { pop = 9; render(0); } }, 160); });
+  input.addEventListener('input', () => { clearTimeout(input.t); input.t = setTimeout(() => { name = input.value.trim() || sample; root.classList.toggle('is-named', name !== sample); write(); url(); stick(); if (calm && ready) { pop = 9; render(0); } }, 160); });
   input.addEventListener('focus', () => input.select()); $('[data-wall-form]').addEventListener('submit', e => { e.preventDefault(); input.blur(); });
   $$('input[name="wall-industry"]').forEach(i => i.addEventListener('change', () => { show(i.value); if (i.value !== 'all') travel(i.value); if (calm && ready) { if (goal) { off.x = goal.x; off.y = goal.y; } shown.set(active); render(0); } }));
   // The preview dialog shows the same sticker, and the enquiry remembers the name.
-  const tag = $('[data-wl-tag]'); if (tag) { tag.hidden = false; } names().forEach(n => { n.textContent = name; });
-  document.addEventListener('click', e => { if (e.target.closest('[data-wl-choose], [data-wl-dialog-choose]') && name !== input.defaultValue) K.idea(K.arabic ? `اسم النشاط: ${name}` : `Business name: ${name}`); });
+  const tag = $('[data-wl-tag]'); if (tag) { tag.hidden = false; } write();
+  document.addEventListener('click', e => { if (e.target.closest('[data-wl-choose], [data-wl-dialog-choose]') && name !== sample) K.idea(K.arabic ? `اسم النشاط: ${name}` : `Business name: ${name}`); });
 
   // ── Blank label, then yours ──
   const yours = $('[data-yours]'), stage = $('[data-yours-stage]'), page = $('[data-site]'), steps = $$('[data-yours-step]'), hue = $('[data-yours-hue]'), hueBox = $('.yours__hue'), urlBox = $('[data-yours-url]'); let P = 0, on = -1;
