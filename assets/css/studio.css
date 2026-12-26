@@ -170,8 +170,31 @@
   .studio__signature p { display: none; }
 }
 
-/* Before the first scroll only the symbol is on stage. Tab still exposes
-   the skip link, navigation and controls for keyboard users. */
+/* Keep the offer and direct links available while the opening waits for input.
+   The regular navigation takes over as the scroll-driven scene progresses. */
+.studio__welcome { display: none; }
+:is(.js.at-top:not(.studio-ready),.logo-only) .studio__welcome,
+.studio__welcome:focus-within {
+  display: block; position: absolute; z-index: 4;
+  inset: max(24px,env(safe-area-inset-top)) 20px auto;
+  width: fit-content; max-width: calc(100% - 40px); margin-inline: auto;
+  text-align: center; color: var(--ink);
+}
+.studio__welcome-brand { margin: 0 0 6px; color: var(--accent-ink); font-size: 14px; letter-spacing: .18em; font-weight: 700; }
+.studio__welcome-title { margin: 0; font-size: clamp(24px,3vw,38px); line-height: 1.2; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; }
+.studio__welcome-copy { margin: 10px auto 0; max-width: 36em; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+.studio__welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.studio__welcome-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid var(--accent-ink); border-radius: 999px; font-size: 16px; line-height: 1.4; font-weight: 600; background: var(--field); color: var(--accent-ink); }
+.studio__welcome-actions a:first-child { background: var(--accent-ink); color: var(--field); }
+.studio__welcome-actions a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.studio__welcome-actions a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.page-home:has(.site-header :focus-visible) .studio__welcome { visibility: hidden; }
+@media (max-height: 520px) and (min-width: 600px) {
+  .studio__welcome-copy { display: none; }
+  .studio__welcome-actions { margin-top: 10px; }
+}
+
+/* Tab exposes the skip link, navigation and controls for keyboard users. */
 .studio__enter {
   display: none; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
   width: min(68vw,50svh); aspect-ratio: 1; border-radius: 40%;
@@ -366,3 +389,4 @@
   .villa__stage .compare__handle, .villa__stage .compare__range { bottom: auto; height: 78vw; } .villa__copy { height: auto; align-content: start; } .villa__copy > * { max-width: none; } .villa__copy .h2 { max-width: none; }
   .villa__more { padding-top: 40px; } .villa__more ul { grid-template-columns: 1fr; gap: 0; } .villa__more a { grid-template-columns: 26px 1fr; gap: 2px 14px; padding: 15px 0; } .villa__more .ico { grid-row: 1 / 3; margin: 2px 0 0; } .villa__more a > :is(b, span) { grid-column: 2; }
 }
+
