@@ -60,22 +60,25 @@ vec3 leaf(float id,float u,float v){
  return vec3(p*(1.+z*.055),z);}
 // Pixels from the centre, and a depth between -1 and 1.
 vec3 place(float id,float u,float v01,vec2 dest,float grain){
- float r=G1.x,knot=G1.y,depth=G1.w,word=G2.x,lift=G2.y;
+ float r=G1.x,knot=G1.y,width=G1.z,depth=G1.w,word=G2.x,lift=G2.y;
  float v=v01*2.-1.;vec3 q=leaf(id,u,v);vec2 s=q.xy;LZ=q.z;
  if(P<=0.)return vec3(s*r,0.);
- float curl=ease(0.,.34,P);
+ float curl=ease(0.,.34,P),expand=ease(.33,.69,P);
  float yaw=(ease(.15,.66,P)-.5)*1.64+G2.z*.23,pitch=.65*sin(11.*P-1.8)+G2.w*.25,spin=-3.78+3.6*ease(.11,.65,P);
  float cy=cos(yaw),sy=sin(yaw),cx=cos(pitch),sx=sin(pitch),cz=cos(spin),sz=sin(spin);
  float t=(id+u)*TAU/3.,ct=cos(t),st=sin(t),c2=cos(2.*t),s2=sin(2.*t),neck=sin(u*PI);
- float twist=cos(t*3.+P*10.),tilt=sin(t*3.+P*10.);
+ float wave=u*TAU*1.16+id*TAU/3.+P*7.6,a0=cos(wave),a1=sin(wave),twist=cos(t*3.+P*10.),tilt=sin(t*3.+P*10.);
  float unfurl=ease(.01+.055*(1.-u),.34,P),roll=-.59*sin(curl*PI)*(.45+u),rc=cos(roll),rs=sin(roll);
- float off=1.+sin(unfurl*PI)*(.11+v*.05)*neck;
+ float stretch=ease(.35+.035*neck,.67,P),off=1.+sin(unfurl*PI)*(.11+v*.05)*neck;
  vec2 p=vec2(s.x*rc-s.y*rs,s.y*rc+s.x*rs)*off*r;
  float a=1.+v*.54,b=2.+v*.39*twist,X=ct*a-c2*b,Y=st*a+s2*b,Z=sin(3.*t)*.81+v*.67*tilt;
  float tx=X*cy-Z*sy,zz=X*sy+Z*cy,ty=Y*cx-zz*sx,tz=zz*cx+Y*sx;
  float persp=1.+tz*.045;
  p=mix(p,vec2(tx*cz-ty*sz,ty*cz+tx*sz)*knot*persp,unfurl);
- float z=mix(0.,tz*.32,unfurl);
+ float strand=.19*v+.037*v*v;
+ vec2 w=vec2((u-.5)*width+depth*(strand*a1+.13*a0)*neck,depth*(a1*(.46+strand)+.23*v*a0+.05*v+(u-.5)*sin(expand*PI)*.33)*(.035+.965*neck));
+ p=mix(p,w,stretch);
+ float z=mix(mix(0.,tz*.32,unfurl),a0*.75*neck,stretch);
  float gather=ease(.635+.12*u,.835+.105*u,P);
  if(gather>0.){
   float n=grain-.5,settle=gather+n*.56*gather*(1.-gather),scatter=settle*(1.-settle)*4.;

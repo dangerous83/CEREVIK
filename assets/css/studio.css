@@ -37,7 +37,7 @@
     radial-gradient(ellipse 40% 47% at 50% var(--centre),var(--aura), transparent),
     radial-gradient(ellipse 78% 50% at 50% 62%,var(--haze),transparent),var(--field);
 }
-.studio.is-scrubbing { height: 285svh; height: calc(185svh + 100dvh); }
+.studio.is-scrubbing { height: 340svh; height: calc(240svh + 100dvh); }
 .studio.is-scrubbing .studio__stage { position: sticky; top: 0; min-height: 100dvh; }
 /* On the finished opening the navigation arrives together with the bar above it. */
 .in-studio .site-header.is-scrolled .topbar { height: var(--bar-h); opacity: 1; visibility: visible; transition-delay: 0s; }
