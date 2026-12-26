@@ -2,7 +2,7 @@ import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
 import { readFileSync } from 'node:fs';
 import { asset } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
-import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, CLIENT_SITES, BRAND_BOOKS } from './site.mjs';
+import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, BRAND_BOOKS } from './site.mjs';
 import { icon, esc, ph, label, PETALS } from './helpers.mjs';
 
 const CSP = [
@@ -175,48 +175,20 @@ function platformsMega(r) {
 </div>`;
 }
 
-function clientsMega(r) {
-  return `<div class="mega" id="mega-clients" data-mega data-native-scroll role="region" aria-label="Client Websites">
-  <div class="container mega__inner mega__inner--clients">
-    <div class="mega__col">
-      <p class="mega__heading"><span>All client websites</span><b class="mega__count">${CLIENT_SITES.length}</b></p>
-      <ul class="mega__clients" style="--rows:${Math.ceil(CLIENT_SITES.length / 3)}">
-        ${CLIENT_SITES.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener noreferrer"><span class="mega__mini-ico">${icon(s.icon || 'globe')}</span><span class="mega__title">${esc(s.name)}</span><span class="mega__desc">${esc(s.tags[0] || s.domain)}</span>${icon('arrowUpRight', 'mega__ext')}</a></li>`).join('\n        ')}
-      </ul>
-    </div>
-    <aside class="mega__feature">
-      <div class="mega__cta">
-        <span class="label">Your brand, online</span>
-        <p class="mega__card-title">Your website could be the next launch.</p>
-        <a class="btn btn--primary btn--sm" href="${r}contact.html?interest=web-ui-ux-design"><span class="btn__text">Plan a website</span><span class="btn__ico">${icon('arrowRight')}</span></a>
-        <span class="launch mega__fx" aria-hidden="true">
-          <span class="launch__buddy"><span class="launch__buddy-body"><span class="launch__eyes"><i></i><i></i></span><span class="launch__smile"></span></span></span>
-          <span class="launch__win">
-            <span class="launch__bar"><i></i><i></i><i></i><span class="launch__url"><span>yourbrand.com</span></span></span>
-            <span class="launch__body">
-              <span class="launch__hero"><b></b><b></b></span>
-              <span class="launch__cards"><b></b><b></b><b></b></span>
-              <span class="launch__go"><span class="launch__go-a">Launch</span><span class="launch__go-b">Live ${icon('check')}</span></span>
-            </span>
-            <span class="launch__cursor"><svg viewBox="0 0 16 20"><path d="M1 1l13 10.2-5.6.6 3.2 6.6-2.4 1.2-3.2-6.7L1 17z"/></svg></span>
-          </span>
-          <span class="launch__rocket"><svg viewBox="0 0 24 40"><path class="launch__fin" d="M6 24l-5 7v5l6-4zM18 24l5 7v5l-6-4z"/><path class="launch__hull" d="M12 1c5 4 7 11 7 18v13H5V19C5 12 7 5 12 1z"/><circle class="launch__port" cx="12" cy="15" r="3.4"/></svg><span class="launch__flame"></span></span>
-          <span class="launch__confetti"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        </span>
-      </div>
-    </aside>
-  </div>
-  <div class="mega__bar"><div class="container mega__bar-inner">
-    <p>${icon('check')} Design-led websites that are fast, accessible and easy to manage.</p>
-    <a class="link-arrow" href="${r}client-websites.html">View all client websites ${icon('arrowRight')}</a>
-  </div></div>
+function workDrop(r) {
+  const items = [
+    ['work.html', 'Work', 'The films, brands and websites we have made.', 'layers'],
+    ['client-websites.html', 'Client Websites', 'Launched, live and open to visit.', 'globe'],
+    ['films.html', 'Films', 'Brand films and commercials, made with AI.', 'film']
+  ];
+  return `<div class="drop" id="drop-work" data-mega data-native-scroll role="region" aria-label="Our work">
+  ${items.map(([h, t, d, i]) => megaLink(r + h, i, t, d)).join('\n  ')}
 </div>`;
 }
 
 function aboutDrop(r) {
   const items = [
     ['about.html', 'About CEREVIK', 'Intelligence expressed through creativity.', 'sparkles'],
-    ['work.html', 'Work', 'The films, brands and websites we have made.', 'layers'],
     ['where-we-work.html', 'Where we work', 'One remote studio, ten countries.', 'globe']
   ];
   return `<div class="drop" id="drop-about" data-mega data-native-scroll role="region" aria-label="About">
@@ -315,7 +287,7 @@ function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
   // The title is a real link to its own page. The arrow beside it opens the panel for touch and keyboard; a mouse opens it by resting there.
-  const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
+  const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${key === 'work' ? 'work' : name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
   return `<a class="skip-link" href="#main">Skip to content</a>
 ${cookies(r)}
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
@@ -331,14 +303,14 @@ ${cookies(r)}
           ${servicesMega(r)}
         </li>
         <li class="nav__item has-mega${a('platforms')}">
-          ${title('platforms', 'platforms.html', 'Digital Platform', 'mega-platforms')}
+          ${title('platforms', 'platforms.html', 'Platforms', 'mega-platforms')}
           ${platformsMega(r)}
         </li>
-        <li class="nav__item has-mega${a('clients')}">
-          ${title('clients', 'client-websites.html', 'Client Websites', 'mega-clients')}
-          ${clientsMega(r)}
+        <li class="nav__item has-drop${a('work') || a('clients')}">
+          ${title('work', 'work.html', 'Our work', 'drop-work')}
+          ${workDrop(r)}
         </li>
-        <li class="nav__item has-drop${a('about') || a('work')}">
+        <li class="nav__item has-drop${a('about')}">
           ${title('about', 'about.html', 'About', 'drop-about')}
           ${aboutDrop(r)}
         </li>
@@ -366,21 +338,22 @@ ${drawer(page, r)}`;
 function drawer(page, r) {
   // The title leads to its own page, the plus opens the list.
   const acc = (href, title, body) => `<div class="drawer__item"><a class="drawer__title" href="${r}${href}">${esc(title)}</a><details class="drawer__group" name="drawer">
-      <summary><span class="sr-only">Open the ${esc(title)} menu</span>${icon('plus')}</summary>
+      <summary><span class="sr-only">Open the ${title === 'Our work' ? 'work' : esc(title)} menu</span>${icon('plus')}</summary>
       <div class="drawer__panel">${body}</div>
     </details></div>`;
   const ln = (href, t, ext = false) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a>`;
   return `<div class="drawer" id="drawer" data-nosnippet data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
+    <a class="btn btn--primary btn--block" href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
     <nav class="drawer__nav" aria-label="Mobile">
+      <a class="drawer__link" href="${r}services/ai-video.html">AI Video</a>
       ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
-      ${acc('platforms.html', 'Digital Platform', MENU_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
-      ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
-      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Work') + ln(`${r}where-we-work.html`, 'Where we work'))}
+      ${acc('platforms.html', 'Platforms', MENU_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
+      ${acc('work.html', 'Our work', ln(`${r}work.html`, 'Work') + ln(`${r}client-websites.html`, 'Client Websites') + ln(`${r}films.html`, 'Films'))}
+      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}where-we-work.html`, 'Where we work'))}
     </nav>
     <div class="drawer__foot">
       ${partnerButton('partner-btn partner-btn--block')}
-      <a class="btn btn--primary btn--block" href="${r}contact.html"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
       <div class="drawer__row">
         <button class="theme-switch" type="button" data-theme-toggle aria-label="Toggle light / dark"><span class="theme-switch__track"><span class="theme-switch__thumb"></span></span><span class="theme-switch__label" data-theme-label>Light mode</span></button>
         <a class="drawer__mail" href="mailto:${SITE.email}">${icon('mail')}${esc(SITE.email)}</a>
