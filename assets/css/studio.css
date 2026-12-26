@@ -170,8 +170,7 @@
   .studio__signature p { display: none; }
 }
 
-/* Before the first scroll only the symbol is on stage. Tab still exposes
-   the skip link, navigation and controls for keyboard users. */
+/* Keep the primary navigation available throughout the cinematic opening. */
 .studio__enter {
   display: none; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
   width: min(68vw,50svh); aspect-ratio: 1; border-radius: 40%;
@@ -194,13 +193,17 @@
 :is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__stage { background: var(--field); }
 :is(.js.at-top:not(.studio-ready),.logo-only) .page-home .studio__signature { opacity: 0; }
 :is(.js.at-top:not(.studio-ready),.in-prologue) .page-home
-  :is(.site-header:not(.is-open),.studio__bar,.studio__dock,.assistant,.wa,.song,.to-top,.scroll-progress):not(:has(:focus-visible)) {
+  :is(.studio__bar,.studio__dock,.assistant,.wa,.song,.to-top,.scroll-progress):not(:has(:focus-visible)) {
   opacity: 0; pointer-events: none; transition: none;
 }
 .page-home .assistant__teaser { display: none; }
 .studio.is-leaving .studio__bar:not(:focus-within) { opacity: 0; pointer-events: none; transition: opacity .12s; }
 .page-home .studio__bar, .page-home .assistant, .page-home .wa, .page-home .site-header { transition: opacity .35s, transform .55s var(--ease-out); }
-.in-prologue .page-home :is(.studio__bar, .assistant, .wa, .site-header) { transition: none; }
+.in-prologue .page-home :is(.studio__bar, .assistant, .wa) { transition: none; }
+:is(.js.at-top:not(.studio-ready),.in-prologue) .page-home .site-header:not(.is-open) .nav {
+  background: color-mix(in srgb, var(--bg) 88%, transparent); border-color: var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
 
 .logo-only .page-home .studio__enter:focus-visible { outline: 2px solid var(--mint); }
 
