@@ -287,7 +287,7 @@ function header(page, r) {
   const a = key => (page.nav === key ? ' is-active' : '');
   const cur = key => (page.nav === key ? ' aria-current="page"' : '');
   // The title is a real link to its own page. The arrow beside it opens the panel for touch and keyboard; a mouse opens it by resting there.
-  const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
+  const title = (key, href, name, panel) => `<span class="nav__pair"><a class="nav__trigger" href="${r}${href}"${cur(key)}>${name}</a><button class="nav__more" type="button" aria-expanded="false" aria-controls="${panel}" aria-label="Open the ${key === 'work' ? 'work' : name} menu">${icon('chevronDown', 'nav__chev')}</button></span>`;
   return `<a class="skip-link" href="#main">Skip to content</a>
 ${cookies(r)}
 <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
@@ -338,7 +338,7 @@ ${drawer(page, r)}`;
 function drawer(page, r) {
   // The title leads to its own page, the plus opens the list.
   const acc = (href, title, body) => `<div class="drawer__item"><a class="drawer__title" href="${r}${href}">${esc(title)}</a><details class="drawer__group" name="drawer">
-      <summary><span class="sr-only">Open the ${esc(title)} menu</span>${icon('plus')}</summary>
+      <summary><span class="sr-only">Open the ${title === 'Our work' ? 'work' : esc(title)} menu</span>${icon('plus')}</summary>
       <div class="drawer__panel">${body}</div>
     </details></div>`;
   const ln = (href, t, ext = false) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a>`;

@@ -24,4 +24,4 @@ active.say('yes');assert.equal(active.tags.length,1);assert.equal(queue.at(-1)[2
 const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['.git','assets','src','tools','server','functions','private','node_modules'].includes(e.name)?files(`${dir}/${e.name}`):e.isFile()&&e.name.endsWith('.html')?[`${dir}/${e.name}`]:[]);
 let tracked=0;
 for(const path of files('.')){const html=readFileSync(path,'utf8');const count=(html.match(/data-gtm-id="GTM-TCFV9DXW"/g)||[]).length;const excluded=/\/(admin|trends|realistic-ai|404)\.html$/.test(path);assert.equal(count,excluded?0:1,path);tracked+=count;if(count){assert(html.indexOf('data-gtm-id=')<html.indexOf('</head>'));assert(html.includes("script-src 'self' https://www.googletagmanager.com"));}}
-assert.equal(tracked,78);console.log('PASS: 78 public pages, correct container/startup, URL sanitization, browser preferences, and Google only after a yes.');
+assert.equal(tracked,80);console.log('PASS: 80 public pages, correct container/startup, URL sanitization, browser preferences, and Google only after a yes.');
