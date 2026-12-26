@@ -4,6 +4,8 @@
   const K = window.CEREVIK?.kit, B = window.CEREVIK?.brand, root = document.querySelector('[data-bi]'); if (!K || !B || !root) return;
   const { $, $$, clamp, mix, ease, put, say, calm, rtl } = K, scope = [root, $('[data-drawn]')];
   const plane = $('[data-plane]'), symbol = $('[data-mark]'), input = $('[data-bi-name]'), pad = $('[data-pad]'), rx = $('[data-pad-x]'), ry = $('[data-pad-y]'), moodOut = $('[data-mood-out]'), names = $$('[data-brand-name]'), hexes = $$('[data-hex]'), spec = $('[data-type-spec]');
+  // Until a name is typed the page shows a sample; it is never sent on as the visitor's own brand.
+  const sample = input.defaultValue, first = names.map(n => n.textContent);
   const goal = { b: rx.value / 100, f: ry.value / 100 }, now = { ...goal }; let name = input.value, turn = 0, brand = null, spin = 1, next = null, touched = false, stale = true, px = 0, py = 0, tx = 0, ty = 0;
   const MOOD = [['Calm and classic', 'Calm and modern', 'Calm and futuristic'], ['Balanced and classic', 'Balanced and modern', 'Balanced and futuristic'], ['Bold and classic', 'Bold and modern', 'Bold and futuristic']], third = v => v < .34 ? 0 : v < .67 ? 1 : 2;
   const mood = () => say(MOOD[third(goal.b)][third(goal.f)]);
@@ -16,12 +18,12 @@
   }
   function dot() { put(pad, '--x', `${(rtl ? 1 - goal.b : goal.b) * 100}%`); put(pad, '--y', `${(1 - goal.f) * 100}%`); rx.value = Math.round(goal.b * 100); ry.value = Math.round(goal.f * 100); const m = mood(); moodOut.textContent = m; rx.setAttribute('aria-valuetext', m); ry.setAttribute('aria-valuetext', m); }
   function change(fn) { if (calm) { fn(); paint(); return; } if (next) { next = fn; return; } next = fn; spin = 0; }
-  function rename() { const value = input.value.trim() || input.defaultValue; names.forEach(n => { n.textContent = value; }); $('[data-drawn-word]').textContent = value; clearTimeout(rename.t); rename.t = setTimeout(() => { if (value !== name) change(() => { name = value; turn = 0; }); }, 180); }
+  function rename() { const value = input.value.trim() || sample; names.forEach((n, i) => { n.textContent = value === sample ? first[i] : value; }); root.classList.toggle('is-named', value !== sample); $('[data-drawn-word]').textContent = value; clearTimeout(rename.t); rename.t = setTimeout(() => { if (value !== name) change(() => { name = value; turn = 0; }); }, 180); }
   input.addEventListener('input', () => { touched = true; rename(); }); input.addEventListener('focus', () => input.select()); $('[data-bi-desk]').addEventListener('submit', e => { e.preventDefault(); input.blur(); });
   $('[data-act="turn"]').addEventListener('click', () => { touched = true; change(() => { turn++; }); });
   const grab = p => { touched = true; goal.b = clamp(rtl ? 1 - p.x / p.w : p.x / p.w); goal.f = clamp(1 - p.y / p.h); dot(); if (calm) { Object.assign(now, goal); paint(); } }; K.drag(pad, { start: grab, move: grab });
   rx.addEventListener('input', () => { touched = true; goal.b = rx.value / 100; dot(); if (calm) { now.b = goal.b; paint(); } }); ry.addEventListener('input', () => { touched = true; goal.f = ry.value / 100; dot(); if (calm) { now.f = goal.f; paint(); } });
-  $('[data-idea-link]').addEventListener('click', () => { const p = brand.palette, colours = [p.main, p.accent, p.deep, p.paper].map(v => v.toUpperCase()).join(', '); K.idea(K.arabic ? `جرّبت مولّد الهوية على موقعكم.\nالاسم: ${name}\nالطابع: ${mood()}\nالألوان: ${colours}\nالخط: ${brand.type.family}\n\nنشاطي التجاري: ` : `I grew a brand on your site.\nName: ${name}\nMood: ${mood()}\nColours: ${colours}\nType: ${brand.type.family}\n\nMy business: `); });
+  $('[data-idea-link]').addEventListener('click', () => { const p = brand.palette, colours = [p.main, p.accent, p.deep, p.paper].map(v => v.toUpperCase()).join(', '); K.idea(K.arabic ? `جرّبت مولّد الهوية على موقعكم.${name === sample ? '' : `\nالاسم: ${name}`}\nالطابع: ${mood()}\nالألوان: ${colours}\nالخط: ${brand.type.family}\n\nنشاطي التجاري: ` : `I grew a brand on your site.${name === sample ? '' : `\nName: ${name}`}\nMood: ${mood()}\nColours: ${colours}\nType: ${brand.type.family}\n\nMy business: `); });
 
   // ── The table ──
   let k = 1, ox = 0, oy = 0;

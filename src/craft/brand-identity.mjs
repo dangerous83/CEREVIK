@@ -2,7 +2,7 @@ import { icon, label } from '../helpers.mjs';
 import { serviceCopy, text, act, stepList } from '../craft.mjs';
 
 /* Brand Identity: type a name and a whole brand grows. The engine is assets/js/mark.js. */
-export const NAME = 'Tamarind';
+export const NAME = 'Your Brand!';
 const mark = (cls = '') => `<svg class="bm${cls ? ' ' + cls : ''}" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#bi-mark" x="-100" y="-100" width="200" height="200"/></svg>`;
 const name = (cls = '') => `<b class="bn${cls ? ' ' + cls : ''}" data-brand-name>${NAME}</b>`;
 /** The mark as a repeating pattern. Colours come from the element it sits in. */
@@ -31,7 +31,7 @@ export function hero(s, group, r) {
   <div class="container bi__grid">
     ${serviceCopy(s, group, r, { lead: 'Type your name and set the mood. A symbol, colours, type and stationery grow from it while you watch.' })}
     <form class="k-desk bi-desk" data-bi-desk aria-label="Grow a brand">
-      ${text('name', 'Your brand name', NAME, { max: 16, attrs: 'data-bi-name' })}
+      ${text('name', `Your brand name <em class="bi-hint">${icon('pen')}<b>Type your logo name</b></em>`, NAME, { max: 16, placeholder: 'Type your logo name', attrs: 'dir="auto" data-bi-name' })}
       <div class="bi-mood"><span class="bi-mood__name">Mood<output data-mood-out>Bold and classic</output></span>
         <div class="bi-pad" data-pad><i class="bi-pad__x">Calm</i><i class="bi-pad__x bi-pad__x--b">Bold</i><i class="bi-pad__y">Future</i><i class="bi-pad__y bi-pad__y--b">Classic</i><span class="bi-pad__dot" data-pad-dot></span>
           <input type="range" min="0" max="100" value="66" aria-label="Calm to bold" data-pad-x><input type="range" min="0" max="100" value="30" aria-label="Classic to future" data-pad-y></div></div>
@@ -51,11 +51,11 @@ export function drawn(s) {
       <g data-drawn-ideas></g><g class="bi-ring" data-drawn-ring><path pathLength="100" d="M118 -22C104 -112 18 -136 -48 -118C-128 -96 -150 -8 -118 62C-88 128 6 146 74 112C132 82 142 8 104 -58"/></g>
       <g data-drawn-hero><g class="bi-guide" data-drawn-guide></g><g class="bi-line" data-drawn-line></g><g data-drawn-fill></g></g>
     </svg>
-    <p class="bi-drawn__word" data-drawn-word aria-hidden="true">${NAME}</p>
+    <p class="bi-drawn__word" data-drawn-word dir="auto" aria-hidden="true">${NAME}</p>
     <div class="container bi-drawn__copy">
       <div class="bi-drawn__text">
         ${label('How it is made')}
-        <h2 class="h2" id="drawn-title">How <span data-brand-name>${NAME}</span> gets its symbol.</h2>
+        <h2 class="h2" id="drawn-title">How <bdi data-brand-name>your brand</bdi> gets its symbol.</h2>
         ${stepList(s, 'data-drawn-step')}
       </div>
     </div>

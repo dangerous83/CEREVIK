@@ -63,3 +63,11 @@
 @media (prefers-reduced-motion: reduce) { .bi-drawn { height: auto; } .bi-drawn__stage { position: relative; height: auto; min-height: 100svh; } .js .bi.is-set .it { animation: none; } .bi-drawn .k-steps li { opacity: 1; display: grid; } }
 [dir="rtl"] .bi-shade { transform: scaleX(-1); } [dir="rtl"] .bi-drawn__art, [dir="rtl"] .bi-drawn__word { right: auto; left: 0; }
 @media (min-width: 901px) { [dir="rtl"] .bi-drawn { --fx: 30%; } }
+/* The note by the name box. It points at the box and rests once the visitor has typed a name. */
+.bi-desk .k-text > span { flex-wrap: wrap; align-items: center; }
+.bi-hint { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 10px; border-radius: 99px; background: var(--b-accent); color: #0c0f0e; font-style: normal; font-size: 13.5px; line-height: 1.2; } .bi-hint b { font-weight: 700; } .bi-hint .ico { width: 15px; height: 15px; flex: none; }
+.bi-hint::after { content: ''; position: absolute; inset-inline-start: 22px; bottom: -4px; width: 10px; height: 10px; rotate: 45deg; border-radius: 2px; background: inherit; }
+.bi:not(.is-named) .bi-hint { animation: bi-hint 1.8s ease-in-out infinite; } @keyframes bi-hint { 50% { transform: translateY(-4px); } }
+.bi:not(.is-named) .bi-desk .k-text input { border-color: var(--b-accent); }
+[dir="rtl"] .bi-desk .k-text input { text-align: right; }
+@media (prefers-reduced-motion: reduce) { .bi:not(.is-named) .bi-hint { animation: none; } }

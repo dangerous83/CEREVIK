@@ -206,6 +206,8 @@ Object.assign(AR, {
 Object.assign(AR,{
  'Type your name and set the mood. A symbol, colours, type and stationery grow from it while you watch.':'اكتب اسمك واختر الطابع. سترى الرمز والألوان والخط والمطبوعات تنمو منه أمام عينيك.',
  'Your brand name':'اسم علامتك',
+ 'Type your logo name':'اكتب اسم شعارك هنا',
+ 'your brand':'علامتك',
  'Mood':'الطابع',
  'Bold':'جريء',
  'Future':'مستقبلي',
