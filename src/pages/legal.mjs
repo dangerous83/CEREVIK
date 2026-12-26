@@ -19,7 +19,7 @@ ${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal'
     <h2>How we use it</h2>
     <p>We use these details only to respond to your enquiry, prepare proposals and, if you subscribed, send occasional updates. We do not sell or rent your information.</p>
     <h2 id="cookies">Cookies and storage</h2>
-    <p>This website stores preferences such as light or dark mode, audio settings and your answer to the cookie question in your browser. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
+    <p>This website stores preferences such as audio settings and your answer to the cookie question in your browser. Admin sign-in uses a secure, HttpOnly session cookie that expires after eight hours.</p>
     <p>Analytics cookies are set only after you press Accept: one small cookie of our own and the cookies of Google Analytics. When you press Decline, this website stops counting your visit, does not use Google Analytics and removes the analytics cookies it had set. We remember your answer for one year.</p>
     <p><span role="status" data-cookies-state></span> <button class="link-btn" type="button" data-cookies-open>Change your cookie settings</button></p>
     <h2>WhatsApp</h2>

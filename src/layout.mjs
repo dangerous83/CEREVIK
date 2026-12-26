@@ -346,9 +346,7 @@ ${cookies(r)}
       <div class="nav__actions">
         <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website">${icon('search')}</button>
 ${languageSwitch(page, r)}
-        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" title="Toggle light / dark">
-          <span class="theme-toggle__sun">${icon('sun')}</span><span class="theme-toggle__moon">${icon('moon')}</span>
-        </button>
+        <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="btn btn--primary btn--sm nav__cta" href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
         <button class="icon-btn nav__burger" type="button" data-drawer-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
           <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -383,7 +381,7 @@ function drawer(page, r) {
     <div class="drawer__foot">
       ${partnerButton('partner-btn partner-btn--block')}
       <div class="drawer__row">
-        <button class="theme-switch" type="button" data-theme-toggle aria-label="Toggle light / dark"><span class="theme-switch__track"><span class="theme-switch__thumb"></span></span><span class="theme-switch__label" data-theme-label>Light mode</span></button>
+        <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="drawer__mail" href="mailto:${SITE.email}">${icon('mail')}${esc(SITE.email)}</a>
       </div>
       ${socialLinks('social')}

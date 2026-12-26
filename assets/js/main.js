@@ -21,23 +21,6 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   window.CEREVIK = window.CEREVIK || {};
 
-  /* ---------- Theme ---------------------------------------------------- */
-  const themeMeta = $('meta[name="theme-color"]');
-  function applyTheme(t, persist) {
-    html.setAttribute('data-theme', t);
-    if (themeMeta) themeMeta.setAttribute('content', t === 'dark' ? '#010F0B' : '#F5F7F4');
-    $$('[data-theme-toggle]').forEach(b => b.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'));
-    $$('[data-theme-label]').forEach(l => { l.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; });
-    if (persist) store.set('cerevik-theme', t);
-    d.dispatchEvent(new CustomEvent('cerevik:theme', { detail: t }));
-  }
-  applyTheme(html.getAttribute('data-theme') || 'dark', false);
-  $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
-    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    if (d.startViewTransition && !reduce) d.startViewTransition(() => applyTheme(next, true));
-    else applyTheme(next, true);
-  }));
-
   requestAnimationFrame(() => html.classList.add('is-ready'));
   // Whatever loops in a section far from the screen stands still, so the device rests.
   if ('IntersectionObserver' in window) {

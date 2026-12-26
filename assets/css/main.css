@@ -345,11 +345,11 @@ html[data-theme="light"] .site-header:not(.is-dark) .saber__line rect:nth-child(
 .nav__chev { width: 15px; height: 15px; transition: transform .35s var(--ease); }
 .nav__item.is-open .nav__chev { transform: rotate(180deg); }
 .nav__actions { display: flex; align-items: center; gap: 10px; }
-.theme-toggle { position: relative; overflow: hidden; }
-.theme-toggle > span { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .6s var(--spring), opacity .4s; }
-.theme-toggle__moon { transform: translateY(120%) rotate(-60deg); opacity: 0; }
-[data-theme="dark"] .theme-toggle__sun { transform: translateY(-120%) rotate(60deg); opacity: 0; }
-[data-theme="dark"] .theme-toggle__moon { transform: none; opacity: 1; }
+/* Three glowing dots lead to the admin panel. They light up one after the other. */
+.admin-dots__row { display: flex; gap: 4px; } .admin-dots__row i { width: 5px; height: 5px; border-radius: 50%; background: #99efd6; box-shadow: 0 0 5px 1px #51d9b8, 0 0 12px 2px #51d9b880; animation: admin-dots 1.8s ease-in-out infinite; }
+.admin-dots__row i:nth-child(2) { animation-delay: .25s; } .admin-dots__row i:nth-child(3) { animation-delay: .5s; }
+.admin-dots:is(:hover, :focus-visible) { border-color: #51d9b8; box-shadow: 0 0 18px #51d9b859; } .admin-dots:is(:hover, :focus-visible) i { animation: none; background: #f2fffa; }
+@keyframes admin-dots { 0%, 70%, 100% { opacity: .4; transform: scale(.8); } 30% { opacity: 1; transform: scale(1.2); } } @media (prefers-reduced-motion: reduce) { .admin-dots__row i { animation: none; } }
 .nav__burger { display: none; }
 .burger { position: relative; width: 18px; height: 12px; }
 .burger i { position: absolute; left: 0; height: 1.6px; width: 100%; background: currentColor; border-radius: 2px; transition: transform .4s var(--ease), opacity .25s, width .3s; }
@@ -727,11 +727,6 @@ html.has-bookview { overflow: hidden; }
 .drawer__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .drawer__mail { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
 .drawer__mail .ico { width: 16px; height: 16px; color: var(--accent); }
-.theme-switch { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
-.theme-switch__track { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--line-2); transition: background-color .3s; }
-.theme-switch__thumb { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); transition: transform .45s var(--spring); }
-[data-theme="dark"] .theme-switch__track { background: var(--mint); }
-[data-theme="dark"] .theme-switch__thumb { transform: translateX(20px); background: var(--evergreen); }
 .social { display: flex; flex-wrap: wrap; gap: 8px; }
 .social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--ink-2); transition: color .3s, border-color .3s, background-color .3s, transform .45s var(--spring); }
 .social a:hover { color: var(--evergreen); border-color: var(--mint); background: var(--mint); transform: translateY(-3px); }
@@ -1800,7 +1795,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 .nav__find { display: none; }
 @media (max-width: 1140px) { .topfind { display: none; } .topbar__inner:has(.topfind) { display: flex; } .nav__find { display: inline-grid; } }
 @media (max-width: 440px) { .nav__actions { gap: 7px; } .nav__actions .icon-btn { width: 41px; height: 41px; } }
-@media (max-width: 399px) { .nav__actions .theme-toggle { display: none; } } /* the menu has the same switch */
+@media (max-width: 399px) { .nav__actions .admin-dots { display: none; } } /* the menu has the same dots */
 .find { position: fixed; inset: 0 0 auto; width: min(760px, 100vw - 32px); max-width: none; max-height: min(780px, 100dvh - 24px); margin: 8px auto 0; padding: 0; overflow: hidden; border: 1px solid var(--accent-line); border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); }
 .find[open] { display: flex; flex-direction: column; animation: find-in .32s var(--ease); } @keyframes find-in { from { opacity: 0; transform: translateY(-10px) scaleX(.97); } } .find::backdrop { background: rgba(1, 15, 11, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); } .find-open { overflow: hidden; scrollbar-gutter: stable; }
 .find__bar { flex: none; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 10px; padding-inline-start: 20px; } .find__bar > .ico { flex: none; width: 20px; height: 20px; color: var(--accent-ink); }

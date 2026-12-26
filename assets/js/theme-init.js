@@ -1,18 +1,12 @@
-/* Runs before first paint: applies the saved theme so there is no flash. */
+/* Runs before first paint. The website is always dark. */
 (function () {
   var d = document.documentElement, at = location;
   // The copy that GitHub makes of every website belongs to the real address.
   if (/\.github\.io$/.test(at.hostname)) { at.replace('https://www.cerevik.com' + at.pathname.replace(/^\/CEREVIK/i, '') + at.search + at.hash); return; }
   d.classList.add('js', 'at-top');
   try {
-    var t = localStorage.getItem('cerevik-theme');
-    if (t === 'light') {
-      d.setAttribute('data-theme', 'light');
-      document.querySelector('meta[name=theme-color]').content = '#F5F7F4';
-    }
-  } catch (e) {
-    // Storage may be unavailable. Keep the dark default from the HTML.
-  }
+    localStorage.removeItem('cerevik-theme'); // Left by the old light and dark switch.
+  } catch (e) { /* Storage may be unavailable. */ }
 })();
 
 /* If the graphics card gives up while a scene is drawing, the canvas would stay blank.
