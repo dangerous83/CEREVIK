@@ -70,6 +70,15 @@ const MORE = [
 function studioHero(r) {
   return `<section class="studio" data-hero aria-label="CEREVIK creative studio">
   <div class="studio__stage" data-stage>
+    <div class="studio__welcome">
+      <p class="studio__welcome-brand">CEREVIK</p>
+      <p class="studio__welcome-title">AI films, branding &amp; websites.</p>
+      <p class="studio__welcome-copy">Advertising and creative services to bring your brand to life.</p>
+      <nav class="studio__welcome-actions" aria-label="Start with CEREVIK">
+        <a href="${r}contact.html">Start a project</a>
+        <a href="${r}work.html">View our work</a>
+      </nav>
+    </div>
     <div class="studio__field" aria-hidden="true">
       <i class="studio__glow" data-glow></i>
       <canvas data-canvas></canvas>
@@ -404,3 +413,4 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'SEO', 'Graphic Design', 'White
 
 `
 };
+
