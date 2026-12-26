@@ -841,6 +841,8 @@ Object.assign(AR,{
 Object.assign(AR,{
  'Open the Services menu':'افتح قائمة الخدمات',
  'Open the Digital Platform menu':'افتح قائمة المنصات الرقمية',
+ 'Open the Platforms menu':'افتح قائمة المنصات',
+ 'Open the Our work menu':'افتح قائمة أعمالنا',
  'Open the Client Websites menu':'افتح قائمة مواقع العملاء',
  'Open the About menu':'افتح قائمة من نحن',
 });
