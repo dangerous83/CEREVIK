@@ -1,0 +1,1 @@
+addEventListener('load',()=>setTimeout(()=>{for(const f of document.querySelectorAll('iframe')){const w=f.contentWindow,d=w.document.querySelector('.bi-desk');w.scrollTo(0,d.getBoundingClientRect().top+w.scrollY-440)}},3000))
