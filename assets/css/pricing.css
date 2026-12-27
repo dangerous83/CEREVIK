@@ -71,6 +71,8 @@
   .pr-tab { gap: 10px; } .pr-tab img { width: 48px; height: 48px; } .pr-tab b { font-size: 15.5px; } .pr-card { padding: 24px; } .pr-cards, .pr-work ul { column-gap: 18px; } .pr-tabs { gap: 10px; }
 }
 @media (max-width: 1100px) {
+  /* The silent music button would lie on the prices. It is back as soon as the song plays, and on every other page. */
+  .page-pricing .song:not(.is-playing, .is-waiting, .is-loading, .is-open) { display: none; }
   .pr-tab { padding: 8px; } .pr-tab img { width: 42px; height: 42px; border-radius: 10px; } .pr-tab b { font-size: 15px; line-height: 1.25; } .pr-tab__from { font-size: 14px; }
   .pr-always { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
