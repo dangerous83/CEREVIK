@@ -1,0 +1,74 @@
+id: polite
+group: ready
+
+=== en
+title: Be polite, every time
+line: Kind words cost nothing, and people remember them longer than a price.
+text:
+A polite person makes others feel safe. Many of our clients live in the Gulf, where respect comes before business. A greeting, a question about how they are, a thank you: these small things open more doors than any discount.
+Use the name of the person, with Mr. or Ms. in front, until they offer you something else. In the Gulf people often put the title before the first name: Mr. Ahmed, Dr. Sara, Engineer Khalid. If you are not sure how to say a name, ask. Nobody is angry about that question.
+Answer quickly. The same working day is our rule. If you need more time, write at least: “Thank you, I have seen your message. You will have an answer by four o’clock.” And then send it before four.
+
+do:
+- Greet first | “Good morning, Mr. Ahmed, I hope you are well.” The business comes after that.
+- Know the answer to a greeting | When somebody says “As-salamu alaykum”, you answer “Wa alaykumu s-salam”.
+- Respect the calendar | In most of the UAE the weekend is Saturday and Sunday, and Friday is a short day with prayer at noon. In Saudi Arabia and Qatar the weekend is Friday and Saturday. In Ramadan working days are shorter.
+- Say please and thank you | Also after a no.
+- Let people finish | Wait two seconds before you speak.
+- Read every message once more | Before you send it, not after.
+
+avoid:
+- “Hey”, “bro”, “my dear” | Only when they begin with it and you know each other well.
+- CAPITAL LETTERS and many exclamation marks | They look like shouting.
+- Long voice messages without asking | “May I send you a voice message?” is enough.
+- Jokes about religion, politics, money or family | Never.
+- Messages at night | Write them down and send them in the morning, their time.
+
+swap: Small words, big difference
+- You must send me the text. | Could you please send me the text?
+- That is wrong. | Let me show you another way.
+- I can’t do that. | Let me ask our team what is possible.
+- Are you still interested? | Do you have a question that I can answer?
+- As I already told you … | Here it is again, so that you have everything together.
+- What is your budget? | Is there an amount you would feel comfortable with?
+
+hint:
+Smile when you speak on the phone. It sounds strange, but people really hear it in your voice.
+today:
+Look at your last three messages. Would you like to receive them? Write one of them again, a little kinder.
+
+=== tl
+title: Maging magalang, palagi
+line: Walang bayad ang mabuting salita, at mas matagal itong natatandaan ng tao kaysa presyo.
+text:
+Pinapagaan ng magalang na tao ang loob ng iba. Marami sa mga client natin ang nakatira sa Gulf, at doon nauuna ang paggalang bago ang negosyo. Isang bati, isang pangungumusta, isang pasasalamat: mas maraming pinto ang nabubuksan ng mga ito kaysa anumang discount.
+Gamitin ang pangalan ng tao, may Mr. o Ms. sa unahan, hanggang sila mismo ang magsabi ng iba. Sa Gulf, madalas na inilalagay ang titulo bago ang first name: Mr. Ahmed, Dr. Sara, Engineer Khalid. Kung hindi ka sigurado kung paano bigkasin ang pangalan, magtanong. Walang nagagalit sa tanong na iyon.
+Sumagot agad. Sa parehong araw ng trabaho ang patakaran natin. Kung kailangan mo ng mas mahabang oras, isulat man lang: “Salamat po, nakita ko ang mensahe ninyo. May sagot po kayo bago mag-alas-kuwatro.” At ipadala ito bago mag-alas-kuwatro.
+
+do:
+- Bumati muna | “Good morning po, Mr. Ahmed, sana mabuti kayo.” Kasunod na ang negosyo.
+- Alamin ang sagot sa bati | Kapag may nagsabi ng “As-salamu alaykum”, ang sagot ay “Wa alaykumu s-salam”.
+- Igalang ang kalendaryo | Sa karamihan ng UAE, Sabado at Linggo ang weekend, at maikli ang Biyernes dahil sa dasal sa tanghali. Sa Saudi Arabia at Qatar, Biyernes at Sabado ang weekend. Mas maikli ang araw ng trabaho kapag Ramadan.
+- Magsabi ng please at thank you | Kahit pagkatapos ng “hindi”.
+- Hayaang matapos ang tao | Maghintay ng dalawang segundo bago magsalita.
+- Basahin ulit ang bawat mensahe | Bago ipadala, hindi pagkatapos.
+
+avoid:
+- “Hey”, “bro”, “my dear” | Kapag sila lang ang nauna at magkakilala na kayo nang mabuti.
+- MALALAKING LETRA at maraming tandang padamdam | Parang sumisigaw.
+- Mahabang voice message nang hindi nagpapaalam | Sapat na ang “Puwede po ba akong magpadala ng voice message?”
+- Biro tungkol sa relihiyon, politika, pera o pamilya | Hindi kailanman.
+- Mensahe sa gabi | Isulat muna at ipadala sa umaga, sa oras nila.
+
+swap: Maliliit na salita, malaking kaibahan
+- Ipadala mo sa akin ang text. | Puwede po bang pakipadala ang text?
+- Mali iyan. | May ipapakita po akong ibang paraan.
+- Hindi ko kaya iyan. | Itatanong ko po sa team kung ano ang posible.
+- Interesado pa ba kayo? | May tanong po ba kayo na masasagot ko?
+- Gaya ng sinabi ko na … | Narito po ulit, para magkakasama na ang lahat.
+- Magkano ang budget ninyo? | May halaga po ba na magiging komportable kayo?
+
+hint:
+Ngumiti habang nasa telepono. Parang kakaiba, pero naririnig talaga ito ng tao sa boses mo.
+today:
+Tingnan ang huling tatlong mensahe mo. Gusto mo bang makatanggap ng ganoon? Isulat ulit ang isa, nang mas magiliw.

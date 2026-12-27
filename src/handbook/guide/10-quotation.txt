@@ -1,0 +1,79 @@
+id: quotation
+group: offer
+messages: quotation, follow-up, follow-up-week
+
+=== en
+title: The quotation email
+line: This email travels without you, so it must explain everything alone.
+text:
+The client may forward your email to a partner, to a husband or a wife, or to the boss. These people have never spoken with you. So the email has to be clear for somebody who knows nothing about your talk.
+Send it on the day you promised, or a little earlier. A quick and tidy answer already shows how we work.
+The quotation itself is a PDF that comes from the team. You write the email around it. Keep it short: thank you, what you understood, what they get, the price, the next step.
+
+steps: What stands in the email
+- The subject | “Quotation for Bella Café: website”. The name of the company comes first.
+- Thank you | One sentence about your talk. A real one, not a standard phrase.
+- What you understood | “You would like your guests to find the menu on the phone and to book a table.”
+- What they get | Three to five points in simple words.
+- The price, and what is not included | The same numbers as in the PDF, with AED in front.
+- The next step | Make it easy: “Just answer ‘Yes, please start’, and I will prepare everything.”
+
+do: Check it before you send it
+- The names | Is the person written correctly? And the company?
+- The numbers | Is the price in the email the same as in the PDF?
+- The PDF | Is it attached? Open it once yourself.
+- The date | Until when is the quotation valid?
+- Your ear | Read the email out loud once. You will hear every mistake.
+
+steps2: And when nobody answers
+- After 2 to 3 days | A short question: is something unclear?
+- After one week | Something useful, and a reminder of the date.
+- After 2 to 3 weeks | A kind goodbye. The door stays open. Then stop.
+
+avoid:
+- “Please find attached” and nothing else | It sounds like a machine.
+- A price in the chat, without a quotation | It will be read in another way than you meant it.
+- Asking every day | One question is care, five are pressure.
+
+hint:
+Write the email, get a glass of water, then read it again. You will find something. Everybody does.
+today:
+Open “Quotation” under Messages and emails. Fill it in for a company from your list, just as an exercise.
+
+=== tl
+title: Ang email ng quotation
+line: Naglalakbay mag-isa ang email na ito, kaya dapat kaya nitong ipaliwanag ang lahat.
+text:
+Puwedeng i-forward ng client ang email mo sa partner, sa asawa o sa boss. Hindi mo pa nakakausap ang mga taong iyon. Kaya dapat malinaw ang email kahit sa taong walang alam tungkol sa usapan ninyo.
+Ipadala ito sa araw na ipinangako mo, o mas maaga nang kaunti. Ang mabilis at maayos na sagot ay nagpapakita na agad kung paano tayo magtrabaho.
+PDF na galing sa team ang mismong quotation. Ikaw ang susulat ng email para rito. Panatilihing maikli: pasasalamat, ano ang naintindihan mo, ano ang makukuha nila, ang presyo, ang susunod na hakbang.
+
+steps: Ano ang laman ng email
+- Ang subject | “Quotation for Bella Café: website”. Nauuna ang pangalan ng kumpanya.
+- Pasasalamat | Isang pangungusap tungkol sa usapan ninyo. Totoo, hindi kinopya.
+- Ano ang naintindihan mo | “Gusto po ninyong makita ng mga bisita ang menu sa cellphone at makapag-book ng mesa.”
+- Ano ang makukuha nila | Tatlo hanggang limang punto sa simpleng salita.
+- Ang presyo, at kung ano ang hindi kasama | Parehong numero gaya ng nasa PDF, may AED sa unahan.
+- Ang susunod na hakbang | Gawing madali: “Sumagot lang po ng ‘Yes, please start’, at ihahanda ko na ang lahat.”
+
+do: Tingnan muna bago ipadala
+- Ang mga pangalan | Tama ba ang pagkakasulat sa tao? At sa kumpanya?
+- Ang mga numero | Pareho ba ang presyo sa email at sa PDF?
+- Ang PDF | Naka-attach ba? Buksan mo mismo nang isang beses.
+- Ang petsa | Hanggang kailan valid ang quotation?
+- Ang tainga mo | Basahin nang malakas ang email. Maririnig mo ang bawat mali.
+
+steps2: At kapag walang sumasagot
+- Pagkalipas ng 2 hanggang 3 araw | Maikling tanong: may hindi ba malinaw?
+- Pagkalipas ng isang linggo | Isang bagay na kapaki-pakinabang, at paalala tungkol sa petsa.
+- Pagkalipas ng 2 hanggang 3 linggo | Mabait na paalam. Bukas pa rin ang pinto. Pagkatapos, huminto na.
+
+avoid:
+- “Please find attached” at wala nang iba | Parang makina ang sumulat.
+- Presyo sa chat na walang quotation | Iba ang magiging basa nila kaysa ibig mong sabihin.
+- Magtanong araw-araw | Pag-aalaga ang isang tanong, pamimilit ang lima.
+
+hint:
+Isulat ang email, uminom ng isang basong tubig, saka basahin ulit. May makikita ka. Lahat ganyan.
+today:
+Buksan ang “Quotation” sa ilalim ng Mga mensahe at email. Punan ito para sa isang kumpanya sa listahan mo, bilang pagsasanay lang.

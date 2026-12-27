@@ -1,0 +1,190 @@
+id: photography
+kind: quote
+picture: assets/img/handbook/photo.webp
+share: /services/photography#photography-portfolio
+show: /services/photography#photos-food, /services/photography#photos-products, /services/photography#photos-weddings, /services/photography#photos-family
+with: social-media, web-ui-ux-design, graphic-design
+
+=== en
+title: Photography
+line: We photograph food, products, people and places, and we finish every picture by hand.
+
+what:
+People buy with their eyes. On a delivery app, two burgers can taste the same, but the one with the better picture is ordered first. Good photography shows the client’s work as it deserves: the steam over the coffee, the thread in the fabric, the smile of the team.
+We plan the pictures before we take them. Which dishes, which light, which background, which mood? On the day we take many pictures and choose the best. After that comes retouching: we clean small marks, correct the colours and make every picture ready to publish. A picture is finished when you look at the product and not at the mistakes.
+Photos are also the base for nearly everything else we sell. A website, a menu, a social media month, an ad: all of them become better with real pictures. When you sell photography, you help the client for a whole year.
+
+who:
+- Restaurants, cafés and food brands | Menu, delivery app, wall and Instagram.
+- Online shops | Clean pictures that show the product from all sides.
+- Couples and families | Weddings, birthdays, portraits.
+- Companies | Friendly pictures of the team and the office for the website.
+- Hotels, interior designers and real estate | Rooms from their best side.
+
+gets:
+- Product photos | Clean and detailed, for websites, catalogues and marketplaces.
+- Brand and lifestyle photos | Their product in everyday life.
+- Portraits and team photos | Friendly and confident.
+- Food photos | For menus, places and social media.
+- Rooms and buildings | Shown from their best side.
+- Retouching | Careful work on colour and details, for print and for web.
+
+money:
+There is no price list. The quotation depends on the place, the number of finished pictures and the preparation. The number of pictures is agreed before the shoot and written down, so there is no misunderstanding.
+Collect these: what we photograph, how many dishes or products, where, the date, and what the pictures are for.
+Offer photography together with a website, a menu or social media. One shoot can serve all three.
+
+say:
+“People decide with their eyes. We photograph your food, your products or your team with good light and finish every picture by hand, ready for your menu, your website and Instagram. How many dishes do you have? I will ask our team for a quotation.”
+
+steps:
+- Look at the pictures they use now | In the delivery app, on the menu, on the website. Dark? Unsharp? From the internet?
+- Speak about hunger, not about cameras | “I saw your lamb dish in the app. I am sure it looks much better on the table.”
+- Show the album that fits | Food for restaurants, products for shops, weddings for couples.
+- Count together | Ten dishes, five drinks, the team, the room. That is already the plan.
+- Think of three uses | Menu, website, Instagram. The price feels different when one shoot works three times.
+- Ask for a quiet day | Restaurants are calm in the morning. Offer that yourself. It shows that you understand their work.
+
+ask:
+- What do we photograph, and how many? | Dishes, products, people, rooms.
+- What are the pictures for? | A menu needs other pictures than a poster.
+- At your place or in a studio? | Both are possible.
+- Do you like light and fresh, or dark and warm? | One example picture helps.
+- When is a quiet time for you? | We do not want to disturb the guests.
+- Who prepares the food or the products on the day? | Fresh food looks best in the first minutes.
+
+if:
+- “I take the pictures with my phone.” | “For stories that is perfect, please go on. For the menu, the website and the app you need pictures that stay beautiful when they are big. They work for you for years.”
+- “How many pictures do I get?” | “We agree that before the shoot, and it stands in the quotation. Tell me what you need them for, then I can ask for the right number.”
+- “Can AI make pictures of my food?” | “It can, but your guest wants to get what the picture shows. Real food needs real pictures.”
+
+show:
+- Food | Dishes in real colours, with an Arabic menu that we made for a restaurant.
+- Products | Clean pictures for shops.
+- Weddings | Moments that come only once.
+- Family | Warm and natural.
+
+words:
+- Retouching | Careful corrections after the photo: colour, light and small marks.
+- Styling | Arranging the food or the product so that it looks good.
+- Lifestyle photo | A picture that shows the product in daily life.
+- High resolution | A big file that stays sharp in print.
+
+care:
+- Do not promise a number of pictures. It is agreed before the shoot.
+- Do not promise a date before the team has confirmed it.
+- Ask for permission before pictures of people go online.
+
+message:
+Hi {client}, this is {me} from CEREVIK. I saw the dishes of {company} and got hungry at once. We photograph food, products and people, and we finish every picture by hand.
+Here are our albums: {link}
+How many dishes are on your menu? With that number I can ask our team for a quotation, and the pictures will also work for your website and Instagram.
+
+quiz:
+? A client asks: “How many pictures do I get?” What is the right answer?
+- “As many as you want.”
++ “We agree the number before the shoot, and it stands in the quotation.”
+- “Always ten.”
+> Written numbers keep everybody happy.
+? When is a good time to photograph in a restaurant?
+- Friday evening, when it is full
++ In a quiet hour, for example in the morning
+- At midnight
+> Offer it yourself. It shows respect for their work.
+? What goes very well together with photography?
++ A website, a menu and social media
+- Nothing
+- Only a frame
+> One shoot, three uses.
+
+=== tl
+title: Photography
+line: Kinukunan namin ng larawan ang pagkain, produkto, tao at lugar, at tinatapos namin nang mano-mano ang bawat isa.
+
+what:
+Mata ang unang bumibili. Sa delivery app, puwedeng magkasinsarap ang dalawang burger, pero ang may mas magandang larawan ang unang nao-order. Ipinapakita ng magandang photography ang gawa ng client ayon sa nararapat dito: ang usok ng kape, ang sinulid ng tela, ang ngiti ng team.
+Nagpaplano kami bago kumuha. Aling mga putahe, anong ilaw, anong background, anong pakiramdam? Sa araw ng shoot, marami kaming kinukuha at pinipili ang pinakamaganda. Kasunod nito ang retouching: nililinis namin ang maliliit na dumi, itinatama ang kulay, at inihahanda ang bawat larawan para mailabas. Tapos ang larawan kapag produkto ang napapansin mo at hindi ang mali.
+Larawan din ang pundasyon ng halos lahat ng ibinebenta natin. Website, menu, isang buwang social media, ad: gumaganda ang lahat kapag may totoong larawan. Kapag nagbenta ka ng photography, buong taon mong natutulungan ang client.
+
+who:
+- Restaurant, café at food brand | Menu, delivery app, dingding at Instagram.
+- Mga online shop | Malilinis na larawan na nagpapakita ng produkto mula sa lahat ng gilid.
+- Mga magkasintahan at pamilya | Kasal, kaarawan, portrait.
+- Mga kumpanya | Magigiliw na larawan ng team at opisina para sa website.
+- Hotel, interior designer at real estate | Mga silid sa pinakamaganda nilang anggulo.
+
+gets:
+- Product photo | Malinis at detalyado, para sa website, catalogue at marketplace.
+- Brand at lifestyle photo | Ang produkto nila sa araw-araw na buhay.
+- Portrait at team photo | Magiliw at may kumpiyansa.
+- Food photo | Para sa menu, sa lugar at sa social media.
+- Mga silid at gusali | Ipinapakita sa pinakamagandang anggulo.
+- Retouching | Maingat na trabaho sa kulay at detalye, para sa print at web.
+
+money:
+Walang price list. Nakadepende ang quotation sa lugar, sa bilang ng tapos na larawan at sa paghahanda. Pinagkakasunduan at isinusulat ang bilang ng larawan bago ang shoot, kaya walang hindi pagkakaintindihan.
+Kunin ang mga ito: ano ang kukunan, ilang putahe o produkto, saan, ang petsa, at para saan ang mga larawan.
+Ialok ang photography kasama ng website, menu o social media. Magagamit sa tatlo ang isang shoot.
+
+say:
+“Mata po ang nagdedesisyon. Kinukunan namin ang pagkain, produkto o team ninyo sa magandang ilaw at tinatapos nang mano-mano ang bawat larawan, handa na para sa menu, website at Instagram. Ilang putahe po ang mayroon kayo? Hihingi ako ng quotation sa team.”
+
+steps:
+- Tingnan ang mga larawang ginagamit nila ngayon | Sa delivery app, sa menu, sa website. Madilim? Malabo? Galing sa internet?
+- Pag-usapan ang gutom, hindi ang camera | “Nakita ko po sa app ang lamb dish ninyo. Sigurado akong mas maganda ito sa mesa.”
+- Ipakita ang bagay na album | Food para sa restaurant, products para sa tindahan, weddings para sa magkasintahan.
+- Sabay na magbilang | Sampung putahe, limang inumin, ang team, ang lugar. Plano na iyon.
+- Mag-isip ng tatlong gamit | Menu, website, Instagram. Iba ang dating ng presyo kapag tatlong beses nagagamit ang isang shoot.
+- Humingi ng tahimik na araw | Kalmado ang mga restaurant sa umaga. Ikaw na ang mag-alok nito. Ipinapakita nitong naiintindihan mo ang trabaho nila.
+
+ask:
+- Ano po ang kukunan namin, at ilan? | Putahe, produkto, tao, silid.
+- Para saan po ang mga larawan? | Iba ang kailangan ng menu sa kailangan ng poster.
+- Sa lugar po ninyo o sa studio? | Pareho itong puwede.
+- Gusto po ba ninyo ng maliwanag at sariwa, o madilim at mainit ang dating? | Nakakatulong ang isang halimbawang larawan.
+- Kailan po ang tahimik na oras ninyo? | Ayaw naming makaabala sa mga bisita.
+- Sino po ang maghahanda ng pagkain o produkto sa araw na iyon? | Pinakamaganda ang sariwang pagkain sa unang mga minuto.
+
+if:
+- “Cellphone lang ang gamit ko sa pagkuha.” | “Perpekto po iyon para sa stories, ituloy ninyo. Para sa menu, website at app, kailangan ng larawang maganda pa rin kahit malaki. Ilang taon itong magtatrabaho para sa inyo.”
+- “Ilang larawan ang makukuha ko?” | “Pagkakasunduan po natin iyon bago ang shoot, at nakasulat ito sa quotation. Sabihin ninyo kung para saan, at hihingin ko ang tamang bilang.”
+- “Kaya ba ng AI ang larawan ng pagkain ko?” | “Kaya po, pero gusto ng bisita ninyo na matanggap ang nasa larawan. Totoong larawan ang kailangan ng totoong pagkain.”
+
+show:
+- Food | Mga putahe sa totoong kulay, may Arabic menu na ginawa namin para sa isang restaurant.
+- Products | Malilinis na larawan para sa mga tindahan.
+- Weddings | Mga sandaling isang beses lang dumarating.
+- Family | Mainit at natural.
+
+words:
+- Retouching | Maingat na pag-aayos pagkatapos kumuha: kulay, ilaw at maliliit na marka.
+- Styling | Pag-aayos ng pagkain o produkto para maganda ang itsura.
+- Lifestyle photo | Larawang nagpapakita ng produkto sa araw-araw na buhay.
+- High resolution | Malaking file na malinaw kahit i-print.
+
+care:
+- Huwag mangako ng bilang ng larawan. Pinagkakasunduan ito bago ang shoot.
+- Huwag mangako ng petsa hangga’t hindi pa kinukumpirma ng team.
+- Humingi ng pahintulot bago ilabas online ang larawan ng mga tao.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Nakita ko po ang mga putahe ng {company} at nagutom ako agad. Kumukuha po kami ng larawan ng pagkain, produkto at tao, at tinatapos namin nang mano-mano ang bawat isa.
+Narito po ang mga album namin: {link}
+Ilang putahe po ang nasa menu ninyo? Kapag alam ko na ang bilang, makakahingi ako ng quotation sa team, at magagamit din ninyo ang mga larawan sa website at Instagram.
+
+quiz:
+? Tanong ng client: “Ilang larawan ang makukuha ko?” Ano ang tamang sagot?
+- “Kahit ilan po ang gusto ninyo.”
++ “Pagkakasunduan po natin ang bilang bago ang shoot, at nasa quotation ito.”
+- “Sampu po palagi.”
+> Masaya ang lahat kapag nakasulat ang bilang.
+? Kailan magandang kumuha sa restaurant?
+- Biyernes ng gabi, kapag puno
++ Sa tahimik na oras, halimbawa sa umaga
+- Hatinggabi
+> Ikaw na ang mag-alok. Paggalang ito sa trabaho nila.
+? Ano ang bagay na bagay sa photography?
++ Website, menu at social media
+- Wala
+- Frame lang
+> Isang shoot, tatlong gamit.

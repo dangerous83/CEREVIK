@@ -22,10 +22,12 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 /* The pages of the panel. One page is one job, with an address of its own (/admin#social). The second name is one part of a page
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
-const GROUPS = [['', ['home', 'messages']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
+const GROUPS = [['', ['home', 'messages']], ['Sales team', ['handbook']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
 const SHEETS = {
   home: { name: 'Home', icon: 'home', lead: 'What needs you first.' },
   messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
+  // The texts of the handbook never stand here, because this page is public. They come after the login (server/handbook.mjs).
+  handbook: { name: 'Sales handbook', icon: 'book', lead: 'Everything a new colleague needs to know about our services.', deep: true, parts: [['services', 'Services'], ['pro', 'Become a professional'], ['messages', 'Messages and emails'], ['downloads', 'Downloads']] },
   social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
@@ -34,12 +36,14 @@ const SHEETS = {
   settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const SIGN = { home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
-const sheet = (id, body) => { const { name, lead, parts } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''} hidden>
+const SIGN = { home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
+const sheet = (id, body) => { const { name, lead, parts, deep } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
       <p class="cr-lead">${lead}</p>
       ${parts ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
       ${body}
     </div>`; };
+/** A blade of light that runs around a button without an end (assets/css/admin-handbook.css). */
+const saber = '<svg class="hb-saber" aria-hidden="true" focusable="false"><rect class="hb-saber__glow" width="100%" height="100%" pathLength="100"/><rect class="hb-saber__core" width="100%" height="100%" pathLength="100"/></svg>';
 const leaf = (id, body) => `<div data-leaf="${id}" hidden>${body}</div>`;
 /* One landing page: how it looks, its link, and what it brings (assets/js/admin.js fills in the numbers). The two pictures are photos of the
    real page. Take them again when the first screen changes (docs/audience-panel.md). */
@@ -54,7 +58,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css'], scripts: ['admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css'], scripts: ['admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -71,7 +75,7 @@ export const admin = {
       <div class="ops-gate__form">
         <p class="ops-tag">${icon('lock')}Private access</p>
         <h1>Cerevik admin</h1>
-        <p class="ops-gate__lead">Your messages, posts, trends, ads and visitors, each on its own page.</p>
+        <p class="ops-gate__lead">Your messages, posts, trends, ads, visitors and the sales handbook, each on its own page.</p>
         <form data-admin-form>
           <label for="admin-password">Password</label>
           <span class="ops-gate__field">${icon('fingerprint')}<input id="admin-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"><button type="button" data-password-show aria-pressed="false" aria-label="Show password">${icon('eye')}</button></span>
@@ -99,6 +103,7 @@ export const admin = {
       <button class="cr-open" type="button" data-menu-open aria-controls="cr-menu" aria-expanded="false">${line('M4.5 7h15M4.5 12h15M4.5 17h15')}<span>Menu</span><b data-menu-dot hidden></b></button>
       <h1 data-title tabindex="-1">Home</h1>
       <div class="cr-top__side">
+        <button class="hb-lang" type="button" data-hb-lang hidden>${saber}<img src="assets/img/flags/ph.svg" alt="" width="26" height="26"><i aria-hidden="true">EN</i><span>Basahin sa Tagalog</span></button>
         <div class="ops-seg" role="group" aria-label="Period" data-period hidden>${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
         <button class="ops-icon" type="button" data-refresh aria-label="Refresh now">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button>
         <button class="ops-icon ops-bell" type="button" data-bell aria-haspopup="dialog" aria-expanded="false" aria-controls="ops-alerts" aria-label="Notifications"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2zM10 21h4"/></svg><b data-bell-count hidden></b></button>
@@ -110,11 +115,14 @@ export const admin = {
         <section class="cr-first" data-home-first aria-live="polite"><p class="cr-wait"><span></span>Looking at what is new</p></section>
         <section class="cr-then" data-home-then hidden><h2>After that</h2><ol></ol></section>
         <section class="cr-now" aria-labelledby="cr-now-title"><h2 id="cr-now-title">Right now</h2><div data-home-now></div></section>
-        <section class="cr-want" aria-labelledby="cr-want-title"><h2 id="cr-want-title">What do you want to do?</h2><ul>${[['social/write', 'calendar', 'Write a post'], ['trends', 'bolt', 'Find an idea'], ['ads', 'megaphone', 'Prepare an ad'], ['messages', 'mail', 'Read my messages'], ['analytics', 'chart', 'See my visitors']].map(([to, sign, text]) => `<li><a href="#${to}">${SIGN[sign]}<span>${text}</span>${icon('arrowRight')}</a></li>`).join('')}</ul></section>
+        <section class="cr-want" aria-labelledby="cr-want-title"><h2 id="cr-want-title">What do you want to do?</h2><ul>${[['handbook', 'book', 'Learn our services'], ['social/write', 'calendar', 'Write a post'], ['trends', 'bolt', 'Find an idea'], ['ads', 'megaphone', 'Prepare an ad'], ['messages', 'mail', 'Read my messages'], ['analytics', 'chart', 'See my visitors']].map(([to, sign, text]) => `<li><a href="#${to}">${SIGN[sign]}<span>${text}</span>${icon('arrowRight')}</a></li>`).join('')}</ul></section>
       </div>
       <p class="ops-call" data-notify-call hidden>${BELL}<span><b>Alerts are off on this device.</b> Switch them on and your phone or computer tells you when somebody writes to you.</span><a class="ops-button ops-button--main" href="#settings/alerts">Switch on alerts</a></p>`)}
 
     ${sheet('messages', `${panel({ id: 'inbox', title: 'Inbox', note: '<span data-inbox-status role="status"></span>', tools: '<a class="ops-button" href="/api/admin/backup" download data-backup>Save a copy</a><div class="ops-seg" role="group" aria-label="Inbox folder"><button type="button" data-inbox-view="inbox" aria-pressed="true">Inbox</button><button type="button" data-inbox-view="trash" aria-pressed="false">Trash</button></div>', body: '<div class="ops-inbox" data-admin-enquiries></div><p class="ops-note">Trash can be restored for up to 30 days, unless you delete it forever. Enquiries are kept for up to 90 days. “Email sent” means the mail service accepted the notification. The website keeps a second copy of every message in your private storage. “Save a copy” puts all messages in one table on this device, without the attached files. <span data-backup-note></span></p>' })}`)}
+
+    ${sheet('handbook', `<div class="hb" data-hb><p class="cr-wait"><span></span>Opening your handbook</p></div>
+      <p class="sr-only" role="status" aria-live="polite" data-hb-say></p>`)}
 
     ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>

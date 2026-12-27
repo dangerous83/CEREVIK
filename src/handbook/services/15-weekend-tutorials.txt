@@ -1,0 +1,180 @@
+id: weekend-tutorials
+kind: quote
+picture: assets/img/handbook/tutorials.webp
+share: /services/weekend-tutorials
+show: /services/weekend-tutorials
+with: ai-video, graphic-design, video-editing
+
+=== en
+title: Weekend tutorials
+line: Friendly live lessons in design, video and AI tools, for beginners and for teams.
+
+what:
+Weekend tutorials are live workshops with our team. People learn something practical, step by step: a simple poster, a short video, the first pictures with AI. They can ask questions at any time and do a small project of their own. It is not a school with grades. It is a relaxed weekend with people who know the work.
+This service has a second good side. Somebody who has learned with us knows our faces and trusts us. Later they send a friend, or they come back with a job for their company. Treat every participant like a future client and like a guest at your table.
+There are also private workshops for teams. A company that posts every day can let its people learn how to make better pictures and videos. We plan the lesson around what the team needs.
+
+who:
+- Beginners | They always wanted to learn design and never knew where to begin.
+- Owners of small businesses | They want to make quick posts themselves.
+- Students | Something practical for the portfolio.
+- Marketing teams | AI tools, video on the phone, better design.
+- Parents looking for something useful for their teenager | Ask our team about the age first.
+
+gets:
+- Live lessons | They ask, we answer, at once.
+- Design basics | Layout, colour, letters.
+- Video skills | Filming, cutting, finishing.
+- AI tools | Pictures, video and texts, in a practical way.
+- Small exercises | They make something, they do not only listen.
+- Notes to keep | Files and links for later.
+
+money:
+There is no fixed price on the website. The topics, dates and prices come from the team. Never invent a date.
+For a private workshop collect these: how many people, what they can do already, what they want to learn, online or at a place, and possible dates.
+Keep a list of people who asked. When a new date is ready, write to them first. They will feel remembered.
+
+say:
+“We teach what we do every day. In a small live workshop you learn design, video or AI tools, step by step, and you go home with something you have made yourself. You do not need to know anything before. What would you like to learn first?”
+
+steps:
+- Listen for “I wish I could do that” | This sentence is your invitation.
+- Ask for the dream | “What would you like to make? A poster, a video, a page for your shop?”
+- Take the fear away | “Most people begin at zero. Nobody has to be an artist.”
+- Write down name, topic and number | Then you can call when a date is ready.
+- For companies: ask about the team | “How many people make your posts today?” Offer a private session.
+- Ask afterwards how it was | A happy participant likes to tell others.
+
+ask:
+- What would you like to learn? | Design, video or AI.
+- Have you done something like this before? | So the level is right.
+- Do you have a laptop? | Some lessons need one.
+- Is it for you or for your team? | A team gets its own plan.
+- Which days are good for you? | We collect wishes for the next date.
+
+if:
+- “I am not creative.” | “Many people say that at the beginning. We show small steps, and at the end you hold your own work in your hands.”
+- “There are free videos on YouTube.” | “Yes, and some are very good. With us you can ask when something does not work, and you finish a project with somebody next to you.”
+- “When is the next one?” | “I will ask our team and write to you as soon as there is a date. May I note your number?”
+
+show:
+- Weekend tutorials | What people learn and how a lesson goes.
+
+words:
+- Workshop | A lesson in which everybody works, not only listens.
+- Live | At the same time, with questions and answers.
+- Portfolio | A collection of a person’s own best work.
+
+care:
+- No date, no place and no price before the team has confirmed them.
+- Do not promise a certificate or a job after the workshop.
+- For young people always speak with the parents.
+
+message:
+Hi {client}, this is {me} from CEREVIK. You said that you would like to learn how to make your own posts. We give friendly live lessons in design, video and AI tools.
+Have a look here: {link}
+What would you like to make first? I will write to you as soon as our team has the next date.
+
+quiz:
+? Somebody asks: “When is the next workshop?” You do not know. What do you say?
+- “On Saturday.”
++ “I will ask our team and write to you. May I note your number?”
+- “There is none.”
+> A date that you invented costs trust.
+? Who can join?
++ Everybody, also beginners
+- Only designers
+- Only people with a big camera
+> Most people begin at zero.
+? Why is a participant so valuable for us?
+- They pay for lunch
++ They know us, trust us and tell others
+- They do our work
+> Treat them like a guest at your table.
+
+=== tl
+title: Weekend tutorials
+line: Magiliw na live na leksiyon sa design, video at mga AI tool, para sa mga baguhan at sa mga team.
+
+what:
+Ang weekend tutorials ay live na workshop kasama ang team namin. May natututuhang praktikal ang mga tao, hakbang-hakbang: simpleng poster, maikling video, unang mga larawan gamit ang AI. Puwede silang magtanong kahit kailan at gumawa ng sarili nilang maliit na project. Hindi ito paaralang may grado. Isa itong nakakarelaks na weekend kasama ang mga taong marunong sa trabaho.
+May pangalawang magandang dulot ang serbisyong ito. Ang taong natuto sa atin ay nakakakilala sa mga mukha natin at nagtitiwala. Kalaunan, nagpapadala sila ng kaibigan, o bumabalik na may project para sa kumpanya nila. Ituring ang bawat kalahok na parang susunod na client at parang bisita sa hapag mo.
+May mga pribadong workshop din para sa mga team. Kung araw-araw nagpo-post ang isang kumpanya, puwedeng matuto ang mga tao nito na gumawa ng mas magagandang larawan at video. Ibinabagay namin ang leksiyon sa kailangan ng team.
+
+who:
+- Mga baguhan | Matagal na nilang gustong matuto ng design pero hindi alam kung saan magsisimula.
+- Mga may-ari ng maliit na negosyo | Gusto nilang sila mismo ang gumawa ng mabilisang post.
+- Mga estudyante | Praktikal na gawa para sa portfolio.
+- Mga marketing team | Mga AI tool, video sa cellphone, mas magandang design.
+- Mga magulang na naghahanap ng makabuluhan para sa anak na teenager | Itanong muna sa team ang tungkol sa edad.
+
+gets:
+- Live na leksiyon | Magtatanong sila, sasagot kami agad.
+- Batayan ng design | Layout, kulay, mga letra.
+- Kasanayan sa video | Pagkuha, pagputol, pagtatapos.
+- Mga AI tool | Larawan, video at text, sa praktikal na paraan.
+- Maliliit na pagsasanay | Gumagawa sila, hindi lang nakikinig.
+- Mga tala na maiuuwi | Mga file at link para sa susunod.
+
+money:
+Walang nakatakdang presyo sa website. Sa team nanggagaling ang mga paksa, petsa at presyo. Huwag kailanman mag-imbento ng petsa.
+Para sa pribadong workshop, kunin ang mga ito: ilang tao, ano na ang alam nila, ano ang gusto nilang matutuhan, online o sa isang lugar, at mga posibleng petsa.
+Gumawa ng listahan ng mga nagtanong. Kapag may bagong petsa, sila ang unang sulatan. Mararamdaman nilang naaalala mo sila.
+
+say:
+“Itinuturo po namin ang ginagawa namin araw-araw. Sa maliit na live workshop, matututo kayo ng design, video o AI tools, hakbang-hakbang, at uuwi kayong may gawa ng sarili ninyong kamay. Hindi ninyo kailangan ng kahit anong alam bago magsimula. Ano po ang gusto ninyong unang matutuhan?”
+
+steps:
+- Pakinggan ang “Sana kaya ko rin iyan” | Imbitasyon mo ang pangungusap na ito.
+- Itanong ang pangarap | “Ano po ang gusto ninyong gawin? Poster, video, page para sa tindahan?”
+- Alisin ang takot | “Karamihan po ay nagsisimula sa wala. Hindi kailangang maging artist.”
+- Isulat ang pangalan, paksa at number | Para matawagan mo sila kapag may petsa na.
+- Sa mga kumpanya: itanong ang tungkol sa team | “Ilang tao po ang gumagawa ng mga post ninyo ngayon?” Ialok ang pribadong session.
+- Kumustahin sila pagkatapos | Mahilig magkuwento sa iba ang masayang kalahok.
+
+ask:
+- Ano po ang gusto ninyong matutuhan? | Design, video o AI.
+- Nakagawa na po ba kayo ng ganito dati? | Para tama ang antas.
+- May laptop po ba kayo? | Kailangan ito sa ilang leksiyon.
+- Para po ba ito sa inyo o sa team ninyo? | May sariling plano ang isang team.
+- Anong mga araw po ang maganda para sa inyo? | Iniipon namin ang mga hiling para sa susunod na petsa.
+
+if:
+- “Hindi ako creative.” | “Marami po ang ganyan ang sinasabi sa simula. Maliliit na hakbang ang ipinapakita namin, at sa huli, hawak na ninyo ang sarili ninyong gawa.”
+- “May libreng video sa YouTube.” | “Opo, at ang gaganda ng iba. Sa amin po, makakapagtanong kayo kapag may hindi gumagana, at matatapos ninyo ang project nang may katabi kayo.”
+- “Kailan ang susunod?” | “Itatanong ko po sa team at susulatan ko kayo kapag may petsa na. Puwede ko po bang kunin ang number ninyo?”
+
+show:
+- Weekend tutorials | Ano ang natututuhan ng mga tao at paano tumatakbo ang isang leksiyon.
+
+words:
+- Workshop | Leksiyon kung saan gumagawa ang lahat, hindi lang nakikinig.
+- Live | Sabay-sabay, may tanong at sagot.
+- Portfolio | Koleksiyon ng pinakamagagandang sariling gawa ng isang tao.
+
+care:
+- Walang petsa, lugar at presyo hangga’t hindi pa kinukumpirma ng team.
+- Huwag mangako ng certificate o trabaho pagkatapos ng workshop.
+- Para sa mga kabataan, laging kausapin ang mga magulang.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Nabanggit po ninyo na gusto ninyong matutong gumawa ng sariling mga post. May magigiliw po kaming live na leksiyon sa design, video at mga AI tool.
+Silipin po ninyo rito: {link}
+Ano po ang gusto ninyong unang gawin? Susulatan ko kayo kapag may susunod na petsa na ang team.
+
+quiz:
+? May nagtanong: “Kailan ang susunod na workshop?” Hindi mo alam. Ano ang sasabihin mo?
+- “Sa Sabado po.”
++ “Itatanong ko po sa team at susulatan ko kayo. Puwede ko po bang kunin ang number ninyo?”
+- “Wala po.”
+> Nakakasira ng tiwala ang petsang inimbento.
+? Sino ang puwedeng sumali?
++ Lahat, pati mga baguhan
+- Mga designer lang
+- Mga may malaking camera lang
+> Karamihan ay nagsisimula sa wala.
+? Bakit napakahalaga ng isang kalahok para sa atin?
+- Sila ang nagbabayad ng tanghalian
++ Kilala nila tayo, nagtitiwala sila at ikinukuwento nila tayo sa iba
+- Sila ang gumagawa ng trabaho natin
+> Ituring silang parang bisita sa hapag mo.

@@ -1,0 +1,191 @@
+id: interactive-screens
+kind: price
+picture: assets/img/handbook/screens.webp
+price: screens
+share: /interactive-screen-design
+show: /interactive-screens, /interactive-screen-design, /pricing#screens
+with: motion-design, web-ui-ux-design, 3d-animation
+
+=== en
+title: Interactive screens
+line: We design what people see and touch on a big screen: in a lobby, at an event, in a shop.
+
+what:
+You know these screens from the mall or the airport. You touch a map, choose a restaurant, and the screen shows you the way. We design such screens for companies: every page, every button and what happens when a finger touches it. It can stand on a kiosk, hang on a wall, run on a television or lie on the table as a menu tablet.
+The best thing about a touch screen is that people stay. A poster gets one look. A screen that answers gets a minute, sometimes five. In this minute the visitor learns something about the company and remembers it, because they did it with their own hand.
+We make the design and the pages. The screen itself, the machine, is not included. The client buys or rents it, or already has one. That is normal in this field. Your job is to ask early which screen they have, how big it is and whether it stands upright or lies wide.
+
+who:
+- Hotels | A welcome screen: rooms, breakfast, spa, the way to the beach.
+- Event teams and companies with a booth | People gather where they can touch something.
+- Real estate showrooms | Choose a floor, look at the plan, see the view.
+- Malls, clinics and big offices | “Where do I go?” is answered without waiting.
+- Restaurants | A menu on a tablet, with pictures, and a new price in one minute.
+- Museums, schools and government offices | They have a lot to explain to many people.
+
+gets:
+- Every page, designed | From the first screen that invites people to the last “thank you”.
+- Buttons that make sense | Big enough for a finger, clear for a child and for a grandparent.
+- The right size | Made for their screen: kiosk, wall, television or tablet.
+- Their brand | Colours, letters and pictures as on their website.
+- Two rounds of changes | As with every package.
+
+money:
+We count pages, like in a small book. Up to 5 pages: Starter, $screens1. Up to 15 pages: Essential, $screens2. From 16 to 30 pages: Pro, $screens3.
+Help the client count. A hotel with a start page, rooms, food, spa and a map has 5 pages. An exhibition with ten products has about 12.
+Say clearly that the screen hardware is not included. A game, a camera, a booking system or a connection to their own data needs a quotation.
+
+say:
+“We design touch screens for places like yours. Your guests touch the screen and find a room, a menu or the way, and they remember you because they did it themselves. Five pages start at $screens1. The screen itself is not included. Shall I send you one that you can try with your finger now?”
+
+steps:
+- Find out where people wait | A lobby, a reception, a booth, a queue. A screen works where people stand still.
+- Ask about the place, not about the technology | “What do people ask your team every day?” These questions become the pages.
+- Let them touch it | Send our screen page. The kiosk on it really works, on a computer and on a phone. They type their hotel or shop and see the name on the glass.
+- Show a real one | HFGC Expo 2026 is a welcome desk you can touch. ILS Summit is a presentation that visitors steer. ITSEC & SVG is a touch wall.
+- Count the pages together | Write them on a paper, one box for each page. This picture helps our designers a lot.
+- Talk about the date | For events the date is fixed. Give it to the team on the first day.
+
+ask:
+- Where will the screen stand, and who will use it? | A child, a guest or an engineer: this changes everything.
+- Do you already have the screen? How big is it, upright or wide? | Ask for the size in inches and a photo.
+- What do people ask you again and again? | These are your pages.
+- Which languages should it have? | Extra languages are quoted separately.
+- Is there internet at that place? | Some screens must work without it.
+- When is the event or the opening? | The most important date of all.
+
+if:
+- “Does the price include the screen?” | “No, the price is for the design and the pages. You can buy or rent the screen from a supplier. If you tell me the place, our team can say which kind of screen fits.”
+- “A PowerPoint does the same.” | “PowerPoint is good when somebody presents. A touch screen works when nobody is there. The visitor chooses, and it goes back to the beginning by itself.”
+- “We only need it for three days.” | “Then these three days should count. You can use the same pages again at your next event and in your reception.”
+- “It must be ready next week.” | “I will ask our team today. If you send me the size of the screen, the texts and the logo now, they can tell us quickly what is possible.”
+
+show:
+- Three screens we made | ILS Summit, HFGC Expo 2026 and ITSEC & SVG. All can be opened.
+- A kiosk you can touch | Send this link. The client types a name and it appears on the glass.
+- The packages with prices | 5, 15 or 30 pages.
+
+words:
+- Kiosk | A screen on a stand, as tall as a person, that people can touch.
+- Touch screen | A screen that feels the finger, like a phone but bigger.
+- Interactive | It answers. You do something and it does something back.
+- Hardware | The machine itself. The design and the pages are the software.
+
+care:
+- Always say: the screen hardware is not included.
+- Do not promise a connection to a booking system or to a database before the team has checked it.
+- Do not promise a date for an event before the team says yes.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We design touch screens for hotels, events, showrooms and restaurants.
+You can try one now, with your finger. Type the name of {company} and it appears on the glass: {link}
+What do your visitors ask your team most often? That could be the first page.
+
+quiz:
+? What is not included in the price?
+- The design of the pages
++ The screen hardware
+- Two rounds of changes
+> Say it in the first talk, not in the last.
+? A hotel wants a start page, rooms, restaurant, spa and a map. Which package?
++ Starter, up to 5 pages
+- Essential, up to 15 pages
+- Pro, up to 30 pages
+> Five pages. You can show them the price of Essential when they need more later.
+? What is the best way to explain this service?
+- Send a long text
++ Let the client touch our kiosk on the website
+- Talk about pixels
+> One touch explains more than one page of words.
+
+=== tl
+title: Mga interactive screen
+line: Dinidisenyo namin ang nakikita at hinahawakan ng tao sa malaking screen: sa lobby, sa event, sa tindahan.
+
+what:
+Nakita mo na ang ganitong mga screen sa mall o sa airport. Pipindutin mo ang mapa, pipili ng restaurant, at ituturo ng screen ang daan. Nagdidisenyo kami ng ganito para sa mga kumpanya: bawat page, bawat button, at kung ano ang mangyayari kapag hinawakan ito. Puwede itong nakatayo bilang kiosk, nakasabit sa dingding, nasa television, o nasa mesa bilang menu tablet.
+Ang pinakamagandang bagay sa touch screen ay nananatili ang mga tao. Isang tingin lang ang nakukuha ng poster. Ang screen na sumasagot ay nakakakuha ng isang minuto, minsan lima. Sa loob ng minutong iyon, may natututuhan ang bisita tungkol sa kumpanya at naaalala niya ito, dahil sariling kamay niya ang gumawa.
+Kami ang gumagawa ng design at ng mga page. Hindi kasama ang mismong screen, ang makina. Bibilhin o uupahan ito ng client, o baka mayroon na sila. Normal ito sa larangang ito. Ang trabaho mo ay itanong agad kung anong screen ang mayroon sila, gaano kalaki, at kung nakatayo o pahiga.
+
+who:
+- Mga hotel | Welcome screen: mga kuwarto, almusal, spa, daan papunta sa beach.
+- Mga event team at kumpanyang may booth | Nagtitipon ang tao kung saan may mahahawakan.
+- Real estate showroom | Pumili ng palapag, tingnan ang plano, tanawin ang view.
+- Mall, clinic at malalaking opisina | Nasasagot ang “Saan po ako pupunta?” nang walang pila.
+- Mga restaurant | Menu sa tablet, may mga larawan, at napapalitan ang presyo sa isang minuto.
+- Museo, paaralan at opisina ng gobyerno | Marami silang ipinapaliwanag sa maraming tao.
+
+gets:
+- Dinisenyo ang bawat page | Mula sa unang screen na nag-iimbita hanggang sa huling “salamat”.
+- Mga button na madaling intindihin | Sapat ang laki para sa daliri, malinaw para sa bata at sa lolo’t lola.
+- Tamang laki | Ginawa para sa screen nila: kiosk, dingding, television o tablet.
+- Ang brand nila | Mga kulay, letra at larawan na gaya ng sa website nila.
+- Dalawang round ng pagbabago | Gaya ng sa lahat ng package.
+
+money:
+Binibilang namin ang mga page, parang maliit na libro. Hanggang 5 page: Starter, $screens1. Hanggang 15 page: Essential, $screens2. Mula 16 hanggang 30 page: Pro, $screens3.
+Tulungan ang client na magbilang. Ang hotel na may start page, rooms, food, spa at mapa ay may 5 page. Ang exhibition na may sampung produkto ay may mga 12.
+Sabihin nang malinaw na hindi kasama ang screen hardware. Kailangan ng quotation ang laro, camera, booking system o koneksyon sa sarili nilang data.
+
+say:
+“Nagdidisenyo po kami ng touch screen para sa mga lugar na gaya ng sa inyo. Hahawakan ng bisita ang screen at mahahanap ang kuwarto, menu o daan, at maaalala nila kayo dahil sila mismo ang gumawa. Ang limang page ay nagsisimula sa $screens1. Hindi po kasama ang mismong screen. Gusto po ba ninyong magpadala ako ng isa na masusubukan ninyo ngayon gamit ang daliri?”
+
+steps:
+- Alamin kung saan naghihintay ang mga tao | Lobby, reception, booth, pila. Gumagana ang screen kung saan nakatayo lang ang tao.
+- Itanong ang tungkol sa lugar, hindi sa teknolohiya | “Ano po ang araw-araw na itinatanong ng mga tao sa team ninyo?” Ang mga tanong na ito ang magiging mga page.
+- Hayaang hawakan nila | Ipadala ang screen page namin. Talagang gumagana ang kiosk doon, sa computer at sa cellphone. Ita-type nila ang pangalan ng hotel o tindahan at lalabas ito sa salamin.
+- Magpakita ng totoo | Ang HFGC Expo 2026 ay welcome desk na nahahawakan. Ang ILS Summit ay presentation na bisita ang nagpapatakbo. Ang ITSEC & SVG ay touch wall.
+- Sabay na bilangin ang mga page | Isulat sa papel, isang kahon para sa bawat page. Malaking tulong ito sa mga designer namin.
+- Pag-usapan ang petsa | Hindi nagbabago ang petsa ng event. Ibigay ito sa team sa unang araw pa lang.
+
+ask:
+- Saan po tatayo ang screen, at sino ang gagamit? | Bata, bisita o engineer: binabago nito ang lahat.
+- May screen na po ba kayo? Gaano kalaki, nakatayo o pahiga? | Hingin ang laki sa inches at isang larawan.
+- Ano ang paulit-ulit na itinatanong sa inyo? | Iyon ang mga page ninyo.
+- Anong mga wika ang gusto ninyo? | Hiwalay ang quotation sa dagdag na wika.
+- May internet po ba sa lugar na iyon? | May mga screen na dapat gumana kahit wala nito.
+- Kailan po ang event o ang opening? | Ito ang pinakamahalagang petsa.
+
+if:
+- “Kasama ba sa presyo ang screen?” | “Hindi po, para sa design at mga page ang presyo. Puwede ninyong bilhin o upahan ang screen sa supplier. Kung sasabihin ninyo sa akin ang lugar, masasabi ng team kung anong klase ng screen ang bagay.”
+- “Kaya rin iyan ng PowerPoint.” | “Maganda po ang PowerPoint kapag may nagpe-present. Gumagana ang touch screen kahit walang tao roon. Ang bisita ang pumipili, at kusa itong bumabalik sa simula.”
+- “Tatlong araw lang namin ito kailangan.” | “Kaya dapat sulit ang tatlong araw na iyon. Magagamit ninyo ulit ang parehong mga page sa susunod na event at sa reception ninyo.”
+- “Kailangan ito sa susunod na linggo.” | “Itatanong ko po sa team ngayong araw. Kung maipapadala ninyo ngayon ang laki ng screen, mga text at logo, mabilis nilang masasabi kung ano ang posible.”
+
+show:
+- Tatlong screen na ginawa namin | ILS Summit, HFGC Expo 2026 at ITSEC & SVG. Mabubuksan ang lahat.
+- Kiosk na mahahawakan mo | Ito ang ipadala mo. Ita-type ng client ang pangalan at lalabas ito sa salamin.
+- Ang mga package na may presyo | 5, 15 o 30 page.
+
+words:
+- Kiosk | Screen na may patungan, kasintaas ng tao, na puwedeng hawakan.
+- Touch screen | Screen na nakakaramdam ng daliri, parang cellphone pero mas malaki.
+- Interactive | Sumasagot ito. May ginawa ka, may gagawin din ito.
+- Hardware | Ang mismong makina. Ang design at mga page ang software.
+
+care:
+- Laging sabihin: hindi kasama ang screen hardware.
+- Huwag mangako ng koneksyon sa booking system o database hangga’t hindi pa natitingnan ng team.
+- Huwag mangako ng petsa para sa event hangga’t hindi umo-oo ang team.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Nagdidisenyo po kami ng touch screen para sa mga hotel, event, showroom at restaurant.
+Masusubukan po ninyo ang isa ngayon gamit ang daliri. I-type ang pangalan ng {company} at lalabas ito sa salamin: {link}
+Ano po ang pinakamadalas itanong ng mga bisita sa team ninyo? Puwedeng iyon ang unang page.
+
+quiz:
+? Ano ang hindi kasama sa presyo?
+- Ang design ng mga page
++ Ang screen hardware
+- Dalawang round ng pagbabago
+> Sabihin ito sa unang usapan, hindi sa huli.
+? Gusto ng hotel ng start page, rooms, restaurant, spa at mapa. Aling package?
++ Starter, hanggang 5 page
+- Essential, hanggang 15 page
+- Pro, hanggang 30 page
+> Limang page iyon. Maipapakita mo ang presyo ng Essential kapag kailangan nila ng mas marami.
+? Ano ang pinakamagandang paraan para ipaliwanag ang serbisyong ito?
+- Magpadala ng mahabang text
++ Ipahawak sa client ang kiosk sa website namin
+- Magkuwento tungkol sa pixels
+> Mas malinaw ang isang hawak kaysa isang pahina ng salita.

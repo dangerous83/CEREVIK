@@ -1,0 +1,63 @@
+id: price
+group: offer
+show: /pricing
+
+=== en
+title: Say the price calmly
+line: A price is information. Say it like the time of day.
+text:
+Many new sellers become quiet when the price comes. Some laugh, some say sorry. The client feels this and thinks that something is wrong. Say the price in the same voice in which you say what time it is. Then say nothing and wait.
+We have two kinds of prices. Packages have a fixed price. It stands on our website or on the page for that service, and it is the same for everybody. Everything else needs a quotation from the team. Never guess a number to be nice, because a guess becomes a promise.
+Always say also what is not included: the domain of a smaller website, the screen itself, an extra language. A client who hears it from you will trust you. A client who finds it out later will not.
+
+steps: The price in four steps
+- Name the package | “For you I would take the Essential website.”
+- Say what they get | “Up to ten pages, WhatsApp, an AI chatbot, a form and one month of support.”
+- Say the price | “It is $websites2. The domain is not included.”
+- Stop | Count to five in your head. Let them think.
+
+say:
+- “Why is it so cheap?” | “We work remotely, and AI saves us a lot of time. You still get everything in writing, and two rounds of changes are included.”
+- “Why is it so expensive?” | “Let us look at what you really need. Maybe the smaller package is enough to begin with.”
+- “Is this the final price?” | “Yes, the price in your written quotation counts. If you wish for something more, we write down the new price first, and you decide.”
+- “I found it cheaper.” | “That can be. Please compare what is included: the number of pages, the original files, the changes. If you like, we can go through it together.”
+
+avoid:
+- “Only”, “just” or “sorry” in front of a price | The number can stand alone.
+- Prices from memory | The prices in this handbook come straight from the website. Look here.
+- Speaking badly about other companies | We talk about our work.
+
+hint:
+Say the price out loud ten times at home. After the tenth time it is only a number.
+today:
+Take three packages. Say the price of each one in one calm sentence, without “only” and without “sorry”.
+
+=== tl
+title: Sabihin nang kalmado ang presyo
+line: Impormasyon ang presyo. Sabihin ito na parang oras lang.
+text:
+Maraming bagong nagbebenta ang tumatahimik kapag presyo na. May tumatawa, may humihingi ng sorry. Nararamdaman ito ng client at iniisip nilang may mali. Sabihin ang presyo sa boses na ginagamit mo kapag sinasabi mo ang oras. Pagkatapos, tumahimik at maghintay.
+Dalawang uri ang presyo natin. May nakatakdang presyo ang mga package. Nakasulat ito sa website o sa page ng serbisyo, at pareho para sa lahat. Ang lahat ng iba ay kailangan ng quotation mula sa team. Huwag kailanman manghula ng numero para lang maging mabait, dahil nagiging pangako ang hula.
+Laging sabihin din kung ano ang hindi kasama: ang domain ng mas maliit na website, ang mismong screen, ang dagdag na wika. Nagtitiwala ang client kapag sa iyo nila ito narinig. Hindi na kapag nalaman nila ito mamaya.
+
+steps: Ang presyo sa apat na hakbang
+- Banggitin ang package | “Para po sa inyo, ang Essential website ang pipiliin ko.”
+- Sabihin kung ano ang makukuha nila | “Hanggang sampung page, may WhatsApp, AI chatbot, form at isang buwang support.”
+- Sabihin ang presyo | “$websites2 po ito. Hindi po kasama ang domain.”
+- Huminto | Magbilang hanggang lima sa isip. Hayaan silang mag-isip.
+
+say:
+- “Bakit ang mura?” | “Remote po kaming nagtatrabaho, at malaking oras ang natitipid namin dahil sa AI. Nakasulat pa rin ang lahat, at kasama ang dalawang rounds ng pagbabago.”
+- “Bakit ang mahal?” | “Tingnan po natin kung ano talaga ang kailangan ninyo. Baka sapat na ang mas maliit na package sa simula.”
+- “Final price na ba ito?” | “Opo, ang presyo sa written quotation ninyo ang masusunod. Kung may idadagdag kayo, isusulat muna namin ang bagong presyo, at kayo ang magpapasya.”
+- “May nakita akong mas mura.” | “Posible po. Pakikumpara lang kung ano ang kasama: bilang ng page, original na file, mga pagbabago. Kung gusto ninyo, sabay nating tingnan.”
+
+avoid:
+- “Lang” o “sorry” bago ang presyo | Kayang tumayo mag-isa ng numero.
+- Presyong galing sa memorya | Diretsong galing sa website ang mga presyo sa handbook na ito. Dito ka tumingin.
+- Magsalita nang masama tungkol sa ibang kumpanya | Ang gawa natin ang pinag-uusapan natin.
+
+hint:
+Bigkasin nang malakas ang presyo nang sampung beses sa bahay. Pagkatapos ng ikasampu, numero na lang ito.
+today:
+Kumuha ng tatlong package. Sabihin ang presyo ng bawat isa sa isang kalmadong pangungusap, walang “lang” at walang “sorry”.

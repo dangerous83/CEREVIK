@@ -1,0 +1,182 @@
+id: white-label
+kind: quote
+picture: assets/img/handbook/white-label.webp
+share: /services/white-label#white-label-designs
+show: /services/white-label#white-label-designs, /client-websites
+with: web-ui-ux-design, brand-identity, seo
+
+=== en
+title: White label websites
+line: A finished website design that we change into the client’s own: name, colours, texts and pictures.
+
+what:
+Imagine a new apartment. The walls, the kitchen and the bathroom are there. You choose the paint, bring your furniture and put your name on the door. A white label website works the same way. The design is ready and tested. We put in the client’s logo, colours, texts and photos, and it goes online under their name.
+There are $white designs to choose from, sorted by business: bakery, clinic, law, real estate, fashion, travel and many more. The client looks through them like a catalogue and says: “This one.” That is why it is quicker than a website that starts from an empty page.
+There is a second group of clients: agencies and freelancers. They sell websites to their own clients, and we build them in the background. The website carries their name and not ours. This is where the word comes from: a white label is an empty label, and you write your own name on it.
+
+who:
+- Small businesses that need to start soon | They choose a design instead of inventing one.
+- Agencies without their own web team | They sell, we build, their name is on it.
+- Freelancers and photographers | A nice portfolio in a short time.
+- Companies with many branches or products | The same base again and again, each with its own content.
+- People who find design difficult to explain | It is easier to point at a picture.
+
+gets:
+- A complete, tested design | Chosen from the catalogue.
+- Their logo, colours and letters | So it looks as if it was made only for them.
+- Their texts and pictures | We put them in, or leave tidy places to fill later.
+- A layout for every screen | Phone, tablet and computer.
+- Contact form and basic SEO | People can write, and Google can read it.
+- Help with the launch | Domain, hosting and going online.
+
+money:
+There is no fixed price on our website, so ask the team for a quotation. It depends on the number of pages, on the languages, and on how much should be changed.
+Collect these: the name of the design they like, the pages they need, whether logo, texts and photos are ready, and whether they have a domain.
+For agencies ask also how many websites they need in a year. The team can then look at a package for resellers.
+
+say:
+“We have $white finished website designs. You choose one, we put in your logo, your colours and your texts, and it goes online under your name. It is like moving into a finished apartment. May I send you the catalogue? Tell me which one feels like you.”
+
+steps:
+- Choose three for them | Do not send $white designs and wait. Look at their business, choose three, and say why.
+- Ask which one feels right | “Which of these three would you like to walk into?” It is a light question, and the answer is clear.
+- Say what we change and what stays | Name, colours, texts and pictures change. The structure stays. More changes are possible with a quotation.
+- Check what is ready | Logo, texts, photos, domain. If the logo is missing, offer branding.
+- For agencies: speak about quiet help | “Your clients see only your name.” Trust is everything here.
+
+ask:
+- Which design do you like, and what do you like about it? | Write down the name of the design.
+- What must be different? | Small wish or big wish? The team must know.
+- Do you have a logo, texts and photos? | This decides how soon it can go online.
+- Do you have a domain? | If not, we help with it.
+- Is this for you, or for a client of yours? | Agencies need another conversation.
+
+if:
+- “Will other companies have the same website?” | “The base can be used more than once. With your name, your colours, your texts and your pictures it looks like yours. If you want something that nobody else has, we design it from zero.”
+- “I want to change this and that.” | “Gladly. Please make a list. Small changes are normal, for bigger ones I ask for a quotation.”
+- “Do you tell my client that you made it?” | “No. White label means that your name stands on it. That is a promise.”
+
+show:
+- All $white designs | Our catalogue, sorted by business. Open it with the client.
+- Real websites | For clients who want something made only for them.
+
+words:
+- White label | Made by one company, sold under the name of another one.
+- Template | A finished design that is filled with new content.
+- Rebranding | Changing the name, the logo and the colours.
+- Hosting | The place on the internet where the website lives.
+
+care:
+- Do not say that the design is only for them. That is true for a website from zero, not for a template.
+- Do not name a price before you have the quotation.
+- Never mention the client of an agency to others. White label is a matter of trust.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We have $white finished website designs, and I thought of {company} when I looked through them.
+You can see them here: {link}
+Choose one, and we fill it with your logo, your colours and your texts. Shall I pick three for you that fit your business?
+
+quiz:
+? How do you explain white label in one sentence?
+- “A website without colours.”
++ “A finished design that we change into yours, with your name on it.”
+- “A website that you may not use.”
+> The picture of the finished apartment helps too.
+? A client asks: “Is this design only mine?” What is the honest answer?
+- “Yes, only yours.”
++ “The base can be used more than once. From zero is also possible.”
+- “I do not know.”
+> The honest answer often opens the bigger project.
+? How many designs do you send first?
++ Three that fit, and you say why
+- All of them, without a word
+- None
+> You make it easy for them.
+
+=== tl
+title: Mga white label website
+line: Tapos nang website design na ginagawa naming kanya ng client: pangalan, kulay, mga text at larawan.
+
+what:
+Isipin mo ang isang bagong apartment. Naroon na ang mga dingding, kusina at banyo. Pipiliin mo ang pintura, dadalhin ang mga gamit mo, at ilalagay ang pangalan mo sa pinto. Ganito rin ang white label website. Handa at nasubukan na ang design. Ilalagay namin ang logo, mga kulay, text at larawan ng client, at lalabas ito online sa pangalan nila.
+May $white design na mapagpipilian, nakaayos ayon sa negosyo: bakery, clinic, abogado, real estate, fashion, travel at marami pa. Titingnan ito ng client na parang catalogue at sasabihing: “Ito.” Kaya mas mabilis ito kaysa website na nagsisimula sa blangkong page.
+May pangalawang grupo ng client: mga agency at freelancer. Nagbebenta sila ng website sa sarili nilang mga client, at kami ang gumagawa sa likod. Pangalan nila ang nasa website, hindi ang sa amin. Dito galing ang salita: ang white label ay blangkong etiketa, at isusulat mo roon ang sarili mong pangalan.
+
+who:
+- Maliliit na negosyong kailangang magsimula agad | Pumipili sila ng design sa halip na umimbento.
+- Mga agency na walang sariling web team | Sila ang nagbebenta, kami ang gumagawa, pangalan nila ang nakalagay.
+- Mga freelancer at photographer | Magandang portfolio sa maikling panahon.
+- Mga kumpanyang maraming branch o produkto | Paulit-ulit ang parehong base, may sariling laman ang bawat isa.
+- Mga taong nahihirapang ipaliwanag ang gusto nilang design | Mas madaling ituro ang isang larawan.
+
+gets:
+- Kumpleto at nasubukang design | Pinili mula sa catalogue.
+- Ang logo, kulay at letra nila | Kaya mukhang ginawa ito para lang sa kanila.
+- Ang mga text at larawan nila | Kami ang maglalagay, o mag-iiwan ng maayos na espasyo para mapunan mamaya.
+- Layout para sa bawat screen | Cellphone, tablet at computer.
+- Contact form at basic SEO | Makakasulat ang tao, at mababasa ito ng Google.
+- Tulong sa launch | Domain, hosting at paglalagay online.
+
+money:
+Walang nakatakdang presyo sa website namin, kaya humingi ng quotation sa team. Depende ito sa bilang ng page, sa mga wika, at sa dami ng babaguhin.
+Kunin ang mga ito: pangalan ng design na gusto nila, mga page na kailangan, kung handa na ang logo, text at larawan, at kung may domain na sila.
+Sa mga agency, itanong din kung ilang website ang kailangan nila sa isang taon. Matitingnan ng team ang package para sa mga reseller.
+
+say:
+“May $white tapos nang website design po kami. Pipili kayo ng isa, ilalagay namin ang logo, mga kulay at text ninyo, at lalabas ito online sa pangalan ninyo. Parang paglipat sa tapos nang apartment. Puwede ko po bang ipadala ang catalogue? Sabihin po ninyo kung alin ang pakiramdam ninyo ay kayo.”
+
+steps:
+- Pumili ng tatlo para sa kanila | Huwag magpadala ng $white design at maghintay lang. Tingnan ang negosyo nila, pumili ng tatlo, at sabihin kung bakit.
+- Itanong kung alin ang bagay | “Alin po sa tatlong ito ang gusto ninyong pasukan?” Magaan ang tanong, at malinaw ang sagot.
+- Sabihin kung ano ang nababago at ano ang nananatili | Nagbabago ang pangalan, kulay, text at larawan. Nananatili ang balangkas. Puwede ang mas maraming pagbabago, may quotation.
+- Tingnan kung ano ang handa na | Logo, text, larawan, domain. Kung wala pang logo, ialok ang branding.
+- Sa mga agency: pag-usapan ang tahimik na tulong | “Pangalan lang po ninyo ang makikita ng mga client ninyo.” Tiwala ang lahat dito.
+
+ask:
+- Aling design po ang gusto ninyo, at ano ang nagustuhan ninyo rito? | Isulat ang pangalan ng design.
+- Ano po ang dapat maiba? | Maliit o malaking hiling? Dapat malaman ng team.
+- May logo, text at larawan na po ba kayo? | Dito nakasalalay kung gaano kabilis ito lalabas online.
+- May domain na po ba kayo? | Kung wala, tutulong kami.
+- Para po ba ito sa inyo, o sa isang client ninyo? | Ibang usapan ang kailangan ng mga agency.
+
+if:
+- “Magkakaroon ba ng ganitong website ang ibang kumpanya?” | “Puwede pong magamit nang higit sa isang beses ang base. Kapag nandoon na ang pangalan, kulay, text at larawan ninyo, kayo na ang itsura nito. Kung gusto ninyo ng walang katulad, magdidisenyo kami mula sa simula.”
+- “Gusto kong baguhin ito at iyon.” | “Sige po. Pakigawa po ng listahan. Normal ang maliliit na pagbabago, at hihingi ako ng quotation para sa malalaki.”
+- “Sasabihin ba ninyo sa client ko na kayo ang gumawa?” | “Hindi po. Ang ibig sabihin ng white label ay pangalan ninyo ang nakalagay. Pangako po iyon.”
+
+show:
+- Lahat ng $white design | Ang catalogue namin, nakaayos ayon sa negosyo. Buksan ninyo ito ng client.
+- Mga totoong website | Para sa mga client na gustong may gawa na para lang sa kanila.
+
+words:
+- White label | Gawa ng isang kumpanya, ibinebenta sa pangalan ng iba.
+- Template | Tapos nang design na nilalagyan ng bagong laman.
+- Rebranding | Pagpapalit ng pangalan, logo at mga kulay.
+- Hosting | Ang lugar sa internet kung saan nakatira ang website.
+
+care:
+- Huwag sabihing sa kanila lang ang design. Totoo iyon sa website mula sa simula, hindi sa template.
+- Huwag magbanggit ng presyo hangga’t wala pa ang quotation.
+- Huwag kailanman banggitin sa iba ang client ng isang agency. Tiwala ang puhunan sa white label.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. May $white tapos nang website design po kami, at naisip ko ang {company} habang tinitingnan ko ang mga ito.
+Makikita po ninyo rito: {link}
+Pumili po kayo ng isa, at lalagyan namin ito ng logo, mga kulay at text ninyo. Gusto po ba ninyong pumili ako ng tatlong bagay sa negosyo ninyo?
+
+quiz:
+? Paano mo ipapaliwanag ang white label sa isang pangungusap?
+- “Website na walang kulay.”
++ “Tapos nang design na gagawin naming inyo, may pangalan ninyo.”
+- “Website na bawal ninyong gamitin.”
+> Nakakatulong din ang larawan ng tapos nang apartment.
+? Tanong ng client: “Akin lang ba ang design na ito?” Ano ang tapat na sagot?
+- “Opo, sa inyo lang.”
++ “Puwedeng magamit nang higit sa isang beses ang base. Puwede rin po mula sa simula.”
+- “Hindi ko alam.”
+> Madalas na binubuksan ng tapat na sagot ang mas malaking project.
+? Ilang design ang una mong ipapadala?
++ Tatlong bagay sa kanila, at sasabihin mo kung bakit
+- Lahat, nang walang salita
+- Wala
+> Pinapadali mo ito para sa kanila.

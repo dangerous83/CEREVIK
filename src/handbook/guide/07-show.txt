@@ -1,0 +1,71 @@
+id: show
+group: meet
+show: /logo-branding#logo-presentations, /services/photography#photos-food, /client-websites, /services/3d-animation#handmade, /interactive-screens, /services/videography#films, /services/social-media#our-posts, /case-studies
+
+=== en
+title: Show, do not tell
+line: One good example is stronger than ten beautiful words.
+text:
+Everybody says “we are creative” and “we have good quality”. Nobody remembers it. Show something instead. Open one example that is close to their business, share your screen or give them the phone, and then do not say anything for a moment.
+Watch where they stop and what they look at twice. Then ask: “What do you like about it?” Now you know their taste, and our designers have a wonderful start.
+
+steps: A good way to show
+- Choose one example before the talk | Two at most. Save the links on your phone.
+- Say one sentence | “Let me show you something.” That is enough.
+- Be quiet | Let them look. Count to ten in your head.
+- Ask | “What do you like? What would be different for you?”
+- Write down the answer | In their words, for the team.
+
+show:
+- For restaurants and cafés | Habit Mahshi and Bake Point, from the logo to the packaging.
+- For everybody with food | Dishes in real colours, and an Arabic menu.
+- For companies | Real websites that they can open.
+- For real estate and events | Seven 3D films, most of them for clients in the UAE.
+- For showrooms and fairs | Screens they can touch, right on our page.
+- For fashion and events | Seven short films from our archive.
+- For shops on Instagram | Posts that we made for real brands.
+- For serious decisions | Two projects with the whole story: SecureVisa and ITSEC.
+
+avoid:
+- A message with fifteen links | People open the first one, or none.
+- Explaining while they look | The picture speaks. You can speak later.
+- Showing work that is not ours | Never, not even as “something like this”.
+
+hint:
+Before a talk, ask yourself: which one picture would make this person say “I want that too”? Bring this one.
+today:
+Choose your five favourite examples on cerevik.com and save the links on your phone. Write one word next to each: food, shop, office, event, building.
+
+=== tl
+title: Ipakita, huwag lang sabihin
+line: Mas malakas ang isang magandang halimbawa kaysa sampung magagandang salita.
+text:
+Lahat ay nagsasabing “creative kami” at “maganda ang quality namin”. Walang nakakatanda niyan. Magpakita ka na lang. Buksan ang isang halimbawang malapit sa negosyo nila, i-share ang screen mo o iabot ang cellphone, at huwag munang magsalita.
+Pansinin kung saan sila humihinto at kung ano ang tinitingnan nila nang dalawang beses. Saka itanong: “Ano po ang nagustuhan ninyo rito?” Alam mo na ang panlasa nila, at maganda na ang simula ng mga designer natin.
+
+steps: Magandang paraan ng pagpapakita
+- Pumili ng isang halimbawa bago ang usapan | Hanggang dalawa lang. I-save ang mga link sa cellphone mo.
+- Magsabi ng isang pangungusap | “May ipapakita po ako sa inyo.” Sapat na iyon.
+- Tumahimik | Hayaan silang tumingin. Magbilang hanggang sampu sa isip.
+- Magtanong | “Ano po ang gusto ninyo? Ano po ang dapat maiba para sa inyo?”
+- Isulat ang sagot | Sa mga salita nila, para sa team.
+
+show:
+- Para sa mga restaurant at café | Habit Mahshi at Bake Point, mula logo hanggang packaging.
+- Para sa lahat ng may pagkain | Mga putahe sa totoong kulay, at isang Arabic menu.
+- Para sa mga kumpanya | Mga totoong website na mabubuksan nila.
+- Para sa real estate at events | Pitong 3D film, karamihan para sa mga client sa UAE.
+- Para sa showroom at fair | Mga screen na mahahawakan nila, mismo sa page natin.
+- Para sa fashion at events | Pitong maiikling film mula sa archive natin.
+- Para sa mga tindahan sa Instagram | Mga post na ginawa natin para sa mga totoong brand.
+- Para sa seryosong desisyon | Dalawang project na may buong kuwento: SecureVisa at ITSEC.
+
+avoid:
+- Mensaheng may labinlimang link | Ang una lang ang binubuksan ng tao, o wala.
+- Magpaliwanag habang tumitingin sila | Nagsasalita ang larawan. Mamaya ka na magsalita.
+- Magpakita ng gawang hindi sa atin | Hindi kailanman, kahit bilang “parang ganito”.
+
+hint:
+Bago ang usapan, itanong sa sarili: aling isang larawan ang magpapasabi sa taong ito ng “Gusto ko rin niyan”? Iyon ang dalhin mo.
+today:
+Pumili ng limang paboritong halimbawa sa cerevik.com at i-save ang mga link sa cellphone mo. Lagyan ng isang salita ang bawat isa: pagkain, tindahan, opisina, event, gusali.

@@ -1,0 +1,77 @@
+id: discount
+group: offer
+messages: discount-asked, discount-yes
+
+=== en
+title: A small discount, the right way
+line: A discount is a gift with a reason. When it comes too early, it only makes the first price look wrong.
+text:
+Many clients ask for a discount. In many countries this is friendly and normal, and it does not mean that they dislike the price. So stay relaxed and smile.
+First find out what they mean. Is the total too high? Is it difficult to pay everything at once? Or do they simply want to feel that they made a good deal? Each of these needs another answer, and a lower price is only one of them.
+Our packages already have a promotion price on the website. You can say that first. If a small discount still makes sense, ask Alvin, our CEO, before you say anything to the client. It is a gift from the company, so we cannot promise it alone.
+
+steps: Before the price gets smaller
+- Make the package smaller | Five pages now, the others later. The price fits, and the quality stays.
+- Look at the payment | Ask Finance if it can be paid in parts. How it is paid stands in the proposal.
+- Put two things together | The logo and the website in one quotation. The team looks at it as one project.
+- Show the longer agreement | Social media for one year already costs less every month. The agreement and the down payment stand on the Pricing page.
+- Then ask for a small discount | Send Alvin the client, the quotation number and the reason.
+
+do: When the answer is yes
+- Give it once | The first discount is also the last one.
+- Ask for something in return | A decision this week, two services together, or a short review after the project.
+- Put it in writing | The old price, the new price and the date until which it is valid.
+- Say it with warmth | It is a welcome gift, not a defeat.
+
+say:
+- When they ask | “I understand. Let me see how we can make it fit. Which part is the most important for you?”
+- When it is a yes | “I spoke with our CEO, and we would like to welcome you with a small discount. It is written in the quotation and valid until Friday.”
+- When it is a no | “We want to keep the quality, so this price stays. But we can begin with a smaller package. Shall I show you how that would look?”
+
+avoid:
+- Offering a discount before anybody asks
+- Promising it before Alvin has said yes
+- Saying “last price” three times | Then nobody believes the fourth one.
+- Telling other clients about it | What we agree with one client stays with this client.
+
+hint:
+A discount that comes quickly makes people think: what was the real price? A discount with a reason makes them think: this person did something for me.
+today:
+Practise the sentence with the smaller package together with a colleague, until it sounds like you.
+
+=== tl
+title: Maliit na discount, sa tamang paraan
+line: Regalong may dahilan ang discount. Kapag masyadong maaga, nagmumukha lang na mali ang unang presyo.
+text:
+Maraming client ang humihingi ng discount. Sa maraming bansa, magiliw at normal ito, at hindi ibig sabihin na ayaw nila sa presyo. Kaya maging relaxed at ngumiti.
+Alamin muna kung ano ang ibig nilang sabihin. Masyado bang mataas ang kabuuan? Mahirap bang bayaran nang isang bagsakan? O gusto lang ba nilang maramdaman na nakakuha sila ng magandang deal? Magkakaiba ang sagot sa bawat isa, at isa lang doon ang mas mababang presyo.
+May promo price na ang mga package natin sa website. Puwede mo itong sabihin muna. Kung may katuturan pa rin ang maliit na discount, tanungin si Alvin, ang CEO natin, bago ka magsabi ng kahit ano sa client. Regalo ito ng kumpanya, kaya hindi natin ito maipapangako nang mag-isa.
+
+steps: Bago lumiit ang presyo
+- Paliitin ang package | Limang page muna, saka na ang iba. Bagay ang presyo, at nananatili ang quality.
+- Tingnan ang pagbabayad | Itanong sa Finance kung puwedeng hati-hati. Nasa proposal kung paano ito babayaran.
+- Pagsamahin ang dalawang bagay | Logo at website sa isang quotation. Titingnan ito ng team bilang iisang project.
+- Ipakita ang mas mahabang kasunduan | Mas mababa na ang bayad buwan-buwan sa social media na isang taon. Nasa Pricing page ang kasunduan at down payment.
+- Saka humingi ng maliit na discount | Ipadala kay Alvin ang client, ang quotation number at ang dahilan.
+
+do: Kapag “oo” ang sagot
+- Isang beses lang | Ang unang discount ay siya ring huli.
+- Humingi ng kapalit | Desisyon ngayong linggo, dalawang serbisyo nang sabay, o maikling review pagkatapos ng project.
+- Isulat ito | Ang lumang presyo, ang bagong presyo at ang petsa kung hanggang kailan ito valid.
+- Sabihin nang may init | Regalong pambungad ito, hindi pagkatalo.
+
+say:
+- Kapag humingi sila | “Naiintindihan ko po. Titingnan ko kung paano natin ito maipagkakasya. Alin po ang pinakamahalaga para sa inyo?”
+- Kapag “oo” | “Nakausap ko po ang CEO namin, at gusto namin kayong salubungin ng maliit na discount. Nakasulat ito sa quotation at valid hanggang Biyernes.”
+- Kapag “hindi” | “Gusto po naming panatilihin ang quality, kaya ganito ang presyo. Pero puwede tayong magsimula sa mas maliit na package. Gusto po ba ninyong makita?”
+
+avoid:
+- Mag-alok ng discount bago pa may humingi
+- Mangako bago pa pumayag si Alvin
+- Magsabi ng “last price” nang tatlong beses | Wala nang maniniwala sa ikaapat.
+- Ikuwento ito sa ibang client | Mananatili sa client na iyon ang napagkasunduan natin sa kanya.
+
+hint:
+Kapag mabilis ang discount, naiisip ng tao: ano ba talaga ang totoong presyo? Kapag may dahilan ang discount, naiisip nila: may ginawa ang taong ito para sa akin.
+today:
+I-practice kasama ang isang kasamahan ang pangungusap tungkol sa mas maliit na package, hanggang maging natural na sa iyo.

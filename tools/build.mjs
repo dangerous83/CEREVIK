@@ -31,6 +31,7 @@ import { trends } from '../src/pages/trends.mjs';
 import { assistantFacts, teamInArabic, passages } from '../src/facts.mjs';
 import { anchor, searchLists, searchFile, checkSearch, searchFacts } from '../src/search.mjs';
 import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
+import { handbook } from '../src/handbook.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -134,5 +135,9 @@ for (const path of Object.keys(dates)) if (!pages.some(p => p.path === path)) de
 writeFileSync(DATES, JSON.stringify(dates, null, 1) + '\n');
 // The panel answers with "noindex", and a search engine can only read that if it may open the page. The door itself is the password.
 writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+
+// The sales handbook of the panel, in English and Tagalog. Not a page: the server hands it out after the login (server/handbook.mjs).
+mkdirSync(join(ROOT, 'server/handbook'), { recursive: true });
+for (const [lang, book] of Object.entries(handbook(codeOf))) writeFileSync(join(ROOT, `server/handbook/${lang}.json`), JSON.stringify(book));
 
 console.log(`\nBuilt ${pages.length} pages (${(bytes / 1024).toFixed(0)} KB) + sitemap.xml + robots.txt`);

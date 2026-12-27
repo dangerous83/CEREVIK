@@ -13,6 +13,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Post planner | `server/social.mjs`, `assets/js/admin-social.js` |
 | Ad centre (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/js/admin-centre.js`, and their styles |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
+| Sales handbook (its own notes: `docs/sales-handbook.md`) | `src/handbook/`, `server/handbook.mjs`, `assets/js/admin-handbook.js`, `assets/css/admin-handbook.css` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `GROUPS`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
@@ -26,6 +27,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 |---|---|---|
 | Home | `/admin#home` | What to do first, the next steps, five real numbers |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
+| Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
 | Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list) |
 | Trends | `#trends` | Trending now, News (`/news`), From your team (`/team`, with the password of the team) |
 | Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`) |

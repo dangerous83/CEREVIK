@@ -1,0 +1,195 @@
+id: social-media
+kind: price
+picture: assets/img/handbook/social.webp
+price: social
+share: /pricing#social
+show: /services/social-media#sample-proposal, /services/social-media#post-designs, /services/social-media#story-designs, /pricing#social
+with: ai-video, photography, graphic-design
+
+=== en
+title: Social media management
+line: We fill and look after Facebook and Instagram, so the owner can look after the customers.
+
+what:
+Many owners start their Instagram with a lot of energy. After three weeks the shop is busy and nobody posts any more. For a customer it looks as if the business has closed. We take this work away from them. We plan the month, design the posts, write the texts, make the short videos and publish everything on time.
+A package has two kinds of content. A static post is one picture with a message, for example an offer, a tip or a product. An AI video in our package is a 15-second story, tall and full screen, that catches the eye. Both follow the same colours and letters, so people recognise the business while they scroll.
+Social media is not magic. It works like a garden: a little every day. In the first weeks people get to know the business. Later they write, visit and tell a friend. That is why we offer one month and also a full year.
+
+who:
+- Owners who have no time | The page is quiet, the shop is full, and nobody posts.
+- New openings | They need a page with life before the first day.
+- Clinics, gyms, salons and schools | People look at the page before they trust the place.
+- Restaurants and cafés | Food is made for pictures.
+- Companies with a page and no plan | They post when somebody has an idea, and it shows.
+
+gets:
+- A plan for the month | What comes when, before anything goes online.
+- Designed posts | 10 for 15 days, 22 for one month.
+- AI videos | 2 for 15 days, 4 for one month, each a 15-second story.
+- One look | Every post belongs to the same family.
+- Publishing | We prepare everything for approval and can post it for them.
+
+money:
+15 days cost $social1. That is a good way to try us. One month costs $social2. With a 1-year agreement the month costs $social3, which is 20% less than paying month by month, and 50% is paid at the start. The written quotation shows the exact amount.
+All packages are for Facebook and Instagram only. TikTok, LinkedIn or others need a quotation.
+Money for advertising is something else. When a client wants to pay Meta to show a post to more people, that money goes to Meta and is not part of our package.
+
+say:
+“You run the business and we run the page. Every month you get 22 designed posts and four short AI videos for Facebook and Instagram. We plan it, you say yes, and it goes online. One month is $social2. If you want to try first, 15 days are $social1.”
+
+steps:
+- Look at their last nine posts | Is there one look? When was the last post? Do people comment, and does anybody answer?
+- Say what is good | “Your food pictures are wonderful. It is a pity that the last one is from October.”
+- Ask what they wish for | More visitors, more messages, or simply a page they are proud of?
+- Open the sample month | Show the OrthoSports proposal: one clinic, one month, one look. They understand it in ten seconds.
+- Offer 15 days or one month | A small beginning is easy to say yes to. Speak about the year when they are happy.
+- Explain what we need | Logo, photos, prices, opening hours, and one person who says yes to the plan.
+
+ask:
+- Who looks after your page today, and how does it feel? | Often they tell you the problem by themselves.
+- What do you want more of: visits, messages or bookings? | The plan follows the aim.
+- Who are your best customers? | We speak to them, not to everybody.
+- Do you have photos and a logo? | If not, we can offer photography and design.
+- Who will approve the posts? | One person makes it quick.
+- Are there dates we must not miss? | Opening, birthday of the shop, Ramadan, National Day.
+
+if:
+- “My daughter does it for me.” | “How nice. Would it help her if somebody plans the month and makes the videos? She can still answer the comments. She knows your customers best.”
+- “How many followers will I get?” | “I cannot promise a number, and please be careful with anybody who does. I can promise a page with a plan, good design and posts on time.”
+- “Do you need my password?” | “No. Please never give your password to anybody. You give us access in Meta Business Suite, and you can take it back any time.”
+- “One year is long.” | “You do not have to decide that today. Start with 15 days or one month. If you like it, the year saves you 20%.”
+
+show:
+- A sample month | OrthoSports: a complete plan you can open with the client.
+- Our own posts | One voice, one look.
+- Story designs | Tall pictures that make people stop.
+- The packages with prices | 15 days, one month, one year.
+
+words:
+- Static post | One picture that does not move.
+- Story | A tall picture or video that stays online for 24 hours.
+- Reel | A short, tall video on Instagram and Facebook.
+- Content calendar | The plan that says which post comes on which day.
+- Meta Business Suite | The free tool from Meta where owners give a partner access to the page, without a password.
+
+care:
+- Never ask for a password. Access goes through Meta Business Suite.
+- Do not promise followers, likes, bookings or sales.
+- Say it early: Facebook and Instagram only, and advertising money is separate.
+- Nothing goes online before the client has approved the plan.
+
+message:
+Hi {client}, this is {me} from CEREVIK. I enjoyed looking at the page of {company}. I also saw that the last post is some time ago, and I know how it is when the business keeps you busy.
+We can plan, design and publish your posts for you: 22 posts and 4 short AI videos in one month. Here are the packages: {link}
+Would you like to see a sample month that we made for a clinic?
+
+quiz:
+? A client asks for posts on TikTok too. What do you say?
+- “Of course, it is included.”
++ “Our packages are for Facebook and Instagram. I will ask for a quotation for TikTok.”
+- “TikTok is not good.”
+> Clear and helpful. The client knows what to expect.
+? How do we get access to the client’s page?
+- With the password, by WhatsApp
++ Through Meta Business Suite
+- We open a new page
+> The client stays the owner and can take the access back.
+? What can you promise?
+- 1,000 new followers
+- Double sales
++ A plan, good design and posts on time
+> We promise what is in our hands.
+
+=== tl
+title: Social media management
+line: Kami ang naglalagay ng laman at nag-aalaga sa Facebook at Instagram, para maalagaan ng may-ari ang mga customer.
+
+what:
+Maraming may-ari ang masiglang nagsisimula sa Instagram. Pagkalipas ng tatlong linggo, abala na ang tindahan at wala nang nagpo-post. Sa mata ng customer, parang nagsara na ang negosyo. Kami ang sasalo sa trabahong ito. Kami ang nagpaplano ng buong buwan, nagdidisenyo ng mga post, sumusulat ng mga text, gumagawa ng maiikling video, at naglalabas ng lahat sa tamang oras.
+Dalawang uri ng content ang nasa package. Ang static post ay isang larawan na may mensahe, halimbawa promo, tip o produkto. Ang AI video sa package namin ay 15-segundong story, patayo at buong screen, na nakakaagaw ng pansin. Pareho ang kulay at letra ng lahat, kaya nakikilala ng tao ang negosyo habang nag-i-scroll.
+Hindi magic ang social media. Para itong hardin: kaunti araw-araw. Sa mga unang linggo, kinikilala pa lang ng mga tao ang negosyo. Kalaunan, nagme-message sila, bumibisita at ikinukuwento sa kaibigan. Kaya may isang buwan kami, at mayroon ding buong taon.
+
+who:
+- Mga may-aring walang oras | Tahimik ang page, puno ang tindahan, at walang nagpo-post.
+- Mga bagong bubukas | Kailangan nila ng page na buhay na bago ang unang araw.
+- Clinic, gym, salon at paaralan | Tinitingnan ng tao ang page bago magtiwala sa lugar.
+- Restaurant at café | Bagay na bagay sa larawan ang pagkain.
+- Mga kumpanyang may page pero walang plano | Nagpo-post lang sila kapag may naisip, at halata ito.
+
+gets:
+- Plano para sa buong buwan | Kung ano ang lalabas at kailan, bago pa may mai-post.
+- Mga dinisenyong post | 10 para sa 15 araw, 22 para sa isang buwan.
+- Mga AI video | 2 para sa 15 araw, 4 para sa isang buwan, bawat isa ay 15-segundong story.
+- Iisang itsura | Magkakapamilya ang lahat ng post.
+- Paglalabas | Inihahanda namin ang lahat para sa approval at kaya rin naming i-post para sa kanila.
+
+money:
+Ang 15 araw ay $social1. Magandang paraan ito para subukan kami. Ang isang buwan ay $social2. Kapag may 1-year agreement, $social3 ang bawat buwan, 20% na mas mababa kaysa sa buwanang bayad, at 50% ang binabayaran sa simula. Nasa written quotation ang eksaktong halaga.
+Para sa Facebook at Instagram lang ang lahat ng package. Kailangan ng quotation ang TikTok, LinkedIn at iba pa.
+Iba ang pera para sa advertising. Kapag gusto ng client na bayaran ang Meta para mas maraming tao ang makakita ng post, sa Meta napupunta ang perang iyon at hindi ito kasama sa package namin.
+
+say:
+“Kayo po ang bahala sa negosyo, kami ang bahala sa page. Bawat buwan, may 22 dinisenyong post at apat na maiikling AI video kayo para sa Facebook at Instagram. Kami ang magpaplano, kayo ang mag-a-approve, at lalabas na ito. Ang isang buwan ay $social2. Kung gusto ninyong subukan muna, ang 15 araw ay $social1.”
+
+steps:
+- Tingnan ang huling siyam na post nila | Iisa ba ang itsura? Kailan ang huling post? May nagko-comment ba, at may sumasagot ba?
+- Sabihin kung ano ang maganda | “Ang ganda po ng mga larawan ng pagkain ninyo. Sayang, Oktubre pa ang huli.”
+- Itanong kung ano ang hangad nila | Mas maraming bisita, mas maraming message, o page lang na maipagmamalaki?
+- Buksan ang sample na buwan | Ipakita ang proposal ng OrthoSports: isang clinic, isang buwan, isang itsura. Sa sampung segundo, maiintindihan na nila.
+- Ialok ang 15 araw o isang buwan | Madaling umoo sa maliit na simula. Pag-usapan ang isang taon kapag masaya na sila.
+- Ipaliwanag kung ano ang kailangan namin | Logo, mga larawan, presyo, oras ng pagbubukas, at isang taong mag-a-approve ng plano.
+
+ask:
+- Sino po ang nag-aalaga sa page ninyo ngayon, at kumusta naman? | Madalas, sila na mismo ang magsasabi ng problema.
+- Ano po ang gusto ninyong dumami: bisita, message o booking? | Susunod ang plano sa layunin.
+- Sino po ang pinakamagagaling ninyong customer? | Sila ang kakausapin natin, hindi ang lahat.
+- May mga larawan at logo po ba kayo? | Kung wala, maiaalok natin ang photography at design.
+- Sino po ang mag-a-approve ng mga post? | Mas mabilis kapag iisang tao.
+- May mga petsa po ba na hindi dapat makaligtaan? | Opening, anibersaryo ng tindahan, Ramadan, National Day.
+
+if:
+- “Anak ko ang gumagawa niyan.” | “Ang bait naman po. Makakatulong po kaya kung may magpaplano ng buong buwan at gagawa ng mga video? Puwede pa rin silang sumagot sa mga comment. Sila ang pinakanakakakilala sa mga customer ninyo.”
+- “Ilang followers ang makukuha ko?” | “Hindi po ako makakapangako ng bilang, at mag-ingat po sana kayo sa nangangako niyan. Ang maipapangako ko ay page na may plano, magandang design, at mga post na nasa oras.”
+- “Kailangan ba ninyo ang password ko?” | “Hindi po. Huwag ninyong ibibigay ang password kahit kanino. Bibigyan ninyo kami ng access sa Meta Business Suite, at mababawi ninyo ito kahit kailan.”
+- “Ang tagal ng isang taon.” | “Hindi po ninyo kailangang magdesisyon ngayon. Magsimula sa 15 araw o isang buwan. Kapag nagustuhan ninyo, makakatipid kayo ng 20% sa isang taon.”
+
+show:
+- Isang sample na buwan | OrthoSports: kumpletong plano na puwede ninyong buksan ng client.
+- Ang sarili naming mga post | Iisang boses, iisang itsura.
+- Mga story design | Patayong larawan na nagpapahinto sa tao.
+- Ang mga package na may presyo | 15 araw, isang buwan, isang taon.
+
+words:
+- Static post | Isang larawan na hindi gumagalaw.
+- Story | Patayong larawan o video na 24 oras lang nakikita.
+- Reel | Maikli at patayong video sa Instagram at Facebook.
+- Content calendar | Ang plano kung aling post ang lalabas sa aling araw.
+- Meta Business Suite | Libreng tool ng Meta kung saan nagbibigay ng access ang may-ari sa partner, nang walang password.
+
+care:
+- Huwag kailanman humingi ng password. Sa Meta Business Suite ang access.
+- Huwag mangako ng followers, likes, booking o benta.
+- Sabihin nang maaga: Facebook at Instagram lang, at hiwalay ang pera para sa ads.
+- Walang lalabas online hangga’t hindi inaaprubahan ng client ang plano.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Natuwa po akong tingnan ang page ng {company}. Napansin ko rin na matagal na ang huling post, at alam ko po kung paano kapag abala sa negosyo.
+Kaya po naming planuhin, idisenyo at i-post ang mga ito para sa inyo: 22 post at 4 na maiikling AI video sa isang buwan. Narito po ang mga package: {link}
+Gusto po ba ninyong makita ang sample na buwan na ginawa namin para sa isang clinic?
+
+quiz:
+? Gusto ng client na mag-post din sa TikTok. Ano ang sasabihin mo?
+- “Siyempre, kasama po iyon.”
++ “Para po sa Facebook at Instagram ang mga package namin. Hihingi ako ng quotation para sa TikTok.”
+- “Hindi maganda ang TikTok.”
+> Malinaw at nakakatulong. Alam ng client kung ano ang aasahan.
+? Paano kami nakakakuha ng access sa page ng client?
+- Gamit ang password, sa WhatsApp
++ Sa pamamagitan ng Meta Business Suite
+- Gumagawa kami ng bagong page
+> Ang client pa rin ang may-ari at mababawi niya ang access.
+? Ano ang maipapangako mo?
+- 1,000 bagong followers
+- Dobleng benta
++ Plano, magandang design at mga post na nasa oras
+> Nangangako tayo ng mga bagay na nasa kamay natin.

@@ -1,0 +1,58 @@
+id: welcome
+group: ready
+
+=== en
+title: Welcome to the team
+line: You do not need to know everything today. Be friendly, be curious and be honest.
+text:
+Welcome to CEREVIK. We are happy that you are here. Maybe you have never sold anything before. That is fine. Nobody is born a salesperson. The good ones learned it step by step, one talk after another, and you will too.
+Forget the picture of a seller who talks fast and pushes people. That is not our way. Your work is to help. Somewhere there is the owner of a small restaurant with wonderful food and a menu that nobody can read. Somewhere there is a company with clever people and a website from ten years ago. They need what we make, and they do not know us yet. You are the person who brings us together.
+This handbook is your friend. One chapter takes only a few minutes. Read one in the morning and try one thing from it during the day. After three weeks you will be surprised how much you know.
+
+steps: Your first five days
+- Monday | Read this chapter and the next one. Then walk through cerevik.com for half an hour, just like a visitor.
+- Tuesday | Learn two services: Logo and branding, and Websites. Do the small quiz at the end of each one.
+- Wednesday | Learn AI video and Social media. Say the 20-second script out loud, five times.
+- Thursday | Read “Be polite, every time” and “The first contact”. Practise with a colleague. One of you is the client.
+- Friday | Choose five companies that you like. Write down what you would show each of them.
+
+say:
+- When you do not know the answer | “That is a good question. I want to give you the right answer, so I will ask our team and come back to you today.”
+- When somebody asks how long you have been here | “I am new in the team, and I have very experienced people behind me. Tell me what you need, and I will take care of it.”
+
+avoid:
+- Learning all services in one day | Two a day are enough. Your head needs rest too.
+- Pretending | People feel it. An honest “I will find out” is stronger.
+
+hint:
+You are allowed to say “I do not know, I will ask.” It is one of the most professional sentences there is, as long as you really come back with the answer.
+today:
+Say hello to one colleague you have not talked to yet. Ask what they like about their work. You will need each other.
+
+=== tl
+title: Maligayang pagdating sa team
+line: Hindi mo kailangang malaman ang lahat ngayon. Maging magiliw, maging mausisa at maging tapat.
+text:
+Maligayang pagdating sa CEREVIK. Masaya kami na nandito ka. Baka ngayon ka pa lang magbebenta. Ayos lang iyon. Walang ipinanganak na salesperson. Hakbang-hakbang na natuto ang magagaling, isang usapan pagkatapos ng isa pa, at ganoon ka rin.
+Kalimutan mo ang larawan ng tindero na mabilis magsalita at namimilit ng tao. Hindi iyon ang paraan natin. Ang trabaho mo ay tumulong. May isang may-ari ng maliit na restaurant na ang sarap ng pagkain, pero hindi mabasa ang menu. May isang kumpanyang magagaling ang tao, pero sampung taon na ang website. Kailangan nila ang ginagawa natin, at hindi pa nila tayo kilala. Ikaw ang taong magdurugtong sa atin.
+Kaibigan mo ang handbook na ito. Ilang minuto lang ang bawat chapter. Magbasa ng isa sa umaga at subukan ang isang bagay mula rito sa buong araw. Pagkalipas ng tatlong linggo, magugulat ka kung gaano karami na ang alam mo.
+
+steps: Ang unang limang araw mo
+- Lunes | Basahin ang chapter na ito at ang susunod. Pagkatapos, libutin ang cerevik.com nang kalahating oras, na parang bisita lang.
+- Martes | Aralin ang dalawang serbisyo: Logo at branding, at Mga website. Sagutan ang maliit na quiz sa dulo ng bawat isa.
+- Miyerkules | Aralin ang AI video at Social media. Bigkasin nang malakas ang 20-segundong script, limang beses.
+- Huwebes | Basahin ang “Maging magalang, palagi” at “Ang unang kontak”. Mag-practice kasama ang isang kasamahan. Isa sa inyo ang client.
+- Biyernes | Pumili ng limang kumpanyang gusto mo. Isulat kung ano ang ipapakita mo sa bawat isa.
+
+say:
+- Kapag hindi mo alam ang sagot | “Magandang tanong po iyan. Gusto kong ibigay sa inyo ang tamang sagot, kaya itatanong ko sa team at babalikan ko kayo ngayong araw.”
+- Kapag tinanong kung gaano ka na katagal dito | “Bago po ako sa team, at may mga bihasang tao sa likod ko. Sabihin po ninyo ang kailangan ninyo, at ako ang bahala.”
+
+avoid:
+- Pag-aralan ang lahat ng serbisyo sa isang araw | Sapat na ang dalawa bawat araw. Kailangan din ng pahinga ng isip mo.
+- Magkunwari | Nararamdaman iyon ng tao. Mas malakas ang tapat na “Aalamin ko po.”
+
+hint:
+Puwede mong sabihing “Hindi ko po alam, itatanong ko.” Isa ito sa pinakapropesyonal na pangungusap, basta babalik ka talaga dala ang sagot.
+today:
+Mag-hello sa isang kasamahang hindi mo pa nakakausap. Itanong kung ano ang gusto nila sa trabaho nila. Kakailanganin ninyo ang isa’t isa.

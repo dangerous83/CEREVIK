@@ -1,0 +1,188 @@
+id: platforms
+kind: quote
+picture: assets/img/handbook/platforms.webp
+share: /platforms
+show: /platforms#live, /platforms/studio, /platforms/creative-lab, /platforms/brand-hub, /platforms/insights
+with: web-ui-ux-design, brand-identity, interactive-screens
+
+=== en
+title: Platforms and solutions
+line: Our own software. It proves that we can build more than pretty pages.
+
+what:
+CEREVIK does not only design. We also build platforms, which means software that people open in the browser and work with. On our website you find platforms that are online today: UIForge designs screens from a written idea, BuildFlow builds websites and apps, ForgeSuite is an office in the browser, NexoMedia keeps the pictures of a team in one private place, and there are more. The client can open them. That is the strongest proof you can show.
+Then there is the CEREVIK Suite: four tools around our own work. CEREVIK Studio is the place where clients see their projects and leave comments. AI Creative Lab is our way of making pictures, video and voice with AI, also live together with the client. Brand Hub keeps all logos and files of a brand in one place. Campaign Intelligence connects ads with their results and is in early access, so it is not finished for everybody yet.
+Why should you know this? Because some clients need more than a website. A booking system, a members area, a tool for their own team. Then you say with confidence: “We build that too, and here you can open some that we have built.”
+
+who:
+- Companies that still work with paper and ten Excel files | A small tool saves them hours every week.
+- Founders with an idea for an app | They need somebody who designs and builds it.
+- Brands with many files and many people | Brand Hub ends the search for the right logo.
+- Agencies and marketing teams | They want to see work, comment on it and approve it in one place.
+- Churches, schools and communities | A home on the internet for their people.
+
+gets:
+- An idea that becomes a plan | Which people use it, and what should they do with it?
+- The design | Every screen, clear and in their brand.
+- The platform | We build it, test it and put it online.
+- Proof before they decide | Live platforms that they can open today.
+- A quotation in steps | Big projects begin with a small first version.
+
+money:
+A platform always needs a quotation. Nobody can say a price in the first talk, and a serious client does not expect it.
+Collect these: what the tool should do in one sentence, who uses it and how many people, which three things matter most, what they use today, and the date.
+Do not sell the Suite as a finished product for everybody. Studio belongs to our client projects, Brand Hub comes with identity projects, AI Creative Lab is for live sessions, and Campaign Intelligence is in early access.
+
+say:
+“We also build software. Not only websites, but tools your team works with every day. Some of ours are online, you can open them now. Tell me in one sentence what takes too much time in your company. I will bring it to our team, and they will tell you honestly if we can solve it.”
+
+steps:
+- Use it as proof | A client is not sure that a small company can do big work? Send the platforms page and say nothing for a minute.
+- Listen for “we do this by hand” | Lists on paper, the same email every day, files that nobody finds. That is a platform.
+- Ask for one sentence | “If the tool could do only one thing, what should it be?”
+- Do not play the engineer | You do not need to know how it is built. You need to know what the client wishes.
+- Bring the team into the talk | “I would like you to speak with our team directly.” This is a strength and not a weakness.
+- Think in a first version | Small, useful, soon. The rest grows later.
+
+ask:
+- What takes too much time today? | The best projects begin with this question.
+- Who will use it, and how many people? | Five people or five thousand.
+- What must it do on the first day? | Three things at most.
+- What do you use now? | Paper, Excel, another program.
+- Should it work on the phone? | Usually yes.
+- Is there secret information in it? | Then the NDA comes first.
+
+if:
+- “How much does an app cost?” | “That depends on what it should do, so I do not want to guess. Give me your three most important points, and our team will write you a quotation.”
+- “You are a design company. Can you really build software?” | “A good question. Please open this page. These platforms are ours and they are online. Try one, and ask me anything.”
+- “We need everything at once.” | “I understand. Let us begin with the part that helps you most. When it works, we add the next one.”
+
+show:
+- Platforms that are online | Open one together with the client.
+- CEREVIK Studio | How clients see their projects and leave comments.
+- AI Creative Lab | Making pictures, video and voice with AI, also live.
+- Brand Hub | All files of a brand in one place.
+- Campaign Intelligence | Ads and their results. Early access.
+
+words:
+- Platform | Software that people open in the browser and work with.
+- Early access | It works already, but only some people use it while we improve it.
+- Dashboard | The first page of a tool, with the most important numbers.
+- First version | The smallest version that is already useful.
+
+care:
+- Do not promise features. Write down the wish and ask the team.
+- Say “early access” when you speak about Campaign Intelligence.
+- ForgeCrypto is a design demo. Nothing is traded on it. Always say so.
+
+message:
+Hi {client}, this is {me} from CEREVIK. You told me that your team does a lot by hand. We build tools for exactly this, and some of our own are online, so you can open them: {link}
+If a tool could do only one thing for {company}, what should it be? I will bring your answer to our team.
+
+quiz:
+? A client asks for the price of an app in the first talk. What do you do?
+- Say a number, so that they stay
++ Ask for the three most important points and offer a quotation
+- Say that we do not make apps
+> A guess can cost you the client. A good question wins them.
+? What is the best proof that we can build software?
++ Platforms that the client can open now
+- A long text about technology
+- A photo of our office
+> Let them click. Then wait.
+? What do you say about Campaign Intelligence?
+- It is ready for everybody.
++ It is in early access.
+- It does not exist.
+> The honest word is also the professional word.
+
+=== tl
+title: Mga platform at solution
+line: Sarili naming software. Patunay ito na higit pa sa magagandang page ang kaya naming gawin.
+
+what:
+Hindi lang design ang ginagawa ng CEREVIK. Gumagawa rin kami ng mga platform, ibig sabihin, software na binubuksan sa browser at ginagamit sa trabaho. Makikita sa website namin ang mga platform na online na ngayon: ang UIForge ay nagdidisenyo ng mga screen mula sa nakasulat na ideya, ang BuildFlow ay gumagawa ng website at app, ang ForgeSuite ay opisina sa browser, ang NexoMedia ay nagtatago ng mga larawan ng team sa isang pribadong lugar, at may iba pa. Mabubuksan ito ng client. Iyon ang pinakamalakas na patunay na maipapakita mo.
+Mayroon ding CEREVIK Suite: apat na tool sa paligid ng sarili naming trabaho. Sa CEREVIK Studio, nakikita ng mga client ang mga project nila at nag-iiwan sila ng comment. Ang AI Creative Lab ay ang paraan namin ng paggawa ng larawan, video at boses gamit ang AI, puwede ring live kasama ang client. Sa Brand Hub, nasa isang lugar ang lahat ng logo at file ng isang brand. Iniuugnay ng Campaign Intelligence ang mga ad sa resulta nito, at nasa early access pa ito, kaya hindi pa ito tapos para sa lahat.
+Bakit mo ito kailangang malaman? Dahil may mga client na higit pa sa website ang kailangan. Booking system, members area, tool para sa sarili nilang team. Doon mo masasabi nang may kumpiyansa: “Ginagawa rin po namin iyan, at narito ang ilan sa mga nagawa namin na mabubuksan ninyo.”
+
+who:
+- Mga kumpanyang papel at sampung Excel file pa rin ang gamit | Ilang oras bawat linggo ang natitipid nila sa isang maliit na tool.
+- Mga founder na may ideya para sa app | Kailangan nila ng magdidisenyo at gagawa nito.
+- Mga brand na maraming file at maraming tao | Tinatapos ng Brand Hub ang paghahanap ng tamang logo.
+- Mga agency at marketing team | Gusto nilang makita, ma-comment at maaprubahan ang gawa sa isang lugar.
+- Mga simbahan, paaralan at komunidad | Tahanan sa internet para sa mga tao nila.
+
+gets:
+- Ideyang nagiging plano | Sino ang gagamit, at ano ang dapat nilang magawa rito?
+- Ang design | Bawat screen, malinaw at nasa brand nila.
+- Ang platform | Kami ang gagawa, susubok at maglalagay nito online.
+- Patunay bago sila magdesisyon | Mga live na platform na mabubuksan nila ngayon.
+- Quotation na may mga hakbang | Nagsisimula ang malalaking project sa maliit na unang bersyon.
+
+money:
+Laging kailangan ng quotation ang platform. Walang makapagsasabi ng presyo sa unang usapan, at hindi rin ito inaasahan ng seryosong client.
+Kunin ang mga ito: ano ang dapat gawin ng tool sa isang pangungusap, sino ang gagamit at ilang tao, aling tatlong bagay ang pinakamahalaga, ano ang gamit nila ngayon, at ang petsa.
+Huwag ibenta ang Suite bilang tapos nang produkto para sa lahat. Ang Studio ay para sa mga project ng client namin, kasama ng mga identity project ang Brand Hub, para sa live session ang AI Creative Lab, at nasa early access ang Campaign Intelligence.
+
+say:
+“Gumagawa rin po kami ng software. Hindi lang website, kundi mga tool na araw-araw na ginagamit ng team ninyo. Online na ang ilan sa amin, mabubuksan ninyo ngayon. Sabihin po ninyo sa isang pangungusap kung ano ang kumukuha ng sobrang oras sa kumpanya ninyo. Dadalhin ko ito sa team, at tapat nilang sasabihin kung kaya naming lutasin.”
+
+steps:
+- Gamitin ito bilang patunay | Hindi sigurado ang client na kaya ng maliit na kumpanya ang malaking trabaho? Ipadala ang platforms page at tumahimik ng isang minuto.
+- Pakinggan ang “mano-mano namin ito ginagawa” | Listahan sa papel, parehong email araw-araw, mga file na hindi mahanap. Platform ang sagot diyan.
+- Hingin ang isang pangungusap | “Kung isang bagay lang po ang kayang gawin ng tool, ano dapat iyon?”
+- Huwag magkunwaring engineer | Hindi mo kailangang malaman kung paano ito ginagawa. Ang kailangan mong malaman ay kung ano ang gusto ng client.
+- Isama ang team sa usapan | “Gusto ko po sanang makausap ninyo nang direkta ang team namin.” Lakas ito, hindi kahinaan.
+- Mag-isip ng unang bersyon | Maliit, kapaki-pakinabang, agad. Lalago ang iba kalaunan.
+
+ask:
+- Ano po ang kumukuha ng sobrang oras ngayon? | Dito nagsisimula ang pinakamagagandang project.
+- Sino po ang gagamit, at ilang tao? | Limang tao o limang libo.
+- Ano po ang dapat nitong magawa sa unang araw? | Hanggang tatlong bagay lang.
+- Ano po ang gamit ninyo ngayon? | Papel, Excel, ibang program.
+- Dapat po ba itong gumana sa cellphone? | Karaniwan, oo.
+- May sikretong impormasyon po ba rito? | Kung oo, NDA muna.
+
+if:
+- “Magkano ang isang app?” | “Depende po sa kung ano ang dapat nitong magawa, kaya ayaw kong manghula. Ibigay po ninyo ang tatlong pinakamahalagang punto, at susulatan kayo ng team ng quotation.”
+- “Design company kayo. Kaya ba talaga ninyo ang software?” | “Magandang tanong po. Pakibuksan ang page na ito. Sa amin ang mga platform na ito at online na sila. Subukan ninyo ang isa, at itanong ang kahit ano.”
+- “Kailangan namin ang lahat nang sabay-sabay.” | “Naiintindihan ko po. Magsimula tayo sa parteng pinakamakakatulong sa inyo. Kapag gumagana na, idadagdag natin ang susunod.”
+
+show:
+- Mga platform na online na | Buksan ninyo ng client ang isa.
+- CEREVIK Studio | Paano nakikita ng mga client ang project nila at nag-iiwan ng comment.
+- AI Creative Lab | Paggawa ng larawan, video at boses gamit ang AI, puwede ring live.
+- Brand Hub | Lahat ng file ng brand sa isang lugar.
+- Campaign Intelligence | Mga ad at ang resulta nito. Early access.
+
+words:
+- Platform | Software na binubuksan sa browser at ginagamit sa trabaho.
+- Early access | Gumagana na ito, pero ilan pa lang ang gumagamit habang pinapabuti namin.
+- Dashboard | Ang unang page ng isang tool, na may pinakamahahalagang numero.
+- Unang bersyon | Ang pinakamaliit na bersyon na kapaki-pakinabang na.
+
+care:
+- Huwag mangako ng mga feature. Isulat ang hiling at itanong sa team.
+- Sabihin ang “early access” kapag pinag-uusapan ang Campaign Intelligence.
+- Design demo ang ForgeCrypto. Walang totoong trading doon. Laging sabihin ito.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Nabanggit po ninyo na marami ang mano-manong ginagawa ng team ninyo. Gumagawa po kami ng mga tool para mismo rito, at online na ang ilan sa sarili namin, kaya mabubuksan ninyo: {link}
+Kung isang bagay lang po ang kayang gawin ng tool para sa {company}, ano dapat iyon? Dadalhin ko ang sagot ninyo sa team.
+
+quiz:
+? Nagtatanong ang client ng presyo ng app sa unang usapan. Ano ang gagawin mo?
+- Magsabi ng numero para manatili sila
++ Hingin ang tatlong pinakamahalagang punto at mag-alok ng quotation
+- Sabihing hindi kami gumagawa ng app
+> Puwedeng mawala ang client dahil sa hula. Nakukuha sila ng magandang tanong.
+? Ano ang pinakamagandang patunay na kaya naming gumawa ng software?
++ Mga platform na mabubuksan ng client ngayon
+- Mahabang text tungkol sa teknolohiya
+- Larawan ng opisina namin
+> Hayaan silang mag-click. Tapos, maghintay.
+? Ano ang sasabihin mo tungkol sa Campaign Intelligence?
+- Handa na ito para sa lahat.
++ Nasa early access ito.
+- Wala nito.
+> Ang tapat na salita ang propesyonal na salita.

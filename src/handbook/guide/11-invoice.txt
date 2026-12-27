@@ -1,0 +1,65 @@
+id: invoice
+group: offer
+messages: welcome, invoice, reminder, reminder-second, paid
+
+=== en
+title: The invoice and the payment
+line: Clear and friendly with money. That is how trust stays.
+text:
+When a client says yes, be happy for a minute. Then do the paperwork carefully. An invoice with a wrong name comes back, and that costs days.
+The invoice comes from our Finance Manager, Connie. You give Finance the facts, and you send the invoice to the client with a short and friendly email. How much is paid before the work begins stands in the proposal.
+If a payment is late, stay calm. Most of the time it was only forgotten, or it waits on the desk of an accountant.
+
+steps: What Finance needs from you
+- The official name of the company | Exactly as it should stand on the invoice.
+- The address, and the tax number | If the company has one.
+- The email of the person who pays | This is often another person than your client.
+- The number of the quotation | And the amount that was agreed.
+- What is paid now, and what later | As it stands in the proposal.
+
+steps2: When the date has passed
+- One or two days later | A friendly reminder. “Perhaps it was only forgotten.”
+- One week later | A second message, polite and clear, with the invoice attached again.
+- After that | Tell Finance and Alvin. You do not have to solve this alone.
+
+avoid: Never do this
+- Send bank details in a chat | They stand on the invoice, and only there.
+- Take money on your own account | Not even for one hour.
+- Ask for a card number or a password | And if somebody sends you one, delete it and tell them kindly.
+- Promise something about tax | Questions about VAT go to Finance.
+
+hint:
+If somebody writes “our bank details have changed”, stop. Call the person on the number that you already know. This is a common trick of criminals. Tell your clients the same: if they ever get other bank details in our name, they should call us before they pay.
+today:
+Read the messages about money. Which sentence would you like to receive yourself? Remember this one.
+
+=== tl
+title: Ang invoice at ang bayad
+line: Malinaw at magiliw pagdating sa pera. Ganyan nananatili ang tiwala.
+text:
+Kapag “oo” na ang client, magdiwang nang isang minuto. Pagkatapos, gawin nang maingat ang mga papeles. Bumabalik ang invoice na mali ang pangalan, at ilang araw ang nasasayang.
+Galing ang invoice sa Finance Manager natin na si Connie. Ibibigay mo sa Finance ang mga detalye, at ipapadala mo ang invoice sa client na may maikli at magiliw na email. Nasa proposal kung magkano ang babayaran bago magsimula ang trabaho.
+Kung mahuli ang bayad, manatiling kalmado. Kadalasan, nakalimutan lang ito, o naghihintay sa mesa ng accountant.
+
+steps: Ano ang kailangan ng Finance mula sa iyo
+- Ang opisyal na pangalan ng kumpanya | Eksakto kung paano dapat isulat sa invoice.
+- Ang address, at ang tax number | Kung mayroon ang kumpanya.
+- Ang email ng taong nagbabayad | Madalas, iba ito sa client mo.
+- Ang number ng quotation | At ang halagang napagkasunduan.
+- Magkano ang babayaran ngayon, at magkano mamaya | Ayon sa nakasulat sa proposal.
+
+steps2: Kapag lumipas na ang petsa
+- Pagkalipas ng isa o dalawang araw | Magiliw na paalala. “Baka po nakalimutan lang.”
+- Pagkalipas ng isang linggo | Pangalawang mensahe, magalang at malinaw, naka-attach ulit ang invoice.
+- Pagkatapos noon | Sabihin sa Finance at kay Alvin. Hindi mo ito kailangang lutasin nang mag-isa.
+
+avoid: Huwag kailanman gawin ito
+- Magpadala ng bank details sa chat | Nasa invoice ito, at doon lang.
+- Tumanggap ng pera sa sarili mong account | Kahit isang oras lang.
+- Humingi ng card number o password | At kung may nagpadala, burahin ito at sabihin sa kanila nang mabait.
+- Mangako tungkol sa tax | Sa Finance ang mga tanong tungkol sa VAT.
+
+hint:
+Kapag may sumulat ng “nagbago na ang bank details namin”, huminto ka. Tawagan ang tao sa number na alam mo na. Karaniwang modus ito ng mga kriminal. Sabihin din ito sa mga client mo: kung makatanggap sila ng ibang bank details sa pangalan natin, tumawag muna sila bago magbayad.
+today:
+Basahin ang mga mensahe tungkol sa pera. Aling pangungusap ang gusto mong matanggap kung ikaw ang client? Tandaan iyon.

@@ -1,0 +1,186 @@
+id: video-editing
+kind: quote
+picture: assets/img/handbook/editing.webp
+share: /services/video-editing
+show: /services/video-editing, /services/videography#films
+with: videography, social-media, motion-design
+
+=== en
+title: Video editing
+line: The client already has the videos. We turn them into one film that people watch to the end.
+
+what:
+Many people have a phone or a hard disk full of videos and do nothing with them. The wedding from last year, the event with 200 clips, the interview that is far too long. Video editing makes a story out of it. We choose the best moments, put them in the right order, and take away everything that is boring.
+Then we make it beautiful. We correct the colours, so that all scenes look like one film. We clean the sound, so that people understand every word. We add music, titles and subtitles. A good edit is like good cooking: the same ingredients, but suddenly it tastes wonderful.
+Subtitles are more important than many clients think. Many people watch on the phone without sound. With good subtitles they understand it anyway. From one long film we can also make short versions for reels and stories.
+
+who:
+- People with a lot of material | Weddings, trips, birthdays, events.
+- YouTubers, trainers and podcasters | They like to speak and do not like to edit.
+- Companies | Interviews, trainings, events, product demos.
+- Agencies | They filmed and have no time to edit.
+- Social media teams | One long video, many short ones.
+
+gets:
+- A clear story | The best moments in a good rhythm.
+- Beautiful colour | All scenes fit together.
+- Clean sound and music | Clear voices, music that fits.
+- Titles and subtitles | Also in other languages, with a quotation.
+- Short versions | Tall and square, for each platform.
+- Repairs | We make shaky pictures calmer and cut what does not belong.
+
+money:
+There is no price list. The quotation depends on how much material there is, how long the film should be, how many versions, and whether subtitles are needed.
+Collect these: hours or number of clips, length of the finished film, the platform, the languages, the date, and one film they like.
+Ask how the files come to us. A shared folder is best. WhatsApp makes videos small and unsharp, so please no files by WhatsApp.
+
+say:
+“You have the videos, we make the film. We choose the best moments, clean the sound, make the colours beautiful and add music and subtitles. You get one long version and, if you like, short ones for Instagram. How much material do you have?”
+
+steps:
+- Listen for the sentence “I still have to edit it” | People say it all the time. Smile and say: “We can do that for you.”
+- Ask about the best moment | “Which moment must be in it?” They begin to tell the story, and you know what matters.
+- Ask how much there is | Ten clips or ten hours? This is the first question of our editors.
+- Explain the rough cut | They see a first version early, say what they think, and then we finish it.
+- Offer the short versions | One long film can become many posts.
+- Help with sending the files | Many people stop at this point. Send them clear steps.
+
+ask:
+- How much material do you have? | Hours, or the number of clips.
+- How long should the film be? | One minute for social media, longer for a wedding.
+- Where will people see it? | YouTube, Instagram, a screen at an event.
+- Do you need subtitles? In which languages? | Extra languages need a quotation.
+- Is there music you like? | We use music that is allowed.
+- When do you need it? | The date decides the plan.
+
+if:
+- “I can do it with an app.” | “For a quick story that is perfect. When you have many clips, or when the sound is not clear, an editor saves you many evenings.”
+- “My videos are not good.” | “Do not worry, that is what almost everybody says. Send them, and our editors will tell you honestly what is possible.”
+- “I want it exactly like this famous video.” | “I like it too. We can take the rhythm and the mood. The music and the pictures will be yours.”
+
+show:
+- Inside the timeline | Our page shows how an edit is made.
+- Finished films | Fashion shows and events that we filmed and edited.
+
+words:
+- Footage | All the clips before anybody has edited them.
+- Rough cut | The first version. The order is right, the details come later.
+- Colour grading | Giving the film its colour and mood.
+- Aspect ratio | The shape of the picture: wide, square or tall.
+
+care:
+- Do not promise to rescue everything. Some sound and some pictures cannot be repaired.
+- Do not promise a famous song. Music needs a licence.
+- Private videos stay private. Never show the material of a client to other people.
+
+message:
+Hi {client}, this is {me} from CEREVIK. Do you have videos from your last event or trip that nobody has edited yet? We turn them into one beautiful film, with clean sound, music and subtitles.
+Here you see how we do it: {link}
+How many clips do you have, and what is the best moment in them?
+
+quiz:
+? How should a client send the videos?
+- By WhatsApp
++ In a shared folder
+- As a photo of the screen
+> WhatsApp makes videos small and unsharp.
+? What is a rough cut?
++ The first version, to check the story
+- A film with mistakes that stays like this
+- A film without sound
+> The client says what they think, then we finish it.
+? Why are subtitles important?
+- They look nice
++ Many people watch on the phone without sound
+- They make the film longer
+> Always ask if they need them.
+
+=== tl
+title: Video editing
+line: May mga video na ang client. Ginagawa namin itong isang film na pinapanood hanggang dulo.
+
+what:
+Marami ang may cellphone o hard disk na puno ng video pero walang ginagawa sa mga ito. Ang kasal noong isang taon, ang event na may 200 clip, ang interview na sobrang haba. Ginagawa itong kuwento ng video editing. Pinipili namin ang pinakamagagandang sandali, inaayos sa tamang pagkakasunod, at inaalis ang lahat ng nakakaantok.
+Pagkatapos, pinapaganda namin ito. Itinatama namin ang mga kulay para magmukhang iisang film ang lahat ng eksena. Nililinis namin ang tunog para maintindihan ang bawat salita. Naglalagay kami ng musika, title at subtitle. Parang masarap na luto ang magandang edit: pareho ang sangkap, pero biglang ang sarap.
+Mas mahalaga ang subtitle kaysa inaakala ng maraming client. Marami ang nanonood sa cellphone nang walang tunog. Kapag may magandang subtitle, naiintindihan pa rin nila. Mula sa isang mahabang film, makakagawa rin kami ng maiikling bersyon para sa reels at stories.
+
+who:
+- Mga taong maraming materyal | Kasal, biyahe, kaarawan, event.
+- Mga YouTuber, trainer at podcaster | Mahilig silang magsalita, ayaw nilang mag-edit.
+- Mga kumpanya | Interview, training, event, product demo.
+- Mga agency | Sila ang kumuha pero wala silang oras mag-edit.
+- Mga social media team | Isang mahabang video, maraming maiikli.
+
+gets:
+- Malinaw na kuwento | Ang pinakamagagandang sandali sa magandang ritmo.
+- Magandang kulay | Bagay sa isa’t isa ang lahat ng eksena.
+- Malinis na tunog at musika | Malinaw na boses, bagay na musika.
+- Mga title at subtitle | Sa ibang wika rin, may quotation.
+- Maiikling bersyon | Patayo at parisukat, para sa bawat platform.
+- Pag-aayos | Pinapakalma namin ang mayanig na kuha at inaalis ang hindi dapat naroon.
+
+money:
+Walang price list. Nakadepende ang quotation sa dami ng materyal, haba ng film, bilang ng bersyon, at kung kailangan ng subtitle.
+Kunin ang mga ito: ilang oras o ilang clip, haba ng tapos na film, ang platform, mga wika, ang petsa, at isang film na gusto nila.
+Itanong kung paano darating sa amin ang mga file. Pinakamaganda ang shared folder. Pinaliliit at pinalalabo ng WhatsApp ang mga video, kaya huwag po sana sa WhatsApp ipadala.
+
+say:
+“Nasa inyo na po ang mga video, kami ang gagawa ng film. Pipiliin namin ang pinakamagagandang sandali, lilinisin ang tunog, pagagandahin ang kulay, at lalagyan ng musika at subtitle. Makakakuha kayo ng isang mahabang bersyon at, kung gusto ninyo, maiikli para sa Instagram. Gaano po karami ang materyal ninyo?”
+
+steps:
+- Pakinggan ang pangungusap na “Ie-edit ko pa” | Palagi itong sinasabi ng mga tao. Ngumiti at sabihing: “Kaya po naming gawin iyan para sa inyo.”
+- Itanong ang pinakamagandang sandali | “Aling sandali po ang dapat naroon?” Magsisimula silang magkuwento, at malalaman mo kung ano ang mahalaga.
+- Itanong kung gaano karami | Sampung clip o sampung oras? Ito ang unang tanong ng mga editor namin.
+- Ipaliwanag ang rough cut | Makikita nila nang maaga ang unang bersyon, sasabihin ang opinyon nila, saka namin tatapusin.
+- Ialok ang maiikling bersyon | Maraming post ang nanggagaling sa isang mahabang film.
+- Tulungan silang magpadala ng file | Marami ang humihinto rito. Magpadala ng malilinaw na hakbang.
+
+ask:
+- Gaano po karami ang materyal ninyo? | Ilang oras, o ilang clip.
+- Gaano po kahaba dapat ang film? | Isang minuto para sa social media, mas mahaba para sa kasal.
+- Saan po ito mapapanood? | YouTube, Instagram, screen sa event.
+- Kailangan po ba ninyo ng subtitle? Anong mga wika? | Kailangan ng quotation ang dagdag na wika.
+- May gusto po ba kayong musika? | Ang pinapayagan lang ang ginagamit namin.
+- Kailan po ninyo ito kailangan? | Petsa ang batayan ng plano.
+
+if:
+- “Kaya ko ito gamit ang app.” | “Perpekto po iyon para sa mabilisang story. Kapag marami kayong clip, o hindi malinaw ang tunog, maraming gabi ang matitipid ninyo kung may editor.”
+- “Hindi maganda ang mga video ko.” | “Huwag po kayong mag-alala, halos lahat ganyan ang sinasabi. Ipadala po ninyo, at tapat na sasabihin ng mga editor namin kung ano ang posible.”
+- “Gusto ko eksaktong gaya ng sikat na video na ito.” | “Gusto ko rin po iyan. Makukuha natin ang ritmo at ang pakiramdam. Sa inyo ang magiging musika at mga larawan.”
+
+show:
+- Sa loob ng timeline | Ipinapakita ng page namin kung paano ginagawa ang isang edit.
+- Mga tapos na film | Mga fashion show at event na kami ang kumuha at nag-edit.
+
+words:
+- Footage | Lahat ng clip bago pa ito ma-edit.
+- Rough cut | Ang unang bersyon. Tama na ang pagkakasunod, susunod ang mga detalye.
+- Colour grading | Pagbibigay ng kulay at pakiramdam sa film.
+- Aspect ratio | Ang hugis ng larawan: pahiga, parisukat o patayo.
+
+care:
+- Huwag mangako na maaayos ang lahat. May tunog at larawan na hindi na maililigtas.
+- Huwag mangako ng sikat na kanta. Kailangan ng lisensya ang musika.
+- Pribado ang mga pribadong video. Huwag kailanman ipakita sa iba ang materyal ng client.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. May mga video po ba kayo mula sa huling event o biyahe na hindi pa na-e-edit? Ginagawa po namin itong isang magandang film, na may malinis na tunog, musika at subtitle.
+Makikita po ninyo rito kung paano namin ito ginagawa: {link}
+Ilang clip po ang mayroon kayo, at alin ang pinakamagandang sandali?
+
+quiz:
+? Paano dapat ipadala ng client ang mga video?
+- Sa WhatsApp
++ Sa shared folder
+- Bilang larawan ng screen
+> Pinaliliit at pinalalabo ng WhatsApp ang video.
+? Ano ang rough cut?
++ Ang unang bersyon, para tingnan ang kuwento
+- Film na may mali at ganoon na lang
+- Film na walang tunog
+> Sasabihin ng client ang opinyon nila, saka namin tatapusin.
+? Bakit mahalaga ang subtitle?
+- Maganda tingnan
++ Marami ang nanonood sa cellphone nang walang tunog
+- Pinahahaba nito ang film
+> Laging itanong kung kailangan nila ito.

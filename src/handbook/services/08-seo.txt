@@ -1,0 +1,188 @@
+id: seo
+kind: quote
+picture: assets/img/handbook/seo.webp
+share: /services/seo
+show: /services/seo, /client-websites
+with: web-ui-ux-design, social-media, graphic-design
+
+=== en
+title: SEO, being found on Google
+line: We improve a website so that Google understands it and the right people find it.
+
+what:
+SEO means search engine optimisation. In simple words: we help a website to be found. When somebody types “dentist near me” or “freight company Dubai”, Google has to choose from thousands of pages. It chooses pages that are clear, quick, helpful and trusted. We work on exactly these things.
+First we check the website, as Google sees it. Is it quick? Does every page have a clear title? Are there broken links? Then we find the words that real customers type, in English and in Arabic. After that we improve the pages, write what is missing and look at the results every month.
+SEO takes time. Think of a new shop in a side street. You can put up a sign today, but people need some weeks to know it. Google also needs to visit the pages again and compare them. This is why serious companies speak about months, not days. The good thing: these visitors do not cost money for each click, as with advertising.
+
+who:
+- Companies with a website that nobody visits | The house is built, but there is no road to it.
+- Local businesses | Clinics, salons, garages, restaurants: people search for them nearby.
+- Companies that pay a lot for ads | SEO brings visitors also on days without ads.
+- Companies with two languages | People search differently in Arabic and in English.
+- Owners after a new website | The best moment to do it right from the start.
+
+gets:
+- A check of the website | A clear list of what holds it back.
+- The right search words | What customers really type, in English and Arabic.
+- Better pages | Titles, texts and links that lead people further.
+- Speed and repairs | Quick pages, clean code and no dead ends.
+- Local search | Address, opening hours and services, the same on the website and on the map.
+- Reports in plain words | What changed, what people searched for, and what comes next.
+
+money:
+There is no price list, because every website starts from a different place. The team looks at the website first and then writes a quotation.
+Collect these: the address of the website, the city or country, the three most important services, the languages, and two competitors. That is enough for the check.
+Explain it as monthly work, like a gym. One visit helps a little. Coming back every month makes the difference.
+
+say:
+“When people search for what you do, they should find you and not only the others. We check your website, tell you in plain words what holds it back, and improve it step by step. I need only the address of your website and your three most important services. Shall I ask our team to have a look?”
+
+steps:
+- Search before you talk to them | Type their service and city into Google. Where are they? Who stands above them? Make a screenshot.
+- Show it, without fear | “I searched for ‘flowers in Sharjah’. I found four shops, but not yours. I think that is a pity, because your shop is lovely.”
+- Explain it with the shop in the side street | People understand pictures better than technical words.
+- Be honest about time | Say “months” yourself, before they ask. Honest people are remembered.
+- Offer the check first | It is a small, clear step. The plan comes after it.
+- Report like a friend | Every month one short message: what went up, what we do next.
+
+ask:
+- What is the address of your website? | Without it we cannot check anything.
+- What do you want to be found for? | Three things, not thirty.
+- Where are your customers? | One district, one city or many countries.
+- Do people search in English, Arabic or both? | These are different words and different pages.
+- Who can change the website today? | We need access, or their web person.
+- Did you do SEO before? What happened? | Listen well. Maybe somebody promised too much.
+
+if:
+- “Can you bring me to number one?” | “Nobody can honestly promise that. Google decides, and your competitors are working too. I can promise careful work and a report every month that you understand.”
+- “I pay Google Ads already.” | “Good, ads work quickly. When you stop paying, they stop too. SEO is slower, but it stays longer. Many companies use both.”
+- “How long does it take?” | “Usually months. Small repairs can show earlier, new pages need more time. We tell you every month where you stand.”
+- “Do I need a new website?” | “Often not. We check yours first. If it is healthy, we improve it. If it holds you back, we tell you why.”
+
+show:
+- How SEO works | Our page explains one search from the question to the visit. Good to look at together.
+- Websites we made | Clean, quick websites are the base.
+
+words:
+- Keyword | The words people type into Google.
+- Organic | The normal results that nobody pays for. Ads have the word “Sponsored”.
+- Local search | Results with a map, for people who search nearby.
+- Sitemap | A list of all pages that helps Google to find them.
+
+care:
+- Never promise the first place, a number of visitors or a date for results.
+- The scores of 100 on our page are a health check, not a place on Google. Do not mix them up.
+- Never offer to buy links or reviews. It is against the rules of Google and hurts the client.
+
+message:
+Hi {client}, this is {me} from CEREVIK. I searched for a business like {company} on Google today, the way your customers do, and I would like to help you to be found more easily.
+Here we explain how it works, in simple words: {link}
+May I ask our team to check your website and tell you what holds it back? I only need its address and your three most important services.
+
+quiz:
+? A client says: “Promise me the first place on Google.” What do you answer?
+- “Yes, in one week.”
++ “Nobody can honestly promise that. I promise careful work and clear reports.”
+- “Only if you pay more.”
+> This sentence wins trust. The serious client stays.
+? How long does SEO usually take?
+- One day
+- One week
++ Months
+> Say it yourself, before they ask.
+? What do you need for the first check?
++ The address of the website, the city and the three most important services
+- The bank details of the client
+- The Google password
+> Small questions, quick answer.
+
+=== tl
+title: SEO, para mahanap sa Google
+line: Pinapabuti namin ang website para maintindihan ito ng Google at mahanap ng mga tamang tao.
+
+what:
+Ang ibig sabihin ng SEO ay search engine optimisation. Sa simpleng salita: tinutulungan naming mahanap ang isang website. Kapag may nag-type ng “dentist near me” o “freight company Dubai”, kailangang pumili ang Google mula sa libo-libong page. Pinipili nito ang malinaw, mabilis, nakakatulong at mapagkakatiwalaan. Iyon mismo ang tinatrabaho namin.
+Una, sinusuri namin ang website ayon sa nakikita ng Google. Mabilis ba ito? May malinaw bang pamagat ang bawat page? May sirang link ba? Pagkatapos, hinahanap namin ang mga salitang talagang tina-type ng mga customer, sa English at sa Arabic. Saka namin pinapabuti ang mga page, isinusulat ang kulang, at tinitingnan ang resulta buwan-buwan.
+Kailangan ng panahon ang SEO. Isipin mo ang bagong tindahan sa isang eskinita. Puwede kang maglagay ng karatula ngayon, pero ilang linggo pa bago ito makilala ng mga tao. Kailangan ding bisitahin ulit ng Google ang mga page at ikumpara ang mga ito. Kaya buwan ang pinag-uusapan ng mga seryosong kumpanya, hindi araw. Ang maganda rito: walang bayad sa bawat click ang mga bisitang ito, hindi gaya ng sa ads.
+
+who:
+- Mga kumpanyang may website na walang bumibisita | Tapos na ang bahay, pero walang daan papunta roon.
+- Mga lokal na negosyo | Clinic, salon, talyer, restaurant: hinahanap sila ng mga taong malapit.
+- Mga kumpanyang malaki ang bayad sa ads | Nagdadala ng bisita ang SEO kahit sa mga araw na walang ads.
+- Mga kumpanyang may dalawang wika | Magkaiba ang paghahanap sa Arabic at sa English.
+- Mga may bagong website | Pinakamagandang panahon para gawin itong tama mula sa simula.
+
+gets:
+- Pagsusuri ng website | Malinaw na listahan kung ano ang pumipigil dito.
+- Mga tamang search word | Ang talagang tina-type ng mga customer, sa English at Arabic.
+- Mas magagandang page | Pamagat, text at link na gumagabay sa tao.
+- Bilis at pag-aayos | Mabilis na page, malinis na code at walang patay na link.
+- Local search | Address, oras at mga serbisyo, pareho sa website at sa mapa.
+- Mga report sa simpleng salita | Ano ang nagbago, ano ang hinanap ng tao, at ano ang susunod.
+
+money:
+Walang price list, dahil magkakaiba ang pinagsisimulan ng bawat website. Titingnan muna ng team ang website, saka sila susulat ng quotation.
+Kunin ang mga ito: address ng website, siyudad o bansa, ang tatlong pinakamahalagang serbisyo, mga wika, at dalawang kakumpitensya. Sapat na iyon para sa pagsusuri.
+Ipaliwanag ito bilang buwanang trabaho, parang gym. Kaunti ang naitutulong ng isang punta. Ang pagbalik buwan-buwan ang gumagawa ng kaibahan.
+
+say:
+“Kapag hinahanap po ng tao ang ginagawa ninyo, dapat kayo ang makita nila at hindi lang ang iba. Susuriin namin ang website ninyo, sasabihin sa simpleng salita kung ano ang pumipigil dito, at pabubutihin nang paunti-unti. Address lang po ng website at tatlong pinakamahalagang serbisyo ang kailangan ko. Ipapatingin ko na po ba sa team?”
+
+steps:
+- Mag-search bago makipag-usap | I-type sa Google ang serbisyo at siyudad nila. Nasaan sila? Sino ang nasa itaas nila? Mag-screenshot.
+- Ipakita ito nang hindi nananakot | “Nag-search po ako ng ‘flowers in Sharjah’. Apat na tindahan ang nakita ko, pero wala ang sa inyo. Sayang po, kasi ang ganda ng tindahan ninyo.”
+- Ipaliwanag gamit ang tindahan sa eskinita | Mas naiintindihan ng tao ang larawan kaysa mga teknikal na salita.
+- Maging tapat tungkol sa panahon | Ikaw na ang magsabi ng “buwan”, bago pa sila magtanong. Natatandaan ang mga taong tapat.
+- Ialok muna ang pagsusuri | Maliit at malinaw na hakbang ito. Susunod ang plano.
+- Mag-report na parang kaibigan | Isang maikling mensahe bawat buwan: ano ang tumaas, ano ang susunod.
+
+ask:
+- Ano po ang address ng website ninyo? | Wala kaming masusuri kung wala ito.
+- Sa anong mga bagay po ninyo gustong mahanap? | Tatlo lang, hindi tatlumpu.
+- Nasaan po ang mga customer ninyo? | Isang lugar, isang siyudad o maraming bansa.
+- English, Arabic o pareho po ba ang gamit nila sa paghahanap? | Magkaibang salita at magkaibang page ang mga ito.
+- Sino po ang nakakapag-edit ng website ngayon? | Kailangan namin ng access, o ang web person nila.
+- Nakapag-SEO na po ba kayo dati? Ano ang nangyari? | Makinig nang mabuti. Baka may nangako noon nang sobra.
+
+if:
+- “Kaya ba ninyo akong gawing number one?” | “Wala pong makakapangako niyan nang tapat. Google ang nagdedesisyon, at nagtatrabaho rin ang mga kakumpitensya ninyo. Ang maipapangako ko ay maingat na trabaho at report buwan-buwan na maiintindihan ninyo.”
+- “Nagbabayad na ako sa Google Ads.” | “Maganda po, mabilis ang ads. Kapag huminto ang bayad, hihinto rin ito. Mas mabagal ang SEO, pero mas nagtatagal. Maraming kumpanya ang gumagamit ng dalawa.”
+- “Gaano katagal?” | “Karaniwan po, ilang buwan. Mas maagang makita ang maliliit na pag-aayos, mas matagal ang mga bagong page. Sasabihin namin sa inyo buwan-buwan kung nasaan na kayo.”
+- “Kailangan ko ba ng bagong website?” | “Madalas po, hindi. Susuriin muna namin ang sa inyo. Kung maayos, pabubutihin namin. Kung ito ang pumipigil sa inyo, sasabihin namin kung bakit.”
+
+show:
+- Paano gumagana ang SEO | Ipinapaliwanag ng page namin ang isang search mula sa tanong hanggang sa pagbisita. Magandang tingnan nang magkasama.
+- Mga website na ginawa namin | Malinis at mabilis na website ang pundasyon.
+
+words:
+- Keyword | Ang mga salitang tina-type ng tao sa Google.
+- Organic | Ang karaniwang resulta na walang nagbabayad. May salitang “Sponsored” ang mga ad.
+- Local search | Mga resultang may mapa, para sa mga naghahanap sa malapit.
+- Sitemap | Listahan ng lahat ng page na tumutulong sa Google na mahanap ang mga ito.
+
+care:
+- Huwag kailanman mangako ng unang puwesto, bilang ng bisita o petsa ng resulta.
+- Ang mga score na 100 sa page namin ay health check, hindi puwesto sa Google. Huwag pagpalitin.
+- Huwag mag-alok na bumili ng link o review. Labag ito sa patakaran ng Google at nakakasama sa client.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Naghanap po ako sa Google ngayon ng negosyong gaya ng {company}, gaya ng ginagawa ng mga customer ninyo, at gusto ko kayong tulungang mas madaling mahanap.
+Ipinapaliwanag po namin dito kung paano ito gumagana, sa simpleng salita: {link}
+Puwede ko po bang ipasuri sa team ang website ninyo at sabihin kung ano ang pumipigil dito? Address lang po nito at tatlong pinakamahalagang serbisyo ang kailangan ko.
+
+quiz:
+? Sabi ng client: “Ipangako mo ang unang puwesto sa Google.” Ano ang sagot mo?
+- “Opo, sa loob ng isang linggo.”
++ “Wala pong makakapangako niyan nang tapat. Maingat na trabaho at malinaw na report ang pangako ko.”
+- “Kung magbabayad kayo ng mas malaki.”
+> Nakukuha ng pangungusap na ito ang tiwala. Nananatili ang seryosong client.
+? Gaano katagal karaniwan ang SEO?
+- Isang araw
+- Isang linggo
++ Ilang buwan
+> Ikaw na ang magsabi nito, bago pa sila magtanong.
+? Ano ang kailangan mo para sa unang pagsusuri?
++ Address ng website, siyudad at tatlong pinakamahalagang serbisyo
+- Bank details ng client
+- Password sa Google
+> Maliit na tanong, mabilis na sagot.

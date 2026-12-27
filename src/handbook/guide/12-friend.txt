@@ -1,0 +1,67 @@
+id: friend
+group: keep
+messages: finished, check-in, greetings
+
+=== en
+title: Make a friend
+line: People forget a company quickly. They do not forget somebody who was kind to them.
+text:
+A client is not a number in a list. It is a person who opened a shop with their own savings, who thinks about the rent at night, and who is happy about every guest. When you see this person, selling becomes easy, because you simply want to help.
+Being a friend means that you remember. The name of the new branch. The day of the opening. What they were worried about last time. Write it down, and ask about it when you talk again.
+It also means that you come when there is nothing to sell. A good tip, a photo idea, a short “congratulations on the new branch”. Three helpful messages for one offer is a good rule.
+
+do:
+- Keep small notes | Name, business, what they like, important days. Only things that they told you themselves.
+- Congratulate them | An opening, an anniversary, Eid, National Day, Christmas, New Year. Find out what they celebrate.
+- Be a customer too | If you live nearby, eat there, buy something, say hello.
+- Keep small promises | “I will send it at three” means at three.
+- Say thank you | After every project and after every recommendation, also a small one.
+
+steps: How to ask for a recommendation
+- Wait for the right moment | They are happy, and they say so.
+- Ask simply | “I am glad that you like it. Do you know somebody who needs something like this?”
+- Make it easy | “You can just forward this link.”
+- Say thank you in any case | Also when nothing comes of it.
+
+avoid: Friendly, but not private
+- Talking badly about other people | Not about clients, not about colleagues.
+- Discussions about politics and religion | Listen politely, and change the topic.
+- Borrowing or lending money, and expensive gifts | They make every friendship difficult.
+- Meetings or messages that feel wrong | You may always say no. Tell Alvin or a colleague at once. You are not alone with this.
+
+hint:
+After every talk ask yourself: does this person feel a little better now than before? If yes, you did a good job, with or without an order.
+today:
+Write to one person without selling anything. Something kind, or something useful.
+
+=== tl
+title: Maging kaibigan
+line: Mabilis makalimutan ang kumpanya. Hindi nakakalimutan ang taong naging mabuti sa iyo.
+text:
+Hindi numero sa listahan ang client. Isa itong taong nagbukas ng tindahan gamit ang sariling ipon, na iniisip ang upa sa gabi, at natutuwa sa bawat bisita. Kapag nakita mo ang taong ito, nagiging madali ang pagbebenta, dahil gusto mo na lang talagang tumulong.
+Ang pagiging kaibigan ay pag-alala. Ang pangalan ng bagong branch. Ang araw ng opening. Ang ikinababahala nila noong huli. Isulat ito, at kumustahin sila tungkol dito sa susunod na usapan.
+Ibig sabihin din nito, dumarating ka kahit walang ibinebenta. Isang magandang tip, isang ideya para sa larawan, isang maikling “congratulations po sa bagong branch”. Magandang patakaran ang tatlong mensaheng nakakatulong sa bawat isang offer.
+
+do:
+- Magtago ng maliliit na tala | Pangalan, negosyo, mga gusto nila, mahahalagang araw. Ang mga sinabi lang nila mismo sa iyo.
+- Batiin sila | Opening, anniversary, Eid, National Day, Pasko, Bagong Taon. Alamin kung ano ang ipinagdiriwang nila.
+- Maging customer din | Kung malapit ka, kumain doon, bumili, mag-hello.
+- Tuparin ang maliliit na pangako | Ang “Ipapadala ko po nang alas-tres” ay alas-tres talaga.
+- Magpasalamat | Pagkatapos ng bawat project at bawat rekomendasyon, kahit maliit.
+
+steps: Paano humingi ng rekomendasyon
+- Hintayin ang tamang sandali | Masaya sila, at sinasabi nila ito.
+- Magtanong nang simple | “Masaya po ako na nagustuhan ninyo. May kakilala po ba kayong nangangailangan ng ganito?”
+- Gawing madali | “Puwede po ninyong i-forward lang ang link na ito.”
+- Magpasalamat pa rin | Kahit walang mangyari.
+
+avoid: Magiliw, pero hindi pribado
+- Magsalita nang masama tungkol sa iba | Hindi tungkol sa client, hindi tungkol sa kasamahan.
+- Pagtatalo tungkol sa politika at relihiyon | Makinig nang magalang, at ibahin ang paksa.
+- Umutang o magpautang, at mamahaling regalo | Pinahihirap nito ang bawat pagkakaibigan.
+- Mga pagkikita o mensaheng hindi maganda ang pakiramdam | Lagi kang puwedeng tumanggi. Sabihin agad kay Alvin o sa kasamahan. Hindi ka nag-iisa rito.
+
+hint:
+Pagkatapos ng bawat usapan, itanong sa sarili: gumaan ba kahit kaunti ang loob ng taong ito? Kung oo, maganda ang nagawa mo, may order man o wala.
+today:
+Sumulat sa isang tao nang walang ibinebenta. Isang bagay na mabait, o isang bagay na nakakatulong.

@@ -1,0 +1,194 @@
+{
+ "list": {
+  "cerevik-guide-en.pdf": {
+   "pages": 26,
+   "kb": 1364,
+   "hash": "e2d9e473d547"
+  },
+  "cerevik-guide-tl.pdf": {
+   "pages": 27,
+   "kb": 1366,
+   "hash": "b7c0c1bea8dd"
+  },
+  "cerevik-handbook-en.pdf": {
+   "pages": 108,
+   "kb": 4725,
+   "hash": "57b99bd2b10a"
+  },
+  "cerevik-handbook-tl.pdf": {
+   "pages": 110,
+   "kb": 4708,
+   "hash": "94c2868af400"
+  },
+  "cerevik-messages-en.pdf": {
+   "pages": 15,
+   "kb": 476,
+   "hash": "ae9b5fdf816a"
+  },
+  "cerevik-messages-tl.pdf": {
+   "pages": 15,
+   "kb": 478,
+   "hash": "1885ce225a47"
+  },
+  "cerevik-service-2d-animation-en.pdf": {
+   "pages": 4,
+   "kb": 249,
+   "hash": "e34f56afb06a"
+  },
+  "cerevik-service-2d-animation-tl.pdf": {
+   "pages": 4,
+   "kb": 246,
+   "hash": "6b24e9c8f73e"
+  },
+  "cerevik-service-3d-animation-en.pdf": {
+   "pages": 4,
+   "kb": 238,
+   "hash": "b8f823819898"
+  },
+  "cerevik-service-3d-animation-tl.pdf": {
+   "pages": 4,
+   "kb": 232,
+   "hash": "a1528cd03bfb"
+  },
+  "cerevik-service-ai-video-en.pdf": {
+   "pages": 5,
+   "kb": 322,
+   "hash": "163f9a6a531b"
+  },
+  "cerevik-service-ai-video-tl.pdf": {
+   "pages": 5,
+   "kb": 313,
+   "hash": "ec67e4205b28"
+  },
+  "cerevik-service-brand-identity-en.pdf": {
+   "pages": 5,
+   "kb": 352,
+   "hash": "1eef29210839"
+  },
+  "cerevik-service-brand-identity-tl.pdf": {
+   "pages": 5,
+   "kb": 346,
+   "hash": "2da74316ee2e"
+  },
+  "cerevik-service-graphic-design-en.pdf": {
+   "pages": 4,
+   "kb": 290,
+   "hash": "8cf42e177a28"
+  },
+  "cerevik-service-graphic-design-tl.pdf": {
+   "pages": 4,
+   "kb": 281,
+   "hash": "382d0aa4b54b"
+  },
+  "cerevik-service-interactive-screens-en.pdf": {
+   "pages": 4,
+   "kb": 293,
+   "hash": "9befde6f21fb"
+  },
+  "cerevik-service-interactive-screens-tl.pdf": {
+   "pages": 4,
+   "kb": 288,
+   "hash": "42301691ff1d"
+  },
+  "cerevik-service-motion-design-en.pdf": {
+   "pages": 4,
+   "kb": 272,
+   "hash": "e93defc6229f"
+  },
+  "cerevik-service-motion-design-tl.pdf": {
+   "pages": 4,
+   "kb": 267,
+   "hash": "6ebfa79ccd78"
+  },
+  "cerevik-service-photography-en.pdf": {
+   "pages": 4,
+   "kb": 355,
+   "hash": "e46e128a52fa"
+  },
+  "cerevik-service-photography-tl.pdf": {
+   "pages": 4,
+   "kb": 346,
+   "hash": "be6b16bd4a38"
+  },
+  "cerevik-service-platforms-en.pdf": {
+   "pages": 4,
+   "kb": 276,
+   "hash": "0c7e1f84adc2"
+  },
+  "cerevik-service-platforms-tl.pdf": {
+   "pages": 4,
+   "kb": 272,
+   "hash": "ba583d2e26ab"
+  },
+  "cerevik-service-seo-en.pdf": {
+   "pages": 4,
+   "kb": 237,
+   "hash": "f19a1ab2686b"
+  },
+  "cerevik-service-seo-tl.pdf": {
+   "pages": 4,
+   "kb": 228,
+   "hash": "19d1a87166f3"
+  },
+  "cerevik-service-social-media-en.pdf": {
+   "pages": 4,
+   "kb": 366,
+   "hash": "fce64357c74f"
+  },
+  "cerevik-service-social-media-tl.pdf": {
+   "pages": 4,
+   "kb": 360,
+   "hash": "013daeaaef49"
+  },
+  "cerevik-service-video-editing-en.pdf": {
+   "pages": 4,
+   "kb": 249,
+   "hash": "73e6037bc4c6"
+  },
+  "cerevik-service-video-editing-tl.pdf": {
+   "pages": 4,
+   "kb": 246,
+   "hash": "186710b7cc35"
+  },
+  "cerevik-service-videography-en.pdf": {
+   "pages": 4,
+   "kb": 245,
+   "hash": "d9906b2e6557"
+  },
+  "cerevik-service-videography-tl.pdf": {
+   "pages": 4,
+   "kb": 239,
+   "hash": "9350bfe2bdb1"
+  },
+  "cerevik-service-web-ui-ux-design-en.pdf": {
+   "pages": 5,
+   "kb": 344,
+   "hash": "478ec665a872"
+  },
+  "cerevik-service-web-ui-ux-design-tl.pdf": {
+   "pages": 5,
+   "kb": 341,
+   "hash": "505283bab941"
+  },
+  "cerevik-service-weekend-tutorials-en.pdf": {
+   "pages": 4,
+   "kb": 230,
+   "hash": "c98602c66124"
+  },
+  "cerevik-service-weekend-tutorials-tl.pdf": {
+   "pages": 4,
+   "kb": 226,
+   "hash": "0cb7963b1edc"
+  },
+  "cerevik-service-white-label-en.pdf": {
+   "pages": 4,
+   "kb": 261,
+   "hash": "2b39ad53ca12"
+  },
+  "cerevik-service-white-label-tl.pdf": {
+   "pages": 4,
+   "kb": 256,
+   "hash": "fa7e6a862bef"
+  }
+ }
+}

@@ -1,0 +1,184 @@
+id: videography
+kind: quote
+picture: assets/img/handbook/videography.webp
+share: /services/videography#films
+show: /services/videography#films, /services/videography
+with: video-editing, photography, social-media
+
+=== en
+title: Videography
+line: We film real people, real places and real moments with a camera, and we edit the film too.
+
+what:
+Videography is filming with a camera. A fashion show, the opening of a shop, an interview with the director, a product in a real hand. These moments happen once, and people want to keep them and share them. We plan the day, film it and edit it into a finished film.
+When is a camera better than AI? When something is real and should look real. Your real team, your real restaurant, your real event with your guests. People love to find themselves in a film, and that brings many shares. AI video is better for scenes that are difficult to film. We do both, so our advice is honest.
+A shoot needs good preparation. Who is there, at what time, where may we stand, do we need a permit? In Dubai, for example, commercial filming needs one. The better you ask at the beginning, the calmer the day will be, and the better the film.
+
+who:
+- Event organisers and companies | Launch, conference, gala, exhibition.
+- Fashion, jewellery and beauty | A runway does not wait for the camera.
+- Restaurants, hotels and salons | Show the place, the team and the mood.
+- Companies that want to be trusted | A short interview with the owner or with a happy client.
+- Shops with a new product | Close pictures that show how it feels and works.
+
+gets:
+- Preparation | Idea, places and a plan for the day, agreed before we film.
+- The shoot | Camera, sound and light by professionals.
+- The edit | Story, colour, music and titles.
+- Files for each place | Web, social media and big screen.
+- Short versions | From one day we can cut several small films, if it stands in the quotation.
+
+money:
+There is no price list. The quotation depends on the place, the number of hours, how many cameras, and how many films the client needs at the end. Travel is written in the quotation too.
+Collect these: date, start and end, address, type of event, number of guests, where the films will be shown, and whether there are permits.
+Ask early. A camera team can be at one place only, so the date is the first question.
+
+say:
+“Your event happens once, but the film stays. We plan the day with you, film with professional sound and light, and edit it, long for your website and short for Instagram. Tell me the date and the place, and I will ask our team for a quotation.”
+
+steps:
+- Look at the calendar | Which events, openings and exhibitions are coming? Write to people early, four to eight weeks before is comfortable.
+- Begin with the date | “When is your event? Let me check with our team if we are free.”
+- Ask what they want to feel in a year | “When you watch it next year, what should be in it?” The answers are warm and very useful.
+- Show one film from our archive | A fashion show, an exhibition, a bridal event. Each is about one minute long.
+- Speak about the short films too | One day of filming gives material for weeks of posts.
+- Send the facts at once | Date, hours, address, people. The team says if it is possible.
+
+ask:
+- What date and what time? | The most important question.
+- Where is it? Inside or outside? | Light, sound and travel depend on it.
+- What must be in the film? | The speech, the ribbon, the first guest, the grandmother.
+- Where will you show it? | Wide for a screen, tall for a phone.
+- May we film the guests? | Some people do not wish to be filmed. Respect it always.
+- Who is our contact on the day? | One name and one phone number.
+
+if:
+- “My phone films well too.” | “Phones are great, keep filming with it. For the speech with clear sound, for good light and for a film that people watch to the end, a team makes the difference.”
+- “We only need one short clip.” | “Good, then we plan for it. While we are there we can take more scenes, and you have material for other posts. The quotation shows you both.”
+- “Can AI do it cheaper?” | “For a scene from fantasy, yes. For your real guests and your real team, a camera is the honest way.”
+
+show:
+- Seven films from our archive | Fashion shows, events and a talk in the studio.
+- One day, one film | How a day of filming works.
+
+words:
+- Shooting day | The day when we film.
+- B-roll | Extra pictures: hands, details, the room. They make the film rich.
+- Location | The place where we film.
+- Permit | The official permission to film at a place.
+
+care:
+- Do not confirm a date before the team has confirmed it.
+- Do not promise that a permit is not needed. The team checks it with the client.
+- Films of guests and children go online only with their permission.
+
+message:
+Hi {client}, this is {me} from CEREVIK. I read about your event, congratulations! We film events, openings and interviews, and we edit them for your website and for Instagram.
+Here are some from our archive, about one minute each: {link}
+May I ask for the date, the place and the hours? Then I can check with our team if we are free.
+
+quiz:
+? What do you ask first?
++ The date and the place
+- The favourite film of the client
+- The colour of the chairs
+> A camera team can only be at one place at a time.
+? When is a camera better than AI?
+- Always
++ When real people, a real place or a real event should be seen
+- Never
+> We do both. That is why people believe our advice.
+? A guest does not wish to be filmed. What do we do?
+- Film them anyway
++ Respect it
+- Ask them to go home
+> Good manners are part of our work.
+
+=== tl
+title: Videography
+line: Kinukunan namin gamit ang camera ang mga totoong tao, lugar at sandali, at kami na rin ang nag-e-edit.
+
+what:
+Ang videography ay pagkuha gamit ang camera. Fashion show, opening ng tindahan, interview sa direktor, produktong hawak ng totoong kamay. Isang beses lang nangyayari ang mga sandaling ito, at gustong itago at ibahagi ng mga tao. Kami ang magpaplano ng araw, kukuha, at mag-e-edit hanggang maging tapos na film.
+Kailan mas maganda ang camera kaysa AI? Kapag totoo ang isang bagay at dapat magmukhang totoo. Ang totoong team ninyo, ang totoong restaurant, ang totoong event kasama ang mga bisita. Gustong-gusto ng tao na makita ang sarili nila sa film, kaya marami ang nagse-share. Mas maganda ang AI video sa mga eksenang mahirap kunan. Pareho naming ginagawa ang dalawa, kaya tapat ang payo namin.
+Kailangan ng shooting ng magandang paghahanda. Sino ang naroon, anong oras, saan kami puwedeng tumayo, kailangan ba ng permit? Sa Dubai, halimbawa, kailangan ito para sa commercial na pagkuha. Kapag mas maayos kang nagtanong sa simula, mas kalmado ang araw at mas maganda ang film.
+
+who:
+- Mga event organiser at kumpanya | Launch, conference, gala, exhibition.
+- Fashion, alahas at beauty | Hindi naghihintay ng camera ang runway.
+- Restaurant, hotel at salon | Ipakita ang lugar, ang team at ang pakiramdam.
+- Mga kumpanyang gustong pagkatiwalaan | Maikling interview sa may-ari o sa masayang client.
+- Mga tindahang may bagong produkto | Malalapit na kuha na nagpapakita ng pakiramdam at gamit nito.
+
+gets:
+- Paghahanda | Ideya, mga lugar at plano ng araw, napagkasunduan bago kumuha.
+- Ang shooting | Camera, tunog at ilaw ng mga propesyonal.
+- Ang edit | Kuwento, kulay, musika at mga title.
+- Mga file para sa bawat lugar | Web, social media at malaking screen.
+- Maiikling bersyon | Mula sa isang araw, makakagawa kami ng ilang maiikling film, kung nakasulat sa quotation.
+
+money:
+Walang price list. Nakadepende ang quotation sa lugar, bilang ng oras, dami ng camera, at kung ilang film ang kailangan ng client sa huli. Nakasulat din sa quotation ang biyahe.
+Kunin ang mga ito: petsa, simula at katapusan, address, uri ng event, bilang ng bisita, saan ipapakita ang mga film, at kung may mga permit na.
+Magtanong nang maaga. Isang lugar lang ang kayang puntahan ng camera team, kaya petsa ang unang tanong.
+
+say:
+“Isang beses lang po mangyayari ang event ninyo, pero mananatili ang film. Magpaplano kami kasama ninyo, kukuha gamit ang propesyonal na tunog at ilaw, at ie-edit ito, mahaba para sa website at maikli para sa Instagram. Sabihin po ninyo ang petsa at lugar, at hihingi ako ng quotation sa team.”
+
+steps:
+- Tumingin sa kalendaryo | Anong mga event, opening at exhibition ang paparating? Sumulat nang maaga, maginhawa ang apat hanggang walong linggo bago ito.
+- Magsimula sa petsa | “Kailan po ang event ninyo? Itatanong ko sa team kung libre kami.”
+- Itanong kung ano ang gusto nilang maramdaman pagkalipas ng isang taon | “Kapag pinanood po ninyo ito sa susunod na taon, ano ang dapat naroon?” Mainit at kapaki-pakinabang ang mga sagot.
+- Magpakita ng isang film mula sa archive namin | Fashion show, exhibition, bridal event. Mga isang minuto ang bawat isa.
+- Banggitin din ang maiikling film | Ang isang araw ng shooting ay may materyal para sa ilang linggong post.
+- Ipadala agad ang mga detalye | Petsa, oras, address, mga tao. Sasabihin ng team kung posible.
+
+ask:
+- Anong petsa at anong oras po? | Ang pinakamahalagang tanong.
+- Saan po ito? Sa loob o sa labas? | Nakasalalay dito ang ilaw, tunog at biyahe.
+- Ano po ang dapat nasa film? | Ang talumpati, ang ribbon, ang unang bisita, si lola.
+- Saan po ninyo ito ipapakita? | Pahiga para sa screen, patayo para sa cellphone.
+- Puwede po ba naming kunan ang mga bisita? | May mga taong ayaw makunan. Laging igalang ito.
+- Sino po ang kontak namin sa araw na iyon? | Isang pangalan at isang number.
+
+if:
+- “Maganda rin ang kuha ng cellphone ko.” | “Magaling po ang mga cellphone, ituloy ninyo. Para sa talumpating malinaw ang tunog, magandang ilaw at film na pinapanood hanggang dulo, team ang gumagawa ng kaibahan.”
+- “Isang maikling clip lang ang kailangan namin.” | “Sige po, iyon ang paplanuhin namin. Habang naroon kami, puwede kaming kumuha ng iba pang eksena para may magamit kayo sa ibang post. Ipapakita ng quotation ang dalawa.”
+- “Mas mura ba kung AI?” | “Para sa eksenang mula sa imahinasyon, opo. Para sa totoong mga bisita at totoong team ninyo, camera ang tapat na paraan.”
+
+show:
+- Pitong film mula sa archive namin | Mga fashion show, event at isang usapan sa studio.
+- Isang araw, isang film | Paano gumagana ang isang araw ng shooting.
+
+words:
+- Shooting day | Ang araw kung kailan kami kumukuha.
+- B-roll | Mga dagdag na kuha: kamay, detalye, ang silid. Pinapayaman nito ang film.
+- Location | Ang lugar kung saan kami kumukuha.
+- Permit | Ang opisyal na pahintulot para kumuha sa isang lugar.
+
+care:
+- Huwag kumpirmahin ang petsa hangga’t hindi pa kinukumpirma ng team.
+- Huwag mangako na hindi kailangan ng permit. Titingnan ito ng team kasama ang client.
+- Lalabas lang online ang mga film ng bisita at bata kung may pahintulot nila.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Nabasa ko po ang tungkol sa event ninyo, congratulations! Kumukuha po kami ng mga event, opening at interview, at ine-edit namin para sa website at Instagram ninyo.
+Narito po ang ilan mula sa archive namin, mga isang minuto ang bawat isa: {link}
+Puwede ko po bang malaman ang petsa, lugar at oras? Itatanong ko sa team kung libre kami.
+
+quiz:
+? Ano ang una mong itatanong?
++ Ang petsa at ang lugar
+- Ang paboritong film ng client
+- Ang kulay ng mga upuan
+> Isang lugar lang ang kayang puntahan ng camera team.
+? Kailan mas maganda ang camera kaysa AI?
+- Palagi
++ Kapag dapat makita ang totoong tao, totoong lugar o totoong event
+- Hindi kailanman
+> Pareho naming ginagawa ang dalawa. Kaya pinaniniwalaan ang payo namin.
+? May bisitang ayaw makunan. Ano ang gagawin natin?
+- Kunan pa rin
++ Igalang ito
+- Pauwiin sila
+> Bahagi ng trabaho natin ang magandang asal.

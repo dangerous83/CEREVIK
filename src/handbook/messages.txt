@@ -1,0 +1,733 @@
+##### answer-request
+group: start
+way: email, chat
+
+=== en
+title: Answer to a request
+when: Somebody filled in a form on our website or wrote to us on WhatsApp. Answer on the same working day, better within the hour.
+subject: Your request to CEREVIK
+text:
+Hi {client},
+
+thank you for writing to CEREVIK. My name is {me}, and I will take care of your request.
+
+You asked about the {service} for {company}. So that I can bring you the right offer, may I ask two short questions?
+
+1. What is the most important thing it should do for you?
+2. Is there a date that you have in mind?
+
+If you prefer to talk, tell me a good time and I will call you.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Sagot sa isang request
+when: May nag-fill out ng form sa website natin o sumulat sa WhatsApp. Sumagot sa parehong araw ng trabaho, mas maganda kung sa loob ng isang oras.
+subject: Ang request ninyo sa CEREVIK
+text:
+Hello po {client},
+
+salamat po sa pagsulat sa CEREVIK. Ako po si {me}, at ako ang mag-aasikaso ng request ninyo.
+
+Nagtanong po kayo tungkol sa {service} para sa {company}. Para madala ko sa inyo ang tamang offer, puwede po bang magtanong ng dalawang maikli?
+
+1. Ano po ang pinakamahalagang dapat nitong magawa para sa inyo?
+2. May petsa po ba kayong naiisip?
+
+Kung mas gusto ninyong mag-usap, sabihin lang po ang magandang oras at tatawagan ko kayo.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### first-email
+group: start
+way: email
+
+=== en
+title: First email to a company
+when: You looked at a company for five minutes and you know what is lovely and what can be better. Send it to the business email address, to one person, once.
+subject: A small idea for {company}
+text:
+Hi {client},
+
+my name is {me}, and I work for CEREVIK, a creative studio for branding, websites and video.
+
+I looked at {company} today, and I liked {liked}. I also had an idea: {idea}.
+
+Here is an example of how we do something like this: {link}
+
+May I send you a small idea for {company}? If it is not interesting for you, just tell me, and I will not write again.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Unang email sa isang kumpanya
+when: Tiningnan mo ang kumpanya nang limang minuto at alam mo kung ano ang maganda at ano ang puwedeng gumanda pa. Ipadala sa business email, sa isang tao, isang beses.
+subject: Isang maliit na ideya para sa {company}
+text:
+Hello po {client},
+
+ako po si {me}, mula sa CEREVIK, isang creative studio para sa branding, website at video.
+
+Tiningnan ko po ang {company} ngayong araw, at nagustuhan ko ang {liked}. May naisip din po akong ideya: {idea}.
+
+Narito po ang isang halimbawa kung paano namin ito ginagawa: {link}
+
+Puwede ko po bang ipadala ang isang maliit na ideya para sa {company}? Kung hindi po ito interesante sa inyo, sabihin lang po, at hindi na ako susulat ulit.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### first-chat
+group: start
+way: chat
+
+=== en
+title: First WhatsApp
+when: Only for people who gave you their number, wrote to us first, or said yes. Between 9:00 and 18:00, their time.
+text:
+Good morning {client}, this is {me} from CEREVIK. Thank you for giving me your number.
+
+You told me that you are thinking about the {service} for {company}. Here is the example I promised you: {link}
+
+When you have a quiet minute, tell me what you like about it. There is no hurry.
+
+=== tl
+title: Unang WhatsApp
+when: Para lang sa mga taong nagbigay ng number, naunang sumulat sa atin, o pumayag. Sa pagitan ng 9:00 at 18:00, sa oras nila.
+text:
+Good morning po {client}, si {me} po ito mula sa CEREVIK. Salamat po sa pagbibigay ng number ninyo.
+
+Nabanggit po ninyo na iniisip ninyo ang {service} para sa {company}. Narito po ang halimbawang ipinangako ko: {link}
+
+Kapag may tahimik kayong minuto, sabihin lang po kung ano ang nagustuhan ninyo rito. Hindi po nagmamadali.
+
+##### thank-you
+group: talk
+way: email, chat
+
+=== en
+title: Thank you after a talk
+when: On the same day, after every call or meeting. Mistakes are found early, and the client sees that you listened.
+subject: Thank you for the talk, {client}
+text:
+Hi {client},
+
+thank you for your time today. I enjoyed hearing how {company} works.
+
+This is what I understood:
+• Your aim: {aim}
+• What we talked about: {service}
+
+Is this right? If something is missing, just answer this message.
+
+I will now speak with our team and send you the quotation by {date}.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Pasasalamat pagkatapos ng usapan
+when: Sa parehong araw, pagkatapos ng bawat tawag o meeting. Maagang nakikita ang mali, at nakikita ng client na nakinig ka.
+subject: Salamat po sa usapan natin, {client}
+text:
+Hello po {client},
+
+salamat po sa oras ninyo ngayong araw. Natuwa po akong marinig kung paano tumatakbo ang {company}.
+
+Ito po ang naintindihan ko:
+• Ang layunin ninyo: {aim}
+• Ang napag-usapan natin: {service}
+
+Tama po ba ito? Kung may kulang, sagutin lang po ang mensaheng ito.
+
+Kakausapin ko na po ang team at ipapadala ko ang quotation bago ang {date}.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### materials
+group: talk
+way: email, chat
+
+=== en
+title: Ask for logo, texts and photos
+when: The team needs material before it can begin. Ask once, clearly, and make it easy.
+subject: What we need for {company}
+text:
+Hi {client},
+
+so that our team can prepare your {service}, could you please send me:
+
+• your logo, the original file if you have it
+• your texts, or a few notes about what you do
+• photos that you would like to use
+
+If something is missing, do not worry. Send me what you have, and we will find a way for the rest. For big files a shared folder works best, because WhatsApp makes pictures and videos smaller.
+
+Would {date} be possible for you?
+
+Thank you very much,
+{me}
+CEREVIK
+
+=== tl
+title: Hingin ang logo, mga text at larawan
+when: Kailangan ng team ng materyal bago makapagsimula. Humingi nang isang beses, malinaw, at gawing madali.
+subject: Ano ang kailangan namin para sa {company}
+text:
+Hello po {client},
+
+para maihanda ng team ang {service} ninyo, puwede po bang pakipadala ang mga ito:
+
+• ang logo ninyo, ang original na file kung mayroon
+• ang mga text, o ilang tala tungkol sa ginagawa ninyo
+• mga larawang gusto ninyong gamitin
+
+Kung may kulang, huwag po kayong mag-alala. Ipadala lang po ang mayroon kayo, at hahanapan natin ng paraan ang iba. Para sa malalaking file, pinakamaganda ang shared folder, dahil pinaliliit ng WhatsApp ang mga larawan at video.
+
+Kaya po ba ninyo bago ang {date}?
+
+Maraming salamat po,
+{me}
+CEREVIK
+
+##### quotation
+group: offer
+way: email
+
+=== en
+title: The quotation
+when: The team has given you the PDF. Check the names and the numbers, attach the PDF, and send it on the day you promised.
+subject: Quotation for {company}: {service}
+text:
+Hi {client},
+
+thank you for the good talk. As promised, here is the quotation {number}.
+
+You told me your aim: {aim}. For this we suggest the {service}.
+
+• Price: {price}
+• What you get, and what is not included: point by point in the PDF
+• Two rounds of changes are included
+• We agree the delivery date with you before the work begins
+
+The quotation is valid until {date}.
+
+If everything is fine for you, just answer “Yes, please start”, and I will prepare the next step. If you have a question, write to me or call me. I am happy to explain it.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Ang quotation
+when: Naibigay na ng team ang PDF. Tingnan ang mga pangalan at numero, i-attach ang PDF, at ipadala sa araw na ipinangako mo.
+subject: Quotation para sa {company}: {service}
+text:
+Hello po {client},
+
+salamat po sa magandang usapan. Gaya ng ipinangako ko, narito po ang quotation {number}.
+
+Sinabi po ninyo ang layunin ninyo: {aim}. Para rito, iminumungkahi namin ang {service}.
+
+• Presyo: {price}
+• Ano ang makukuha ninyo, at ano ang hindi kasama: isa-isang nakasulat sa PDF
+• Kasama ang dalawang rounds ng pagbabago
+• Pagkakasunduan natin ang petsa bago magsimula ang trabaho
+
+Valid po ang quotation hanggang {date}.
+
+Kung ayos na po ang lahat, sumagot lang po ng “Oo, simulan na”, at ihahanda ko na ang susunod na hakbang. Kung may tanong kayo, sumulat o tumawag lang po. Masaya akong ipaliwanag.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### follow-up
+group: offer
+way: email, chat
+
+=== en
+title: After 2 to 3 days
+when: You sent a quotation and nobody has answered yet. One short, friendly question.
+subject: Your quotation {number}
+text:
+Hi {client},
+
+I hope you are well. Did you have a moment to look at the quotation for the {service}?
+
+If something is not clear, just tell me. I can explain it in two minutes.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Pagkalipas ng 2 hanggang 3 araw
+when: Nagpadala ka ng quotation at wala pang sumasagot. Isang maikli at magiliw na tanong.
+subject: Ang quotation ninyo {number}
+text:
+Hello po {client},
+
+sana po ay mabuti kayo. Nagkaroon po ba kayo ng sandali para tingnan ang quotation para sa {service}?
+
+Kung may hindi malinaw, sabihin lang po. Kaya ko itong ipaliwanag sa loob ng dalawang minuto.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### follow-up-week
+group: offer
+way: email, chat
+
+=== en
+title: After one week
+when: Still no answer. Bring something useful, and remind them of the date.
+subject: Something for {company}
+text:
+Hi {client},
+
+I was thinking about {company} and found something that may be useful for you, also without us: {link}
+
+The quotation {number} is valid until {date}. Would you like to change something in it? We can also begin with a smaller part and do the rest later.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Pagkalipas ng isang linggo
+when: Wala pa ring sagot. Magdala ng isang bagay na kapaki-pakinabang, at ipaalala ang petsa.
+subject: May naisip ako para sa {company}
+text:
+Hello po {client},
+
+naisip ko po ang {company} at may nakita akong puwedeng makatulong sa inyo, kahit wala kami: {link}
+
+Valid po ang quotation {number} hanggang {date}. May gusto po ba kayong baguhin dito? Puwede rin po tayong magsimula sa mas maliit na bahagi at gawin ang iba kalaunan.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### discount-asked
+group: offer
+way: email, chat
+
+=== en
+title: They ask for a discount
+when: Answer friendly, promise nothing yet. Then speak with Alvin.
+subject: Your question about the price
+text:
+Hi {client},
+
+thank you for being open with me. I understand that the budget is important.
+
+I will speak with our CEO about your project. So that I can find the best way for you, may I ask: which part is the most important, and what could come a little later?
+
+I will come back to you by {date}.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Humihingi sila ng discount
+when: Sumagot nang magiliw, huwag munang mangako. Pagkatapos, kausapin si Alvin.
+subject: Ang tanong ninyo tungkol sa presyo
+text:
+Hello po {client},
+
+salamat po sa pagiging tapat sa akin. Naiintindihan ko po na mahalaga ang budget.
+
+Kakausapin ko po ang CEO namin tungkol sa project ninyo. Para mahanap ko ang pinakamagandang paraan para sa inyo, puwede po bang malaman: alin po ang pinakamahalaga, at ano ang puwedeng sumunod kalaunan?
+
+Babalikan ko po kayo bago ang {date}.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### discount-yes
+group: offer
+way: email, chat
+
+=== en
+title: The small discount is approved
+when: Alvin has said yes, and the new quotation is ready with an end date.
+subject: Good news for {company}
+text:
+Hi {client},
+
+good news. I spoke with our CEO, and we would like to welcome {company} with a small discount.
+
+Your new price for the {service} is {price}. You find it in the quotation {number}, and it is valid until {date}.
+
+Shall we begin? A short “yes” is enough, and I will take care of the rest.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Aprubado ang maliit na discount
+when: Pumayag na si Alvin, at handa na ang bagong quotation na may petsa kung hanggang kailan.
+subject: Magandang balita para sa {company}
+text:
+Hello po {client},
+
+may magandang balita po ako. Nakausap ko ang CEO namin, at gusto naming salubungin ang {company} ng maliit na discount.
+
+{price} na po ang bagong presyo ng {service}. Nasa quotation {number} ito, at valid hanggang {date}.
+
+Simulan na po ba natin? Sapat na ang maikling “oo”, at ako na ang bahala sa iba.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### welcome
+group: money
+way: email, chat
+
+=== en
+title: The client said yes
+when: Right after the order. The client should feel at once that this was a good decision.
+subject: Welcome to CEREVIK, {company}
+text:
+Hi {client},
+
+thank you for your trust. We are happy to work with {company}.
+
+This is what happens now:
+
+1. You receive the invoice for the first payment, as it stands in the quotation {number}.
+2. Our team gets my notes, so you do not need to explain everything again.
+3. You see the first draft, and you tell us openly what you think.
+
+I stay your contact the whole time. You can always write to me.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: “Oo” ang sagot ng client
+when: Agad pagkatapos ng order. Dapat maramdaman agad ng client na maganda ang desisyon nila.
+subject: Welcome sa CEREVIK, {company}
+text:
+Hello po {client},
+
+salamat po sa tiwala ninyo. Masaya po kaming makatrabaho ang {company}.
+
+Ito na po ang mangyayari:
+
+1. Matatanggap ninyo ang invoice para sa unang bayad, ayon sa quotation {number}.
+2. Ibibigay ko sa team ang mga tala ko, kaya hindi na ninyo kailangang ulitin ang lahat.
+3. Makikita ninyo ang unang draft, at sasabihin ninyo sa amin nang tapat ang opinyon ninyo.
+
+Ako pa rin po ang kontak ninyo sa buong panahon. Sumulat lang po kayo kahit kailan.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### invoice
+group: money
+way: email
+
+=== en
+title: The invoice
+when: Finance has given you the invoice. Check the name and the amount, attach it, and keep the email short.
+subject: Invoice {number} for {company}
+text:
+Hi {client},
+
+please find the invoice {number} for the {service} attached.
+
+• Amount: {price}
+• Please pay by: {date}
+• The bank details stand on the invoice
+
+If you ever receive a message with other bank details in our name, please call us before you pay.
+
+If the invoice should carry another company name or address, tell me and we will correct it.
+
+Thank you very much,
+{me}
+CEREVIK
+
+=== tl
+title: Ang invoice
+when: Naibigay na ng Finance ang invoice. Tingnan ang pangalan at halaga, i-attach ito, at panatilihing maikli ang email.
+subject: Invoice {number} para sa {company}
+text:
+Hello po {client},
+
+naka-attach po ang invoice {number} para sa {service}.
+
+• Halaga: {price}
+• Pakibayaran po bago ang: {date}
+• Nasa invoice ang bank details
+
+Kung makatanggap po kayo ng mensahe na may ibang bank details sa pangalan namin, tumawag po muna kayo sa amin bago magbayad.
+
+Kung dapat ibang pangalan ng kumpanya o address ang nasa invoice, sabihin lang po at itatama namin.
+
+Maraming salamat po,
+{me}
+CEREVIK
+
+##### reminder
+group: money
+way: email, chat
+
+=== en
+title: A friendly reminder
+when: One or two days after the date has passed. Ask Finance first if the money has arrived.
+subject: A short reminder: invoice {number}
+text:
+Hi {client},
+
+I hope you are having a good week. I am writing because of the invoice {number} for {price}. It was due on {date}, and we have not seen the payment yet.
+
+Perhaps it was only forgotten, that happens to all of us. If you have already paid, please forget this message, and thank you.
+
+If you need the invoice again, I am happy to send it.
+
+Kind regards,
+{me}
+CEREVIK
+
+=== tl
+title: Magiliw na paalala
+when: Isa o dalawang araw pagkalipas ng petsa. Itanong muna sa Finance kung dumating na ang bayad.
+subject: Maikling paalala: invoice {number}
+text:
+Hello po {client},
+
+sana po ay maganda ang linggo ninyo. Sumusulat po ako tungkol sa invoice {number} na {price}. Noong {date} po ang takdang petsa, at hindi pa namin nakikita ang bayad.
+
+Baka po nakalimutan lang, nangyayari naman iyon sa ating lahat. Kung nakabayad na po kayo, huwag na ninyong pansinin ang mensaheng ito, at salamat po.
+
+Kung kailangan ninyo ulit ang invoice, masaya po akong ipadala.
+
+Lubos na gumagalang,
+{me}
+CEREVIK
+
+##### reminder-second
+group: money
+way: email
+
+=== en
+title: The second reminder
+when: One week later. Speak with Finance before you send it, and attach the invoice again. Polite and clear.
+subject: Invoice {number}: second reminder
+text:
+Hi {client},
+
+this is my second message about the invoice {number} for {price}. You find it attached again.
+
+Could you please tell me by {date} when we can expect the payment? If there is a problem, please tell me openly. We would like to find a solution together with you.
+
+Thank you,
+{me}
+CEREVIK
+
+=== tl
+title: Ang pangalawang paalala
+when: Pagkalipas ng isang linggo. Kausapin muna ang Finance bago ipadala, at i-attach ulit ang invoice. Magalang at malinaw.
+subject: Invoice {number}: pangalawang paalala
+text:
+Hello po {client},
+
+pangalawang mensahe ko na po ito tungkol sa invoice {number} na {price}. Naka-attach po ulit ito.
+
+Puwede po bang sabihin ninyo sa akin bago ang {date} kung kailan namin maaasahan ang bayad? Kung may problema po, sabihin lang nang tapat. Gusto po naming humanap ng solusyon kasama ninyo.
+
+Salamat po,
+{me}
+CEREVIK
+
+##### paid
+group: money
+way: email, chat
+
+=== en
+title: The payment has arrived
+when: Finance confirmed it. A short thank you, and the client knows that everything is fine.
+subject: Thank you for your payment
+text:
+Hi {client},
+
+your payment for the invoice {number} has arrived. Thank you very much.
+
+Our team goes on with your {service}. The next step is planned for {date}, and I will write to you then.
+
+Have a lovely day,
+{me}
+CEREVIK
+
+=== tl
+title: Dumating na ang bayad
+when: Kinumpirma na ng Finance. Maikling pasasalamat, at alam ng client na maayos ang lahat.
+subject: Salamat po sa bayad ninyo
+text:
+Hello po {client},
+
+dumating na po ang bayad ninyo para sa invoice {number}. Maraming salamat po.
+
+Itutuloy na ng team ang {service} ninyo. Nakaplano po ang susunod na hakbang sa {date}, at susulatan ko kayo pagdating noon.
+
+Magandang araw po,
+{me}
+CEREVIK
+
+##### finished
+group: care
+way: email, chat
+
+=== en
+title: The project is finished
+when: The work is delivered, and the client is happy. This is the best moment to ask for a review or a recommendation.
+subject: Your {service} is ready
+text:
+Hi {client},
+
+your {service} is finished, and we enjoyed making it. Here it is: {link}
+
+I would love to know what you think. What did you like about working with us, and what can we do better next time?
+
+And if you know somebody who needs something like this, you can simply forward my message. It would make our whole team happy.
+
+Thank you for your trust,
+{me}
+CEREVIK
+
+=== tl
+title: Tapos na ang project
+when: Naihatid na ang gawa, at masaya ang client. Ito ang pinakamagandang sandali para humingi ng review o rekomendasyon.
+subject: Handa na ang {service} ninyo
+text:
+Hello po {client},
+
+tapos na po ang {service} ninyo, at nasiyahan kaming gawin ito. Narito po: {link}
+
+Gusto ko pong malaman ang opinyon ninyo. Ano po ang nagustuhan ninyo sa pagtatrabaho kasama namin, at ano ang mapapabuti pa namin sa susunod?
+
+At kung may kakilala kayong nangangailangan ng ganito, puwede po ninyong i-forward lang ang mensahe ko. Ikatutuwa po ito ng buong team.
+
+Salamat po sa tiwala,
+{me}
+CEREVIK
+
+##### check-in
+group: care
+way: email, chat
+
+=== en
+title: Four weeks later
+when: The project is done, and there is nothing to sell. Just ask how it is going. Friends do that.
+subject: How is it going, {client}?
+text:
+Hi {client},
+
+four weeks ago we finished your {service}. I thought of {company} today and wanted to ask how it is going.
+
+What do your customers say? And is there something small that we should look at?
+
+I hope that you are well,
+{me}
+CEREVIK
+
+=== tl
+title: Pagkalipas ng apat na linggo
+when: Tapos na ang project, at walang ibinebenta. Kumustahin lang. Ganyan ang magkaibigan.
+subject: Kumusta na po, {client}?
+text:
+Hello po {client},
+
+apat na linggo na po mula nang matapos ang {service} ninyo. Naisip ko po ang {company} ngayong araw at gusto ko kayong kumustahin.
+
+Ano po ang sinasabi ng mga customer ninyo? At may maliit po ba na bagay na dapat naming tingnan?
+
+Sana po ay mabuti kayo,
+{me}
+CEREVIK
+
+##### greetings
+group: care
+way: email, chat
+
+=== en
+title: Holiday greetings
+when: Eid, National Day, Christmas, New Year, or the birthday of the company. Only what they celebrate themselves. Without any offer.
+subject: {greeting}, {client}
+text:
+{greeting}, {client}!
+
+The whole CEREVIK team sends you and everybody at {company} warm wishes. Thank you for your trust.
+
+I hope that you have some quiet hours with the people you love.
+
+{me}
+CEREVIK
+
+=== tl
+title: Pagbati sa holiday
+when: Eid, National Day, Pasko, Bagong Taon, o anibersaryo ng kumpanya. Ang ipinagdiriwang lang nila mismo. Walang kasamang offer.
+subject: {greeting}, {client}
+text:
+{greeting}, {client}!
+
+Bumabati po ang buong CEREVIK team sa inyo at sa lahat sa {company}. Salamat po sa tiwala ninyo.
+
+Sana po ay magkaroon kayo ng tahimik na oras kasama ang mga mahal ninyo.
+
+{me}
+CEREVIK
+
+##### goodbye
+group: care
+way: email, chat
+
+=== en
+title: A kind goodbye
+when: They said no, or they did not answer three times. After this message you do not write again. The door stays open.
+subject: Thank you, {client}
+text:
+Hi {client},
+
+thank you for your time. I enjoyed getting to know {company}, and I understand that it is not the right moment.
+
+I will not write to you again about this. If you need a second opinion or a small tip one day, you can always write to me. It costs nothing.
+
+I wish you a lot of success,
+{me}
+CEREVIK
+
+=== tl
+title: Mabait na paalam
+when: Nagsabi sila ng “hindi”, o tatlong beses nang hindi sumagot. Pagkatapos nito, hindi ka na susulat ulit. Bukas pa rin ang pinto.
+subject: Salamat po, {client}
+text:
+Hello po {client},
+
+salamat po sa oras ninyo. Natuwa po akong makilala ang {company}, at naiintindihan ko na hindi pa ito ang tamang panahon.
+
+Hindi na po ako susulat ulit tungkol dito. Kung kailangan ninyo ng second opinion o maliit na tip balang araw, sumulat lang po kayo sa akin. Walang bayad.
+
+Hangad ko po ang tagumpay ninyo,
+{me}
+CEREVIK

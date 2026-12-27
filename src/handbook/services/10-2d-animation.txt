@@ -1,0 +1,184 @@
+id: 2d-animation
+kind: quote
+picture: assets/img/handbook/animation-2d.webp
+share: /services/2d-animation#handmade
+show: /services/2d-animation#handmade, /services/2d-animation#more-films
+with: motion-design, ai-video, social-media
+
+=== en
+title: 2D animation
+line: Drawn films with characters that explain something difficult in a friendly way.
+
+what:
+2D animation is what you know from cartoons. Flat, drawn pictures that move. We use it to explain things: how a service works, how to stay safe at work, how to recycle, why a new product is useful. A drawn person can show a problem, make people smile and give the answer in one minute.
+Drawings have a big advantage. They work for every country and every age, nobody has to stand in front of a camera, and a difficult topic becomes light. This is why government offices, schools, banks and hospitals like it so much.
+Our team knows this work well. On our website there are eight films that we made completely by hand, one picture after the other, before there was AI. Most of them were government projects in Abu Dhabi. We use AI today to be quicker, and we can still make a film completely by hand when a client wishes.
+
+who:
+- Government offices and municipalities | Safety, environment and health, explained to everybody.
+- Schools and training companies | Lessons that children and adults watch to the end.
+- Companies with a new service or an app | “How does it work?” in 60 seconds.
+- Factories and construction companies | Safety rules without words that nobody understands.
+- Clinics and insurance companies | Serious topics in a soft voice.
+
+gets:
+- An explainer film | A short film that explains one idea.
+- The script | We write it, or we improve theirs.
+- Drawn frames first | They see the story before anything moves.
+- Characters of their own | Made for their brand, with a face people like.
+- Voice and sound | A speaker, music and effects.
+- Short versions | For social media and the website.
+
+money:
+There is no price list. The quotation depends on the length, the number of characters and places, the languages, and whether the script exists.
+Collect these: what people should understand, the length, the languages, where it will be shown, and the date. If they have a film they like, ask for the link.
+If the wish is smaller, for example only moving words and icons, look at motion design. It starts at $motion1.
+
+say:
+“If something is difficult to explain, we draw it. One friendly character, one minute, and people understand. We write the story, you see the drawings first, and then we bring them to life with voice and music. May I show you one that we made for a project in Abu Dhabi?”
+
+steps:
+- Find the difficult thing | Ask: “What do you have to explain again and again?” That is the film.
+- Say it back in one sentence | “So the film should show people how to sort their waste. Is that right?” Now you both know the topic.
+- Show one handmade film | Choose the one that is close: safety at work, recycling, pests at home. Watch it together.
+- Explain the four steps | Script, drawings, movement, final film. The client says yes after each step, so there are no bad surprises.
+- Think in series | Schools and offices rarely need only one film. Ask: “What would be the second topic?”
+
+ask:
+- Who will watch it? | A child, a worker, a customer.
+- What should they understand or do after it? | One thing.
+- How long should it be? | One to two minutes work best for most explainer films.
+- Do you have a text already? | A letter or a brochure is a good start.
+- Which languages? | Voice and subtitles can be made in more languages, with a quotation.
+- Are there colours or characters you already use? | We follow the brand.
+
+if:
+- “Cartoons are for children.” | “Children like them, that is true, and adults understand them just as quickly. We made such films for government projects about safety and the environment. May I show you one?”
+- “Can AI not do it for free?” | “AI can help, and we use it. A character that stays the same in every scene, a clear script and the right timing still need people. That is our work.”
+- “How long does it take?” | “It depends on the length and the characters. The date stands in the proposal. If you have a fixed day, tell me now.”
+
+show:
+- Eight films made by hand | From before AI. Ants at home, recycling, safety at work and more.
+- More films, wide and tall | Long films for screens and short ones for phones.
+
+words:
+- Explainer video | A short film that explains one idea.
+- Storyboard | The story as drawings in a row, like a comic.
+- Character | The drawn person or animal that leads through the film.
+- Frame by frame | Every single picture is made by hand.
+
+care:
+- Do not promise a famous cartoon character. They belong to somebody.
+- Do not say that a film is made “completely by hand” unless the quotation says so. It takes longer.
+- Do not name a price or a date before the team has seen the facts.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We draw short films that explain difficult things in a friendly way, for schools, offices and companies.
+Here are eight that we made by hand, most of them for projects in Abu Dhabi: {link}
+What does {company} have to explain again and again? That could be a film of one minute.
+
+quiz:
+? A company wants its workers to understand new safety rules. What do you offer?
++ A 2D explainer film with drawn characters
+- A logo
+- A photo shoot
+> Drawings are clear for every language and every age.
+? What does the client see before we animate?
+- Nothing, it is a surprise
++ The script and the drawn storyboard
+- The finished film
+> A yes at every step means no bad surprises.
+? A client only wants a moving logo and some words. What fits better?
+- 2D animation with characters
++ Motion design
+- Photography
+> It is smaller, and it has a fixed price.
+
+=== tl
+title: 2D animation
+line: Mga iginuhit na film na may mga karakter, na nagpapaliwanag ng mahirap na bagay sa magaan na paraan.
+
+what:
+Ang 2D animation ay ang kilala mo mula sa mga cartoon. Mga patag at iginuhit na larawan na gumagalaw. Ginagamit namin ito para magpaliwanag: paano gumagana ang isang serbisyo, paano maging ligtas sa trabaho, paano mag-recycle, bakit kapaki-pakinabang ang bagong produkto. Kayang ipakita ng iginuhit na tao ang problema, pangitiin ang nanonood, at ibigay ang sagot sa loob ng isang minuto.
+May malaking bentahe ang mga drawing. Bagay ito sa lahat ng bansa at edad, walang kailangang humarap sa camera, at gumagaan ang mahirap na paksa. Kaya gustong-gusto ito ng mga opisina ng gobyerno, paaralan, bangko at ospital.
+Sanay na sanay ang team namin dito. May walong film sa website namin na ginawa nang buong-buo sa kamay, larawan bawat larawan, noong wala pang AI. Karamihan sa mga ito ay government project sa Abu Dhabi. Gumagamit na kami ng AI ngayon para mas mabilis, at kaya pa rin naming gumawa ng film na puro kamay kapag gusto ng client.
+
+who:
+- Mga opisina ng gobyerno at munisipyo | Kaligtasan, kalikasan at kalusugan, ipinapaliwanag sa lahat.
+- Mga paaralan at training company | Mga leksiyong tinatapos panoorin ng bata at matanda.
+- Mga kumpanyang may bagong serbisyo o app | “Paano ito gumagana?” sa loob ng 60 segundo.
+- Mga pabrika at construction company | Mga patakaran sa kaligtasan na walang salitang hindi maintindihan.
+- Mga clinic at insurance company | Seryosong paksa sa malambot na boses.
+
+gets:
+- Explainer film | Maikling film na nagpapaliwanag ng isang ideya.
+- Ang script | Kami ang susulat, o pagagandahin namin ang sa kanila.
+- Mga drawing muna | Makikita nila ang kuwento bago pa may gumalaw.
+- Sarili nilang mga karakter | Ginawa para sa brand nila, may mukhang gusto ng tao.
+- Boses at tunog | Tagapagsalita, musika at effects.
+- Maiikling bersyon | Para sa social media at website.
+
+money:
+Walang price list. Nakadepende ang quotation sa haba, sa dami ng karakter at lugar, sa mga wika, at kung may script na.
+Kunin ang mga ito: ano ang dapat maintindihan ng tao, ang haba, mga wika, saan ito ipapakita, at ang petsa. Kung may film silang nagustuhan, hingin ang link.
+Kung mas maliit ang hiling, halimbawa gumagalaw na salita at icon lang, tingnan ang motion design. Nagsisimula ito sa $motion1.
+
+say:
+“Kapag mahirap pong ipaliwanag ang isang bagay, iginuguhit namin ito. Isang magiliw na karakter, isang minuto, at naiintindihan na ng tao. Kami ang susulat ng kuwento, makikita muna ninyo ang mga drawing, saka namin bibigyan ng buhay na may boses at musika. Puwede ko po bang ipakita ang isa na ginawa namin para sa isang project sa Abu Dhabi?”
+
+steps:
+- Hanapin ang mahirap na bagay | Itanong: “Ano po ang paulit-ulit ninyong ipinapaliwanag?” Iyon ang film.
+- Ulitin ito sa isang pangungusap | “Ibig pong sabihin, ipapakita ng film kung paano magbukod ng basura. Tama po ba?” Alam na ninyong dalawa ang paksa.
+- Magpakita ng isang gawang-kamay na film | Piliin ang malapit: kaligtasan sa trabaho, recycling, peste sa bahay. Sabay ninyong panoorin.
+- Ipaliwanag ang apat na hakbang | Script, drawing, galaw, tapos na film. Umo-oo ang client pagkatapos ng bawat hakbang, kaya walang masamang sorpresa.
+- Mag-isip ng serye | Bihirang isang film lang ang kailangan ng paaralan at opisina. Itanong: “Ano po kaya ang pangalawang paksa?”
+
+ask:
+- Sino po ang manonood? | Bata, manggagawa, customer.
+- Ano po ang dapat nilang maintindihan o gawin pagkatapos? | Isang bagay lang.
+- Gaano po ito kahaba dapat? | Isa hanggang dalawang minuto ang pinakabagay sa karamihan ng explainer film.
+- May text na po ba kayo? | Magandang simula ang sulat o brochure.
+- Anong mga wika? | Puwede ang boses at subtitle sa iba pang wika, may quotation.
+- May mga kulay o karakter na po ba kayong ginagamit? | Sinusunod namin ang brand.
+
+if:
+- “Pambata ang cartoon.” | “Gusto nga po ito ng mga bata, at kasimbilis din itong maintindihan ng matatanda. Gumawa kami ng ganito para sa mga government project tungkol sa kaligtasan at kalikasan. Puwede ko po bang ipakita ang isa?”
+- “Hindi ba kaya ito ng AI nang libre?” | “Nakakatulong po ang AI, at ginagamit namin ito. Pero kailangan pa rin ng tao para manatiling pareho ang karakter sa bawat eksena, maging malinaw ang script at tama ang timing. Iyon ang trabaho namin.”
+- “Gaano katagal?” | “Depende po sa haba at mga karakter. Nasa proposal ang petsa. Kung may takdang araw kayo, sabihin na po ninyo ngayon.”
+
+show:
+- Walong film na gawang-kamay | Mula noong wala pang AI. Mga langgam sa bahay, recycling, kaligtasan sa trabaho at iba pa.
+- Iba pang film, pahiga at patayo | Mahahaba para sa screen at maiikli para sa cellphone.
+
+words:
+- Explainer video | Maikling film na nagpapaliwanag ng isang ideya.
+- Storyboard | Ang kuwento bilang hanay ng mga drawing, parang komiks.
+- Karakter | Ang iginuhit na tao o hayop na gumagabay sa film.
+- Frame by frame | Kamay ang gumagawa sa bawat isang larawan.
+
+care:
+- Huwag mangako ng sikat na cartoon character. May nagmamay-ari sa mga iyon.
+- Huwag sabihing “puro kamay” ang film maliban kung nakasulat sa quotation. Mas matagal iyon.
+- Huwag magbigay ng presyo o petsa hangga’t hindi pa nakikita ng team ang mga detalye.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Gumuguhit po kami ng maiikling film na nagpapaliwanag ng mahihirap na bagay sa magaan na paraan, para sa mga paaralan, opisina at kumpanya.
+Narito po ang walo na ginawa namin sa kamay, karamihan para sa mga project sa Abu Dhabi: {link}
+Ano po ang paulit-ulit na ipinapaliwanag ng {company}? Puwede po iyong maging film na isang minuto.
+
+quiz:
+? Gusto ng kumpanya na maintindihan ng mga manggagawa ang bagong patakaran sa kaligtasan. Ano ang iaalok mo?
++ 2D explainer film na may iginuhit na mga karakter
+- Logo
+- Photo shoot
+> Malinaw ang drawing sa lahat ng wika at edad.
+? Ano ang nakikita ng client bago namin pagalawin?
+- Wala, sorpresa ito
++ Ang script at ang iginuhit na storyboard
+- Ang tapos na film
+> Kapag may oo sa bawat hakbang, walang masamang sorpresa.
+? Gumagalaw na logo at ilang salita lang ang gusto ng client. Alin ang mas bagay?
+- 2D animation na may mga karakter
++ Motion design
+- Photography
+> Mas maliit ito, at may nakatakdang presyo.

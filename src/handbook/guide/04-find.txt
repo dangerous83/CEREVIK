@@ -1,0 +1,66 @@
+id: find
+group: meet
+
+=== en
+title: Find the right client
+line: Five good names are better than a list of five hundred.
+text:
+Do not write to everybody. Look for people whom we can really help. Go through Instagram, Google Maps or your own street with open eyes. Where is good work that nobody sees? Which beautiful place has a menu that is hard to read?
+Before you write, give every company five minutes. Look at the website, the Instagram page and the pictures. Write down one thing that is lovely, and one thing that we can make better. With these two notes your message will be different from all the others.
+
+steps: The five-minute look
+- What do they sell, and who buys it? | One sentence is enough.
+- Open the website on your phone | Is it quick? Can you find the price, the address and a button to write?
+- Look at the social media | When was the last post?
+- Compare the logo | Is it the same on the sign, the menu and the page?
+- Write two notes | What is lovely? What could be better?
+- Choose one service | One. Not five.
+
+do: Signs that somebody needs us
+- “Opening soon” | Logo, website and the first month of posts.
+- The last post is from spring | Social media management.
+- You cannot find them on Google | A website or SEO.
+- A fair, a launch or an event is coming | Video, motion design and interactive screens.
+- A building project | 3D animation and a touch screen for the showroom.
+- Beautiful food, dark pictures | Photography.
+
+avoid:
+- Lists of phone numbers that somebody sells | They are unfriendly and often against the law.
+- Writing to a company you did not look at | They notice it in the first line.
+
+hint:
+Begin where you know something. Did you work in a restaurant? Then you know what owners think about at night. That is worth more than any list.
+today:
+Find three companies. For each one, write down what is lovely and what we can make better.
+
+=== tl
+title: Hanapin ang tamang client
+line: Mas maganda ang limang magandang pangalan kaysa listahan ng limandaan.
+text:
+Huwag sulatan ang lahat. Hanapin ang mga taong talagang matutulungan natin. Tingnan nang mabuti ang Instagram, Google Maps o ang sarili mong kalye. Nasaan ang magandang gawa na walang nakakakita? Aling magandang lugar ang may menu na mahirap basahin?
+Bago sumulat, bigyan ng limang minuto ang bawat kumpanya. Tingnan ang website, Instagram page at mga larawan. Isulat ang isang bagay na maganda, at isang bagay na mapapaganda pa natin. Dahil sa dalawang tala na ito, maiiba ang mensahe mo sa lahat ng iba.
+
+steps: Ang limang-minutong tingin
+- Ano ang ibinebenta nila, at sino ang bumibili? | Sapat na ang isang pangungusap.
+- Buksan ang website sa cellphone mo | Mabilis ba? Nakikita mo ba ang presyo, address at button para sumulat?
+- Tingnan ang social media | Kailan ang huling post?
+- Ikumpara ang logo | Pareho ba sa karatula, menu at page?
+- Sumulat ng dalawang tala | Ano ang maganda? Ano ang puwedeng gumanda pa?
+- Pumili ng isang serbisyo | Isa. Hindi lima.
+
+do: Mga palatandaan na kailangan tayo
+- “Opening soon” | Logo, website at unang buwan ng mga post.
+- Ilang buwan na ang huling post | Social media management.
+- Hindi mo sila mahanap sa Google | Website o SEO.
+- May paparating na fair, launch o event | Video, motion design at interactive screens.
+- May itinatayong gusali | 3D animation at touch screen para sa showroom.
+- Masarap ang pagkain, madilim ang larawan | Photography.
+
+avoid:
+- Mga listahan ng number na ibinebenta | Hindi magalang at madalas na labag sa batas.
+- Sumulat sa kumpanyang hindi mo tiningnan | Napapansin nila iyon sa unang linya pa lang.
+
+hint:
+Magsimula sa alam mo. Nagtrabaho ka ba sa restaurant? Kung gayon, alam mo kung ano ang iniisip ng may-ari sa gabi. Mas mahalaga iyon kaysa anumang listahan.
+today:
+Humanap ng tatlong kumpanya. Sa bawat isa, isulat kung ano ang maganda at kung ano ang mapapaganda pa natin.

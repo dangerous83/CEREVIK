@@ -1,0 +1,58 @@
+id: keep-going
+group: grow
+
+=== en
+title: Keep going
+line: The first months are for learning. Be patient with yourself.
+text:
+There will be days when nobody answers. That is normal. A farmer does not look at the field after one day and say: nothing grows here. You are planting too, with every kind message and every honest answer.
+You will get better without noticing it. In a month you will answer questions that frighten you today. In half a year a new colleague will come to you and ask how you do it. Remember then how you felt in your first week, and be kind to them.
+Be proud of what you do. When a small bakery gets its first real logo, you were there at the beginning. When a family finds the right doctor because the website was clear, you had a part in it. The designers make the work. You make it possible.
+
+steps: Our promise to every client
+- We are polite to everybody | From the trainee to the director.
+- We listen before we offer | Their aim comes first.
+- We say only what is true | Also when the truth costs an order.
+- We answer on the same working day | At least with a short “I am on it”.
+- We keep private things private | Plans, prices, photos, stories.
+- We ask before we promise | Dates and prices come from the team.
+- We help, also without an order | People remember that.
+
+do: When a day is hard
+- Talk to a colleague | Do not carry it alone.
+- Go outside for ten minutes | The problem is often smaller when you come back.
+- Read your list | All the things that were good, from the end of every day.
+- Learn one new thing | One service, one quiz. You feel at once that you are moving forward.
+
+hint:
+Collect every kind sentence that a client writes to you. On a bad day, read the list. It was you who did this.
+today:
+Write down why you wanted this job. Keep the paper where you can see it.
+
+=== tl
+title: Tuloy lang
+line: Para sa pag-aaral ang mga unang buwan. Maging mapagpasensya sa sarili.
+text:
+May mga araw na walang sasagot. Normal iyon. Hindi tinitingnan ng magsasaka ang bukid pagkatapos ng isang araw at sinasabing: walang tumutubo rito. Nagtatanim ka rin, sa bawat mabait na mensahe at bawat tapat na sagot.
+Gagaling ka nang hindi mo namamalayan. Sa loob ng isang buwan, masasagot mo na ang mga tanong na kinatatakutan mo ngayon. Sa loob ng kalahating taon, may bagong kasamahang lalapit sa iyo at magtatanong kung paano mo ito ginagawa. Alalahanin mo ang naramdaman mo sa unang linggo, at maging mabait sa kanila.
+Ipagmalaki ang ginagawa mo. Kapag nagkaroon ng unang totoong logo ang isang maliit na bakery, nandoon ka sa simula. Kapag nahanap ng isang pamilya ang tamang doktor dahil malinaw ang website, may bahagi ka roon. Ang mga designer ang gumagawa. Ikaw ang nagbibigay-daan.
+
+steps: Ang pangako natin sa bawat client
+- Magalang tayo sa lahat | Mula trainee hanggang direktor.
+- Nakikinig tayo bago mag-alok | Una ang layunin nila.
+- Totoo lang ang sinasabi natin | Kahit mawalan pa ng order dahil sa totoo.
+- Sumasagot tayo sa parehong araw ng trabaho | Kahit maikling “Inaasikaso ko na po”.
+- Pinananatili nating pribado ang pribado | Mga plano, presyo, larawan, kuwento.
+- Nagtatanong tayo bago mangako | Sa team galing ang mga petsa at presyo.
+- Tumutulong tayo kahit walang order | Natatandaan iyon ng tao.
+
+do: Kapag mabigat ang araw
+- Kausapin ang isang kasamahan | Huwag itong buhatin nang mag-isa.
+- Lumabas nang sampung minuto | Madalas, mas maliit na ang problema pagbalik mo.
+- Basahin ang listahan mo | Lahat ng magagandang bagay, mula sa dulo ng bawat araw.
+- Matuto ng isang bago | Isang serbisyo, isang quiz. Mararamdaman mo agad na umuusad ka.
+
+hint:
+Ipunin ang bawat mabait na pangungusap na isinusulat sa iyo ng client. Sa araw na mabigat, basahin ang listahan. Ikaw ang may gawa niyan.
+today:
+Isulat kung bakit mo ginusto ang trabahong ito. Ilagay ang papel kung saan mo ito makikita.

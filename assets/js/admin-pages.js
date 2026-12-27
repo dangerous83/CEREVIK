@@ -8,31 +8,36 @@
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.flat().filter(Boolean)); return n; };
   const sheets = new Map($$('[data-sheet]').map(s => [s.dataset.sheet, s])), partsOf = id => id === 'ads' ? ['overview', 'mine', 'boost', 'email', 'connect', 'edit'] : (sheets.get(id).dataset.parts || '').split(' ').filter(Boolean);
   const BEFORE = { overview: 'analytics/visitors', signals: 'analytics/pages', campaigns: 'ads', instagram: 'social/write', alerts: 'settings/alerts', audience: 'analytics/countries', days: 'analytics/days', pages: 'analytics/pages', activity: 'analytics/activity', inbox: 'messages', access: 'settings/security' };
-  let at = '', part = '';
+  let at = '', part = '', more = '';
 
-  /** 'inbox' → ['messages', '']. A name nobody knows leads to the front page. */
+  /** 'inbox' → ['messages', '', '']. A name nobody knows leads to the front page. The handbook has pages inside its parts
+      (#handbook/services/seo); whatever stands after the part is the third value. */
   function find(address) {
-    const [id, name] = (BEFORE[address] || address).split('/'); if (!sheets.has(id)) return ['home', ''];
-    const parts = partsOf(id); return [id, parts.includes(name) ? name : parts[0] || ''];
+    const [id, name, ...rest] = (BEFORE[address] || address).split('/'); if (!sheets.has(id)) return ['home', '', ''];
+    const parts = partsOf(id), known = parts.includes(name), inside = rest.join('/');
+    return [id, known ? name : parts[0] || '', known && sheets.get(id).hasAttribute('data-deep') && /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(inside) ? inside : ''];
   }
-  const write = (id, name) => name && name !== partsOf(id)[0] ? `#${id}/${name}` : `#${id}`;
-  function show(id, name, { quiet = false } = {}) {
-    const moved = id !== at || name !== part, turned = id !== at; at = id; part = name;
+  const write = (id, name, inside = '') => inside ? `#${id}/${name}/${inside}` : name && name !== partsOf(id)[0] ? `#${id}/${name}` : `#${id}`;
+  // Where somebody was on a long page of the handbook, so that the back button leads to the same card again.
+  const spots = new Map(); let clicked = false; addEventListener('click', event => { clicked = Boolean(event.target.closest('a[href^="#"]')); if (clicked) setTimeout(() => { clicked = false; }, 400); }, true);
+  const here = () => write(at, part, more); let seen = 0; addEventListener('scroll', () => { seen = scrollY; }, { passive: true });
+  function show(id, name, inside = '', { quiet = false } = {}) {
+    const moved = id !== at || name !== part || inside !== more, turned = id !== at, back = moved && !turned && !clicked && sheets.get(id).hasAttribute('data-deep'); clicked = false; if (moved && at) spots.set(here(), seen); at = id; part = name; more = inside;
     sheets.forEach((s, k) => { s.hidden = k !== id; }); const sheet = sheets.get(id); sheet.dataset.at = name;
     $$('[data-leaf]', sheet).forEach(l => { l.hidden = l.dataset.leaf !== name; });
     $$('[data-part]', sheet).forEach(a => { if (a.dataset.part === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $$('[data-to]').forEach(a => { if (a.dataset.to === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('[data-title]').textContent = sheet.dataset.name; $('[data-period]').hidden = !['analytics', 'landing'].includes(id); document.title = `${sheet.dataset.name} · Cerevik admin`;
-    if (moved) { scrollTo(0, 0); if (turned && !quiet) $('[data-title]').focus({ preventScroll: true }); document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: id, part: name } })); }
+    if (moved) { scrollTo(0, 0); if (turned && !quiet) $('[data-title]').focus({ preventScroll: true }); document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: id, part: name, more } })); if (back) scrollTo(0, spots.get(here()) || 0); }
   }
   function route(quiet) {
     menu(false); const address = location.hash.slice(1); if (address === 'ops-alerts') return;
-    const [id, name] = find(address), clean = write(id, name); if (address && location.hash !== clean) history.replaceState(null, '', clean);
-    show(id, name, { quiet });
+    const found = find(address), clean = write(...found); if (address && location.hash !== clean) history.replaceState(null, '', clean);
+    show(...found, { quiet });
   }
   addEventListener('hashchange', () => route());
   /** Opens a page, by its address or by the name of a section from before. */
-  function open(address) { const [id, name] = find(address), to = write(id, name); if (location.hash === to || !location.hash && to === '#home') show(id, name); else { history.pushState(null, '', to); show(id, name); } }
+  function open(address) { const found = find(address), to = write(...found); if (location.hash !== to && (location.hash || to !== '#home')) history.pushState(null, '', to); clicked = true; show(...found); clicked = false; }
   /** For the ads, which open their own rooms: writes the address of the room that is open now. */
   function mark(id, name, replace = false) { if (id !== at || name === part) return; part = name; sheets.get(id).dataset.at = name; history[replace ? 'replaceState' : 'pushState'](null, '', write(id, name)); }
 
@@ -61,7 +66,7 @@
     $('[data-home-then]').hidden = !rest.length; $('[data-home-then] ol').replaceChildren(...rest.slice(0, 4).map(t => el('li', {}, el('div', {}, el('b', { text: t.title }), t.text && el('p', { text: t.text })), doIt(t))));
     $('[data-home-now]').replaceChildren(...now.map(n => el('a', { href: `#${n.to}` }, el('span', { text: n.name }), el('strong', { text: n.value }), el('small', { text: n.note || '' }))));
   }
-  document.addEventListener('cerevik:panel', () => { document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: at, part } })); setTimeout(() => { patient = false; front(); }, 5000); });
+  document.addEventListener('cerevik:panel', () => { document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: at, part, more } })); setTimeout(() => { patient = false; front(); }, 5000); });
 
   (window.CEREVIK = window.CEREVIK || {}).pages = { open, mark, tell, at: () => at };
   route(true);

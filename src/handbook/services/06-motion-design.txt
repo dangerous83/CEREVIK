@@ -1,0 +1,185 @@
+id: motion-design
+kind: price
+picture: assets/img/handbook/motion.webp
+price: motion
+share: /motion-design-video
+show: /motion-design-video, /services/motion-design#stories, /services/motion-design#brand-films
+with: brand-identity, social-media, ai-video
+
+=== en
+title: Motion design
+line: We make logos, words and shapes move, so that people stop and look.
+
+what:
+Look at your phone. Still pictures pass by, but when something moves, your eyes go there first. Motion design uses exactly this. A logo opens like a flower. A price jumps into the picture. A line runs from the question to the answer. There are no actors and no camera, only design that moves with good timing and sound.
+Do not mix it up with AI video. An AI video shows a scene that looks filmed: people, places, light. Motion design shows letters, colours, icons and logos. If the client has something to announce, to explain or to show on a screen, motion design is often clearer, quicker and costs less.
+It is also the easiest first job with a new client. It starts at $motion1. They see how we work, how we answer and how carefully we finish things. A happy small job opens the door for a website or a full branding.
+
+who:
+- Businesses with a logo that never moved | The first seconds of every video look professional.
+- Shops with offers | “New this week” gets more eyes when it moves.
+- Event teams | Invitations, screens on the stage, a countdown.
+- Companies with a service that needs explaining | Icons and short words make it easy.
+- YouTubers, trainers and coaches | An opening and a name line for every film.
+
+gets:
+- A storyboard first | The client sees the film as still pictures before we animate.
+- Their logo and their colours | It looks like them, not like a template.
+- Files for every place | Wide, tall and square, for each platform they use.
+- Two rounds of changes | Written in the package.
+
+money:
+Three lengths, three prices. 1 to 15 seconds: $motion1, good for a logo or an offer. 30 to 60 seconds: $motion2, good for an invitation or an explanation. 1 to 2 minutes: $motion3, for a whole story.
+If a client needs something between these lengths, for example 20 seconds, ask the team before you say a price.
+A speaker’s voice, drawn characters or a second language can cost extra. Ask for a quotation. For drawn characters look at 2D animation.
+
+say:
+“We make your logo and your message move. You see the storyboard first, then we animate it in your colours, and you get the files for Instagram, WhatsApp and your screen. Up to 15 seconds cost $motion1. Type your name on this page and you see how it could look.”
+
+steps:
+- Find something that stands still | A logo in a video, an offer on Instagram, an invitation as a photo. That is your idea.
+- Make it small and concrete | Do not offer “videos”. Offer “your Ramadan offer, 15 seconds, for stories and WhatsApp”.
+- Let them see their name move | On the motion page they type their business name. Four small films show it as a logo, an offer, an event and an explanation.
+- Ask for the one sentence | What must people read? One sentence is best.
+- Offer the shortest length first | $motion1 is easy to say yes to.
+- Stay in touch | When it is online, ask how it went. Then offer the next one.
+
+ask:
+- What do you want to announce or explain? | One thing for each film.
+- Where will it be shown? | Phone, television, stage, website.
+- Do you have the logo as an original file? | A photo of a logo is not enough. We need the .ai, .svg or .pdf file.
+- What are your colours? | If there is a brand book, ask for it.
+- Do you want music? | We can find music and sounds that fit.
+- When do you need it? | An offer that comes late helps nobody.
+
+if:
+- “Can I do this in Canva?” | “Canva is fine for quick posts. When the logo itself should move, or when it has to look good on a big screen, a designer makes the difference. You see the storyboard before we animate.”
+- “I need only 5 seconds. Is it cheaper?” | “Up to 15 seconds is one price, $motion1. Short films need the same care. You also get it in every size you need.”
+- “What is the difference to your AI video?” | “AI video looks like a film with people and places. Motion design moves your logo, your words and your shapes. Tell me what you want to say, and I tell you honestly which one fits.”
+
+show:
+- The motion page | Send this link. The client types a name and sees four small films with it.
+- Three stories that always move | Short films made for the phone.
+- Logos in motion | How a logo becomes a small film.
+
+words:
+- Logo animation | A short film, a few seconds, in which the logo appears.
+- Storyboard | The film as a row of still pictures. The client says yes here, before we animate.
+- Lower third | The line with a name at the bottom of a video, as on television.
+- Loop | A film that starts again so smoothly that you do not notice it.
+
+care:
+- For lengths that are not in the list, do not make up a price. Ask the team.
+- Ask for the original logo file early. Without it the work takes longer.
+- Do not promise songs from the radio. Music needs a licence, and we use music that is allowed.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We make logos and offers move, for Instagram, WhatsApp and big screens.
+Type the name of {company} here and watch it move in four small films: {link}
+Do you have an offer or an event coming up? Up to 15 seconds cost $motion1.
+
+quiz:
+? A client asks for a 20-second motion film. What do you do?
+- Say $motion1
+- Say $motion2
++ Ask the team before you say a price
+> 20 seconds is between two packages. Asking shows that you are careful.
+? What is the difference between motion design and AI video?
++ Motion design moves logos, words and shapes. AI video looks like a filmed scene.
+- There is no difference.
+- Motion design is only for television.
+> Say it with an example, and the client understands at once.
+? Which file do you ask for first?
+- A photo of the shop sign
++ The original logo file (.ai, .svg or .pdf)
+- A screenshot of Instagram
+> The better the file, the better and quicker the film.
+
+=== tl
+title: Motion design
+line: Pinapagalaw namin ang mga logo, salita at hugis, para huminto at tumingin ang mga tao.
+
+what:
+Tingnan mo ang cellphone mo. Dumadaan lang ang mga larawang hindi gumagalaw, pero kapag may gumalaw, doon agad napupunta ang mata mo. Iyon mismo ang ginagamit ng motion design. Bumubuka ang logo na parang bulaklak. Tumatalon ang presyo papasok sa larawan. May linyang tumatakbo mula sa tanong papunta sa sagot. Walang artista at walang camera, design lang na gumagalaw nang nasa tamang oras at may tunog.
+Huwag itong ipagkamali sa AI video. Ang AI video ay eksenang mukhang kinunan ng camera: may tao, lugar at ilaw. Ang motion design ay mga letra, kulay, icon at logo. Kung may gustong ianunsiyo, ipaliwanag o ipakita sa screen ang client, madalas na mas malinaw, mas mabilis at mas mura ang motion design.
+Ito rin ang pinakamadaling unang project sa bagong client. Nagsisimula ito sa $motion1. Makikita nila kung paano kami magtrabaho, sumagot at mag-ayos ng mga detalye. Ang masayang maliit na project ay nagbubukas ng pinto para sa website o buong branding.
+
+who:
+- Mga negosyong may logo na hindi pa gumagalaw | Nagmumukhang propesyonal ang unang mga segundo ng bawat video.
+- Mga tindahang may promo | Mas maraming mata ang tumitingin sa “Bago ngayong linggo” kapag gumagalaw.
+- Mga event team | Imbitasyon, screen sa stage, countdown.
+- Mga kumpanyang kailangang magpaliwanag ng serbisyo | Pinapadali ito ng mga icon at maiikling salita.
+- Mga YouTuber, trainer at coach | Opening at linya ng pangalan para sa bawat film.
+
+gets:
+- Storyboard muna | Makikita ng client ang film bilang mga larawan bago namin ito pagalawin.
+- Ang logo at mga kulay nila | Sila ang itsura nito, hindi template.
+- Mga file para sa lahat ng lugar | Pahiga, patayo at parisukat, para sa bawat platform na ginagamit nila.
+- Dalawang round ng pagbabago | Nakasulat sa package.
+
+money:
+Tatlong haba, tatlong presyo. 1 hanggang 15 segundo: $motion1, maganda para sa logo o promo. 30 hanggang 60 segundo: $motion2, maganda para sa imbitasyon o paliwanag. 1 hanggang 2 minuto: $motion3, para sa buong kuwento.
+Kung kailangan ng client ang nasa pagitan ng mga ito, halimbawa 20 segundo, magtanong muna sa team bago magsabi ng presyo.
+Puwedeng may dagdag-bayad ang boses ng tagapagsalita, iginuhit na mga karakter o pangalawang wika. Humingi ng quotation. Para sa iginuhit na mga karakter, tingnan ang 2D animation.
+
+say:
+“Pinapagalaw po namin ang logo at mensahe ninyo. Makikita muna ninyo ang storyboard, tapos pagagalawin namin ito sa mga kulay ninyo, at makukuha ninyo ang mga file para sa Instagram, WhatsApp at sa screen ninyo. Hanggang 15 segundo ay $motion1. I-type po ang pangalan ninyo sa page na ito at makikita ninyo kung ano ang puwedeng maging itsura.”
+
+steps:
+- Humanap ng bagay na hindi gumagalaw | Logo sa video, promo sa Instagram, imbitasyong larawan lang. Iyon ang ideya mo.
+- Gawing maliit at tiyak | Huwag mag-alok ng “video”. Ialok ang “Ramadan promo ninyo, 15 segundo, para sa stories at WhatsApp”.
+- Ipakita ang pangalan nila na gumagalaw | Sa motion page, ita-type nila ang pangalan ng negosyo. Apat na maiikling film ang magpapakita nito bilang logo, promo, event at paliwanag.
+- Hingin ang isang pangungusap | Ano ang dapat mabasa ng tao? Pinakamaganda kung isang pangungusap lang.
+- Ialok muna ang pinakamaikli | Madaling umoo sa $motion1.
+- Manatiling nakikipag-ugnayan | Kapag nakalabas na ito, kumustahin mo sila. Saka ialok ang susunod.
+
+ask:
+- Ano po ang gusto ninyong ianunsiyo o ipaliwanag? | Isang bagay para sa bawat film.
+- Saan po ito ipapakita? | Cellphone, television, stage, website.
+- May original na file po ba kayo ng logo? | Hindi sapat ang larawan ng logo. Kailangan namin ang .ai, .svg o .pdf file.
+- Ano po ang mga kulay ninyo? | Kung may brand book, hingin ito.
+- Gusto po ba ninyo ng musika? | Kaya naming humanap ng bagay na musika at tunog.
+- Kailan po ninyo ito kailangan? | Walang natutulungan ang promo na huli nang dumating.
+
+if:
+- “Kaya ko ba ito sa Canva?” | “Maayos po ang Canva para sa mabilisang post. Kapag ang mismong logo ang dapat gumalaw, o kapag dapat maganda ito sa malaking screen, doon nagagamit ang designer. Makikita ninyo ang storyboard bago namin pagalawin.”
+- “5 segundo lang ang kailangan ko. Mas mura ba?” | “Iisang presyo po hanggang 15 segundo, $motion1. Pareho ang ingat na kailangan ng maiikling film. Makukuha rin ninyo ito sa lahat ng laki na kailangan ninyo.”
+- “Ano ang kaibahan nito sa AI video ninyo?” | “Ang AI video ay mukhang film na may tao at lugar. Ang motion design ay nagpapagalaw ng logo, mga salita at mga hugis ninyo. Sabihin ninyo kung ano ang gusto ninyong sabihin, at tapat kong sasabihin kung alin ang bagay.”
+
+show:
+- Ang motion page | Ito ang ipadala mo. Ita-type ng client ang pangalan at makikita niya ito sa apat na maiikling film.
+- Tatlong story na laging gumagalaw | Maiikling film para sa cellphone.
+- Mga logong gumagalaw | Kung paano nagiging maikling film ang isang logo.
+
+words:
+- Logo animation | Maikling film, ilang segundo, kung saan lumalabas ang logo.
+- Storyboard | Ang film bilang hanay ng mga larawan. Dito umo-oo ang client, bago namin ito pagalawin.
+- Lower third | Ang linyang may pangalan sa ibaba ng video, gaya ng sa television.
+- Loop | Film na umuulit nang napakakinis, hindi mo napapansin.
+
+care:
+- Huwag mag-imbento ng presyo para sa haba na wala sa listahan. Itanong sa team.
+- Hingin agad ang original na logo file. Mas matagal ang trabaho kapag wala ito.
+- Huwag mangako ng mga kanta sa radyo. Kailangan ng lisensya ang musika, at ang pinapayagan lang ang ginagamit namin.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Pinapagalaw po namin ang mga logo at promo, para sa Instagram, WhatsApp at malalaking screen.
+I-type po rito ang pangalan ng {company} at panoorin itong gumalaw sa apat na maiikling film: {link}
+May paparating po ba kayong promo o event? Hanggang 15 segundo ay $motion1.
+
+quiz:
+? Humihingi ang client ng 20-segundong motion film. Ano ang gagawin mo?
+- Sabihin ang $motion1
+- Sabihin ang $motion2
++ Magtanong muna sa team bago magsabi ng presyo
+> Nasa pagitan ng dalawang package ang 20 segundo. Ipinapakita ng pagtatanong na maingat ka.
+? Ano ang kaibahan ng motion design at AI video?
++ Pinapagalaw ng motion design ang logo, salita at hugis. Mukhang eksenang kinunan ang AI video.
+- Walang kaibahan.
+- Para sa television lang ang motion design.
+> Magbigay ng halimbawa, at maiintindihan agad ng client.
+? Aling file ang una mong hihingin?
+- Larawan ng signage ng tindahan
++ Ang original na logo file (.ai, .svg o .pdf)
+- Screenshot ng Instagram
+> Mas maganda ang file, mas maganda at mas mabilis ang film.

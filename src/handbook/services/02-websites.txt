@@ -1,0 +1,191 @@
+id: web-ui-ux-design
+kind: price
+picture: assets/img/handbook/websites.webp
+price: websites
+share: /website-design
+show: /client-websites, /website-design, /services/web-ui-ux-design#playground, /pricing#websites
+with: brand-identity, seo, photography
+
+=== en
+title: Websites
+line: We design and build websites that explain a business quickly and make it easy to write to the owner.
+
+what:
+A website is the shop window that never closes. Before people call, they look. They want to know three things: what do you do, can I trust you, and how do I reach you. A good website answers these in a few seconds, on a phone as well as on a computer.
+Two words you will hear are UI and UX. UI is what people see: the buttons, the pictures, the letters. UX is how it feels to use: do I find the price, does the page open quickly, can I send a message without thinking? We take care of both, and we also build the website. The client does not need a second company.
+Every CEREVIK website comes with three helpers. The WhatsApp widget is a button that opens a chat with the business. The AI chatbot answers questions day and night, even when the owner sleeps. The lead form collects the name and number of a person who is interested. This means the website does not only look nice. It brings conversations.
+
+who:
+- Businesses that live only on Instagram | They have followers, but no place that belongs to them and no page for Google to show.
+- Owners with an old website | It is slow, hard to read on a phone, or nobody can change it any more.
+- Service companies | Clinics, trainers, repair, cleaning, travel: people want to ask and book quickly.
+- Companies that sell to companies | A serious client checks the website before the first meeting.
+- Real estate and projects | One page for one building, with pictures and a form.
+
+gets:
+- The design | Pages made around their brand, planned for the phone first.
+- The website itself | We build it and put it online.
+- WhatsApp, AI chatbot and lead form | In all three packages.
+- One month of support | After the launch somebody helps when a question comes up.
+- Domain and professional email | In the Pro package, for one year, with Microsoft 365.
+
+money:
+Count the pages with the client. One page that says everything: Starter, $websites1. A normal company with pages such as Home, About, Services, Work and Contact: Essential, $websites2, up to 10 pages. A bigger company, many services or many projects: Pro, $websites3, up to 30 pages, and the domain and the email are in it for the first year.
+Always say this clearly: with Starter and Essential the domain is not included. The client buys it, or already has one. Nobody likes to find this out later.
+An online shop, bookings, payments or a second language need a quotation. Collect the facts and ask the team.
+
+say:
+“When somebody hears about you, they look for you online first. We build a website that shows what you do, works on every phone, and lets people write to you on WhatsApp with one tap. An AI chatbot answers questions at night. One page starts at $websites1. Would you like to see your own name on one? I can send you a link.”
+
+steps:
+- Search for them like a customer | Type the name into Google on your phone. What comes first? Take a note of what you found and how long it took.
+- Tell them what you saw, kindly | “I looked for your opening hours and could not find them. Your customers may ask the same.” This helps, it does not hurt.
+- Ask what the website should do | More calls? More bookings? A serious look for big clients? One aim is enough.
+- Show one website from the same field | We have $sites real ones: shipping, cybersecurity, fashion, church, interior design and more. Open one together.
+- Let them see their own | Send the website page. They type their business name and see a website with it, on a computer and on a phone.
+- Count the pages and offer one package | Write the list of pages with them. The list is already the start of the project.
+
+ask:
+- What should people do on the website: call, book, buy or read? | This decides the whole design.
+- Do you have a website or a domain now? | We may keep the address people already know.
+- Which pages do you need? | The number of pages gives you the package.
+- Who gives us the texts and the photos? | This is the most common reason why a website is late.
+- English only, or Arabic too? | A second language is quoted separately.
+- Is there a website you like? | One example says more than ten words.
+
+if:
+- “I have Instagram. That is enough.” | “Instagram is great, keep it. But the account belongs to Instagram, and people who search on Google do not see your prices there. A website is your own place, and the two help each other.”
+- “I can make one myself for free.” | “You can, there are good tools. Most owners tell themselves they will finish it next weekend. We finish it for you, with a chatbot and a form, and you take care of your customers.”
+- “It is expensive.” | “Let us count together. One page is $websites1, with WhatsApp, chatbot, form and one month of support. You can begin with one page and add more when you need them.”
+- “Will I be first on Google?” | “Nobody can honestly promise that. We build the website so that Google can read it well, and we have a separate service, SEO, that works on it month by month.”
+
+show:
+- $sites real websites | Real companies. Every one can be opened.
+- The website page | Send this link. The client sees a website with their own name.
+- Change anything, it still works | A small playground: change the design with your finger and see how a good page reacts.
+- The packages with prices | What is in each one, side by side.
+
+words:
+- Domain | The address of a website, for example cerevik.com. It is rented, usually year by year.
+- Lead form | A short form on the website. A visitor leaves a name, a number and a question.
+- AI chatbot | A small chat window that answers questions about the business by itself.
+- Mobile first | We plan the page for the phone first, because that is where most people open it.
+
+care:
+- Say it every time: the domain is not included in Starter and Essential.
+- Do not promise a place on Google or a number of customers.
+- Do not say “finished in three days”. The date comes from the team, and it also depends on when the client sends texts and photos.
+
+message:
+Hi {client}, this is {me} from CEREVIK. I looked for {company} online, the way a customer would, and I had one small idea for you.
+We build websites with WhatsApp, an AI chatbot and a contact form. Here you can type your business name and see it on a website right away: {link}
+What should your website do for you: more calls, more bookings, or a serious look for bigger clients?
+
+quiz:
+? A client takes the Essential package and asks about the domain. What is true?
++ The domain is not included in Essential. Only Pro has it, for one year.
+- The domain is always included.
+- We do not know what a domain is.
+> Say it before they ask. Clear words build trust.
+? A company needs Home, About, four services, Projects and Contact. Which package fits?
+- Starter
++ Essential
+- Pro
+> That is eight pages. Essential goes up to 10.
+? Which three helpers are in every website package?
+- Online shop, bookings and payments
++ WhatsApp widget, AI chatbot and lead form
+- Logo, photos and a video
+> They are the reason our websites bring conversations and not only visitors.
+
+=== tl
+title: Mga website
+line: Nagdidisenyo at gumagawa kami ng mga website na mabilis magpaliwanag ng negosyo at madaling gamitin para makausap ang may-ari.
+
+what:
+Ang website ay parang bintana ng tindahan na hindi nagsasara. Bago tumawag ang tao, tumitingin muna sila. Tatlo ang gusto nilang malaman: ano ang ginagawa ninyo, mapagkakatiwalaan ba kayo, at paano kayo makokontak. Nasasagot ito ng magandang website sa loob ng ilang segundo, sa cellphone man o sa computer.
+Dalawang salita ang madalas mong maririnig: UI at UX. Ang UI ay ang nakikita ng tao: mga button, larawan at letra. Ang UX ay ang pakiramdam habang ginagamit ito: nahahanap ko ba ang presyo, mabilis bang bumukas, makakapag-message ba ako nang hindi nahihirapan? Pareho naming inaalagaan ang dalawa, at kami na rin ang gumagawa ng website. Hindi na kailangan ng client ng pangalawang kumpanya.
+May tatlong katulong ang bawat website ng CEREVIK. Ang WhatsApp widget ay button na nagbubukas ng chat sa negosyo. Ang AI chatbot ay sumasagot sa mga tanong araw at gabi, kahit tulog ang may-ari. Ang lead form ay kumukuha ng pangalan at number ng taong interesado. Kaya hindi lang maganda ang website. Nagdadala ito ng mga kausap.
+
+who:
+- Mga negosyong nasa Instagram lang | May followers sila, pero wala silang sariling lugar at walang page na maipapakita ang Google.
+- Mga may lumang website | Mabagal, mahirap basahin sa cellphone, o wala nang makapag-edit.
+- Mga nagbibigay ng serbisyo | Clinic, trainer, repair, cleaning, travel: gusto ng tao na makapagtanong at makapag-book agad.
+- Mga kumpanyang nagbebenta sa kapwa kumpanya | Tinitingnan ng seryosong client ang website bago ang unang meeting.
+- Real estate at mga project | Isang page para sa isang gusali, may mga larawan at form.
+
+gets:
+- Ang design | Mga page na nakabagay sa brand nila, at cellphone ang unang iniisip.
+- Ang mismong website | Kami ang gagawa at maglalagay nito online.
+- WhatsApp, AI chatbot at lead form | Sa lahat ng tatlong package.
+- Isang buwang support | Pagkatapos ng launch, may tutulong kapag may tanong.
+- Domain at professional email | Sa Pro package, para sa isang taon, may Microsoft 365.
+
+money:
+Bilangin ninyo ng client ang mga page. Isang page na kumpleto na ang laman: Starter, $websites1. Karaniwang kumpanya na may Home, About, Services, Work at Contact: Essential, $websites2, hanggang 10 page. Mas malaking kumpanya, maraming serbisyo o maraming project: Pro, $websites3, hanggang 30 page, at kasama na ang domain at email sa unang taon.
+Laging linawin: hindi kasama ang domain sa Starter at Essential. Ang client ang bibili nito, o baka mayroon na sila. Walang natutuwa kapag huli na nila itong nalaman.
+Kailangan ng quotation ang online shop, booking, payment o pangalawang wika. Kunin ang mga detalye at itanong sa team.
+
+say:
+“Kapag may nakarinig po tungkol sa inyo, online muna sila maghahanap. Gumagawa kami ng website na nagpapakita ng ginagawa ninyo, gumagana sa lahat ng cellphone, at isang pindot lang ay makaka-chat na kayo sa WhatsApp. May AI chatbot na sumasagot kahit gabi. Ang isang page ay nagsisimula sa $websites1. Gusto po ba ninyong makita ang pangalan ninyo sa isang website? Magpapadala ako ng link.”
+
+steps:
+- Hanapin sila na parang customer | I-type ang pangalan nila sa Google gamit ang cellphone mo. Ano ang unang lumabas? Isulat kung ano ang nakita mo at gaano katagal.
+- Sabihin nang maayos ang napansin mo | “Hinanap ko po ang oras ng pagbubukas ninyo pero hindi ko makita. Baka ganito rin ang tanong ng mga customer.” Nakakatulong ito, hindi nakakasakit.
+- Itanong kung ano ang dapat gawin ng website | Mas maraming tawag? Mas maraming booking? Seryosong itsura para sa malalaking client? Sapat na ang isang layunin.
+- Magpakita ng isang website sa parehong larangan | May $sites kaming totoong website: shipping, cybersecurity, fashion, simbahan, interior design at iba pa. Sabay ninyong buksan ang isa.
+- Ipakita ang sarili nilang website | Ipadala ang website page. Ita-type nila ang pangalan ng negosyo at makikita nila ito sa isang website, sa computer at sa cellphone.
+- Bilangin ang mga page at mag-alok ng isang package | Isulat ninyo ang listahan ng mga page. Simula na iyon ng project.
+
+ask:
+- Ano po ang dapat gawin ng tao sa website: tumawag, mag-book, bumili o magbasa? | Dito nakasalalay ang buong design.
+- May website o domain na po ba kayo? | Baka puwedeng panatilihin ang address na kilala na ng mga tao.
+- Aling mga page ang kailangan ninyo? | Ang bilang ng page ang magsasabi kung aling package.
+- Sino po ang magbibigay ng mga text at larawan? | Ito ang pinakamadalas na dahilan kung bakit naaantala ang website.
+- English lang po ba, o may Arabic din? | Hiwalay ang quotation sa pangalawang wika.
+- May website po ba kayong nagustuhan? | Mas malinaw ang isang halimbawa kaysa sampung salita.
+
+if:
+- “May Instagram na ako. Sapat na iyon.” | “Maganda po ang Instagram, ituloy ninyo. Pero sa Instagram po ang account, at hindi makikita ng naghahanap sa Google ang mga presyo ninyo roon. Ang website ay sarili ninyong lugar, at nagtutulungan ang dalawa.”
+- “Kaya ko itong gawin nang libre.” | “Opo, may magagandang tool. Madalas po, sinasabi ng may-ari na tatapusin nila ito sa susunod na weekend. Kami na ang tatapos para sa inyo, may chatbot at form, at kayo naman ang bahala sa mga customer.”
+- “Mahal.” | “Bilangin po natin. Ang isang page ay $websites1, kasama ang WhatsApp, chatbot, form at isang buwang support. Puwede kayong magsimula sa isang page at magdagdag kapag kailangan na.”
+- “Magiging una ba ako sa Google?” | “Wala pong makakapangako niyan nang tapat. Ginagawa namin ang website para madali itong mabasa ng Google, at may hiwalay kaming serbisyo, ang SEO, na nagtatrabaho rito buwan-buwan.”
+
+show:
+- $sites totoong website | Totoong mga kumpanya. Mabubuksan ang bawat isa.
+- Ang website page | Ito ang ipadala mo. Makikita ng client ang website na may sarili niyang pangalan.
+- Palitan ang kahit ano, gumagana pa rin | Maliit na palaruan: baguhin ang design gamit ang daliri at tingnan kung paano sumusunod ang magandang page.
+- Ang mga package na may presyo | Kung ano ang laman ng bawat isa, magkakatabi.
+
+words:
+- Domain | Ang address ng website, halimbawa cerevik.com. Inuupahan ito kada taon.
+- Lead form | Maikling form sa website. Iniiwan ng bisita ang pangalan, number at tanong niya.
+- AI chatbot | Maliit na chat window na kusang sumasagot sa mga tanong tungkol sa negosyo.
+- Mobile first | Cellphone ang una naming iniisip sa design, dahil doon ito binubuksan ng karamihan.
+
+care:
+- Sabihin ito palagi: hindi kasama ang domain sa Starter at Essential.
+- Huwag mangako ng puwesto sa Google o ng bilang ng customer.
+- Huwag sabihing “tapos sa tatlong araw”. Galing sa team ang petsa, at depende rin ito kung kailan ipapadala ng client ang mga text at larawan.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Hinanap ko po online ang {company} na parang isang customer, at may munting ideya po ako para sa inyo.
+Gumagawa po kami ng website na may WhatsApp, AI chatbot at contact form. Dito po, i-type ninyo ang pangalan ng negosyo at makikita ninyo agad ito sa isang website: {link}
+Ano po ang gusto ninyong gawin ng website para sa inyo: mas maraming tawag, mas maraming booking, o seryosong itsura para sa malalaking client?
+
+quiz:
+? Kinuha ng client ang Essential at nagtanong tungkol sa domain. Alin ang totoo?
++ Hindi kasama ang domain sa Essential. Sa Pro lang ito kasama, para sa isang taon.
+- Laging kasama ang domain.
+- Hindi namin alam kung ano ang domain.
+> Sabihin ito bago pa sila magtanong. Nagbibigay ng tiwala ang malinaw na salita.
+? Kailangan ng kumpanya ng Home, About, apat na serbisyo, Projects at Contact. Aling package ang bagay?
+- Starter
++ Essential
+- Pro
+> Walong page iyon. Hanggang 10 ang Essential.
+? Alin ang tatlong katulong na kasama sa bawat website package?
+- Online shop, booking at payment
++ WhatsApp widget, AI chatbot at lead form
+- Logo, larawan at video
+> Sila ang dahilan kung bakit nagdadala ng kausap ang mga website namin, hindi lang bisita.

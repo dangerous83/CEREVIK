@@ -1,0 +1,191 @@
+id: brand-identity
+kind: price
+picture: assets/img/handbook/branding.webp
+price: branding
+share: /logo-design
+show: /logo-branding#logo-presentations, /services/brand-identity#brand-books, /logo-design, /pricing#branding
+with: web-ui-ux-design, graphic-design, social-media
+
+=== en
+title: Logo and branding
+line: We draw the face of a business, and the rules that keep it the same everywhere.
+
+what:
+A logo is the small sign people remember when they think of a business. You see it on the shop, on the bag, on Instagram and on the invoice. Branding is everything around it: the colours, the letters, the style of the pictures and the rules for using them. When all of these fit together, even a small shop looks like a serious company.
+At CEREVIK the client gets the work as a document with pages. The first pages show the logo: the idea behind it, the right sizes, the right colours, on light and on dark. The bigger packages add more: patterns, business card, letterhead, stamp, email signature, and pictures that show how everything looks in real life. This document is called a brand book. With it, any printer, sign maker or web designer can start without asking again.
+The client also gets the original Adobe Illustrator file. This is the master file. It can be printed as small as a pen or as big as a building and stays sharp. Some cheap offers leave this file out, so always mention it.
+
+who:
+- New businesses | They need a sign and a name before they can print a card, open a page or rent a shop.
+- Restaurants, cafés and bakeries | The logo goes on the menu, the bag, the wall and the delivery app.
+- Companies that have grown | A friend made the logo years ago, and now they meet bigger clients.
+- Schools, clinics and organisations | Parents and patients choose with trust, and a tidy look builds it.
+- Shops with more than one branch | Every branch should look like the same family.
+
+gets:
+- Logo and symbol | A sign of their own, drawn for every size, from the small picture in the browser to a big signboard.
+- Colours and letters | A fixed set of colours and fonts, so nobody has to guess.
+- Guidelines | Clear pages that say what to do with the logo and what not to do.
+- Business papers | Card, letterhead, stamp and email signature, in the Pro package.
+- The original file | Adobe Illustrator, in all three packages. The logo is theirs once the project is finished and paid.
+
+money:
+Choose by what the client wants to print. Only a sign for the shop and Instagram? Starter, $branding1. Cards, bags, menus and a team that will use the brand? Essential, $branding2. A company that needs papers, a company profile and everything in one book? Pro, $branding3.
+Say one price, for the package that fits. Say what is in it. Then stop and let the client think.
+A new name or a slogan is also possible. It is not written in the packages, so ask the team for a quotation.
+
+say:
+“We draw your logo and we write down how to use it. Your card, your shop sign and your Instagram then look like one company. You get the original file, so any printer can work with it. A logo alone is $branding1. May I show you a few we have made?”
+
+steps:
+- Look before you write | Open their Instagram, their website and a photo of the shop. Note one thing you like and one thing that does not fit together.
+- Begin with the good thing | “I saw your new branch, the counter looks beautiful.” People listen to somebody who has really looked.
+- Ask, never judge | Do not say the logo is ugly. Ask: “Is this logo still right for the place you want to go?”
+- Show one sample that is close to them | A bakery sees Bake Point. A restaurant sees Habit Mahshi. A school sees Aldhia Scientific Private School.
+- Let them try it | Send the logo page. They type their own name and see it in four styles. It is only a first look, but now they can imagine it.
+- Offer the package that fits | One package, one price, one next step: “Shall I ask our team for the written proposal?”
+
+ask:
+- What does your business do, and who comes to you? | The designer needs a person in mind.
+- Do you have a logo now? What do you like about it? | Sometimes we keep the good part and make it modern.
+- Where will people see it first? | A shop sign, a phone and a car need different things.
+- Which colours do you like, and which ones never? | This saves a whole round of changes.
+- Do you need Arabic and English together? | Extra languages are quoted separately, so the team must know early.
+- When do you need it? | An opening day is a real date. Write it down.
+
+if:
+- “I can get a logo online for 50 dirhams.” | “You can, and for some people that is enough. Those signs are ready-made, so another company may have the same one. Ours is drawn for you, you keep the original file, and two rounds of changes are in the price.”
+- “My cousin can do it.” | “That is kind of them. If you like, send me what they made. Our designers can take the idea and give it a professional finish.”
+- “$branding2 is too much for me now.” | “I understand. Then we start with the logo alone for $branding1. You can add the rest when your business needs it.”
+- “Can I see my logo before I pay?” | “You get a written proposal first, and sending the request costs nothing. The payment steps stand in the proposal. In the meantime I can show you logos we made for others.”
+
+show:
+- Six logo presentations | Bakery, restaurant, school, food company and more. Turn the pages with the client.
+- Five brand books | What the big package looks like when it is finished.
+- The logo page | Send this link. The client types a name and sees it as a logo.
+- The packages with prices | All three side by side.
+
+words:
+- Adobe Illustrator file (.ai) | The master file of the logo. It gets bigger or smaller and always stays sharp.
+- Vector | A drawing made of lines, not of small dots. That is why it stays sharp.
+- Brand book | The document with the rules: colours, letters, distances and examples.
+- Mockup | A picture that shows the design on a real thing, such as a cup, a bag or a card.
+
+care:
+- Do not promise a number of logo ideas. The proposal says how many the client will see.
+- Do not promise that a name or a logo can be registered as a trademark. That is a question for a lawyer.
+- Do not say a delivery date before the team has confirmed it.
+
+message:
+Hi {client}, this is {me} from CEREVIK. I had a look at {company} and I really like what you are building. We draw logos and brand books for businesses like yours.
+You can try it here: type your name and see it as a logo in four styles. {link}
+If you like it, I will send you three examples that are close to your business. Have a lovely day!
+
+quiz:
+? A client asks: “My printer needs the master file. Do I get it?” What do you answer?
+- Only with the Pro package.
++ Yes. The original Adobe Illustrator file is in all three packages.
+- No, but we can send a photo of the logo.
+> Say it early. Some cheap offers leave this file out.
+? A new bakery needs a logo, bags and a menu board. Which package do you offer first?
+- Starter
++ Essential
+- Pro
+> More than a logo means rules for colours and letters. Essential has up to 25 pages.
+? Which sentence do you never say?
+- “Who are your customers?”
+- “May I show you one we made for a bakery?”
++ “Your logo is ugly.”
+> The owner is proud of the business. Begin with something good.
+
+=== tl
+title: Logo at branding
+line: Kami ang gumuguhit ng mukha ng negosyo, pati ng mga patakaran para pareho ang itsura nito kahit saan.
+
+what:
+Ang logo ay ang maliit na tanda na naaalala ng mga tao kapag naiisip nila ang isang negosyo. Nakikita ito sa tindahan, sa supot, sa Instagram at sa invoice. Ang branding naman ay ang lahat ng nasa paligid nito: ang mga kulay, ang mga letra, ang istilo ng mga larawan, at ang mga patakaran kung paano gamitin ang mga ito. Kapag bagay ang lahat sa isa’t isa, kahit maliit na tindahan ay nagmumukhang seryosong kumpanya.
+Sa CEREVIK, ibinibigay namin ang gawa bilang isang dokumento na may mga pahina. Ang mga unang pahina ay tungkol sa logo: ang ideya sa likod nito, ang tamang laki, at ang tamang kulay sa maliwanag at madilim na background. Mas marami ang laman ng mas malalaking package: patterns, business card, letterhead, stamp, email signature, at mga larawan kung ano ang magiging itsura ng lahat sa totoong buhay. Brand book ang tawag dito. Kapag may brand book, makakapagsimula agad ang printer, ang gumagawa ng signage o ang web designer nang hindi na kailangang magtanong ulit.
+Nakukuha rin ng client ang original na Adobe Illustrator file. Ito ang master file. Puwede itong i-print na kasinliit ng ballpen o kasinlaki ng gusali, at malinaw pa rin. May mga murang alok na hindi kasama ang file na ito, kaya lagi mo itong banggitin.
+
+who:
+- Mga bagong negosyo | Kailangan nila ng pangalan at logo bago mag-print ng card, magbukas ng page o umupa ng puwesto.
+- Restaurant, café at bakery | Ilalagay ang logo sa menu, sa supot, sa dingding at sa delivery app.
+- Mga kumpanyang lumaki na | Kaibigan lang ang gumawa ng logo noon, pero mas malalaking client na ang kausap nila ngayon.
+- Paaralan, clinic at organisasyon | Tiwala ang batayan ng mga magulang at pasyente, at nakakatulong ang maayos na itsura.
+- Mga tindahang may higit sa isang branch | Dapat magmukhang iisang pamilya ang lahat ng branch.
+
+gets:
+- Logo at simbolo | Sariling tanda nila, iginuhit para sa lahat ng laki, mula sa maliit na icon sa browser hanggang sa malaking signboard.
+- Mga kulay at letra | May nakatakdang kulay at font, kaya wala nang huhula.
+- Mga patakaran | Malinaw na pahina kung ano ang puwede at hindi puwedeng gawin sa logo.
+- Mga papel ng kumpanya | Card, letterhead, stamp at email signature, sa Pro package.
+- Ang original na file | Adobe Illustrator, sa lahat ng tatlong package. Sa kanila na ang logo kapag tapos at bayad na ang project.
+
+money:
+Pumili ayon sa kung ano ang ipi-print ng client. Logo lang para sa tindahan at Instagram? Starter, $branding1. May card, supot, menu at team na gagamit ng brand? Essential, $branding2. Kumpanyang kailangan ng mga papel, company profile at lahat sa iisang libro? Pro, $branding3.
+Isang presyo lang ang sabihin mo, para sa package na bagay. Sabihin kung ano ang kasama. Pagkatapos, tumigil ka at hayaang mag-isip ang client.
+Puwede rin kaming gumawa ng bagong pangalan o slogan. Wala ito sa mga package, kaya humingi ng quotation sa team.
+
+say:
+“Iguguhit po namin ang logo ninyo at isusulat namin kung paano ito gamitin. Magmumukhang iisang kumpanya ang card, ang signage at ang Instagram ninyo. Sa inyo po ang original na file, kaya magagamit ito ng kahit sinong printer. Ang logo lang po ay $branding1. Puwede ko po ba kayong pakitaan ng ilan sa mga nagawa namin?”
+
+steps:
+- Tumingin muna bago sumulat | Buksan ang Instagram, ang website at ang larawan ng tindahan nila. Isulat ang isang bagay na nagustuhan mo at isang bagay na hindi bagay sa iba.
+- Magsimula sa maganda | “Nakita ko po ang bago ninyong branch, ang ganda ng counter.” Nakikinig ang tao sa taong talagang tumingin.
+- Magtanong, huwag manghusga | Huwag sabihing pangit ang logo. Itanong: “Bagay pa po ba ang logo na ito sa gusto ninyong marating?”
+- Magpakita ng isang sample na malapit sa kanila | Sa bakery, ipakita ang Bake Point. Sa restaurant, ang Habit Mahshi. Sa paaralan, ang Aldhia Scientific Private School.
+- Hayaang subukan nila | Ipadala ang logo page. Ita-type nila ang sariling pangalan at makikita ito sa apat na istilo. Unang silip pa lang ito, pero naiisip na nila ang itsura.
+- Ialok ang package na bagay | Isang package, isang presyo, isang susunod na hakbang: “Hihingin ko na po ba sa team ang written proposal?”
+
+ask:
+- Ano po ang negosyo ninyo, at sino ang mga customer? | Kailangan ng designer na may taong nasa isip.
+- May logo na po ba kayo? Ano ang gusto ninyo rito? | Minsan, pinapanatili namin ang magandang parte at ginagawang moderno.
+- Saan po ito unang makikita ng mga tao? | Magkaiba ang kailangan ng signage, cellphone at sasakyan.
+- Anong mga kulay ang gusto ninyo, at alin ang ayaw ninyo? | Nakakatipid ito ng isang buong round ng pagbabago.
+- Kailangan po ba ng Arabic at English nang magkasama? | Hiwalay ang quotation sa dagdag na wika, kaya dapat alam agad ng team.
+- Kailan po ninyo ito kailangan? | Totoong petsa ang opening day. Isulat ito.
+
+if:
+- “May logo online na 50 dirhams lang.” | “Opo, mayroon, at sapat na iyon para sa iba. Ready-made po ang mga iyon, kaya puwedeng may kapareho kayong kumpanya. Ang sa amin ay iginuhit para sa inyo, sa inyo ang original na file, at kasama sa presyo ang dalawang round ng pagbabago.”
+- “Kaya ’yan ng pinsan ko.” | “Mabait po sila. Kung gusto ninyo, ipadala ninyo sa akin ang gawa nila. Kayang kunin ng mga designer namin ang ideya at gawing propesyonal ang itsura.”
+- “Mahal pa sa akin ngayon ang $branding2.” | “Naiintindihan ko po. Simulan natin sa logo lang, $branding1. Puwede ninyong idagdag ang iba kapag kailangan na ng negosyo.”
+- “Puwede ko bang makita ang logo bago magbayad?” | “May written proposal po muna, at walang bayad ang pagpapadala ng request. Nakasulat sa proposal ang mga hakbang sa pagbabayad. Habang naghihintay, maipapakita ko po ang mga logo na nagawa namin para sa iba.”
+
+show:
+- Anim na logo presentation | Bakery, restaurant, paaralan, food company at iba pa. Sabay ninyong buklatin ng client.
+- Limang brand book | Ganito ang malaking package kapag tapos na.
+- Ang logo page | Ito ang ipadala mo. Ita-type ng client ang pangalan at makikita ito bilang logo.
+- Ang mga package na may presyo | Magkakatabi ang tatlo.
+
+words:
+- Adobe Illustrator file (.ai) | Ang master file ng logo. Palakihin o paliitin, malinaw pa rin.
+- Vector | Drawing na gawa sa mga linya, hindi sa maliliit na tuldok. Kaya hindi ito lumalabo.
+- Brand book | Ang dokumento na may mga patakaran: kulay, letra, distansya at mga halimbawa.
+- Mockup | Larawan na nagpapakita ng design sa totoong bagay, gaya ng tasa, supot o card.
+
+care:
+- Huwag mangako kung ilang logo ideas ang gagawin. Nasa proposal kung ilan ang makikita ng client.
+- Huwag mangako na mairerehistro ang pangalan o logo bilang trademark. Abogado ang dapat tanungin tungkol dito.
+- Huwag magbigay ng petsa ng delivery hangga’t hindi pa kinukumpirma ng team.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Tiningnan ko po ang {company} at gusto ko ang binubuo ninyo. Gumagawa po kami ng logo at brand book para sa mga negosyong gaya ng sa inyo.
+Puwede po ninyong subukan dito: i-type ang pangalan ninyo at makikita ninyo ito bilang logo sa apat na istilo. {link}
+Kung magustuhan ninyo, magpapadala po ako ng tatlong halimbawa na malapit sa negosyo ninyo. Magandang araw po!
+
+quiz:
+? Tanong ng client: “Kailangan ng printer ko ang master file. Makukuha ko ba?” Ano ang sagot mo?
+- Sa Pro package lang po.
++ Opo. Kasama ang original na Adobe Illustrator file sa lahat ng tatlong package.
+- Hindi po, pero puwede kaming magpadala ng larawan ng logo.
+> Sabihin ito nang maaga. May mga murang alok na hindi kasama ang file na ito.
+? Kailangan ng bagong bakery ng logo, supot at menu board. Aling package ang una mong iaalok?
+- Starter
++ Essential
+- Pro
+> Kapag higit pa sa logo, kailangan ng patakaran sa kulay at letra. Hanggang 25 pahina ang Essential.
+? Aling pangungusap ang hindi mo kailanman sasabihin?
+- “Sino po ang mga customer ninyo?”
+- “Puwede ko po bang ipakita ang ginawa namin para sa isang bakery?”
++ “Pangit ang logo ninyo.”
+> Ipinagmamalaki ng may-ari ang negosyo niya. Magsimula sa isang bagay na maganda.

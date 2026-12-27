@@ -1,0 +1,67 @@
+id: first-contact
+group: meet
+messages: answer-request, first-email, first-chat
+
+=== en
+title: The first contact
+line: Short, personal, and only where people like to be contacted.
+text:
+The first message has one job: it should make a person want to answer. It does not sell anything. Four sentences are enough. Who are you? What did you see? How can we help? And one easy question.
+Where may you write? For a company, use its business email or the contact form on its website. WhatsApp and phone calls are for people who wrote to us first, who gave you their number, or who said yes.
+This is polite, and in the UAE it is also the law. Since 2024 there are strict rules for advertising by phone and in chat apps (Cabinet Resolution 56 of 2024). Private people may not simply be called or messaged with offers. Calls are allowed only between 9:00 and 18:00. After a no, nobody may call again. And nobody may advertise from a private number. This is only a short summary. If you are not sure, ask before you write.
+When is a good time? Dubai is four hours behind the Philippines. When it is 13:00 here, it is 9:00 there. So 13:00 to 18:00 Philippine time is perfect for talking with the Gulf.
+
+steps: Four sentences are enough
+- Who you are | “My name is Ana, I work for CEREVIK, a creative studio.”
+- What you saw | “I saw the branch that you opened in Sharjah. The interior is beautiful.”
+- How we can help | “On my phone I could not find your menu. We build one-page websites for restaurants.”
+- One question | “May I send you a small example?”
+
+do:
+- Write to a person | Two minutes of searching, and you know the name of the owner or the manager.
+- One topic, one link | More is too much for the first time.
+- Leave the door open | “If this is not interesting for you, just tell me and I will not write again.”
+- Write it down | Date, name and what you wrote. So nobody from our team writes twice.
+
+avoid:
+- The same text for a hundred people | One personal message does more.
+- Files and price lists in the first message | First the interest, then the details.
+- “Dear Sir or Madam” | Find the name.
+- Writing or calling again after a no | A no is a full answer.
+
+hint:
+Read your message as if you were the owner, standing in the kitchen while twenty guests are waiting. Is it short enough?
+today:
+Write a first message for one of your three companies from the last chapter. Read it out loud. Then take away one sentence.
+
+=== tl
+title: Ang unang kontak
+line: Maikli, personal, at doon lang kung saan gustong makontak ang tao.
+text:
+Isa lang ang trabaho ng unang mensahe: gawing gustong sumagot ang tao. Wala itong ibinebenta. Sapat na ang apat na pangungusap. Sino ka? Ano ang nakita mo? Paano tayo makakatulong? At isang madaling tanong.
+Saan ka puwedeng sumulat? Sa kumpanya, gamitin ang business email o contact form sa website nila. Ang WhatsApp at tawag ay para sa mga taong naunang sumulat sa atin, nagbigay sa iyo ng number, o pumayag.
+Magalang ito, at sa UAE, batas din ito. Mula 2024, may mahigpit na patakaran sa pag-aalok sa telepono at mga chat app (Cabinet Resolution 56 of 2024). Hindi basta puwedeng tawagan o padalhan ng offer ang mga pribadong tao. 9:00 hanggang 18:00 lang puwede ang tawag. Pagkatapos ng “hindi”, bawal nang tumawag ulit. At walang puwedeng mag-alok gamit ang pribadong number. Maikling buod lang ito. Kung hindi ka sigurado, magtanong bago sumulat.
+Kailan maganda ang oras? Apat na oras na mas huli ang Dubai kaysa Pilipinas. Kapag 13:00 dito, 9:00 doon. Kaya perpekto ang 13:00 hanggang 18:00 oras sa Pilipinas para makausap ang Gulf.
+
+steps: Sapat na ang apat na pangungusap
+- Sino ka | “Ako po si Ana, mula sa CEREVIK, isang creative studio.”
+- Ano ang nakita mo | “Nakita ko po ang branch na binuksan ninyo sa Sharjah. Ang ganda ng loob.”
+- Paano tayo makakatulong | “Hindi ko po mahanap ang menu ninyo sa cellphone ko. Gumagawa kami ng one-page website para sa mga restaurant.”
+- Isang tanong | “Puwede ko po bang ipadala ang isang maliit na halimbawa?”
+
+do:
+- Sumulat sa isang tao | Dalawang minutong paghahanap, at alam mo na ang pangalan ng may-ari o manager.
+- Isang paksa, isang link | Sobra na ang higit pa sa unang pagkakataon.
+- Iwang bukas ang pinto | “Kung hindi po ito interesante sa inyo, sabihin lang po at hindi na ako susulat ulit.”
+- Itala ito | Petsa, pangalan at kung ano ang isinulat mo. Para walang dumoble sa team natin.
+
+avoid:
+- Parehong text para sa isandaang tao | Mas marami ang nagagawa ng isang personal na mensahe.
+- Mga file at price list sa unang mensahe | Interes muna, saka ang mga detalye.
+- “Dear Sir or Madam” | Hanapin ang pangalan.
+- Sumulat o tumawag ulit pagkatapos ng “hindi” | Buong sagot na ang “hindi”.
+
+hint:
+Basahin ang mensahe mo na parang ikaw ang may-ari, nakatayo sa kusina habang dalawampung bisita ang naghihintay. Sapat ba ang ikli nito?
+today:
+Isulat ang unang mensahe para sa isa sa tatlong kumpanya mo mula sa huling chapter. Basahin nang malakas. Pagkatapos, magbawas ng isang pangungusap.

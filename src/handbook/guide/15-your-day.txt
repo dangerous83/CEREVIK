@@ -1,0 +1,68 @@
+id: your-day
+group: grow
+
+=== en
+title: Your day and your week
+line: A simple plan takes the pressure away.
+text:
+People feel overwhelmed when everything seems important at the same time. So make the day simple. The morning in the Philippines is quiet, because the Gulf is still asleep. Use it for learning and for writing. The afternoon is for people.
+This plan is only an example. Change it until it fits you. But keep the small ritual at the end: three things for tomorrow, and one thing that was good today.
+
+steps: A good day, in Philippine time
+- 9:00 | Read one chapter. Look at the list that you wrote yesterday.
+- 9:30 | Look at five companies, five minutes each. Write your two notes.
+- 10:30 | Write emails and quotations while it is quiet.
+- 12:00 | Lunch. A real one, without the phone.
+- 13:00 | It is 9:00 in Dubai. Now talk: answers, calls, video meetings.
+- 17:00 | Notes and follow-ups. Who gets an answer tomorrow?
+- 17:45 | Three things for tomorrow. One thing that was good today.
+
+do: Numbers that are in your hands
+- 5 companies | that you looked at properly.
+- 3 personal messages | written by you, not copied.
+- 3 follow-ups | to people who are waiting for something.
+- 1 good talk | in which you listened more than you spoke.
+
+steps2: On Friday, half an hour for yourself
+- Which talk was the best, and why?
+- Which question could I not answer? | Ask the team, then everybody learns.
+- Who is still waiting for something from me?
+- What do I want to learn next week?
+
+hint:
+When there is too much on your desk, do only the next small thing. Then the next one. That is how every big day was finished.
+today:
+Take a piece of paper and write your three things for tomorrow. Now, before you read on.
+
+=== tl
+title: Ang araw at linggo mo
+line: Nakakabawas ng bigat ang simpleng plano.
+text:
+Nabibigatan ang tao kapag parang mahalaga ang lahat nang sabay-sabay. Kaya gawing simple ang araw. Tahimik ang umaga sa Pilipinas dahil tulog pa ang Gulf. Gamitin ito sa pag-aaral at pagsusulat. Para sa mga tao ang hapon.
+Halimbawa lang ang planong ito. Baguhin hanggang bumagay sa iyo. Pero panatilihin ang maliit na gawi sa dulo: tatlong bagay para bukas, at isang bagay na maganda ngayong araw.
+
+steps: Isang magandang araw, sa oras ng Pilipinas
+- 9:00 | Magbasa ng isang chapter. Tingnan ang listahang isinulat mo kahapon.
+- 9:30 | Tumingin ng limang kumpanya, limang minuto bawat isa. Isulat ang dalawang tala mo.
+- 10:30 | Sumulat ng mga email at quotation habang tahimik.
+- 12:00 | Tanghalian. Totoong tanghalian, walang cellphone.
+- 13:00 | 9:00 na sa Dubai. Oras na para makipag-usap: mga sagot, tawag, video meeting.
+- 17:00 | Mga tala at follow-up. Sino ang sasagutin bukas?
+- 17:45 | Tatlong bagay para bukas. Isang bagay na maganda ngayong araw.
+
+do: Mga numerong nasa kamay mo
+- 5 kumpanya | na tiningnan mo nang maayos.
+- 3 personal na mensahe | na ikaw ang sumulat, hindi kinopya.
+- 3 follow-up | sa mga taong may hinihintay.
+- 1 magandang usapan | na mas marami kang napakinggan kaysa nasabi.
+
+steps2: Tuwing Biyernes, kalahating oras para sa sarili
+- Aling usapan ang pinakamaganda, at bakit?
+- Aling tanong ang hindi ko nasagot? | Itanong sa team, para matuto ang lahat.
+- Sino pa ang may hinihintay mula sa akin?
+- Ano ang gusto kong matutuhan sa susunod na linggo?
+
+hint:
+Kapag sobrang dami ng nasa mesa mo, gawin lang ang susunod na maliit na bagay. Tapos ang kasunod. Ganyan natapos ang bawat mabigat na araw.
+today:
+Kumuha ng papel at isulat ang tatlong bagay para bukas. Ngayon na, bago ka magpatuloy sa pagbasa.

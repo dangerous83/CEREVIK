@@ -1,0 +1,195 @@
+id: ai-video
+kind: price
+picture: assets/img/handbook/ai-video.webp
+price: ai-video
+share: /ai-video-film
+show: /pricing#ai-video, /films, /ai-video-film, /services/ai-video, /guides/ai-film-brief
+with: social-media, motion-design, brand-identity
+
+=== en
+title: AI video
+line: We make films and ads with artificial intelligence. People write, choose and finish every scene.
+
+what:
+A normal film needs a camera, actors, a place, a permit and good weather. An AI film needs a good idea. Our team writes the scenes, a computer program creates the moving pictures, and our people choose the best ones, cut them together and add a voice and music. At the end the client has a real film, without a filming day.
+You will often hear these names, because clients ask about them. The picture is made with Seedance 2.6 on Higgsfield. The voice-over, the speaker you hear, comes from ElevenLabs. The background music comes from Suno AI. All three are included in the price.
+AI video is strong when a client wants something that is difficult to film: a palace in the desert, a rocket, a product that flies, a city at night. It is also good for ads on the phone, because we can make them in the tall format for stories and reels. If a client wants to show their real staff or a real event, a camera is better. We say that openly, and we offer videography.
+
+who:
+- Restaurants, shops and brands | A short ad for Instagram, TikTok and WhatsApp status.
+- Real estate | Show the feeling of a home before the building is finished.
+- Companies with difficult topics | Licences, security, software: things you cannot hold in your hand.
+- Events and openings | A film for the big screen that makes people look up.
+- Anybody with a small budget and a big idea | The scene in their head may cost a fortune with a camera.
+
+gets:
+- A finished film | With picture, voice-over and music in one price.
+- The right shape | Wide for a screen, tall for a phone, square for a post. Ask where the film will be shown.
+- People who check every scene | We select, repair and cut. Nobody gets raw computer pictures.
+- Two rounds of changes | As with every package.
+- The rights | The film belongs to the client. The agreement says it clearly.
+
+money:
+The length decides the price. 15 seconds is $ai-video1 and is the right start for an ad. 45 to 60 seconds is $ai-video2 and has room for a small story. One and a half to two minutes is $ai-video3, for a company film or a big screen.
+On the Pricing page the client sees a crossed-out price. That is our price from before. You can say: “It used to be more. Today it is $ai-video1.” Do not invent another old price.
+A second language is quoted separately, because the voice and the text are made again.
+
+say:
+“We make short films with AI. You do not need a camera, actors or a studio. You tell us your idea, our team writes the scenes, and you get a film with voice and music. 15 seconds cost $ai-video1. Shall I send you a link where you see your own name on a film?”
+
+steps:
+- Watch the films yourself first | Look at all films on our Films page. Choose two that you love. Your eyes will shine when you talk about them.
+- Find the feeling | Ask: “What should people feel after 15 seconds?” Hungry, safe, proud, curious? This is the heart of the film.
+- Show one film, then be quiet | Send one link, the one that is closest. Let them watch. Ask only: “What did you like?”
+- Let them see their name | On the AI video page they type their business name and see it on a real scene.
+- Offer 15 seconds first | It is a small step. If they love it, the longer film comes next.
+- Collect the idea in five lines | Who, what, where shown, which language, by when. Then the team can begin.
+
+ask:
+- What should people do after they see the film? | Call, visit, follow or just remember the name.
+- Where will you show it? | Stories need a tall film, a screen needs a wide one.
+- What is the one thing people must understand? | 15 seconds have room for one message, not for five.
+- Which language should the voice speak? | Every extra language is quoted separately.
+- Do you have a logo and pictures of the product? | We want the real product to be recognised.
+- Is there a date, such as an opening or a holiday? | Ramadan, National Day and opening days do not wait.
+
+if:
+- “AI looks fake.” | “I understand, some AI videos do. May I show you one of ours? People choose and repair every scene before you see it. Tell me honestly what you think after you watch it.”
+- “Another company is cheaper.” | “That is possible. Please compare what is in the price: picture, voice, music, editing and two rounds of changes. If theirs has the same, choose the film you like more.”
+- “Can you show the ruler or the flag?” | “In the UAE, AI pictures of national symbols and public figures need official approval first. Our team can find another picture with the same feeling.”
+- “I want myself in the film.” | “That is possible to discuss. We need your clear permission and good photos. Let me ask our team what works best.”
+
+show:
+- Three strong films next to the prices | Cyber Knuckle, My Services and NexoSphere.
+- All our AI films | For clients and for ourselves. Find the one that is close to your client.
+- The AI video page | Send this link. The client types a name and sees it on a film.
+- How it works, with many examples | For a client who wants to know more.
+- How to write a brief | One page with ten questions. Good for you and for the client.
+
+words:
+- Prompt | The written instruction that tells the AI what to create. Our team writes it.
+- Voice-over | The voice you hear while you watch, without seeing the speaker.
+- Storyboard | The film as a row of still pictures, before anything moves.
+- 9:16 and 16:9 | The shape of the film. 9:16 is tall, for the phone. 16:9 is wide, for a screen.
+
+care:
+- No real person without their clear permission. No famous faces and no national symbols without approval.
+- Do not promise “ready tomorrow”. First ideas often arrive within days. The date stands in the proposal.
+- Do not promise a number of views or sales.
+- Never copy a film of another brand. We take the feeling, not the work.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We make short films with AI, with voice and music, and without a filming day.
+I thought of {company}. Type your business name here and you see it on a real scene: {link}
+If you had 15 seconds, what should people feel about your business?
+
+quiz:
+? What is included in the price of an AI video?
+- Only the pictures
++ Picture, voice-over and music
+- Picture and a famous actor
+> Say all three. Many people think voice and music cost extra.
+? A client wants to show their real chef and their real kitchen. What do you say?
+- “AI can do everything.”
++ “A camera is better for that. We also do videography.”
+- “We cannot help you.”
+> Honest advice sells more than a quick yes.
+? How long is the best first film for an ad on Instagram?
++ 15 seconds
+- 2 minutes
+- 10 minutes
+> One message, one feeling, $ai-video1.
+
+=== tl
+title: AI video
+line: Gumagawa kami ng mga film at ad gamit ang artificial intelligence. Tao ang sumusulat, pumipili at tumatapos ng bawat eksena.
+
+what:
+Ang karaniwang film ay kailangan ng camera, artista, lugar, permit at magandang panahon. Ang AI film ay kailangan ng magandang ideya. Isinusulat ng team namin ang mga eksena, ginagawa ng computer program ang gumagalaw na larawan, at tao namin ang pumipili ng pinakamaganda, nagtatahi ng mga ito, at naglalagay ng boses at musika. Sa huli, may totoong film ang client kahit walang shooting day.
+Madalas mong maririnig ang mga pangalang ito dahil itinatanong ng mga client. Ang larawan ay gawa sa Seedance 2.6 sa Higgsfield. Ang voice-over, ang boses na naririnig mo, ay mula sa ElevenLabs. Ang background music ay mula sa Suno AI. Kasama na ang tatlong ito sa presyo.
+Malakas ang AI video kapag mahirap kunan ang gusto ng client: palasyo sa disyerto, rocket, produktong lumilipad, siyudad sa gabi. Maganda rin ito para sa mga ad sa cellphone, dahil kaya naming gawin ito nang patayo para sa stories at reels. Kung gusto ng client na ipakita ang totoong staff o totoong event, mas bagay ang camera. Sinasabi namin iyon nang tapat, at inaalok namin ang videography.
+
+who:
+- Restaurant, tindahan at mga brand | Maikling ad para sa Instagram, TikTok at WhatsApp status.
+- Real estate | Maipapakita ang pakiramdam ng bahay bago pa matapos ang gusali.
+- Mga kumpanyang mahirap ipaliwanag ang ginagawa | Lisensya, security, software: mga bagay na hindi mahahawakan.
+- Mga event at opening | Film para sa malaking screen na magpapatingala sa mga tao.
+- Kahit sinong maliit ang budget pero malaki ang ideya | Baka napakamahal ng eksenang nasa isip nila kung camera ang gagamitin.
+
+gets:
+- Tapos na film | May larawan, voice-over at musika sa iisang presyo.
+- Tamang hugis | Pahiga para sa screen, patayo para sa cellphone, parisukat para sa post. Itanong kung saan ito ipapakita.
+- Mga taong tumitingin sa bawat eksena | Kami ang pumipili, nag-aayos at nag-e-edit. Walang tatanggap ng hilaw na gawa ng computer.
+- Dalawang round ng pagbabago | Gaya ng sa lahat ng package.
+- Ang karapatan sa film | Sa client ang film. Malinaw itong nakasulat sa kasunduan.
+
+money:
+Ang haba ang batayan ng presyo. Ang 15 segundo ay $ai-video1 at ito ang tamang simula para sa ad. Ang 45 hanggang 60 segundo ay $ai-video2 at may lugar para sa maikling kuwento. Ang isa’t kalahati hanggang dalawang minuto ay $ai-video3, para sa company film o malaking screen.
+Sa Pricing page, may presyong naka-cross out. Iyon ang dati naming presyo. Puwede mong sabihin: “Mas mataas po dati. Ngayon ay $ai-video1.” Huwag mag-imbento ng ibang lumang presyo.
+Hiwalay ang quotation sa pangalawang wika, dahil gagawin ulit ang boses at ang text.
+
+say:
+“Gumagawa po kami ng maiikling film gamit ang AI. Hindi ninyo kailangan ng camera, artista o studio. Sabihin ninyo ang ideya, isusulat ng team namin ang mga eksena, at makakakuha kayo ng film na may boses at musika. Ang 15 segundo ay $ai-video1. Gusto po ba ninyong magpadala ako ng link kung saan makikita ang pangalan ninyo sa isang film?”
+
+steps:
+- Panoorin mo muna ang mga film | Tingnan ang lahat sa Films page. Pumili ng dalawa na gustong-gusto mo. Makikita sa mata mo ang tuwa kapag ikinukuwento mo.
+- Hanapin ang pakiramdam | Itanong: “Ano po ang gusto ninyong maramdaman ng tao pagkatapos ng 15 segundo?” Gutom, panatag, proud, curious? Ito ang puso ng film.
+- Magpakita ng isang film, tapos tumahimik | Isang link lang, ang pinakamalapit sa kanila. Hayaan silang manood. Itanong lang: “Ano po ang nagustuhan ninyo?”
+- Ipakita ang pangalan nila | Sa AI video page, ita-type nila ang pangalan ng negosyo at makikita ito sa isang totoong eksena.
+- Ialok muna ang 15 segundo | Maliit na hakbang lang ito. Kapag nagustuhan nila, susunod ang mas mahabang film.
+- Isulat ang ideya sa limang linya | Sino, ano, saan ipapakita, anong wika, kailan kailangan. Makakapagsimula na ang team.
+
+ask:
+- Ano po ang dapat gawin ng tao pagkapanood? | Tumawag, bumisita, mag-follow, o tandaan lang ang pangalan.
+- Saan po ninyo ito ipapakita? | Patayo para sa stories, pahiga para sa screen.
+- Ano ang isang bagay na dapat maintindihan ng tao? | Isang mensahe lang ang kasya sa 15 segundo, hindi lima.
+- Anong wika ang gusto ninyo sa boses? | Hiwalay ang quotation sa bawat dagdag na wika.
+- May logo at larawan po ba kayo ng produkto? | Gusto naming makilala ang totoong produkto.
+- May petsa po ba, gaya ng opening o holiday? | Hindi naghihintay ang Ramadan, National Day at opening day.
+
+if:
+- “Mukhang peke ang AI.” | “Naiintindihan ko po, may mga ganoon talaga. Puwede ko po bang ipakita ang isa sa gawa namin? Tao ang pumipili at nag-aayos ng bawat eksena bago ninyo makita. Sabihin ninyo sa akin nang tapat ang tingin ninyo pagkatapos.”
+- “May mas murang kumpanya.” | “Posible po iyon. Pakikumpara lang po kung ano ang kasama sa presyo: larawan, boses, musika, editing at dalawang round ng pagbabago. Kung pareho, piliin ninyo ang film na mas gusto ninyo.”
+- “Puwede bang ipakita ang pinuno o ang watawat?” | “Sa UAE po, kailangan muna ng opisyal na approval ang mga AI na larawan ng pambansang simbolo at mga kilalang opisyal. Kayang maghanap ng team namin ng ibang larawan na pareho ang dating.”
+- “Gusto kong ako ang nasa film.” | “Puwede po nating pag-usapan. Kailangan namin ng malinaw na pahintulot ninyo at magagandang larawan. Itatanong ko po sa team kung ano ang pinakamabuti.”
+
+show:
+- Tatlong malalakas na film katabi ng mga presyo | Cyber Knuckle, My Services at NexoSphere.
+- Lahat ng AI film namin | Para sa mga client at para sa sarili namin. Hanapin ang pinakamalapit sa client mo.
+- Ang AI video page | Ito ang ipadala mo. Ita-type ng client ang pangalan at makikita ito sa film.
+- Paano ito ginagawa, maraming halimbawa | Para sa client na gusto pang malaman ang iba.
+- Paano sumulat ng brief | Isang pahina na may sampung tanong. Maganda para sa iyo at sa client.
+
+words:
+- Prompt | Ang nakasulat na utos na nagsasabi sa AI kung ano ang gagawin. Team namin ang sumusulat nito.
+- Voice-over | Ang boses na naririnig habang nanonood, na hindi nakikita ang nagsasalita.
+- Storyboard | Ang film bilang hanay ng mga larawan, bago pa may gumalaw.
+- 9:16 at 16:9 | Ang hugis ng film. Ang 9:16 ay patayo, para sa cellphone. Ang 16:9 ay pahiga, para sa screen.
+
+care:
+- Walang totoong tao kung walang malinaw na pahintulot nila. Walang sikat na mukha at walang pambansang simbolo kung walang approval.
+- Huwag mangako ng “bukas handa na”. Madalas dumating ang unang ideya sa loob ng ilang araw. Nasa proposal ang petsa.
+- Huwag mangako ng bilang ng views o benta.
+- Huwag kailanman kopyahin ang film ng ibang brand. Ang pakiramdam ang kinukuha natin, hindi ang gawa nila.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Gumagawa po kami ng maiikling film gamit ang AI, may boses at musika, at walang shooting day.
+Naisip ko po ang {company}. I-type po ninyo rito ang pangalan ng negosyo at makikita ninyo ito sa isang totoong eksena: {link}
+Kung mayroon po kayong 15 segundo, ano ang gusto ninyong maramdaman ng mga tao tungkol sa negosyo ninyo?
+
+quiz:
+? Ano ang kasama sa presyo ng AI video?
+- Larawan lang
++ Larawan, voice-over at musika
+- Larawan at sikat na artista
+> Banggitin ang tatlo. Marami ang nag-aakala na may dagdag-bayad ang boses at musika.
+? Gusto ng client na ipakita ang totoong chef at totoong kusina nila. Ano ang sasabihin mo?
+- “Kaya ng AI ang lahat.”
++ “Mas bagay po ang camera diyan. May videography rin kami.”
+- “Hindi namin kayo matutulungan.”
+> Mas nakakabenta ang tapat na payo kaysa mabilis na oo.
+? Gaano kahaba ang pinakamagandang unang film para sa ad sa Instagram?
++ 15 segundo
+- 2 minuto
+- 10 minuto
+> Isang mensahe, isang pakiramdam, $ai-video1.

@@ -1,0 +1,63 @@
+id: listen
+group: meet
+messages: thank-you
+
+=== en
+title: Listen before you offer
+line: Somebody who asks good questions does not need to push.
+text:
+New sellers often talk too much, because they are nervous. Do it the other way round. Let the client talk most of the time. People like to speak about their business, and while they speak they tell you what they need.
+Ask one question, and then be quiet. The silence feels long to you and normal to them. Often the most important sentence comes right after the pause.
+Write down their words, exactly as they say them. When a client says “It should feel like my grandmother’s kitchen”, this sentence is gold for our designers.
+
+steps: Five questions that always work
+- “How did your business begin?” | It is a warm question, and you hear what they are proud of.
+- “What is going well at the moment?” | People relax when they may speak about good things.
+- “What would you like to be easier?” | Here you find the real reason.
+- “What happens if everything stays as it is?” | They tell themselves why it is important.
+- “If we do this well, what will be different in six months?” | This is the aim of the project.
+
+do:
+- Say it back | “So the weekend is full, and Tuesday is empty. Did I understand that right?”
+- Ask softly for the reason | “What makes this important for you now?”
+- Send your notes after the talk | It shows that you listened, and mistakes are found early.
+
+avoid:
+- Interrupting | Even if you already have the perfect answer.
+- Questions that Google can answer | Prepare yourself for five minutes.
+- Offering three services in the first five minutes | First understand, then offer one.
+
+hint:
+You have two ears and one mouth. Use them in the same way: listen twice as much as you speak.
+today:
+In your next talk with a friend, ask three questions before you say anything about yourself. Notice what happens.
+
+=== tl
+title: Makinig muna bago mag-alok
+line: Hindi kailangang mamilit ng taong marunong magtanong.
+text:
+Madalas na sobrang magsalita ang mga bagong nagbebenta dahil kinakabahan sila. Baligtarin mo. Hayaan ang client na magsalita sa halos buong oras. Gusto ng tao na magkuwento tungkol sa negosyo nila, at habang nagkukuwento, sinasabi nila sa iyo ang kailangan nila.
+Magtanong ng isa, tapos tumahimik. Mahaba ang katahimikan para sa iyo, pero normal lang para sa kanila. Madalas, pagkatapos ng katahimikan dumarating ang pinakamahalagang pangungusap.
+Isulat ang mga salita nila, eksakto gaya ng pagkakasabi. Kapag sinabi ng client na “Dapat po parang kusina ng lola ko”, ginto ang pangungusap na iyon para sa mga designer natin.
+
+steps: Limang tanong na laging gumagana
+- “Paano po nagsimula ang negosyo ninyo?” | Mainit na tanong ito, at maririnig mo kung ano ang ipinagmamalaki nila.
+- “Ano po ang maganda ang takbo ngayon?” | Gumagaan ang loob ng tao kapag magagandang bagay ang pinag-uusapan.
+- “Ano po ang gusto ninyong maging mas madali?” | Dito mo makikita ang totoong dahilan.
+- “Ano po ang mangyayari kung mananatili ang lahat sa dati?” | Sila mismo ang nagsasabi kung bakit ito mahalaga.
+- “Kapag nagawa natin ito nang maayos, ano po ang magbabago sa loob ng anim na buwan?” | Ito ang layunin ng project.
+
+do:
+- Ulitin ang narinig mo | “Puno po pala kapag weekend, at walang tao kapag Martes. Tama po ba ang pagkakaintindi ko?”
+- Itanong nang malumanay ang dahilan | “Bakit po ito mahalaga sa inyo ngayon?”
+- Ipadala ang mga tala mo pagkatapos | Ipinapakita nitong nakinig ka, at maagang nakikita ang mali.
+
+avoid:
+- Sumabat | Kahit nasa iyo na ang perpektong sagot.
+- Mga tanong na kayang sagutin ng Google | Maghanda nang limang minuto.
+- Mag-alok ng tatlong serbisyo sa unang limang minuto | Intindihin muna, saka mag-alok ng isa.
+
+hint:
+Dalawa ang tainga mo at isa ang bibig. Ganoon din gamitin: makinig nang doble kaysa magsalita.
+today:
+Sa susunod na kuwentuhan ninyo ng kaibigan mo, magtanong ng tatlo bago ka magsalita tungkol sa sarili mo. Pansinin kung ano ang mangyayari.

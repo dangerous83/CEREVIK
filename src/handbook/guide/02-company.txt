@@ -1,0 +1,87 @@
+id: company
+group: ready
+show: /about, /about#company-profile, /about#team, /pricing
+
+=== en
+title: CEREVIK in one minute
+line: Learn this page, and you can answer “Who are you?” at any time.
+text:
+CEREVIK is a creative studio. We make what a business needs to be seen: the logo, the website, videos, pictures, social media, and screens that people can touch. Our motto is “Intelligent Brand Experiences”.
+The name has two parts. CERE comes from cerebral and stands for thinking and ideas. VIK is a short, strong sound that people remember. Together it means: intelligence, expressed through creativity.
+We work remotely from the Philippines, for clients all over the world, many of them in the United Arab Emirates. Our website speaks English and Arabic.
+We use AI to be quick, and people with experience decide what is good. Before there was AI, our team made films completely by hand, most of them for government projects in Abu Dhabi. We know the craft, and that is why we can judge what a computer makes.
+
+steps: Who is who
+- Alvin Jampazar | CEO
+- Francis Jampazar | Graphic design and UI/UX
+- Connie Jampazar | Finance manager
+- Joe Marie Balais | Social media analysis
+- Darwin Villaflor | Sales and marketing
+- Regine Balonon | Sales and marketing
+- Hearty Balonon | Sales and marketing
+- Ashley Sumalinog | CEREVIK Admin
+
+facts: Keep this at hand
+- Email | $email
+- WhatsApp and phone, UAE | $phone-uae
+- Phone, Philippines | $phone-ph
+- Office hours | Monday to Friday, 9:00 to 18:00, Philippine time
+- Our promise on the website | We reply within one business day.
+
+say:
+- In 20 seconds | “We are CEREVIK, a creative studio. We make logos, websites, videos and social media for businesses, and touch screens for shops and events. We use AI to be quick, and experienced designers make it good. What does your business do?”
+- “Where are you?” | “Our studio works remotely from the Philippines, for clients in many countries. We talk on WhatsApp, by email or in a video call, and you see every step on your own screen.”
+- “Can I trust you? I do not know you.” | “I understand the question. Please open our work first. Every offer comes in writing, with scope and price, and we sign an NDA if your project is confidential.”
+
+show:
+- About CEREVIK | The story, the name and what we believe in.
+- Company profile | A PDF for clients who want to show us to their boss.
+- The team | Real faces and names. Good for trust.
+- Prices | All packages, open for everybody.
+
+hint:
+Learn the 20 seconds by heart, and always end with a question about them. People remember the person who was interested in their business.
+today:
+Say the introduction into your phone and listen to it. Then say it again, a little slower and with a smile.
+
+=== tl
+title: CEREVIK sa isang minuto
+line: Aralin ang page na ito, at masasagot mo ang “Sino kayo?” kahit kailan.
+text:
+Isang creative studio ang CEREVIK. Ginagawa natin ang kailangan ng negosyo para makita: logo, website, video, larawan, social media, at mga screen na nahahawakan ng tao. “Intelligent Brand Experiences” ang motto natin.
+May dalawang bahagi ang pangalan. Galing ang CERE sa cerebral, ibig sabihin ay pag-iisip at mga ideya. Ang VIK ay maikli at malakas na tunog na natatandaan ng tao. Pagsamahin mo at ito ang kahulugan: talino na ipinapakita sa pamamagitan ng pagiging malikhain.
+Remote tayong nagtatrabaho mula sa Pilipinas, para sa mga client sa buong mundo, at marami sa kanila ang nasa United Arab Emirates. English at Arabic ang website natin.
+Gumagamit tayo ng AI para maging mabilis, at mga taong may karanasan ang nagpapasya kung ano ang maganda. Noong wala pang AI, gumagawa ang team natin ng mga film na puro kamay, karamihan para sa mga government project sa Abu Dhabi. Alam natin ang trabaho, kaya kaya nating husgahan ang ginagawa ng computer.
+
+steps: Sino ang sino
+- Alvin Jampazar | CEO
+- Francis Jampazar | Graphic design at UI/UX
+- Connie Jampazar | Finance manager
+- Joe Marie Balais | Social media analysis
+- Darwin Villaflor | Sales at marketing
+- Regine Balonon | Sales at marketing
+- Hearty Balonon | Sales at marketing
+- Ashley Sumalinog | CEREVIK Admin
+
+facts: Laging nasa tabi mo
+- Email | $email
+- WhatsApp at telepono, UAE | $phone-uae
+- Telepono, Pilipinas | $phone-ph
+- Oras ng opisina | Lunes hanggang Biyernes, 9:00 hanggang 18:00, oras sa Pilipinas
+- Pangako natin sa website | Sumasagot tayo sa loob ng isang business day.
+
+say:
+- Sa loob ng 20 segundo | “Kami po ang CEREVIK, isang creative studio. Gumagawa kami ng logo, website, video at social media para sa mga negosyo, at touch screen para sa mga tindahan at event. AI ang nagpapabilis, at mga bihasang designer ang nagpapaganda. Ano po ang ginagawa ng negosyo ninyo?”
+- “Nasaan kayo?” | “Remote po kaming nagtatrabaho mula sa Pilipinas, para sa mga client sa maraming bansa. Nag-uusap tayo sa WhatsApp, email o video call, at nakikita ninyo ang bawat hakbang sa sarili ninyong screen.”
+- “Mapagkakatiwalaan ba kayo? Hindi ko kayo kilala.” | “Naiintindihan ko po ang tanong. Pakibuksan muna ang mga gawa namin. Nakasulat ang bawat offer, may scope at presyo, at pipirma kami ng NDA kung confidential ang project ninyo.”
+
+show:
+- Tungkol sa CEREVIK | Ang kuwento, ang pangalan at ang pinaniniwalaan natin.
+- Company profile | PDF para sa mga client na gustong ipakita tayo sa boss nila.
+- Ang team | Totoong mga mukha at pangalan. Nakakadagdag ng tiwala.
+- Mga presyo | Lahat ng package, bukas para sa lahat.
+
+hint:
+Sauluhin ang 20 segundo, at laging tapusin sa tanong tungkol sa kanila. Natatandaan ng tao ang nagkainteres sa negosyo nila.
+today:
+I-record sa cellphone ang pagpapakilala at pakinggan ito. Pagkatapos, ulitin nang mas mabagal at may ngiti.

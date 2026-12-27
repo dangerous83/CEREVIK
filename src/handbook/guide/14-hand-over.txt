@@ -1,0 +1,73 @@
+id: hand-over
+group: keep
+messages: materials
+
+=== en
+title: Hand over to the team
+line: The better your notes, the better the work.
+text:
+You know the client, and the designers know the craft. Between the two, nothing may get lost. Everything the client told you must arrive at the team. Otherwise the client has to say it a second time, and nobody likes that.
+Write a short brief. Ten lines are enough. Write facts and the client’s own words, not your opinion.
+Then introduce the people to each other, and stay close. You are the person whom the client trusts. Ask after the first draft how they like it. And tell the team the good news too. Designers live from it.
+
+steps: The brief in ten lines
+- Who | Company, person, phone, email, country.
+- What | The service and the package.
+- Why | The aim in one sentence, in their own words.
+- For whom | Who are their customers?
+- Taste | Which examples did they like, and which not?
+- What we have | Logo, texts, photos, access.
+- What is missing | And who brings it.
+- When | Fixed dates: an opening, an event, a holiday.
+- Money | The number of the quotation, what was agreed, what is paid.
+- Promises | Everything that you said, also the small things.
+
+say:
+- Introducing the team | “Ms. Sara, this is our design team. They have read my notes about your café, so you do not need to explain everything again. I stay with you until everything is ready.”
+- When somebody asks for a date | “I will ask the team and tell you today.”
+- When a new wish comes | “Gladly. I will write it down and check if it is part of the package. If not, you get the price first.”
+
+avoid:
+- Promising for others | A date comes from the person who does the work.
+- Wishes that exist only on the phone | Write them down and confirm them in one message.
+- Disappearing after the order | The best recommendations come from this time.
+
+hint:
+Send the brief to yourself first. Would you know what to do?
+today:
+Write a brief for a business that you know well, for example the bakery at your corner.
+
+=== tl
+title: Ipasa sa team
+line: Kapag mas maganda ang mga tala mo, mas maganda ang gawa.
+text:
+Kilala mo ang client, at alam ng mga designer ang trabaho. Walang dapat mawala sa gitna ng dalawa. Dapat makarating sa team ang lahat ng sinabi ng client sa iyo. Kung hindi, uulitin ito ng client, at walang may gusto noon.
+Sumulat ng maikling brief. Sapat na ang sampung linya. Isulat ang mga detalye at ang mismong mga salita ng client, hindi ang opinyon mo.
+Pagkatapos, ipakilala sila sa isa’t isa, at manatiling malapit. Ikaw ang taong pinagkakatiwalaan ng client. Kumustahin sila pagkatapos ng unang draft. At ibalita rin sa team ang magagandang bagay. Nabubuhay ang mga designer dahil doon.
+
+steps: Ang brief sa sampung linya
+- Sino | Kumpanya, tao, telepono, email, bansa.
+- Ano | Ang serbisyo at ang package.
+- Bakit | Ang layunin sa isang pangungusap, sa sarili nilang salita.
+- Para kanino | Sino ang mga customer nila?
+- Panlasa | Aling mga halimbawa ang gusto nila, at alin ang hindi?
+- Ano ang mayroon na | Logo, mga text, mga larawan, access.
+- Ano ang kulang | At sino ang magdadala.
+- Kailan | Mga takdang petsa: opening, event, holiday.
+- Pera | Number ng quotation, ano ang napagkasunduan, ano ang nabayaran.
+- Mga pangako | Lahat ng sinabi mo, pati ang maliliit na bagay.
+
+say:
+- Pagpapakilala sa team | “Ms. Sara, ito po ang design team namin. Nabasa na nila ang mga tala ko tungkol sa café ninyo, kaya hindi na ninyo kailangang ulitin ang lahat. Kasama pa rin ninyo ako hanggang matapos.”
+- Kapag may nagtanong ng petsa | “Itatanong ko po sa team at sasabihin ko sa inyo ngayong araw.”
+- Kapag may bagong hiling | “Sige po. Isusulat ko at titingnan kung kasama ito sa package. Kung hindi, malalaman muna ninyo ang presyo.”
+
+avoid:
+- Mangako para sa iba | Ang gumagawa ng trabaho ang nagbibigay ng petsa.
+- Mga hiling na sa telepono lang nasabi | Isulat at kumpirmahin sa isang mensahe.
+- Mawala pagkatapos ng order | Sa panahong ito nanggagaling ang pinakamagagandang rekomendasyon.
+
+hint:
+Ipadala muna ang brief sa sarili mo. Alam mo ba kung ano ang gagawin?
+today:
+Sumulat ng brief para sa isang negosyong kilalang-kilala mo, halimbawa ang bakery sa kanto ninyo.

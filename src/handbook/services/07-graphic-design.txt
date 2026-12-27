@@ -1,0 +1,188 @@
+id: graphic-design
+kind: quote
+picture: assets/img/handbook/graphic.webp
+share: /services/graphic-design
+show: /services/graphic-design, /logo-branding#logo-presentations, /services/social-media#post-designs
+with: brand-identity, social-media, photography
+
+=== en
+title: Graphic design
+line: We design everything a business prints or posts: menus, flyers, packaging, ads and presentations.
+
+what:
+Graphic design puts words and pictures in the right order, so that people understand quickly. A good flyer tells you in two seconds what it is, for whom, and what to do next. A bad flyer has five colours, ten messages and nobody reads it.
+We make two kinds of work. Print is everything you can hold: menus, brochures, posters, packaging, labels, roll-up banners. Digital is everything on a screen: ads, banners, headers for emails, graphics for a website. Print and digital need different files, and we prepare each one correctly, so the printer has no questions.
+A special part is the key visual. This is one strong main picture for a campaign. From this one picture we make all sizes: the billboard, the story, the flyer, the web banner. Everything looks like one campaign, and the client saves time.
+
+who:
+- Restaurants and cafés | A new menu, table cards, stickers for the delivery bag.
+- Shops with a product | Packaging and labels that sell from the shelf.
+- Companies with a campaign | One idea in all sizes, on time.
+- Sales teams and founders | A presentation that looks serious in front of investors or big clients.
+- Events | Posters, badges, roll-ups, invitations.
+
+gets:
+- Campaign key visual | The main picture that carries the campaign on every channel.
+- Print and packaging | Brochures, flyers, posters, packaging and labels, ready for the printer.
+- Graphics for online marketing | Ads, banners and web graphics in the size of every platform.
+- Presentations | Pitch decks and reports that are easy to read.
+- Illustrations and icons | Drawn only for them.
+- One design in many sizes | We adapt the artwork to every format they need.
+
+money:
+There is no price list for graphic design, because a business card and a 40-page brochure are very different work. The team writes a quotation. It is free, and it is quick when your facts are complete.
+Collect these: what it is, the size, how many pages or versions, print or online, who writes the text, are there photos, and the date. Printing itself is done by a printer and is not our price.
+If a client needs a logo too, look at the branding packages first. It is often the better way.
+
+say:
+“We design your menu, your flyer or your packaging, and we prepare the file so that your printer can start at once. Tell me what you need and by when. I bring you a written quotation, and it costs you nothing to ask.”
+
+steps:
+- Collect what they have today | Ask for a photo of the menu or the flyer. You see at once what can be better.
+- Ask who should read it | A tourist, a parent, an engineer? This decides the words and the pictures.
+- Find the one message | “If people remember only one thing, what should it be?”
+- Show something similar | Packaging and signs stand in our logo presentations: Habit Mahshi, Bake Point, Al Masar.
+- Send the facts to the team | Use the list under “Price”. Complete facts bring a quick answer.
+- Think about the next piece | A menu is ready? Ask about the social media posts and the sign outside.
+
+ask:
+- What do you need, and how many versions? | Menu in two sizes, one flyer, five posts.
+- Is it for print, for a screen or for both? | The files are different.
+- What size, and who is the printer? | We follow the rules of the printer.
+- Is the text ready? | If not, tell the team.
+- Do you have a logo file, colours and good photos? | They save time and money.
+- When must it be in your hands? | Printing needs days too. Count backwards.
+
+if:
+- “My printer does the design for free.” | “That can be fine for something simple. When it should bring customers, it needs somebody who thinks about them first. We prepare the file, and your printer still prints it.”
+- “I need it tomorrow.” | “Let me ask the team what is possible. Please send me the text, the logo and the size now, then we do not lose time.”
+- “Just make it nice.” | “Gladly. Tell me one design that you like and one that you do not like. Then we understand what nice means for you.”
+
+show:
+- Graphic design | Our service page, with one idea shown in every size.
+- Packaging, signs and uniforms | Look inside Habit Mahshi, Bake Point and Al Masar.
+- Post designs | Graphics for social media.
+
+words:
+- Bleed | A few extra millimetres around the design. They are cut away, so no white line stays.
+- CMYK and RGB | The colours for print and the colours for screens. A printer needs CMYK.
+- Resolution | How many small dots a picture has. Too few, and the print looks unsharp.
+- Key visual | The main picture of a campaign. Everything else grows from it.
+
+care:
+- Do not say a price before you have the quotation.
+- Printing, paper and delivery are not included, unless the quotation says so.
+- Pictures from Google are not free to use. Ask for the client’s own photos or let the team find licensed ones.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We design menus, flyers, packaging and presentations, and we prepare the files for your printer.
+Here you see how we work: {link}
+Is there something at {company} that you want to print or renew this month? Send me a photo of it, and I will ask our designers for an idea and a quotation.
+
+quiz:
+? A client asks: “How much is a brochure?” What do you do?
+- Say a number that sounds good
++ Ask for size, pages, text, photos and date, then ask the team for a quotation
+- Say that we do not make brochures
+> A quotation is free, and it protects the client and us.
+? Which colours does a printer need?
++ CMYK
+- RGB
+- It does not matter
+> RGB is for screens. Our designers prepare the right file.
+? What is a key visual?
+- A picture of a key
++ The main picture of a campaign
+- The logo
+> One strong picture, and all sizes come from it.
+
+=== tl
+title: Graphic design
+line: Dinidisenyo namin ang lahat ng ipini-print o ipino-post ng negosyo: menu, flyer, packaging, ads at presentation.
+
+what:
+Inaayos ng graphic design ang mga salita at larawan para mabilis itong maintindihan ng tao. Sa loob ng dalawang segundo, sinasabi ng magandang flyer kung ano ito, para kanino, at ano ang susunod na gagawin. Ang pangit na flyer ay may limang kulay, sampung mensahe, at walang nagbabasa.
+Dalawang uri ng gawa ang ginagawa namin. Ang print ay ang lahat ng nahahawakan: menu, brochure, poster, packaging, label, roll-up banner. Ang digital ay ang lahat ng nasa screen: ads, banner, header ng email, graphics para sa website. Magkaiba ang file na kailangan ng print at digital, at inihahanda namin nang tama ang bawat isa, kaya wala nang tanong ang printer.
+May espesyal na parte na tinatawag na key visual. Ito ang isang malakas na pangunahing larawan ng campaign. Mula rito, ginagawa namin ang lahat ng laki: billboard, story, flyer, web banner. Iisang campaign ang itsura ng lahat, at nakakatipid ng oras ang client.
+
+who:
+- Restaurant at café | Bagong menu, table card, sticker para sa delivery bag.
+- Mga tindahang may produkto | Packaging at label na nakakabenta mula sa istante.
+- Mga kumpanyang may campaign | Isang ideya sa lahat ng laki, sa tamang oras.
+- Mga sales team at founder | Presentation na seryoso ang dating sa harap ng investor o malaking client.
+- Mga event | Poster, badge, roll-up, imbitasyon.
+
+gets:
+- Campaign key visual | Ang pangunahing larawan na nagdadala ng campaign sa bawat channel.
+- Print at packaging | Brochure, flyer, poster, packaging at label, handa na para sa printer.
+- Graphics para sa online marketing | Ads, banner at web graphics sa tamang laki ng bawat platform.
+- Mga presentation | Pitch deck at report na madaling basahin.
+- Mga illustration at icon | Iginuhit para lang sa kanila.
+- Isang design sa maraming laki | Inaangkop namin ang artwork sa bawat format na kailangan nila.
+
+money:
+Walang price list ang graphic design, dahil malayong-malayo ang trabaho sa business card kumpara sa 40-pahinang brochure. Ang team ang gagawa ng quotation. Libre ito, at mabilis kapag kumpleto ang mga detalye mo.
+Kunin ang mga ito: ano ito, ang laki, ilang pahina o bersyon, print o online, sino ang susulat ng text, may mga larawan ba, at ang petsa. Ang mismong pagpi-print ay sa printer at hindi kasama sa presyo namin.
+Kung kailangan din ng client ng logo, tingnan muna ang mga branding package. Madalas na mas magandang paraan iyon.
+
+say:
+“Kami po ang magdidisenyo ng menu, flyer o packaging ninyo, at ihahanda namin ang file para makapagsimula agad ang printer. Sabihin po ninyo kung ano ang kailangan at kailan. Dadalhan ko kayo ng written quotation, at walang bayad ang pagtatanong.”
+
+steps:
+- Hingin kung ano ang mayroon sila ngayon | Humingi ng larawan ng menu o flyer. Makikita mo agad kung ano ang puwedeng gumanda.
+- Itanong kung sino ang dapat magbasa | Turista, magulang, engineer? Dito nakabatay ang mga salita at larawan.
+- Hanapin ang iisang mensahe | “Kung isang bagay lang ang matatandaan ng tao, ano po dapat iyon?”
+- Magpakita ng kapareho | May packaging at signage sa mga logo presentation namin: Habit Mahshi, Bake Point, Al Masar.
+- Ipadala ang mga detalye sa team | Gamitin ang listahan sa ilalim ng “Presyo”. Mabilis ang sagot kapag kumpleto.
+- Isipin ang susunod na gawa | Tapos na ang menu? Itanong ang tungkol sa social media post at sa signage sa labas.
+
+ask:
+- Ano po ang kailangan ninyo, at ilang bersyon? | Menu sa dalawang laki, isang flyer, limang post.
+- Para po ba sa print, sa screen, o pareho? | Magkaiba ang mga file.
+- Anong laki, at sino ang printer? | Sinusunod namin ang patakaran ng printer.
+- Handa na po ba ang text? | Kung hindi pa, sabihin sa team.
+- May logo file, mga kulay at magagandang larawan po ba kayo? | Nakakatipid ito ng oras at pera.
+- Kailan po ito dapat nasa kamay na ninyo? | Ilang araw din ang pagpi-print. Magbilang pabalik.
+
+if:
+- “Libre ang design sa printer ko.” | “Puwede na po iyon para sa simpleng gawa. Kapag dapat itong magdala ng customer, kailangan ng taong iniisip muna ang customer. Kami ang maghahanda ng file, at ang printer ninyo pa rin ang magpi-print.”
+- “Kailangan ko ito bukas.” | “Itatanong ko po sa team kung ano ang posible. Pakipadala na po ang text, logo at laki ngayon para wala tayong masayang na oras.”
+- “Basta gawin ninyong maganda.” | “Sige po. Magbigay po kayo ng isang design na gusto ninyo at isa na ayaw ninyo. Doon namin maiintindihan kung ano ang maganda para sa inyo.”
+
+show:
+- Graphic design | Ang service page namin, isang ideya na ipinapakita sa bawat laki.
+- Packaging, signage at uniform | Tingnan ang loob ng Habit Mahshi, Bake Point at Al Masar.
+- Mga post design | Graphics para sa social media.
+
+words:
+- Bleed | Ilang dagdag na milimetro sa paligid ng design. Pinuputol ito para walang maiwang puting linya.
+- CMYK at RGB | Mga kulay para sa print at mga kulay para sa screen. CMYK ang kailangan ng printer.
+- Resolution | Kung ilang maliliit na tuldok mayroon ang larawan. Kapag kulang, malabo ang print.
+- Key visual | Ang pangunahing larawan ng campaign. Dito nanggagaling ang lahat ng iba.
+
+care:
+- Huwag magsabi ng presyo hangga’t wala pa ang quotation.
+- Hindi kasama ang pagpi-print, papel at delivery, maliban kung nakasulat sa quotation.
+- Hindi libreng gamitin ang mga larawan sa Google. Hingin ang sariling larawan ng client o hayaang humanap ang team ng may lisensya.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Nagdidisenyo po kami ng menu, flyer, packaging at presentation, at inihahanda namin ang mga file para sa printer ninyo.
+Dito po makikita kung paano kami magtrabaho: {link}
+Mayroon po bang gustong ipa-print o baguhin ang {company} ngayong buwan? Padalhan po ninyo ako ng larawan, at hihingi ako sa mga designer namin ng ideya at quotation.
+
+quiz:
+? Tanong ng client: “Magkano ang brochure?” Ano ang gagawin mo?
+- Magsabi ng numerong maganda sa pandinig
++ Itanong ang laki, pahina, text, larawan at petsa, saka humingi ng quotation sa team
+- Sabihing hindi kami gumagawa ng brochure
+> Libre ang quotation, at pinoprotektahan nito ang client at tayo.
+? Anong kulay ang kailangan ng printer?
++ CMYK
+- RGB
+- Kahit ano
+> Para sa screen ang RGB. Inihahanda ng mga designer namin ang tamang file.
+? Ano ang key visual?
+- Larawan ng susi
++ Ang pangunahing larawan ng campaign
+- Ang logo
+> Isang malakas na larawan, at dito galing ang lahat ng laki.

@@ -1,0 +1,65 @@
+id: difficult
+group: keep
+messages: goodbye
+
+=== en
+title: When it is difficult
+line: A no is not about you. And a complaint is a chance to show who we are.
+text:
+Every seller hears no much more often than yes. This is true for beginners and for people with thirty years of experience. The difference is what they do next. They say thank you, they learn something, and they go on.
+When somebody is angry, do not defend yourself. Listen to the end. An angry person wants two things: to be understood, and to know what happens now. Give them both.
+
+steps: When somebody is angry
+- Listen | Do not interrupt. Take notes.
+- Say that you are sorry | “I am sorry that you had this trouble. Thank you for telling me.”
+- Say it back | “You expected the draft on Monday, and nothing came. Is that right?”
+- Say what happens now | “I will speak with our team and call you by four o’clock.”
+- Call at four | Even if there is no solution yet. Then say exactly that.
+
+say:
+- After a no | “Thank you for telling me so openly. May I ask what was missing? It helps me to learn.”
+- When they chose another company | “I wish you a good start with them. If you need a second opinion one day, you can always write to me.”
+- When somebody is rude | “I would like to help you. Let us talk again tomorrow, when we both have a clear head.”
+- When you made the mistake | “This was my mistake, and I am sorry. I am correcting it now.”
+
+avoid:
+- Arguing | Even when you are right.
+- Blaming a colleague | For the client we are one team.
+- Promising money back or a gift | Speak with Alvin first.
+- Taking it home with you | Tell a colleague about it, and then close the day.
+
+hint:
+Do not count the orders, count the good talks. How many people buy is not in your hands. How many people you help is.
+today:
+Think of the last no that you heard. Write down one sentence about what you learned from it. Then let the rest go.
+
+=== tl
+title: Kapag mahirap ang sitwasyon
+line: Hindi tungkol sa iyo ang “hindi”. At pagkakataon ang reklamo para ipakita kung sino tayo.
+text:
+Mas madalas marinig ng bawat nagbebenta ang “hindi” kaysa “oo”. Totoo ito sa mga baguhan at pati sa may tatlumpung taong karanasan. Ang kaibahan ay kung ano ang ginagawa nila pagkatapos. Nagpapasalamat sila, may natututuhan, at nagpapatuloy.
+Kapag may nagagalit, huwag ipagtanggol ang sarili. Makinig hanggang dulo. Dalawa ang gusto ng taong galit: maintindihan siya, at malaman kung ano na ang mangyayari. Ibigay mo ang dalawa.
+
+steps: Kapag may nagagalit
+- Makinig | Huwag sumabat. Magtala.
+- Humingi ng paumanhin | “Pasensya na po at nangyari ito sa inyo. Salamat po sa pagsasabi.”
+- Ulitin ang narinig mo | “Inaasahan po ninyo ang draft noong Lunes, at walang dumating. Tama po ba?”
+- Sabihin kung ano na ang mangyayari | “Kakausapin ko po ang team at tatawagan ko kayo bago mag-alas-kuwatro.”
+- Tumawag nang alas-kuwatro | Kahit wala pang solusyon. Iyon mismo ang sabihin mo.
+
+say:
+- Pagkatapos ng “hindi” | “Salamat po sa pagiging tapat. Puwede ko po bang malaman kung ano ang kulang? Nakakatulong po ito para matuto ako.”
+- Kapag iba ang pinili nila | “Sana maging maganda ang simula ninyo sa kanila. Kung kailangan ninyo ng second opinion balang araw, sumulat lang po kayo sa akin.”
+- Kapag bastos ang kausap | “Gusto ko po kayong tulungan. Mag-usap po tayo ulit bukas, kapag malinaw na ang isip nating dalawa.”
+- Kapag ikaw ang nagkamali | “Pagkakamali ko po ito, at pasensya na. Itinatama ko na po ngayon.”
+
+avoid:
+- Makipagtalo | Kahit ikaw ang tama.
+- Sisihin ang kasamahan | Iisang team tayo para sa client.
+- Mangako ng refund o regalo | Kausapin muna si Alvin.
+- Iuwi ito sa bahay | Ikuwento sa isang kasamahan, saka isara ang araw.
+
+hint:
+Huwag bilangin ang mga order, bilangin ang magagandang usapan. Wala sa kamay mo kung ilan ang bibili. Nasa kamay mo kung ilan ang matutulungan mo.
+today:
+Isipin ang huling “hindi” na narinig mo. Sumulat ng isang pangungusap tungkol sa natutuhan mo. Pakawalan na ang iba.

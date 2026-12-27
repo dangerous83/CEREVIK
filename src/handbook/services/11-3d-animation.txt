@@ -1,0 +1,184 @@
+id: 3d-animation
+kind: quote
+picture: assets/img/handbook/animation-3d.webp
+share: /services/3d-animation#handmade
+show: /services/3d-animation#handmade, /services/3d-animation#more-films
+with: interactive-screens, ai-video, graphic-design
+
+=== en
+title: 3D animation
+line: We build a place or a product inside the computer and show it before it exists.
+
+what:
+In 3D we build a real model in the computer. A house with every room, a perfume bottle, an exhibition hall. Then we put in light and materials and move a camera through it. The client sees something that has not been built yet, as if they were standing in front of it.
+For real estate this is gold. People buy an apartment from a plan, and a plan is difficult to read. In a 3D film they walk through the door, see the light in the kitchen and look out of the window. The same works for products: we can open them, turn them, show the inside and make them fly.
+Our website has seven 3D films that we made by hand, most of them for large companies and government projects in the UAE: the skyline of Dubai for a real estate company, a virtual event hall, an exhibition. They prove that we can work with difficult plans and serious clients.
+
+who:
+- Real estate developers | Sell the apartment before the building stands.
+- Architects and interior designers | Their client finally understands the plan.
+- Event and exhibition companies | Show the booth before anybody builds it.
+- Makers of products | Machines, bottles, furniture: from outside and from inside.
+- Virtual events | A hall that visitors enter on their computer.
+
+gets:
+- A walk through the building | Outside, inside and the view.
+- Product films | Smooth pictures that show how something looks and works.
+- Still pictures | For brochures, websites and signs at the site.
+- Whole places | Light, trees, people and a good mood.
+- Clean 3D models | Also for later use.
+
+money:
+There is no price list. One bottle and a tower with 40 floors are not the same work. The team writes a quotation.
+Collect these: plans, drawings or sketches, photos of similar places or products, the materials, the length of the film or the number of pictures, and the date. The more you send, the more exact the price.
+If the client needs only a feeling and not the exact building, AI video can be a quicker way. It starts at $ai-video1. If the measurements must be right, take 3D.
+
+say:
+“We can show your building before it is built. We take your plans, build the place in 3D and make a film in which people walk through the door. They understand it at once, and that makes the decision easier. Do you have plans or a sketch that I can show our team?”
+
+steps:
+- Look for “coming soon” | Signs at building sites, new projects on Instagram, product launches. These people need pictures now.
+- Speak about their customer | “How do your buyers understand the plan today?” Then listen.
+- Show one film from the UAE | Dubai in 3D for real estate, The Virtual Event Hall for events.
+- Ask for the plans | Offer an NDA before they send anything secret. We have one ready.
+- Explain the steps | Model, light, movement, final film. They see still pictures first and can correct them.
+- Offer the pictures too | From the same model we can make pictures for the brochure and the website.
+
+ask:
+- What should people see: outside, inside or both? | This changes the size of the work.
+- Do you have plans, elevations or a 3D file? | Send everything to the team.
+- Which materials and furniture? | Photos or links help.
+- Film, still pictures or both? | Both come from the same model.
+- When does the sale or the launch begin? | The pictures must be ready before it.
+- Is the project confidential? | Then the NDA comes first.
+
+if:
+- “The architect already has 3D pictures.” | “Very good, then the work begins a step ahead. Pictures from the architect show the building. We make a film that sells it. May I ask for the 3D file?”
+- “That sounds expensive.” | “Let us see what is really needed. Sometimes three good pictures and a short film are enough to begin the sale. I will ask the team for a quotation with a small and a big version.”
+- “Can AI not do this?” | “AI makes beautiful pictures, but it invents the details. If the number of windows must be right, it has to be 3D.”
+
+show:
+- Seven films made by hand | Dubai in 3D, The Virtual Event Hall, exhibitions and more.
+- A product and a place in 3D | More examples on the same page.
+
+words:
+- 3D model | The object built in the computer. We can turn it and look at it from all sides.
+- Render | The finished picture that the computer calculates from the model.
+- Walkthrough | A film in which the camera walks through a building.
+- Elevation | A drawing that shows one side of a building from the front.
+
+care:
+- Never pass on plans to other people. They are often secret until the launch.
+- Do not promise “exactly like in reality”. The film shows the plan. The building may change later.
+- Do not name a price without the plans.
+
+message:
+Hi {client}, this is {me} from CEREVIK. We build places and products in 3D and show them in a film before they exist.
+Here are some that we made, most of them for companies in the UAE: {link}
+Does {company} have a project that people should see before it is built? If it is confidential, we send you our NDA first.
+
+quiz:
+? A developer needs a film with the exact plan of the apartments. What do you offer?
+- AI video, because it is quicker
++ 3D animation
+- A logo animation
+> When measurements must be right, it is 3D.
+? The plans are secret. What comes first?
++ Our NDA
+- A post on Instagram
+- The invoice
+> We have an NDA ready. Offer it yourself, and trust begins.
+? What can we also make from the same 3D model?
+- Nothing
++ Still pictures for the brochure and the website
+- A song
+> Always ask: film, pictures or both?
+
+=== tl
+title: 3D animation
+line: Binubuo namin ang isang lugar o produkto sa loob ng computer at ipinapakita ito bago pa umiral.
+
+what:
+Sa 3D, gumagawa kami ng totoong modelo sa computer. Bahay na may lahat ng kuwarto, bote ng pabango, exhibition hall. Nilalagyan namin ito ng ilaw at materyales, saka pinapadaan ang camera. Nakikita ng client ang isang bagay na hindi pa naitatayo, na parang nakatayo na sila sa harap nito.
+Ginto ito para sa real estate. Bumibili ang tao ng apartment mula sa plano, at mahirap basahin ang plano. Sa 3D film, pumapasok sila sa pinto, nakikita ang liwanag sa kusina at tumitingin sa labas ng bintana. Ganoon din sa mga produkto: puwede naming buksan, iikot, ipakita ang loob at paliparin.
+May pitong 3D film sa website namin na ginawa sa kamay, karamihan para sa malalaking kumpanya at government project sa UAE: ang skyline ng Dubai para sa isang real estate company, isang virtual event hall, isang exhibition. Patunay ang mga ito na kaya naming magtrabaho sa mahihirap na plano at seryosong client.
+
+who:
+- Mga real estate developer | Maibebenta ang apartment bago pa tumayo ang gusali.
+- Mga architect at interior designer | Sa wakas, naiintindihan ng client nila ang plano.
+- Mga event at exhibition company | Maipapakita ang booth bago pa ito gawin.
+- Mga gumagawa ng produkto | Makina, bote, muwebles: mula sa labas at sa loob.
+- Mga virtual event | Hall na pinapasok ng bisita sa sarili nilang computer.
+
+gets:
+- Paglalakad sa loob ng gusali | Labas, loob at ang tanawin.
+- Mga product film | Makinis na mga larawan na nagpapakita ng itsura at gamit.
+- Mga still picture | Para sa brochure, website at karatula sa site.
+- Buong mga lugar | Ilaw, mga puno, tao at magandang pakiramdam.
+- Malinis na 3D model | Magagamit din sa susunod.
+
+money:
+Walang price list. Hindi pareho ang trabaho sa isang bote at sa tore na may 40 palapag. Ang team ang susulat ng quotation.
+Kunin ang mga ito: mga plano, drawing o sketch, larawan ng mga kaparehong lugar o produkto, mga materyales, haba ng film o bilang ng larawan, at ang petsa. Mas marami kang ipadala, mas eksakto ang presyo.
+Kung pakiramdam lang ang kailangan ng client at hindi ang eksaktong gusali, puwedeng mas mabilis ang AI video. Nagsisimula ito sa $ai-video1. Kung dapat tama ang mga sukat, 3D ang kunin.
+
+say:
+“Maipapakita po namin ang gusali ninyo bago pa ito maitayo. Kukunin namin ang mga plano, bubuuin ang lugar sa 3D, at gagawa ng film kung saan pumapasok ang tao sa pinto. Naiintindihan nila agad, at mas madali ang desisyon. May plano o sketch po ba kayo na maipapakita ko sa team?”
+
+steps:
+- Hanapin ang “coming soon” | Mga karatula sa construction site, bagong project sa Instagram, product launch. Kailangan na nila ng larawan ngayon.
+- Pag-usapan ang customer nila | “Paano po naiintindihan ng mga buyer ninyo ang plano ngayon?” Tapos, makinig.
+- Magpakita ng isang film mula sa UAE | Dubai in 3D para sa real estate, The Virtual Event Hall para sa events.
+- Hingin ang mga plano | Mag-alok ng NDA bago sila magpadala ng kahit anong sikreto. May nakahanda kami.
+- Ipaliwanag ang mga hakbang | Modelo, ilaw, galaw, tapos na film. Makikita muna nila ang mga larawan at maitatama ang mga ito.
+- Ialok din ang mga larawan | Mula sa parehong modelo, makakagawa kami ng larawan para sa brochure at website.
+
+ask:
+- Ano po ang dapat makita ng tao: labas, loob o pareho? | Binabago nito ang laki ng trabaho.
+- May plano, elevation o 3D file po ba kayo? | Ipadala ang lahat sa team.
+- Anong mga materyales at muwebles? | Nakakatulong ang mga larawan o link.
+- Film, still picture o pareho? | Iisang modelo ang pinanggagalingan ng dalawa.
+- Kailan po magsisimula ang bentahan o launch? | Dapat handa ang mga larawan bago iyon.
+- Confidential po ba ang project? | Kung oo, NDA muna.
+
+if:
+- “May 3D na larawan na ang architect.” | “Napakaganda po, nauna na tayo ng isang hakbang. Ipinapakita ng larawan ng architect ang gusali. Gumagawa kami ng film na nagbebenta nito. Puwede ko po bang hingin ang 3D file?”
+- “Mukhang mahal iyan.” | “Tingnan po natin kung ano talaga ang kailangan. Minsan, sapat na ang tatlong magagandang larawan at maikling film para simulan ang bentahan. Hihingi ako sa team ng quotation na may maliit at malaking bersyon.”
+- “Hindi ba kaya ito ng AI?” | “Magaganda po ang larawan ng AI, pero iniimbento nito ang mga detalye. Kung dapat tama ang bilang ng bintana, 3D po ang kailangan.”
+
+show:
+- Pitong film na gawang-kamay | Dubai in 3D, The Virtual Event Hall, mga exhibition at iba pa.
+- Isang produkto at isang lugar sa 3D | Iba pang halimbawa sa parehong page.
+
+words:
+- 3D model | Ang bagay na binuo sa computer. Naiikot at natitingnan ito mula sa lahat ng gilid.
+- Render | Ang tapos na larawan na kinakalkula ng computer mula sa modelo.
+- Walkthrough | Film kung saan naglalakad ang camera sa loob ng gusali.
+- Elevation | Drawing na nagpapakita ng isang gilid ng gusali mula sa harap.
+
+care:
+- Huwag kailanman ipasa ang mga plano sa iba. Madalas na sikreto ito hanggang sa launch.
+- Huwag mangako ng “eksaktong gaya sa totoo”. Plano ang ipinapakita ng film. Puwedeng magbago ang gusali.
+- Huwag magbanggit ng presyo nang wala ang mga plano.
+
+message:
+Hello po {client}, si {me} po ito mula sa CEREVIK. Binubuo po namin sa 3D ang mga lugar at produkto at ipinapakita sa film bago pa sila umiral.
+Narito po ang ilan sa mga ginawa namin, karamihan para sa mga kumpanya sa UAE: {link}
+May project po ba ang {company} na dapat makita ng tao bago pa ito maitayo? Kung confidential, ipapadala po muna namin ang NDA.
+
+quiz:
+? Kailangan ng developer ng film na may eksaktong plano ng mga apartment. Ano ang iaalok mo?
+- AI video, dahil mas mabilis
++ 3D animation
+- Logo animation
+> Kapag dapat tama ang mga sukat, 3D ang sagot.
+? Sikreto ang mga plano. Ano ang mauuna?
++ Ang NDA namin
+- Post sa Instagram
+- Ang invoice
+> May nakahandang NDA kami. Ikaw na ang mag-alok, at doon nagsisimula ang tiwala.
+? Ano pa ang magagawa namin mula sa parehong 3D model?
+- Wala
++ Mga larawan para sa brochure at website
+- Kanta
+> Laging itanong: film, larawan o pareho?
