@@ -63,7 +63,7 @@ async function pieces(request, env, name, size) {
 export async function handlePublicFilm({ request, env, params }) {
   const name = [].concat(params.path || []).join('/');
   if (name.startsWith('post/')) return postFile(request, env, name);
-  if (/^(people|moment|ride|social|wait)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
+  if (/^(people|moment|ride|social|wait|cut)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
   if (Object.hasOwn(IN_PIECES, name)) return pieces(request, env, name, IN_PIECES[name]);
   if (!env.FILM_BUCKET) return no(503, 'This film is being prepared.');
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');

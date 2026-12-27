@@ -794,7 +794,7 @@ export const PRICES = [
   { id: 'branding', title: 'Logo and branding', interest: 'brand-identity', line: 'You keep the original Adobe Illustrator file.', plans: [
     { name: 'Starter', size: '1 to 4 pages', aed: 450, gives: ['Logo only', 'Original Adobe Illustrator file'] },
     { name: 'Essential', size: '1 to 25 pages', aed: 2000, was: [2812, '25 pages at the Starter rate'], gives: ['Logo and branding', 'Original Adobe Illustrator file'] },
-    { name: 'Pro', size: '1 to 60 pages', aed: 4700, was: [6750, '60 pages at the Starter rate'], gives: ['Logo, branding and full identity', 'Interactive PDF', 'Original Adobe Illustrator file', 'Company profile', 'Stationery mockup', 'Business card', 'Letterhead', 'Stamp', 'Email signature'] }
+    { name: 'Pro', size: '1 to 60 pages', aed: 4700, was: [6750, '60 pages at the Starter rate'], gives: ['Logo, branding and full identity', 'Original Adobe Illustrator file', 'Interactive PDF', 'Company profile', 'Stationery mockup', 'Business card', 'Letterhead', 'Stamp', 'Email signature'] }
   ] },
   { id: 'screens', title: 'Interactive screens', interest: 'other', line: 'For a kiosk, an event booth, a television or a menu tablet.', plans: [
     { name: 'Starter', size: '1 to 5 pages', aed: 2400, gives: ['Touch design for your screen', 'Kiosk, booth, television or tablet'], not: ['Screen hardware not included'] },

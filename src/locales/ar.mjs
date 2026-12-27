@@ -1914,6 +1914,9 @@ Object.assign(AR, {
  'Touch design for your screen':'تصميم تفاعلي لشاشتك', 'Kiosk, booth, television or tablet':'كشك أو جناح أو تلفاز أو جهاز لوحي', 'Screen hardware not included':'جهاز الشاشة غير مشمول',
  'Voice':'الصوت',
  'See all packages':'شاهد كل الباقات', 'Get a proposal':'اطلب عرضاً', 'Choose this package':'اختر هذه الباقة', 'Services on this page':'الخدمات في هذه الصفحة',
+ // The large number of a stage: 'pages' follows 4, 5 and 10, 'Pages' follows larger numbers (Arabic counts them differently).
+ 'seconds':'ثانية', 'minutes':'دقيقة', 'page':'صفحة', 'pages':'صفحات', 'Pages':'صفحة', 'posts and videos':'منشوراً وفيديو', 'posts and videos a year':'منشوراً وفيديو في السنة',
+ 'Pause the film':'أوقف الفيلم', 'Your website':'موقعك', 'Tagines':'طواجن', 'Couscous':'كسكس', 'Salads':'سلطات', 'Soups':'شوربات',
  'With every package':'مع كل باقة', 'A written proposal with scope and price.':'عرض مكتوب بالنطاق والسعر.', 'Two rounds of changes.':'جولتان من التعديلات.', 'A delivery date agreed before work begins.':'موعد تسليم متفق عليه قبل بدء العمل.', 'Extra languages are quoted separately.':'تُسعَّر اللغات الإضافية بشكل منفصل.',
  'A 15-second AI video is AED 450, 45 to 60 seconds is AED 750, and one and a half to two minutes is AED 1,300. Picture, voice-over and music are included.':'سعر فيديو الذكاء الاصطناعي لمدة 15 ثانية 450 درهماً، ومن 45 إلى 60 ثانية 750 درهماً، ومن دقيقة ونصف إلى دقيقتين 1,300 درهم. ويشمل ذلك الصورة والتعليق الصوتي والموسيقى.',
  'The place does not change the price. A 15-second AI video is AED 450, 45 to 60 seconds is AED 750, and one and a half to two minutes is AED 1,300. Picture, voice-over and music are included.':'المكان لا يغيّر السعر. سعر فيديو الذكاء الاصطناعي لمدة 15 ثانية 450 درهماً، ومن 45 إلى 60 ثانية 750 درهماً، ومن دقيقة ونصف إلى دقيقتين 1,300 درهم. ويشمل ذلك الصورة والتعليق الصوتي والموسيقى.',
