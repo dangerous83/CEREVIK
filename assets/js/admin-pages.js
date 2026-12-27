@@ -22,7 +22,7 @@
     $$('[data-leaf]', sheet).forEach(l => { l.hidden = l.dataset.leaf !== name; });
     $$('[data-part]', sheet).forEach(a => { if (a.dataset.part === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $$('[data-to]').forEach(a => { if (a.dataset.to === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    $('[data-title]').textContent = sheet.dataset.name; $('[data-period]').hidden = id !== 'analytics'; document.title = `${sheet.dataset.name} · Cerevik admin`;
+    $('[data-title]').textContent = sheet.dataset.name; $('[data-period]').hidden = !['analytics', 'landing'].includes(id); document.title = `${sheet.dataset.name} · Cerevik admin`;
     if (moved) { scrollTo(0, 0); if (turned && !quiet) $('[data-title]').focus({ preventScroll: true }); document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: id, part: name } })); }
   }
   function route(quiet) {

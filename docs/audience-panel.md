@@ -7,7 +7,8 @@ A private panel that shows who is on the website, how many people came on each d
 | Collecting visits, sign-in, inbox actions | `server/analytics.mjs` |
 | Limits, spam check, second copy of every message | `server/guard.mjs`, `server/care.mjs` |
 | Password of the panel | `server/lock.mjs`, `server/admin-seal.mjs`, `tools/seal-admin.mjs` |
-| Every report (totals, days, hours, pages, live) | `server/audience.mjs` |
+| Every report (totals, days, hours, pages, live, landing pages) | `server/audience.mjs` |
+| When Google was on a landing page | `server/crawlers.mjs`, called by `functions/_middleware.js` |
 | Tracker on the public pages (reading time, scroll depth, check-ins) | `assets/js/analytics.js` |
 | Post planner | `server/social.mjs`, `assets/js/admin-social.js` |
 | Ad centre (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/js/admin-centre.js`, and their styles |
@@ -28,6 +29,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list) |
 | Trends | `#trends` | Trending now, News (`/news`), From your team (`/team`, with the password of the team) |
 | Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`) |
+| Landing pages | `#landing` | One card for each landing page: its link, requests, people, and when Google was there |
 | Analytics | `#analytics` | Visitors, Day by day (`/days`), Countries (`/countries`), Your pages (`/pages`), Live activity (`/activity`) |
 | Settings | `#settings` | Alerts and email, Sign-ins (`/security`) |
 
@@ -35,6 +37,16 @@ One page is one job. Never put a second job on a page, and never show two pages 
 - `CEREVIK.pages.open('messages')` opens a page, `mark` writes the address of a room of the ads, and the event `cerevik:page` says that a page was opened. A chart has no width on a closed page, so it is drawn again on that event.
 - **Home** shows only what the other scripts report with `CEREVIK.pages.tell`: `todo` (the smallest `rank` comes first) and `now`. Nothing on it is counted or made up there.
 - Every page is in the document all the time and only hidden, so words that are half written stay when another page is opened.
+
+## Landing pages
+
+Three pages that ask for one thing, a message: `/ai-video-film`, `/website-design` and `/logo-design`, each in English and Arabic. They come from `src/pages/landing.mjs` (words, packages, first screen), `assets/css/landing.css` and `assets/js/landing.js`. The prices are the ones of `PRICES` in `src/site.mjs`.
+
+- **Hidden, but open to Google** (the owner's wish, 27 December 2026). No menu, no page, not the search and not the assistant leads to them. They are in the sitemap, and nothing forbids search engines to show them. Never link to them from the website.
+- **Requests** go the way of every other brief. The form writes `Landing page: …` into `source`; the panel counts the messages by it, and the inbox shows it as *Found CEREVIK through*. The name is `panel` in `src/pages/landing.mjs`. If it changes, older requests are no longer counted for the page.
+- **Google was here**: the server notes the time when Googlebot opens one of these pages, English or Arabic, in the table `crawls`. It counts only from Google's own network (AS15169), because anybody can call themselves Googlebot. It says that Google read the page, not that Google shows it.
+- **The pictures** in the panel are photos of the real pages: `assets/img/landing/shot-<id>.webp` (window of 1440 × 900, saved at 960 × 600) and `shot-<id>-phone.webp` (390 × 844, saved at 260 × 563). Take them again when a first screen changes.
+- **A fourth page**: one more entry in the list of `src/pages/landing.mjs`, its words in `src/locales/ar.mjs`, title and description in `src/seo.mjs`, two photos, and the numbers in `tools/check-locales.mjs`. The panel, the counting and the sitemap follow by themselves.
 
 ## How people are counted
 

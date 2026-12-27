@@ -69,6 +69,10 @@ const PAGE_SEO = {
   },
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
   'pricing.html': { title: 'AI Video, Website and Branding Prices in AED', description: 'Package prices in AED: AI video from 450, social media from 900, websites from 850, logos from 450 and interactive screens from 2,400, by CEREVIK.', keywords: [] },
+  // The three pages for ads (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
+  'ai-video-film.html': { title: 'AI Video for Your Business from AED 450', description: 'A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.', keywords: ['AI video for business', 'AI video price AED', 'AI video ad Dubai', 'AI film UAE'] },
+  'website-design.html': { title: 'Business Website from AED 850 with AI Chatbot', description: 'One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.', keywords: ['business website Dubai', 'website price AED', 'website with AI chatbot', 'website design UAE'] },
+  'logo-design.html': { title: 'Logo Design from AED 450 with Illustrator File', description: 'See your business name as a logo in four styles. A logo costs AED 450, a full brand identity AED 4,700, always with the original Adobe Illustrator file.', keywords: ['logo design Dubai', 'logo price AED', 'logo and branding UAE', 'business logo'] },
   'case-studies.html': { title: 'AI Video Case Studies: SecureVisa and ITSEC', description: 'Two CEREVIK client stories from Dubai: what SecureVisa and ITSEC needed, what we made and how we made it, with films and websites you can open.', keywords: [] },
   'contact.html': {
     title: 'Contact CEREVIK: Start Your Project',
@@ -140,6 +144,7 @@ const AR_PAGE_TITLES = {
  'services.html':'خدمات التصميم والفيديو والإنتاج الإعلامي', 'platforms.html':'منصات رقمية وتطبيقات أعمال',
  'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'عن CEREVIK',
  'where-we-work.html':'أين نعمل: استوديو واحد عن بُعد وعشر دول', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
+ 'ai-video-film.html':'فيديو بالذكاء الاصطناعي لنشاطك من 450 درهماً', 'website-design.html':'موقع إلكتروني لنشاطك من 850 درهماً', 'logo-design.html':'تصميم شعار من 450 درهماً مع ملف Illustrator',
  'pricing.html':'أسعار الفيديو بالذكاء الاصطناعي والمواقع والهوية', 'case-studies.html':'دراسات حالة: SecureVisa وITSEC', 'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'الشاشات والتجارب التفاعلية',
  'platforms/studio.html':'استوديو CEREVIK', 'platforms/creative-lab.html':'مختبر الإبداع بالذكاء الاصطناعي',
  'platforms/brand-hub.html':'مركز أصول العلامة التجارية', 'platforms/insights.html':'تحليلات الحملات الإبداعية',
@@ -147,6 +152,9 @@ const AR_PAGE_TITLES = {
  'films.html':'أفلام ذكاء اصطناعي: علامات وإعلانات وأفلام قصيرة', 'films/securevisa-licensing-ads.html':'إعلانات SecureVisa بمقدّم مولّد بالذكاء الاصطناعي', 'films/crypto-platform-ads.html':'إعلانات منصة العملات الرقمية لصالح ITSEC', 'films/alcon-mobile.html':'هاتف Alcon: فيلم منتج بالذكاء الاصطناعي', 'films/two-souls-one-heartbeat.html':'روحان ونبض واحد: فيلم بالذكاء الاصطناعي', 'films/cyber-knuckle.html':'سايبر نَكل: فيلم حركة بالذكاء الاصطناعي'
 };
 const AR_PAGE_DESCRIPTIONS = {
+ 'ai-video-film.html':'فيلم مدته 15 ثانية بالصورة والتعليق الصوتي والموسيقى بسعر 450 درهماً. اختر المدة وأرسل النموذج، ونرد عليك خلال يوم عمل واحد.',
+ 'website-design.html':'صفحة واحدة بسعر 850 درهماً، وحتى 10 صفحات بسعر 2,400 درهم. كل موقع يضم زر واتساب وروبوت محادثة ونموذجاً للعملاء وشهراً من الدعم.',
+ 'logo-design.html':'شاهد اسم نشاطك شعاراً بأربعة أساليب. الشعار بسعر 450 درهماً والهوية الكاملة بسعر 4,700 درهم، مع ملف Adobe Illustrator الأصلي دائماً.',
  'pricing.html':'باقات بالدرهم والدولار لإعلانات وأفلام الذكاء الاصطناعي والمواقع بالعربية والإنجليزية والشعارات والهوية البصرية من CEREVIK.',
  'case-studies.html':'قصتان من عملاء CEREVIK في دبي: ما احتاجته SecureVisa وITSEC، وما صنعناه وكيف صنعناه، مع أفلام ومواقع يمكنك فتحها.',
  'services/ai-video.html':'شركة إنتاج فيديو بالذكاء الاصطناعي لأفلام العلامات والإعلانات وأفلام المنتجات. مشاهد واقعية يخرجها البشر ويمنتجونها. شاهد أفلاماً حقيقية.',
@@ -282,6 +290,15 @@ export function schemaFor(page, seo) {
       hasOfferCatalog: { '@type': 'OfferCatalog', name: say(s.name), itemListElement: s.uses[2].map(([t, d]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: say(t), description: say(d) } })) }
     });
     if (lang === 'ar') graph.push(faq(s.faqs.map(([q, a]) => [translate(q), translate(a)])));
+    webpage.mainEntity = { '@id': `${url}#service` };
+  }
+  if (page.landing) {
+    const l = page.landing, say = t => lang === 'ar' ? translate(t) : t;
+    graph.push({
+      '@type': 'Service', '@id': `${url}#service`, name: say(l.service), serviceType: say(l.service), description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED,
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: say(l.service), itemListElement: l.plans.map(p => ({ '@type': 'Offer', price: p.aed, priceCurrency: 'AED', url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${say(l.service)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) }
+    });
+    if (lang === 'ar') graph.push(faq(page.faqs.map(([q, a]) => [translate(q), translate(a)])));
     webpage.mainEntity = { '@id': `${url}#service` };
   }
   if (page.film) {

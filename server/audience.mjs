@@ -1,4 +1,7 @@
 // Audience reports for the private admin panel. Every query here is read-only except the daily totals.
+import { CATALOGUE } from './catalogue.mjs';
+import { ensureCrawls } from './crawlers.mjs';
+
 export const DAY = 86400000;
 // A day runs midnight to midnight in the studio: Philippine time, UTC+8 all year.
 const HOME = 8 * 3600000;
@@ -164,6 +167,28 @@ export async function dayReport(db, now, date) {
     hours: line(1), hoursBefore: line(0),
     pages: pages.map(r => ({ page: r.page, audience: Number(r.audience), views: Number(r.views) })), countries: countries.slice(0, 6), sources: sources.slice(0, 6)
   };
+}
+
+/* The landing pages (kind "landing" in the catalogue). People, started forms and taps come from the counted visits. Requests come from the
+   inbox, where the form of each page writes its name into "source" (src/pages/landing.mjs), so a request without a counted visit is there too. */
+const LANDING = CATALOGUE.filter(p => p.kind === 'landing'), MARKS = LANDING.map((_, i) => `?${i + 3}`).join(', ');
+const LANDED = `(SELECT ${PAGE} AS page, path LIKE '/ar/%' AS arabic, event, session, referrer, ${WHO} AS who FROM analytics_people WHERE ts >= ?1 AND ts < ?2)`;
+const ARRIVED = `SELECT page, COUNT(DISTINCT CASE WHEN event = 'page_view' THEN who END) AS audience, COUNT(DISTINCT CASE WHEN event = 'page_view' AND arabic THEN who END) AS arabic,
+  COUNT(DISTINCT CASE WHEN event = 'form_start' THEN session END) AS started, COUNT(DISTINCT CASE WHEN event = 'contact_click' THEN session END) AS taps
+  FROM ${LANDED} WHERE page IN (${MARKS}) GROUP BY page`;
+const BROUGHT = `SELECT page, source, COUNT(*) AS visits FROM (SELECT page, MAX(referrer) AS source FROM ${LANDED} WHERE event = 'page_view' AND page IN (${MARKS}) GROUP BY page, session) GROUP BY page, source ORDER BY visits DESC, source`;
+const ASKED = "SELECT json_extract(payload, '$.source') AS source, COUNT(*) AS requests FROM enquiries WHERE kind = 'project-enquiry' AND trashed = 0 AND delivery <> 'held' AND created >= ? AND created < ? GROUP BY source";
+export async function landings(db, now, requested) {
+  const days = [7, 30, 90].includes(requested) ? requested : 30, from = dayStart(dayOf(now)) - (days - 1) * DAY, until = now + 1, paths = LANDING.map(p => p.path);
+  await ensureCrawls(db);
+  const [arrived, brought, asked, crawls] = (await db.batch([
+    db.prepare(ARRIVED).bind(from, until, ...paths), db.prepare(BROUGHT).bind(from, until, ...paths), db.prepare(ASKED).bind(from, until), db.prepare('SELECT path, last FROM crawls')
+  ])).map(r => r.results);
+  const google = path => Number(crawls.find(c => c.path === path)?.last || 0);
+  return LANDING.map(({ path, name }) => {
+    const { audience, arabic, started, taps } = arrived.find(r => r.page === path) || {};
+    return { page: path, ...numbers({ audience, arabic, started, taps, requests: asked.find(r => r.source === name)?.requests }), sources: brought.filter(r => r.page === path).map(r => ({ label: r.source, count: Number(r.visits) })), google: google(path), googleArabic: google(`/ar${path}`) };
+  });
 }
 
 /** The small update the open panel asks for every few seconds. It only touches today's rows. */

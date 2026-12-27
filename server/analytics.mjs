@@ -4,7 +4,7 @@ import { ALERTS_SCHEMA, alertsAction, alertsState, guessingAlert, newPlaceAlert,
 import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
-import { DAY, dayOf, dayReport, dayStart, live, rollup, summary } from './audience.mjs';
+import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
@@ -328,7 +328,8 @@ export async function handleAnalytics(context) {
       if (route.endsWith('/day')) { const report = await dayReport(db, now, url.searchParams.get('date')); return report ? json(report) : json({ error: 'That day is not available.' }, 400); }
       if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);
       await rollup(db, now);
-      const answer = json({ ...await summary(db, now, Number(url.searchParams.get('days'))), access: await access(db, now, expires) });
+      const days = Number(url.searchParams.get('days'));
+      const answer = json({ ...await summary(db, now, days), landing: await landings(db, now, days).catch(() => null), access: await access(db, now, expires) });
       if (!cookieValue(request, OWN)) answer.headers.append('Set-Cookie', ownDevice);
       return answer;
     }

@@ -261,6 +261,45 @@
     "background": "assets/img/editorial/brand.webp"
   },
   {
+    "path": "assets/img/og/ai-video-film.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI video film — CEREVIK",
+    "title": "AI Video for Your Business from AED 450 | CEREVIK",
+    "description": "A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.",
+    "background": "assets/img/landing/trip.webp",
+    "landing": {
+      "before": "An AI film for",
+      "from": "450"
+    }
+  },
+  {
+    "path": "assets/img/og/website-design.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Website services — CEREVIK",
+    "title": "Business Website from AED 850 with AI Chatbot | CEREVIK",
+    "description": "One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.",
+    "background": "assets/img/landing/laptop.webp",
+    "landing": {
+      "before": "A website for",
+      "from": "850"
+    }
+  },
+  {
+    "path": "assets/img/og/logo-design.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Logo branding — CEREVIK",
+    "title": "Logo Design from AED 450 with Illustrator File | CEREVIK",
+    "description": "See your business name as a logo in four styles. A logo costs AED 450, a full brand identity AED 4,700, always with the original Adobe Illustrator file.",
+    "background": "assets/img/landing/box.webp",
+    "landing": {
+      "before": "A logo for",
+      "from": "450"
+    }
+  },
+  {
     "path": "assets/img/og/platforms.jpg",
     "width": 1200,
     "height": 630,

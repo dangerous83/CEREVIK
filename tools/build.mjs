@@ -22,6 +22,7 @@ import { films, filmPages } from '../src/pages/films.mjs';
 import { guides } from '../src/pages/guides.mjs';
 import { caseStudies } from '../src/pages/case-studies.mjs';
 import { pricing } from '../src/pages/pricing.mjs';
+import { landings } from '../src/pages/landing.mjs';
 import { FILM_SERVICES, filmServicePage } from '../src/film-services.mjs';
 import { privacy, terms, notFound } from '../src/pages/legal.mjs';
 import { markets } from '../src/pages/markets.mjs';
@@ -36,7 +37,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const englishPages = [
   home,
   servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
-  films, ...filmPages, ...guides, caseStudies, pricing,
+  films, ...filmPages, ...guides, caseStudies, pricing, ...landings,
   platformsOverview, ...PLATFORMS.map(platformPage),
   clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, trends, notFound
 ];
@@ -93,14 +94,16 @@ for (const page of pages) {
   // The headings get their addresses last, so the dates in the sitemap still follow the texts alone.
   const done = tidy(stamp(html)), full = page.minimal ? done : anchor(done);
   writeFileSync(out, full);
-  if (!page.noindex && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, full]);
+  // The landing pages are for ads and for Google. The search and the assistant of the website never lead there.
+  if (!page.noindex && !page.landing && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, full]);
   if (!page.noindex && page.path !== '404.html') dateOf(page.path, done);
   bytes += html.length;
   if (page.lang === 'ar') continue;
   const social = socialImageFor(page);
   const hero = html.match(/class="(?:page-hero__backdrop|lost__backdrop)" src="[^"]*?(assets\/img\/editorial\/[^"]+)"/);
   socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : seoFor(page).title,
-    description: seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp') });
+    description: seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp'),
+    ...(page.landing ? { landing: { before: page.landing.before, from: page.landing.from } } : {}) });
   console.log(`  ✓ ${page.path}`);
 }
 

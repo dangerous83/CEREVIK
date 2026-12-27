@@ -2,6 +2,7 @@ import { icon, PETALS } from '../helpers.mjs';
 import { MARKETS, SITE } from '../site.mjs';
 import { CONTACT } from '../../server/words.mjs';
 import { trendsBlock } from './trends.mjs';
+import { landings } from './landing.mjs';
 
 const SHORT = { AE: 'UAE', US: 'USA' };
 const markets = MARKETS.map(m => ({ code: m.code, name: m.name, short: SHORT[m.code] || m.name, city: m.city, zone: m.zone }));
@@ -21,24 +22,35 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 /* The pages of the panel. One page is one job, with an address of its own (/admin#social). The second name is one part of a page
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
-const GROUPS = [['', ['home', 'messages']], ['Get seen', ['social', 'trends', 'ads']], ['Results', ['analytics']], ['', ['settings']]];
+const GROUPS = [['', ['home', 'messages']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
 const SHEETS = {
   home: { name: 'Home', icon: 'home', lead: 'What needs you first.' },
   messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
   social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
+  landing: { name: 'Landing pages', icon: 'window', lead: 'Three pages that ask visitors for one thing: to write to you. Your website does not show them. Your links and Google do.' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
   settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const SIGN = { home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4') };
+const SIGN = { home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
 const sheet = (id, body) => { const { name, lead, parts } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''} hidden>
       <p class="cr-lead">${lead}</p>
       ${parts ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
       ${body}
     </div>`; };
 const leaf = (id, body) => `<div data-leaf="${id}" hidden>${body}</div>`;
+/* One landing page: how it looks, its link, and what it brings (assets/js/admin.js fills in the numbers). The two pictures are photos of the
+   real page. Take them again when the first screen changes (docs/audience-panel.md). */
+const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html', ''), link = `${SITE.url}/${slug}`; return `<article class="cr-land" data-landing="/${slug}" aria-labelledby="cr-land-${l.id}">
+        <a class="cr-land__look" href="${path}" target="_blank" rel="noopener" aria-label="Open the page ${l.name}"><img src="assets/img/landing/shot-${l.id}.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><img src="assets/img/landing/shot-${l.id}-phone.webp" alt="" width="260" height="563" loading="lazy" decoding="async"></a>
+        <h2 id="cr-land-${l.id}">${l.name}</h2>
+        <p class="cr-land__link">${link.replace('https://', '')}</p>
+        <div class="cr-land__acts"><button type="button" class="ops-button ops-button--main" data-landing-copy="${link}">${icon('copy')}<span>Copy link</span></button><a class="ops-button" href="${path}" target="_blank" rel="noopener">Open</a><a class="ops-button" href="ar/${path}" target="_blank" rel="noopener">In Arabic</a></div>
+        <div class="cr-land__result" data-landing-result></div>
+        <div class="cr-land__google" data-landing-google></div>
+      </article>`; };
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
@@ -145,6 +157,16 @@ export const admin = {
         <div data-camp-room><p class="ops-empty">Opening your ads</p></div>
       </div>` })}`)}
 
+    ${sheet('landing', `<div class="cr-lands">
+      ${landings.map(landingCard).join('\n      ')}
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" data-landing-say></p>
+      <details class="cr-how cr-ask" data-landing-ask><summary>${icon('search')}How to bring people to these pages</summary><div>
+        <section><h3>Ask Google to come sooner</h3><ol><li>Press <b>Copy link</b> on the page above.</li><li>Open <a class="ops-link" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Search Console${icon('arrowUpRight')}</a></li><li>Put the link into the field at the top and press Enter.</li><li>Press <b>Request indexing</b>. Do the same for the Arabic page.</li></ol><p>Google also finds the pages by itself, through the sitemap of your website. It decides when it comes and where it shows them.</p></section>
+        <section><h3>Send people there yourself</h3><p>Put the link into your ads, your posts, your Instagram and TikTok profile, your WhatsApp messages and your emails. An ad works best when it says the same as the page it opens.</p></section>
+        <section><h3>What the numbers mean</h3><p>Requests are messages in your inbox that were sent from the form of that page, without Trash and spam. Everything else counts people who touch the page: no robots, and never your own devices. Visitors who press Decline on the cookie question are not counted, but their requests are.</p></section>
+      </div></details>`)}
+
     ${sheet('analytics', `${leaf('visitors', `<section class="ops-hero" id="overview" aria-label="Overview">
       <div class="ops-hero__world" data-room-world>
         <canvas data-globe role="img" aria-label="Globe with the countries your visitors came from. The same numbers are in the list of countries."></canvas>
@@ -246,4 +268,5 @@ export const admin = {
 export const pageKind = path => /^(privacy|terms)\.html$/.test(path) ? 'legal' : path === 'contact.html' ? 'contact' : path === 'realistic-ai.html' ? 'private' : 'page';
 // Short names for the panel where the title of a page is written for Google.
 const NAMES = { 'index.html': 'Home', 'work.html': 'Our Work' };
-export const catalogueEntry = page => ({ path: page.path === 'index.html' ? '/' : '/' + page.path.replace(/\.html$/, ''), name: NAMES[page.path] || page.title.split(/ — | \| /)[0], kind: pageKind(page.path) });
+// A landing page is opened from an ad or from Google, so nobody has to notice that it is quiet: it has a sheet of its own in the panel.
+export const catalogueEntry = page => ({ path: page.path === 'index.html' ? '/' : '/' + page.path.replace(/\.html$/, ''), name: page.landing ? page.landing.source : NAMES[page.path] || page.title.split(/ — | \| /)[0], kind: page.landing ? 'landing' : pageKind(page.path) });

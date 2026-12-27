@@ -297,6 +297,34 @@
     bars($('[data-list="devices"]'), data.devices, { note: part, empty: 'No visits in this period yet.' });
     fill($('[data-admin-actions]'), data.actions.length ? data.actions.map(a => el('tr', {}, [ACTIONS[a.event] || a.event, pageName(a.page), DETAIL[a.target] || (a.target === 'contact' ? '' : a.target) || '–', count(a.count)].map(v => el('td', { text: v })))) : el('tr', {}, el('td', { colspan: 4, text: 'No clicks or form activity in this period yet.' })));
   }
+  // ── Landing pages: what each one brings, and when Google was there ──
+  function renderLanding() {
+    const rows = new Map((data.landing || []).map(r => [r.page, r]));
+    $$('[data-landing]').forEach(card => {
+      const r = rows.get(card.dataset.landing), result = $('[data-landing-result]', card), google = $('[data-landing-google]', card), link = $('[data-landing-copy]', card).dataset.landingCopy;
+      if (!r) { fill(result, el('p', { class: 'ops-empty', text: 'The numbers cannot be read right now. The page itself is not affected.' })); google.replaceChildren(); return; }
+      const from = new Map(); for (const s of r.sources) { const name = source(s.label); from.set(name, (from.get(name) || 0) + s.count); }
+      const ways = [...from].sort((a, b) => b[1] - a[1]).slice(0, 3), most = Math.max(1, r.audience, r.started, r.taps), period = `the last ${data.range.days} days`;
+      const note = !r.requests ? `None in ${period}` : r.audience > r.requests ? `${percent(r.requests / r.audience)} of all who came` : `In ${period}`;
+      fill(result, el('p', { class: 'cr-land__won' }, el('strong', { text: count(r.requests) }), el('span', {}, el('b', { text: r.requests === 1 ? 'request' : 'requests' }), el('i', { text: note })), r.requests > 0 && el('a', { class: 'ops-link', href: '#messages' }, 'Read them', icon('go'))),
+        el('dl', { class: 'cr-land__way' }, [['People who came', r.audience], ['Started the form', r.started], ['Tapped WhatsApp or phone', r.taps]].map(([name, n]) => el('div', { style: `--v:${(n / most).toFixed(4)}` }, el('dt', { text: name }), el('dd', { text: count(n) })))),
+        el('p', { class: 'cr-land__from', text: ways.length ? `From ${ways.map(([name, n]) => `${name === 'Direct or unknown' ? 'direct links' : name} ${count(n)}`).join(', ')}` : 'Nobody has opened it yet. Put the link into a post.' }));
+      const seen = r.google || r.googleArabic, arabic = !seen ? 'It comes by itself.' : r.google && r.googleArabic ? `Arabic page: ${stamp(r.googleArabic)}` : r.google ? 'Arabic page: not yet' : 'English page: not yet';
+      google.classList.toggle('is-seen', seen > 0);
+      fill(google, icon(seen ? 'check' : 'clock'), el('p', {}, el('b', { text: seen ? `Google was here on ${stamp(seen)}` : 'Google has not been here yet' }), el('i', { text: arabic }),
+        seen ? el('a', { class: 'ops-link', href: `https://www.google.com/search?q=${encodeURIComponent(`site:${link.replace('https://', '')}`)}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'See the page on Google' }, 'See it', icon('out')) : el('button', { type: 'button', class: 'ops-link', onclick: askGoogle }, 'Ask it to come', icon('go'))));
+    });
+  }
+  function askGoogle() { const box = $('[data-landing-ask]'); box.open = true; box.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); $('summary', box).focus({ preventScroll: true }); }
+  $$('[data-landing-copy]').forEach(b => {
+    const word = $('span', b), usual = word.textContent; let timer;
+    b.addEventListener('click', async () => {
+      let done = true; try { await navigator.clipboard.writeText(b.dataset.landingCopy); } catch { done = false; getSelection().selectAllChildren($('.cr-land__link', b.closest('.cr-land'))); }
+      word.textContent = done ? 'Copied' : 'Link marked'; $('[data-landing-say]').textContent = done ? 'The link is copied.' : 'The link is marked. Copy it with the keys or the menu of your device.';
+      clearTimeout(timer); timer = setTimeout(() => { word.textContent = usual; }, 2400);
+    });
+  });
+
   function renderAccess() {
     const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], locked: ['Locked for 15 minutes', 'off'] };
     fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
@@ -468,7 +496,7 @@
     try {
       const [summary, mail] = await Promise.all([api(`summary?days=${days}`), api(`enquiries?view=${inboxView}`)]);
       data = summary; takeMail(mail); offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
-      showRoom(); renderHeadline(); renderCountries(); renderPlacesTable(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
+      showRoom(); renderHeadline(); renderCountries(); renderPlacesTable(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderLanding(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
       pickDay(day, true);

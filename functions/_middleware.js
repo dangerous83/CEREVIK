@@ -1,6 +1,8 @@
 /* One address for every page. Pictures, styles and scripts pass by without this step (see _routes.json).
    cerevik.com and the Cloudflare address send visitors and search engines to www.cerevik.com,
    and the workshop files of the repository are not part of the website. */
+import { isGoogle, noteGoogle } from '../server/crawlers.mjs';
+
 const HOME = 'www.cerevik.com';
 const ALIAS = new Set(['cerevik.com', 'cerevik.pages.dev']);
 const WORKSHOP = /^\/(?:src|tools|server|docs|functions|node_modules|\.(?!well-known(?:\/|$))[^/]+)(?:\/|$)|^\/(?:readme\.md|wrangler\.jsonc|_routes\.json|package(?:-lock)?\.json)$/i;
@@ -42,5 +44,8 @@ export async function onRequest(context) {
     const page = await context.env.ASSETS.fetch(new URL('/this-page-is-not-here', url));
     return guard(new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers: page.headers }));
   }
-  return guard(await context.next());
+  const page = guard(await context.next());
+  // Google on a landing page: the panel shows when it was there. Whatever goes wrong here, the page itself is already on its way.
+  if (context.env.ANALYTICS_DB && page.status < 400 && isGoogle(request, url.pathname)) context.waitUntil(noteGoogle(context.env.ANALYTICS_DB, url.pathname, Date.now()).catch(() => {}));
+  return page;
 }

@@ -22,7 +22,7 @@ def font(name, size):
             return ImageFont.truetype(str(path), size)
     if VARIABLE.exists():
         face = ImageFont.truetype(str(VARIABLE), size)
-        weight = 600 if 'Semibold' in name else 400
+        weight = 600 if 'Semibold' in name else 300 if 'Light' in name else 400
         face.set_variation_by_axes([weight if b'eight' in axis['name'] else 100 for axis in face.get_variation_axes()])
         return face
     raise SystemExit('Open Sans is missing. Put OpenSans-Regular.ttf and OpenSans-Semibold.ttf in tools/fonts.')
@@ -53,11 +53,35 @@ def faces(card, source):
     draw.text((1138, 592), 'Scenes from films made for NEXO TV. NEXO TV owns them.', font=font('OpenSans-Regular.ttf', 16), fill='#8FB3A6', anchor='rm')
     canvas.convert('RGB').save(ROOT / card['path'], 'JPEG', quality=88, optimize=True, progressive=True)
 
+def offer(card, source):
+    """A landing page is shared with its own first words, its lowest price and a bright picture."""
+    picture = Image.open(source).convert('RGB').resize((1120, 630), Image.Resampling.LANCZOS)
+    if source.name == 'box.webp': picture = ImageOps.mirror(picture)
+    # The words stand on the left, so the picture moves to the right and green fills the space it leaves.
+    move = {'laptop.webp': 210, 'trip.webp': 170, 'box.webp': 120}.get(source.name, 80)
+    photo = Image.new('RGB', (1200, 630), (0, 74, 57)); photo.paste(picture, (move, 0))
+    hold = 40 if source.name == 'laptop.webp' else 210  # how far the green stays full: the laptop leaves room for the words, the others do not
+    shade = Image.new('L', (1200, 1)); shade.putdata([round(255 * (1 - min(1, max(0, (x - move - hold) / 400))) ** 1.2) for x in range(1200)])
+    green = Image.new('RGBA', (1200, 630), (0, 74, 57, 0)); green.putalpha(shade.resize((1200, 630)))
+    canvas = Image.alpha_composite(photo.convert('RGBA'), green); draw = ImageDraw.Draw(canvas)
+    logo = Image.open(ROOT / 'assets/brand/cerevik-logo-horizontal-dark.png').convert('RGBA'); logo.thumbnail((250, 75), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(logo, (64, 52))
+    words, price = card['landing']['before'], card['landing']['from']
+    draw.text((66, 220), words, font=font('OpenSans-Light.ttf', 54), fill='#FFFFFF')
+    big = Image.new('L', (1200, 630)); ImageDraw.Draw(big).text((61, 284), 'your business', font=font('OpenSans-Light.ttf', 88), fill=255)
+    tint = Image.new('RGB', (1200, 1)); tint.putdata([tuple(round(a + (b - a) * min(1, max(0, (x - 60) / 540))) for a, b in zip((255, 255, 255), (97, 226, 193))) for x in range(1200)])
+    canvas.paste(tint.resize((1200, 630)), (0, 0), big)
+    draw = ImageDraw.Draw(canvas); at = 66
+    for text, face, colour in (('From', font('OpenSans-Regular.ttf', 32), '#D5F3E9'), ('AED', font('OpenSans-Semibold.ttf', 32), '#FFFFFF'), (price, font('OpenSans-Light.ttf', 84), '#FFFFFF')):
+        draw.text((at, 542), text, font=face, fill=colour, anchor='ls'); at += draw.textlength(text, font=face) + 13
+    canvas.convert('RGB').save(ROOT / card['path'], 'JPEG', quality=88, optimize=True, progressive=True)
+
 def render(card):
     source = ROOT / card['background']
     if not source.exists():
         raise FileNotFoundError(f'Missing sharing-card background: {source}')
     if card['background'].endswith('film-stills/people.webp'): faces(card, source); return
+    if card.get('landing'): offer(card, source); return
     photo = Image.open(source).convert('RGB')
     # A tall picture keeps its upper part: that is where the face is.
     canvas = ImageOps.fit(photo, (1200, 630), method=Image.Resampling.LANCZOS, centering=(.5, .16 if photo.height > photo.width else .5)).convert('RGBA')
