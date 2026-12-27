@@ -1,7 +1,8 @@
-import { icon, esc } from '../helpers.mjs';
+import { icon, esc, btn } from '../helpers.mjs';
+import { imagePath } from '../media.mjs';
 import { PRICES, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, money, inUsd } from '../site.mjs';
 
-/* The price list, on white and in plain order: choose a service, see its three packages side by side, everything open.
+/* The price list, dark like the whole website and in plain order: choose a service, see its three packages side by side, everything open.
    The page scrolls like any other page (nativeScroll); nothing sticks, slides over something else or opens by itself. That is
    the owner's wish. All figures come from PRICES (src/site.mjs). Without JavaScript the five services follow each other. */
 const img = (r, file, w, h, sizes = '') => `<img src="${r}assets/img/${file}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"${sizes}>`;
@@ -17,7 +18,7 @@ const card = (g, r) => p => `<article class="pr-card">
         <p class="pr-card__was${p.was?.[1] === 'Before' ? ' is-short' : ''}">${p.was ? `<span class="pr-card__why">${esc(p.was[1])}</span> <s class="pr-sum"><i>AED</i> ${money(p.was[0])}</s> <span class="pr-card__save">${saves(p)}</span>` : '<span class="pr-card__why">Regular price</span>'}</p>
         <p class="pr-card__now"><span class="pr-sum"><i>AED</i> <b>${money(p.aed)}</b></span>${p.per ? ` <span class="pr-card__per">${esc(p.per)}</span>` : ''}</p>
         <p class="pr-card__usd"><span>about USD</span> ${inUsd(p.aed)}</p>
-        <a class="pr-go" href="${r}contact.html#interest=${g.interest}" data-pr-pick>Choose this package</a>
+        ${btn({ href: `${r}contact.html#interest=${g.interest}`, text: 'Choose this package', cls: 'pr-go', attrs: 'data-pr-pick' })}
         <ul class="pr-card__list">${p.gives.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}${(p.not || []).map(t => `<li class="is-not">${icon('minus')}<span>${esc(t)}</span></li>`).join('')}</ul>
       </article>`;
 
@@ -56,12 +57,13 @@ const service = r => g => {
 const ALWAYS = [['mail', 'A written proposal with scope and price.'], ['pen', 'Two rounds of changes.'], ['clock', 'A delivery date agreed before work begins.'], ['globe', 'Extra languages are quoted separately.']];
 
 export const pricing = {
-  path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'services', bodyClass: 'page-pricing', theme: 'light', nativeScroll: true, quietFooter: true,
+  path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'services', bodyClass: 'page-pricing', nativeScroll: true,
   description: 'Package prices for AI video, social media management, websites, branding and interactive screens by CEREVIK, in AED and USD.',
   styles: ['pricing.css'], scripts: ['kit.js', 'pricing.js'], card: 'assets/img/editorial/brand.webp',
   body: r => `
 <div class="container pr" data-pr>
   <div class="pr-top">
+    <img class="pr-art" src="${imagePath('client-interior', r)}" alt="" width="1680" height="945" fetchpriority="high" decoding="async">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}services.html">Services</a></li><li><span aria-current="page">Pricing</span></li></ol></nav>
     <h1>Know the price before we start.</h1>
     <p class="pr-top__lead">Choose a service to see its packages and prices.</p>
@@ -76,7 +78,7 @@ export const pricing = {
   <ul class="pr-always">${ALWAYS.map(([i, t]) => `<li>${icon(i)}<span>${esc(t)}</span></li>`).join('')}</ul>
   <div class="pr-ask">
     <div><h2>Not sure which package fits?</h2><p>Tell us what you need. A person answers within one business day.</p></div>
-    <p class="pr-ask__acts"><a class="pr-go" href="${r}contact.html">Get a proposal</a><a class="pr-go pr-go--quiet" href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer">${icon('message')}<span>Ask on WhatsApp</span></a></p>
+    <p class="pr-ask__acts">${btn({ href: `${r}contact.html`, text: 'Get a proposal' })}${btn({ href: 'https://wa.me/971561643886', text: 'Ask on WhatsApp', variant: 'ghost', ico: 'message', attrs: 'target="_blank" rel="noopener noreferrer"' })}</p>
   </div>
 </div></section>
 `
