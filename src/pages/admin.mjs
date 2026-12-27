@@ -2,7 +2,7 @@ import { icon } from '../helpers.mjs';
 import { MARKETS, SITE } from '../site.mjs';
 import { CONTACT } from '../../server/words.mjs';
 import { symbol, trendsBlock } from './trends.mjs';
-import { HANDBOOK_PARTS, langButton, salesEntry } from './sales.mjs';
+import { HANDBOOK_PARTS, langButton, saber, salesEntry } from './sales.mjs';
 import { landings } from './landing.mjs';
 
 const SHORT = { AE: 'UAE', US: 'USA' };
@@ -88,7 +88,7 @@ export const admin = {
   <div class="ops-room" data-admin-dashboard hidden>
     <aside class="cr-menu" id="cr-menu" data-menu>
       <a class="cr-brand" href="#home" aria-label="CEREVIK admin, home">${symbol}<span><b>CEREVIK</b><i>Admin</i></span></a>
-      <nav aria-label="Pages of the admin">${GROUPS.map(([title, ids]) => `<div class="cr-group">${title ? `<p>${title}</p>` : ''}${ids.map(id => `<a href="#${id}" data-to="${id}">${SIGN[SHEETS[id].icon]}<span>${SHEETS[id].name}</span>${SHEETS[id].badge ? `<b ${SHEETS[id].badge} hidden></b>` : ''}</a>`).join('')}</div>`).join('')}</nav>
+      <nav aria-label="Pages of the admin">${GROUPS.map(([title, ids]) => `<div class="cr-group">${title ? `<p>${title}</p>` : ''}${ids.map(id => `<a href="#${id}" data-to="${id}"${id === 'handbook' ? ' class="cr-shine"' : ''}>${id === 'handbook' ? saber : ''}${SIGN[SHEETS[id].icon]}<span>${SHEETS[id].name}</span>${SHEETS[id].badge ? `<b ${SHEETS[id].badge} hidden></b>` : ''}</a>`).join('')}</div>`).join('')}</nav>
       <div class="cr-menu__foot">
         <p class="ops-clock"><span class="ops-live" data-live aria-hidden="true"></span><time data-clock>--:--:--</time><i>Philippines</i></p>
         <a href="index.html">${icon('globe')}<span>Open the website</span></a>

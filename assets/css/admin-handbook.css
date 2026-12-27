@@ -16,6 +16,10 @@
 .ops .hb-lang:hover { background: linear-gradient(180deg, #3B4E2B, #213823); } .hb-lang :is(img, i) { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; } .hb-lang i { display: none; place-items: center; background: #FFF6DF; color: #1B2A1C; font: 700 11.5px/1 var(--mono); }
 .hb-lang.is-tl img { display: none; } .hb-lang.is-tl i { display: grid; } .hb-lang[aria-busy] { opacity: .7; } .ops .hb-lang:focus-visible { border-radius: 22px; }
 
+/* ---------- In the panel only: the same light around "Sales handbook" in the menu, so that the sales team finds it at once ---------- */
+.cr-menu .cr-shine { position: relative; isolation: isolate; margin-block: 4px; --corner: 10px; --round: 3.8s; background: linear-gradient(180deg, #2A3A22, #17291C); box-shadow: inset 0 0 0 1.5px rgba(246, 207, 121, .5); color: #FFF6DF; font-weight: 600; }
+.cr-menu .cr-shine:hover { background: linear-gradient(180deg, #3B4E2B, #213823); color: #FFF6DF; } .cr-menu a.cr-shine:not([aria-current]) { color: #FFF6DF; } .cr-menu .cr-shine .ico { color: var(--sun, #F6CF79); }
+
 /* ---------- In the panel only: the entry for the sales team (assets/js/admin-sales.js) ---------- */
 .hb-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 18px; align-items: center; margin-bottom: clamp(20px, 1.9vw, 28px); padding: 18px 22px; border: 1px solid var(--edge-2); border-radius: 18px; background: #0A2119; }
 .hb-entry__sign { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: rgba(81, 217, 184, .15); color: var(--mint); } .ops .hb-entry__sign .ico { width: 24px; height: 24px; }

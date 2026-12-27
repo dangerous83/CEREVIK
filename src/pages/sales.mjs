@@ -9,7 +9,7 @@ import { symbol } from './trends.mjs';
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const HANDBOOK_PARTS = [['services', 'Services'], ['pro', 'Become a professional'], ['messages', 'Messages and emails'], ['downloads', 'Downloads']];
 /** A blade of light that runs around a button without an end (assets/css/admin-handbook.css). */
-const saber = '<svg class="hb-saber" aria-hidden="true" focusable="false"><rect class="hb-saber__glow" width="100%" height="100%" pathLength="100"/><rect class="hb-saber__core" width="100%" height="100%" pathLength="100"/></svg>';
+export const saber = '<svg class="hb-saber" aria-hidden="true" focusable="false"><rect class="hb-saber__glow" width="100%" height="100%" pathLength="100"/><rect class="hb-saber__core" width="100%" height="100%" pathLength="100"/></svg>';
 export const langButton = `<button class="hb-lang" type="button" data-hb-lang hidden>${saber}<img src="assets/img/flags/ph.svg" alt="" width="26" height="26"><i aria-hidden="true">EN</i><span>Basahin sa Tagalog</span></button>`;
 
 const LINK = `${new URL(SITE.url).hostname}/sales`;
