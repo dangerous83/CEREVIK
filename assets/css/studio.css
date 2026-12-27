@@ -19,7 +19,7 @@
 
 .in-studio .to-top, .in-studio .song:not(:focus-within) { opacity: 0; visibility: hidden; pointer-events: none; }
 .in-studio .assistant__fab { width: 52px; height: 52px; }
-.in-studio .wa:not(.is-open) { bottom: 84px; right: 18px; }
+.in-studio .wa:not(.is-open) { bottom: 84px; inset-inline-end: 18px; }
 .in-studio .assistant__fab-symbol { width: 27px; }
 .page-home .assistant__fab-ring { animation: none; opacity: .2; }
 
@@ -108,7 +108,7 @@
 }
 .studio__bar button, .studio__scroll { transition: color .3s; }
 .studio__bar button:hover, .studio__scroll:hover { color: var(--accent-ink); }
-.studio__actions { justify-self: end; gap: 22px; margin-right: max(0px,100px - var(--edge)); }
+.studio__actions { justify-self: end; gap: 22px; margin-inline-end: max(0px,100px - var(--edge)); }
 .studio__actions .ico { width: 17px; height: 17px; color: var(--accent-ink); }
 .studio__reel .ico { fill: currentColor; }
 .studio__scroll {
@@ -154,13 +154,13 @@
   .studio__bar { padding-inline: 14px; bottom: max(18px,env(safe-area-inset-bottom)); }
   .studio__bar button { width: 38px; justify-content: center; }
   .studio__audio [data-song-label], .studio__reel span { display: none; }
-  .studio__actions { margin-right: 0; gap: 0; }
+  .studio__actions { margin-inline-end: 0; gap: 0; }
   .studio__scroll { flex-direction: column; gap: 8px; font-size: 9px; letter-spacing: .14em; }
   .studio__dial { width: 36px; height: 36px; }
-  .in-studio .assistant { bottom: max(28px,calc(10px + env(safe-area-inset-bottom))); left: 57px; right: auto; }
+  .in-studio .assistant { bottom: max(28px,calc(10px + env(safe-area-inset-bottom))); inset-inline: 57px auto; }
   .in-studio .assistant__fab { width: 36px; height: 36px; }
   .in-studio .assistant__fab-symbol { width: 18px; }
-  .in-studio .assistant__panel { position: fixed; right: 12px; bottom: 84px; }
+  .in-studio .assistant__panel { position: fixed; inset-inline-end: 12px; bottom: 84px; }
 }
 @media (max-height: 520px) {
   .page-home { --nav-h: 54px; }

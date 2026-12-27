@@ -23,7 +23,7 @@
 /* The last word does what it says: it is hardly there. */
 .cast__line > span:nth-child(5) { animation: arrive 1.15s 1.05s var(--ease-out) both, ghost 2.6s 2.6s ease-in-out forwards; }
 @keyframes arrive { from { opacity: 0; filter: blur(16px); transform: translateY(.16em); } } @keyframes ghost { to { opacity: .4; } }
-.cast__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px 60px; margin-top: clamp(16px, 2.8svh, 34px); padding-right: 66px; }
+.cast__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px 60px; margin-top: clamp(16px, 2.8svh, 34px); padding-inline-end: 66px; }
 .cast__lead { position: relative; max-width: 47ch; margin: 0; font-size: clamp(16px, 1.35vw, 21px); line-height: 1.5; color: #d3e6de; } .cast__lead span { transition: opacity .45s; } .cast__lead span + span { position: absolute; inset: 0; opacity: 0; color: var(--mint-pale); } .is-noise .cast__lead span { opacity: 0; } .is-noise .cast__lead span + span { opacity: 1; }
 .cast__acts { display: flex; flex-wrap: wrap; gap: 12px; flex-shrink: 0; }
 .cast__foot { margin: clamp(16px, 2.6svh, 30px) 0 0; padding: clamp(12px, 1.8svh, 20px) 66px 6px; border-top: 1px solid #ffffff1f; font-size: 13.5px; color: #9db8ae; }
@@ -36,7 +36,7 @@
   .cast__people { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1.22fr 1fr; } .cast__one { grid-column: span 2; } .cast__one:is(:nth-child(3), :nth-child(5)) { grid-column: span 3; order: -1; }
   .cast::before { background: linear-gradient(0deg, var(--ground) 0%, #010a08b8 15%, transparent 40%), linear-gradient(180deg, #010a08b8 0%, transparent 24%); }
   .cast__words { padding-top: min(44svh, 94vw); } .cast__line { font-size: clamp(42px, 13.6vw, 84px); white-space: normal; line-height: .96; }
-  .cast__row { padding-right: 0; } [dir="rtl"] .cast__row { padding-right: 62px; } .cast__acts { width: 100%; padding-right: 62px; } [dir="rtl"] .cast__acts { padding-right: 0; } .cast__acts .btn { flex: 1 1 auto; justify-content: space-between; } .cast__hold { position: relative; top: 0; inset-inline-end: auto; margin-top: 12px; } [dir="rtl"] .cast__hold { margin-right: 62px; } .cast__foot { margin-top: 6px; padding: 12px 62px 4px 54px; border: 0; min-height: 52px; } .cast__still { object-position: 50% 0; }
+  .cast__row { padding-inline-end: 0; } .cast__acts { width: 100%; padding-inline-end: 62px; } .cast__acts .btn { flex: 1 1 auto; justify-content: space-between; } .cast__hold { position: relative; top: 0; inset-inline-end: auto; margin-top: 12px; } .cast__foot { margin-top: 6px; padding-block: 12px 4px; padding-inline: 54px 62px; border: 0; min-height: 52px; } .cast__still { object-position: 50% 0; }
 }
 [dir="rtl"] .cast__line { letter-spacing: 0; line-height: 1.25; font-size: clamp(38px, min(6.4vw, 12.6svh), 140px); } @media (max-width: 760px) { [dir="rtl"] .cast__line { font-size: clamp(36px, 11vw, 70px); } }
 @media (prefers-reduced-motion: reduce) { .cast__line > span, .cast__line > span:nth-child(5) { animation: none; } .cast__one, .cast__name { transition: none; } .js .cast__still { filter: none; scale: 1; } }

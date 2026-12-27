@@ -33,7 +33,8 @@
 
   /** The opening has landed: the name, the line under it and the row of links stand still on the screen. */
   const landed = () => !!hero && root.classList.contains('in-studio') && !root.classList.contains('in-prologue') && !hero.classList.contains('is-leaving');
-  /** The card stands above what is already in its corner: the song button, or the row of links of the opening. */
+  /** The card stands above what is already in its corner: the song button, or the row of links of the opening. On Arabic pages it is the right corner. */
+  const rtl = root.dir === 'rtl', own = () => rtl ? innerWidth - box.offsetLeft - box.offsetWidth : box.offsetLeft;
   function place() {
     const small = innerWidth < 701, start = !!hero && root.classList.contains('logo-only'), bar = !start && !landed() && !back;
     flag('is-start', start); flag('is-bar', bar);
@@ -44,12 +45,12 @@
     // Is the place free? Beside the lines of text the card gets narrower, then tighter. On a small screen the name fills
     // the place; there the card waits until the visitor moves on.
     const seen = el => { if (el.matches('canvas')) return el.getBoundingClientRect(); const range = d.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
-    const things = [hero.querySelector('[data-word]'), ...hero.querySelectorAll('[data-signature] h1, [data-signature] > p')].map(seen).filter(b => b.width), texts = things.slice(1).map(b => b.left);
+    const things = [hero.querySelector('[data-word]'), ...hero.querySelectorAll('[data-signature] h1, [data-signature] > p')].map(seen).filter(b => b.width), texts = things.slice(1).map(b => rtl ? innerWidth - b.right : b.left);
     const free = () => {
-      const bottom = innerHeight - up, top = bottom - box.offsetHeight, right = box.offsetLeft + box.offsetWidth;
-      return top > 90 && !things.some(b => b.left < right + 8 && b.bottom > top - 8 && b.top < bottom);
+      const bottom = innerHeight - up, top = bottom - box.offsetHeight, end = own() + box.offsetWidth;
+      return top > 90 && !things.some(b => (rtl ? innerWidth - b.right : b.left) < end + 8 && b.bottom > top - 8 && b.top < bottom);
     };
-    if (!small) box.style.setProperty('--w', `${Math.max(236, Math.min(352, Math.min(...texts) - box.offsetLeft - 14))}px`);
+    if (!small) box.style.setProperty('--w', `${Math.max(236, Math.min(352, Math.min(...texts) - own() - 14))}px`);
     if (free()) return true;
     flag('is-tight', true); return free();
   }
