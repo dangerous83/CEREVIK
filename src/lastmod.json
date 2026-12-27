@@ -160,7 +160,7 @@
   "date": "2026-12-23"
  },
  "ar/index.html": {
-  "hash": "c3cb21ca4bc28176",
+  "hash": "435c4795428cf8e3",
   "date": "2026-12-27"
  },
  "ar/services.html": {
@@ -196,7 +196,7 @@
   "date": "2026-12-25"
  },
  "ar/services/ai-video.html": {
-  "hash": "f798462731dbf16c",
+  "hash": "e807eb19813b9100",
   "date": "2026-12-27"
  },
  "ar/services/ai-brand-films.html": {
@@ -212,7 +212,7 @@
   "date": "2026-12-27"
  },
  "ar/services/social-media.html": {
-  "hash": "d48c7634a720f9de",
+  "hash": "4fafc62c9c2412c2",
   "date": "2026-12-27"
  },
  "ar/services/videography.html": {
@@ -224,8 +224,8 @@
   "date": "2026-12-23"
  },
  "ar/services/video-editing.html": {
-  "hash": "fae57ad53b6b1ded",
-  "date": "2026-12-23"
+  "hash": "7634600dd9bb15d3",
+  "date": "2026-12-27"
  },
  "ar/services/weekend-tutorials.html": {
   "hash": "60c719e6790b28a4",
@@ -280,8 +280,8 @@
   "date": "2026-12-23"
  },
  "ar/work.html": {
-  "hash": "c8e29ca5f6daf952",
-  "date": "2026-12-26"
+  "hash": "8c14767e2e482e10",
+  "date": "2026-12-27"
  },
  "ar/logo-branding.html": {
   "hash": "1d412e69f2517765",
@@ -328,11 +328,11 @@
   "date": "2026-12-27"
  },
  "pricing.html": {
-  "hash": "a5e60f5635888e2d",
+  "hash": "403f90de49320e08",
   "date": "2026-12-27"
  },
  "ar/pricing.html": {
-  "hash": "1a3585d3f83b1c9b",
+  "hash": "9c978783bb9a7e37",
   "date": "2026-12-27"
  }
 }

@@ -771,23 +771,25 @@ export const SAMPLE_PROPOSAL = {
 /** Starting prices, approved by the owner. The Pricing page and the assistant both read this list.
     [offer, from AED, about USD] */
 export const PRICES = [
-  { id: 'films', title: 'AI films and ads', items: [
-    ['15-second AI ad, one language', '2,500', '680'],
-    ['15-second AI ad, Arabic and English', '4,000', '1,090'],
-    ['Product or brand film, 45–60 seconds', '7,500', '2,040'],
-    ['Brand film, about 2 minutes', '12,000', '3,270']
+  // [offer, from AED, about USD, short name, detail, picture, contact form interest]
+  { id: 'films', title: 'AI films and ads', short: 'Film', items: [
+    ['15-second AI ad, one language', '900', '245', '15 seconds', 'One language', 'films/alcon-mobile.webp', 'ai-video'],
+    ['15-second AI ad, Arabic and English', '1,300', '355', '15 seconds', 'Arabic and English', 'films/cyber-knuckle.webp', 'ai-video'],
+    ['Product or brand film, 45–60 seconds', '2,500', '680', '45–60 seconds', 'Product or brand film', 'films/two-souls.webp', 'ai-video'],
+    ['Brand film, about 2 minutes', '4,500', '1,225', 'About 2 minutes', 'Brand film', 'films/cerevik-brand-film.webp', 'ai-video']
   ] },
-  { id: 'websites', title: 'Websites', items: [
-    ['White label website, rebranded', '2,000', '545'],
-    ['Business website, up to 6 pages, one language', '4,000', '1,090'],
-    ['Business website, up to 6 pages, Arabic and English', '6,000', '1,630']
+  { id: 'websites', title: 'Websites', short: 'Website', items: [
+    ['White label website, rebranded', '950', '260', 'Ready design', 'Rebranded as yours', 'white-label/wl-coffee.jpg', 'white-label'],
+    ['Business website, up to 6 pages, one language', '1,900', '515', 'Up to 6 pages', 'One language', 'sites/inow.webp', 'web-ui-ux-design'],
+    ['Business website, up to 6 pages, Arabic and English', '2,700', '735', 'Up to 6 pages', 'Arabic and English', 'sites/arcane.webp', 'web-ui-ux-design']
   ] },
-  { id: 'identity', title: 'Brand identity', items: [
-    ['Logo and starter identity', '2,800', '760'],
-    ['Full brand identity', '9,500', '2,590']
+  { id: 'identity', title: 'Brand identity', short: 'Brand', items: [
+    ['Logo and starter identity', '900', '245', 'Logo', 'And starter identity', 'logo-branding/salam.webp', 'brand-identity'],
+    ['Full brand identity', '3,500', '955', 'Full identity', 'The complete brand', 'brand-books/idevant.webp', 'brand-identity']
   ] }
 ];
 export const PRICE_PACKAGE = {
   what: 'A business website of up to 6 pages and two 15-second AI ads, all in Arabic and English.',
-  price: 'From AED 12,500 (about USD 3,400). Bought separately, these start at AED 14,000.'
+  aed: '4,500', usd: '1,225', apart: '5,300',
+  price: 'From AED 4,500 (about USD 1,225). Bought separately, these start at AED 5,300.'
 };

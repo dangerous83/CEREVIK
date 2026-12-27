@@ -1,50 +1,68 @@
-import { icon, esc, label } from '../helpers.mjs';
+import { icon, esc, label, btn, PETALS } from '../helpers.mjs';
 import { ctaBand } from '../components.mjs';
 import { PRICES, PRICE_PACKAGE } from '../site.mjs';
 
-/* Where each offer starts. The figures live in PRICES (src/site.mjs). */
+/* The three petals of the symbol are the three things people buy. Open one and the price follows.
+   The figures live in PRICES (src/site.mjs), the scene in assets/js/pricing.js. */
 const INCLUDED = [
-  'One concept.',
-  'Two rounds of changes.',
-  'For films, you approve still images before production.',
-  'Your delivery date is agreed in the proposal.'
+  ['pen', 'One concept.'],
+  ['layers', 'Two rounds of changes.'],
+  ['image', 'For films, you approve still images before production.'],
+  ['check', 'Your delivery date is agreed in the proposal.']
 ];
 
-const table = group => `<section id="${group.id}">
-        <h2>${esc(group.title)}</h2>
-        <div class="guide__table"><table><thead><tr><th scope="col">Offer</th><th scope="col">From (AED)</th><th scope="col">About (USD)</th></tr></thead><tbody>${group.items.map(([what, aed, usd]) => `<tr><th scope="row">${esc(what)}</th><td>${aed}</td><td>${usd}</td></tr>`).join('')}</tbody></table></div>
-      </section>`;
+const option = (g, r) => ([, aed, usd, name, detail, picture, interest], i) => `<label><input type="radio" name="pr-${g.id}" value="${i}" data-aed="${aed.replace(',', '')}" data-usd="${usd.replace(',', '')}" data-picture="${r}assets/img/${picture}" data-interest="${interest}"${i ? '' : ' checked'}><span><b>${esc(name)}</b><small>${esc(detail)}</small><em><i>AED</i> ${aed}</em></span></label>`;
+
+const first = PRICES[0].items[0];
 
 export const pricing = {
-  path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'services', bodyClass: 'page-guide page-cases',
+  path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'services', bodyClass: 'page-pricing',
   description: 'Starting prices for AI films and ads, websites and brand identity by CEREVIK, in AED and USD.',
-  styles: ['films.css'], card: 'assets/img/editorial/brand.webp',
+  styles: ['craft.css', 'pricing.css'], scripts: ['kit.js', 'pricing.js'], card: 'assets/img/editorial/brand.webp',
   body: r => `
-<article class="guide">
-  <header class="guide__head is-dark"><div class="container">
-    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}services.html">Services</a></li><li><span aria-current="page">Pricing</span></li></ol></nav>
-    ${label('Pricing')}
-    <h1 class="display guide__title">Starting prices.</h1>
-    <p class="page-hero__lead">See where each offer starts. Your written proposal sets the exact scope and price.</p>
-  </div></header>
-  <div class="container guide__grid">
-    <nav class="guide__toc" aria-label="On this page"><p>On this page</p><ol>${[...PRICES.map(g => [g.id, g.title]), ['package', 'Package'], ['included', 'What is included']].map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ol></nav>
-    <div class="guide__body">
-      ${PRICES.map(table).join('\n      ')}
-      <section id="package">
-        <h2>Website and ads together</h2>
-        <p>${esc(PRICE_PACKAGE.what)}</p>
-        <p><strong>${esc(PRICE_PACKAGE.price)}</strong></p>
-      </section>
-      <section id="included">
-        <h2>What is included</h2>
-        <ul class="guide__check">${INCLUDED.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
-        <p>Extra languages, extra formats and hosting are quoted separately.</p>
-        <p class="fp-links"><a class="link-arrow" href="${r}contact.html">Get a proposal ${icon('arrowRight')}</a></p>
-      </section>
+<section class="craft is-dark pr" data-pr aria-labelledby="pr-title">
+  <canvas class="pr__canvas" data-pr-canvas aria-hidden="true"></canvas>
+  <div class="container pr__grid">
+    <div class="pr__head">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}services.html">Services</a></li><li><span aria-current="page">Pricing</span></li></ol></nav>
+      <h1 class="pr__title" id="pr-title">Touch a petal. See the price.</h1>
+      <p class="pr__lead">Film, website, brand. Open one, or all three.</p>
+    </div>
+    <div class="pr__view" data-pr-view>
+      <svg class="pr__still" viewBox="-220 -170 300 330" aria-hidden="true" focusable="false">${PETALS.map(d => `<path d="${d}"/>`).join('')}</svg>
+      <div class="pr__tags" role="group" aria-label="What do you need?">${PRICES.map((g, i) => `<button type="button" data-pr-tag="${g.id}" aria-pressed="${i ? 'false' : 'true'}"><i aria-hidden="true"></i><span>${esc(g.short)}</span></button>`).join('')}</div>
+    </div>
+    <form class="pr__desk" data-pr-desk>
+      <p class="pr__price"><span class="pr__from">Starts from</span><span class="pr__sum"><span class="pr__cur">AED</span> <b data-pr-aed>${first[1]}</b></span><span class="pr__usd"><span>about USD</span> <b data-pr-usd>${first[2]}</b></span></p>
+      <p class="sr-only" role="status" data-pr-say></p>
+      <div class="pr__groups">${PRICES.map(g => `<fieldset class="pr__group" data-pr-group="${g.id}"><legend>${esc(g.title)}</legend><div>${g.items.map(option(g, r)).join('')}</div></fieldset>`).join('')}</div>
+      <div class="pr__foot"><a class="btn btn--primary" href="${r}contact.html#interest=ai-video" data-pr-send><span class="btn__text">Send this choice</span><span class="btn__icon">${icon('arrowRight')}</span></a><p>Your proposal sets the exact price.</p></div>
+    </form>
+  </div>
+</section>
+
+<section class="ls is-dark" data-ls aria-labelledby="ls-title">
+  <div class="container ls__grid">
+    <div class="ls__text" data-reveal>
+      ${label('The launch set')}
+      <h2 class="h2" id="ls-title">Open your doors with everything ready.</h2>
+      <p class="lead">${esc(PRICE_PACKAGE.what)}</p>
+      <p class="pr__price ls__price"><span class="pr__from">Starts from</span><span class="pr__sum"><span class="pr__cur">AED</span> <b>${PRICE_PACKAGE.aed}</b></span><span class="pr__usd"><span>about USD</span> <b>${PRICE_PACKAGE.usd}</b></span></p>
+      <p class="ls__apart"><span>Bought separately, from AED</span> <s>${PRICE_PACKAGE.apart}</s></p>
+      ${btn({ href: `${r}contact.html#interest=web-ui-ux-design`, text: 'Ask for the launch set', attrs: 'data-ls-send' })}
+    </div>
+    <div class="ls__art" aria-hidden="true">
+      <figure class="ls__site"><span><i></i><i></i><i></i></span><img src="${r}assets/img/sites/uhud.webp" alt="" width="1372" height="857" loading="lazy" decoding="async"></figure>
+      <figure class="ls__ad ls__ad--a"><img src="${r}assets/img/films/securevisa-crypto-company-gold.webp" alt="" width="720" height="1280" loading="lazy" decoding="async"></figure>
+      <figure class="ls__ad ls__ad--b"><img src="${r}assets/img/films/securevisa-vara-virtual-asset.webp" alt="" width="720" height="1280" loading="lazy" decoding="async"></figure>
     </div>
   </div>
-</article>
+  <div class="container ls__in" data-reveal>
+    <h2>In every price</h2>
+    <ul>${INCLUDED.map(([ico, t]) => `<li>${icon(ico)}<span>${esc(t)}</span></li>`).join('')}</ul>
+    <p>Extra languages, extra formats and hosting are quoted separately.</p>
+  </div>
+</section>
 
 ${ctaBand(r)}
 `
