@@ -30,7 +30,7 @@
 
   // ── Small pieces ──
   const button = (text, props = {}, sign) => el('button', { type: 'button', ...props, class: `ops-button${props.class ? ` ${props.class}` : ''}` }, sign && ico(sign), el('span', { text }));
-  const linkTo = (text, href, props = {}, sign) => el('a', { href, ...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' }), ...props, class: `ops-button${props.class ? ` ${props.class}` : ''}` }, sign && ico(sign), el('span', { text }));
+  const linkTo = (text, href, props = {}, sign) => el('a', { href, ...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' }), ...props, class: `ops-button${props.class ? ` ${props.class}` : ''}` }, sign && sign !== 'go' && ico(sign), el('span', { text }), sign === 'go' && ico('go'));
   /** Copies a text and says so on the button itself. */
   function copier(text, what, props = {}) {
     const b = button(text, { ...props, onclick: async () => { const label = b.querySelector('span'); let ok = true; try { await navigator.clipboard.writeText(typeof what === 'function' ? what() : what); } catch { ok = false; } label.textContent = ok ? t('copied') : t('copy'); b.classList.toggle('is-done', ok); say.textContent = ok ? t('copied') : t('copyFailed'); clearTimeout(b.wait); b.wait = setTimeout(() => { label.textContent = text; b.classList.remove('is-done'); }, 1900); } }, 'copy');
@@ -81,10 +81,12 @@
   const plans = s => el('div', { class: 'hb-plans' }, s.plans.map(p => el('div', { class: 'hb-plan' }, el('p', { class: 'hb-plan__name' }, el('b', { text: p.name }), p.size && el('span', { text: p.size })), el('p', { class: 'hb-plan__price' }, p.was && el('s', { text: p.was[0] }), el('strong', { text: p.aed }), p.per && el('span', { text: p.per })), p.was && p.was[1] !== t('beforeWord') && el('p', { class: 'hb-plan__was', text: `${p.was[0]} = ${p.was[1]}` }),
     el('ul', {}, p.gives.map(x => el('li', {}, ico('tick'), x)), p.not.map(x => el('li', { class: 'is-not' }, x))))));
   /** "On this page": the headings of a long page, beside the text. On a small window it is one line that opens. */
-  const still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1241px)'); let spy = null, frame = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1241px)'); let spy = null, frame = 0, picked = -1;
+  // The entry somebody clicked stays marked until they scroll on themselves. The last parts of a page never reach the top of a tall window.
+  for (const name of ['wheel', 'touchmove', 'mousedown', 'keydown']) addEventListener(name, () => { picked = -1; }, { passive: true, capture: true });
   function contents(parts) {
-    const heads = parts.map(n => n.querySelector('h3')), links = heads.map(h => el('button', { type: 'button', text: h.textContent, onclick: () => { h.tabIndex = -1; h.focus({ preventScroll: true }); h.closest('section').scrollIntoView({ block: 'start', behavior: still.matches ? 'instant' : 'smooth' }); } }));
-    spy = () => { const now = Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < 200)); links.forEach((b, i) => { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }; requestAnimationFrame(() => spy?.());
+    const heads = parts.map(n => n.querySelector('h3')), links = heads.map((h, i) => el('button', { type: 'button', text: h.textContent, onclick: () => { picked = i; spy?.(); h.tabIndex = -1; h.focus({ preventScroll: true }); h.closest('section').scrollIntoView({ block: 'start', behavior: still.matches ? 'instant' : 'smooth' }); } }));
+    spy = () => { const end = scrollY + innerHeight > document.documentElement.scrollHeight - 4, now = picked >= 0 ? picked : end ? heads.length - 1 : Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < 200)); links.forEach((b, i) => { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }; requestAnimationFrame(() => spy?.());
     return el('details', { class: 'hb-box hb-toc', open: wide.matches ? '' : false }, el('summary', { text: t('onPage') }), el('ul', {}, links.map(b => el('li', {}, b))));
   }
   // On a phone the head of the panel makes room while somebody reads down, and comes back with the first move up (admin-handbook.css).
@@ -239,7 +241,7 @@
   function draw(calm = false) {
     // The box beside the text stands still on a wide window, so it says nothing about the paragraph somebody is reading.
     const side = room.querySelector('.hb-side'), stuck = side && getComputedStyle(side).position === 'sticky', spots = calm ? [...room.querySelectorAll('[data-k]')].filter(n => !stuck || !side.contains(n)) : [], mine = spots.filter(n => n.getBoundingClientRect().top <= 120).at(-1) || spots[0], y = mine?.getBoundingClientRect().top;
-    book = books[store.lang]; spy = null; dress(); room.classList.toggle('is-calm', calm); room.replaceChildren(el('div', { class: 'hb-in' }, pageOf(at)));
+    book = books[store.lang]; spy = null; if (!calm) picked = -1; dress(); room.classList.toggle('is-calm', calm); room.replaceChildren(el('div', { class: 'hb-in' }, pageOf(at)));
     if (mine) { const same = room.querySelector(`[data-k="${CSS.escape(mine.dataset.k)}"]`); if (same) scrollBy({ top: same.getBoundingClientRect().top - y, behavior: 'instant' }); }
   }
   async function open(part, more, inside) {

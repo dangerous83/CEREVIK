@@ -19,7 +19,7 @@
   }
   const write = (id, name, inside = '') => inside ? `#${id}/${name}/${inside}` : name && name !== partsOf(id)[0] ? `#${id}/${name}` : `#${id}`;
   // Where somebody was on a long page of the handbook, so that the back button leads to the same card again.
-  const spots = new Map(); let clicked = false; addEventListener('click', event => { clicked = Boolean(event.target.closest('a[href^="#"]')); if (clicked) setTimeout(() => { clicked = false; }, 400); }, true);
+  const spots = new Map(); let clicked = false; addEventListener('click', event => { clicked = Boolean(event.target.closest('a[href^="#"]')); if (clicked) { seen = scrollY; setTimeout(() => { clicked = false; }, 400); } }, true);
   const here = () => write(at, part, more); let seen = 0; addEventListener('scroll', () => { seen = scrollY; }, { passive: true });
   function show(id, name, inside = '', { quiet = false } = {}) {
     const moved = id !== at || name !== part || inside !== more, turned = id !== at, back = moved && !turned && !clicked && sheets.get(id).hasAttribute('data-deep'); clicked = false; if (moved && at) spots.set(here(), seen); at = id; part = name; more = inside;
