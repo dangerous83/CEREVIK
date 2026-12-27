@@ -1866,3 +1866,30 @@ Object.assign(AR, {
  'Sales and marketing':'المبيعات والتسويق',
  'Finance manager':'الإدارة المالية',
 });
+
+// Case studies page
+Object.assign(AR, {
+ 'Case Studies':'دراسات الحالة',
+ 'Case studies':'دراسات الحالة',
+ 'What SecureVisa and ITSEC needed, and what we made.':'ما احتاجته SecureVisa وITSEC، وما صنعناه.',
+ 'What our clients needed, and what we made.':'ما احتاجه عملاؤنا، وما صنعناه.',
+ 'Two companies in Dubai. Everything described here can be watched or opened.':'شركتان في دبي. كل ما يرد هنا يمكنك مشاهدته أو فتحه.',
+ 'On this page':'في هذه الصفحة',
+ 'SecureVisa: making licensing clear in seconds':'SecureVisa: توضيح التراخيص في ثوانٍ',
+ 'ITSEC: giving an unbranded platform a finished look':'ITSEC: مظهر مكتمل لمنصة لا تحمل علامة بعد',
+ 'Client':'العميل',
+ 'Field':'المجال',
+ 'ITSEC, Dubai':'ITSEC، دبي',
+ 'What was needed':'المطلوب',
+ 'What we made':'ما صنعناه',
+ 'Two 15-second vertical ads with AI presenters: DFSA licensing in DIFC, and launching a virtual asset business in Dubai.':'إعلانان طوليان مدة كل منهما 15 ثانية بمقدّمين مولّدين بالذكاء الاصطناعي: تراخيص DFSA في مركز دبي المالي العالمي، وإطلاق نشاط للأصول الافتراضية في دبي.',
+ 'Two 15-second vertical ads for starting a crypto company in Dubai, built around a rocket launch.':'إعلانان طوليان مدة كل منهما 15 ثانية عن تأسيس شركة عملات رقمية في دبي، مبنيّان على فكرة إطلاق صاروخ.',
+ 'The SecureVisa website.':'موقع SecureVisa الإلكتروني.',
+ 'Two 15-second vertical product ads for a white label crypto platform, one in gold and one in green.':'إعلانان طوليان للمنتج مدة كل منهما 15 ثانية لمنصة عملات رقمية بعلامة بيضاء، أحدهما بالذهبي والآخر بالأخضر.',
+ 'The ITSEC website.':'موقع ITSEC الإلكتروني.',
+ 'An interactive screen for ITSEC and SVG.':'شاشة تفاعلية لـ ITSEC وSVG.',
+ 'Visit the website':'زيارة الموقع',
+ 'Watch the licensing ads':'شاهد إعلانات التراخيص',
+ 'Watch the crypto ads':'شاهد إعلانات العملات الرقمية',
+ 'Open the interactive screen':'افتح الشاشة التفاعلية',
+});

@@ -243,6 +243,15 @@
     "background": "assets/img/films/two-souls.webp"
   },
   {
+    "path": "assets/img/og/case-studies.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Case Studies — CEREVIK",
+    "title": "AI Video Case Studies: SecureVisa and ITSEC | CEREVIK",
+    "description": "Two CEREVIK client stories from Dubai: what SecureVisa and ITSEC needed, what we made and how we made it, with films and websites you can open.",
+    "background": "assets/img/films/itsec-crypto-platform-gold.webp"
+  },
+  {
     "path": "assets/img/og/platforms.jpg",
     "width": 1200,
     "height": 630,

@@ -118,3 +118,8 @@ html:not(.js) .fp-screen { aspect-ratio: auto; max-height: none; } html:not(.js)
   .guide__toc ol, .guide__scale, .guide__example div, .guide__send li { grid-template-columns: minmax(0, 1fr); } .guide__nine li { grid-template-columns: 42px minmax(0, 1fr); } .guide__no { font-size: 26px; } .guide__acts .btn { width: 100%; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { .lamp__glass, .fp-cover { transition: none; } }
+
+/* Case studies: the guide layout, with room between its parts and smaller film pictures. */
+.page-cases .guide__body h3 { margin: 34px 0 8px; }
+.page-cases .guide__check { margin-top: 16px; }
+.page-cases .guide__body .fs { max-width: 480px; margin-top: 28px; }

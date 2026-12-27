@@ -68,6 +68,7 @@ const PAGE_SEO = {
     keywords: ['about CEREVIK', 'AI creative studio', 'AI advertising specialist media', 'brand story', 'creative team', 'creative careers']
   },
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
+  'case-studies.html': { title: 'AI Video Case Studies: SecureVisa and ITSEC', description: 'Two CEREVIK client stories from Dubai: what SecureVisa and ITSEC needed, what we made and how we made it, with films and websites you can open.', keywords: [] },
   'contact.html': {
     title: 'Contact CEREVIK: Start Your Project',
     description: 'Start a project with CEREVIK. Share your brief for AI video, branding, web design, animation or photography and a strategist replies within one business day.',
@@ -138,13 +139,14 @@ const AR_PAGE_TITLES = {
  'services.html':'خدمات التصميم والفيديو والإنتاج الإعلامي', 'platforms.html':'منصات رقمية وتطبيقات أعمال',
  'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'عن CEREVIK',
  'where-we-work.html':'أين نعمل: استوديو واحد عن بُعد وعشر دول', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
- 'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'الشاشات والتجارب التفاعلية',
+ 'case-studies.html':'دراسات حالة: SecureVisa وITSEC', 'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'الشاشات والتجارب التفاعلية',
  'platforms/studio.html':'استوديو CEREVIK', 'platforms/creative-lab.html':'مختبر الإبداع بالذكاء الاصطناعي',
  'platforms/brand-hub.html':'مركز أصول العلامة التجارية', 'platforms/insights.html':'تحليلات الحملات الإبداعية',
  'services/ai-video.html':'شركة إنتاج فيديو وأفلام بالذكاء الاصطناعي', 'services/ai-brand-films.html':'إنتاج أفلام العلامات بالذكاء الاصطناعي', 'services/ai-commercials.html':'إنتاج إعلانات وأفلام منتجات بالذكاء الاصطناعي', 'services/ai-video-dubai.html':'إنتاج فيديو بالذكاء الاصطناعي في دبي والإمارات',
  'films.html':'أفلام ذكاء اصطناعي: علامات وإعلانات وأفلام قصيرة', 'films/securevisa-licensing-ads.html':'إعلانات SecureVisa بمقدّم مولّد بالذكاء الاصطناعي', 'films/crypto-platform-ads.html':'إعلانات منصة العملات الرقمية لصالح ITSEC', 'films/alcon-mobile.html':'هاتف Alcon: فيلم منتج بالذكاء الاصطناعي', 'films/two-souls-one-heartbeat.html':'روحان ونبض واحد: فيلم بالذكاء الاصطناعي', 'films/cyber-knuckle.html':'سايبر نَكل: فيلم حركة بالذكاء الاصطناعي'
 };
 const AR_PAGE_DESCRIPTIONS = {
+ 'case-studies.html':'قصتان من عملاء CEREVIK في دبي: ما احتاجته SecureVisa وITSEC، وما صنعناه وكيف صنعناه، مع أفلام ومواقع يمكنك فتحها.',
  'services/ai-video.html':'شركة إنتاج فيديو بالذكاء الاصطناعي لأفلام العلامات والإعلانات وأفلام المنتجات. مشاهد واقعية يخرجها البشر ويمنتجونها. شاهد أفلاماً حقيقية.',
  'services/ai-brand-films.html':'أفلام علامات سينمائية بالذكاء الاصطناعي: قصص الشركات والمؤسسين والإطلاق والفخامة، بإخراج ومونتاج بشري. شاهد أفلاماً مكتملة.',
  'services/ai-commercials.html':'إعلانات وأفلام منتجات بالذكاء الاصطناعي للإطلاق والحملات، بنسخة لكل شاشة. شاهد إعلانات أنجزناها لشركتي SecureVisa Group وITSEC في دبي.',

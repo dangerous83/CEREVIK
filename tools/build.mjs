@@ -20,6 +20,7 @@ import { clientWebsites } from '../src/pages/clients.mjs';
 import { work } from '../src/pages/work.mjs';
 import { films, filmPages } from '../src/pages/films.mjs';
 import { guides } from '../src/pages/guides.mjs';
+import { caseStudies } from '../src/pages/case-studies.mjs';
 import { FILM_SERVICES, filmServicePage } from '../src/film-services.mjs';
 import { privacy, terms, notFound } from '../src/pages/legal.mjs';
 import { markets } from '../src/pages/markets.mjs';
@@ -34,7 +35,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const englishPages = [
   home,
   servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
-  films, ...filmPages, ...guides,
+  films, ...filmPages, ...guides, caseStudies,
   platformsOverview, ...PLATFORMS.map(platformPage),
   clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, trends, notFound
 ];
