@@ -13,7 +13,8 @@
     warn: 'M12 4.8 20.3 19H3.7zM12 10.3v3.9M12 16.5v.1', chat: 'M12 4.2a7.8 7.8 0 0 0-6.7 11.7L4.2 20l4.2-1A7.8 7.8 0 1 0 12 4.2z', mail: 'M4 6h16v12H4zM4 7l8 6 8-6', sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4', link: 'M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.3 1.3M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3'
   };
   const ico = name => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); for (const [k, v] of Object.entries({ class: 'ico', viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v); p.setAttribute('d', SIGNS[name]); s.append(p); return s; };
-  const saber = () => turn.querySelector('.hb-saber').cloneNode(true);
+  /** Northern lights and small sparks that drift behind the hint (assets/css/admin-handbook.css). */
+  const aurora = () => el('span', { class: 'hb-aurora', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), [...Array(9)].map(() => el('b')));
 
   // ── What stays on this device: the language and the ticks ──
   const KEY = 'cerevik-handbook', kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
@@ -69,7 +70,7 @@
     groups.append(list('price', t('fixed'), t('fixedText'), ''), list('quote', t('quote'), t('quoteText'), ' hb-cards--small', true));
     return [
       el('div', { class: 'hb-first', 'data-k': 'first' },
-        el('a', { class: 'hb-hint', href: to }, saber(), el('span', { class: 'hb-hint__sign' }, ico('bulb')), el('span', { class: 'hb-hint__text' }, el('span', { class: 'hb-hint__tag', text: t('hintTag') }), el('b', { text: t('hintTitle') }), el('span', { text: t('hintText') }), el('span', { class: 'ops-button ops-button--main' }, el('span', { text: go }), ico('go')))),
+        el('a', { class: 'hb-hint', href: to }, aurora(), el('span', { class: 'hb-hint__sign' }, ico('bulb')), el('span', { class: 'hb-hint__text' }, el('span', { class: 'hb-hint__tag', text: t('hintTag') }), el('b', { text: t('hintTitle') }), el('span', { text: t('hintText') }), el('span', { class: 'ops-button ops-button--main' }, el('span', { text: go }), ico('go')))),
         el('section', { class: 'hb-know' }, el('p', { class: 'hb-know__tag', text: t('knowTitle') }), el('h3', { text: n === 0 ? t('know0') : n === all ? t('knowAll', { all }) : t('know', { n, all }) }), bar(n, all), el('p', { text: n === all ? t('knowAllText') : t(n ? 'knowText' : 'know0Text', { name: next.title }) }), next && linkTo(next.title, `${HOME}/services/${next.id}`, {}, 'go'))),
       el('label', { class: 'hb-find', for: 'hb-find' }, ico('search'), el('span', { class: 'sr-only', text: t('search') }), field), results, groups,
       el('p', { class: 'hb-today' }, ico('sun'), el('b', { text: t('today') }), el('span', { text: hintOfToday() }))

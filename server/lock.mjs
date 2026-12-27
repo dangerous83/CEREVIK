@@ -1,8 +1,10 @@
 /* The lock of the admin panel. Do not remove it: the owner wants /admin to stay behind a password.
    This repository is public, so the password is never written here. The website makes a key pair of its own once and keeps
    the private half in its database. admin-seal.mjs holds the password check, locked with that key: everybody may read the
-   file, only the running website can open it. Change the password with tools/seal-admin.mjs. */
+   file, only the running website can open it. Change the password with tools/seal-admin.mjs.
+   delete-seal.mjs holds a second password in the same way: the one of the CEO, asked before anything of the sales desk is deleted. */
 import { SEAL } from './admin-seal.mjs';
+import { SEAL as DELETE_SEAL } from './delete-seal.mjs';
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' }, text = new TextEncoder(), HMAC = { name: 'HMAC', hash: 'SHA-256' };
 export const pack = data => btoa(String.fromCharCode(...new Uint8Array(data)));
@@ -29,13 +31,13 @@ async function ownKey(db) {
   return JSON.parse(row.value);
 }
 
-const opened = new WeakMap();
-async function open(db) {
-  if (!SEAL) return null;
+const opened = new WeakMap(), openedToDelete = new WeakMap();
+async function open(db, seal) {
+  if (!seal) return null;
   const own = await ownKey(db), privateKey = await crypto.subtle.importKey('jwk', own, CURVE, false, ['deriveBits']);
   try {
-    const key = await shared(privateKey, await crypto.subtle.importKey('raw', unpack(SEAL.from), CURVE, false, []), 'decrypt');
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unpack(SEAL.iv) }, key, unpack(SEAL.data))));
+    const key = await shared(privateKey, await crypto.subtle.importKey('raw', unpack(seal.from), CURVE, false, []), 'decrypt');
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unpack(seal.iv) }, key, unpack(seal.data))));
   } catch { return null; /* Locked for another database. */ }
 }
 function same(a, b) {
@@ -46,12 +48,18 @@ function same(a, b) {
 
 /** The password in force: { salt, fits(password) }, or null while there is none. */
 export async function adminLock(env, db) {
-  if (!opened.has(db)) opened.set(db, open(db).catch(error => { opened.delete(db); throw error; }));
+  if (!opened.has(db)) opened.set(db, open(db, SEAL).catch(error => { opened.delete(db); throw error; }));
   const seal = await opened.get(db);
   if (seal) return { salt: seal.salt, fits: async password => same(await mark(password, seal.salt), seal.mark) };
   // Without a seal, the older ADMIN_PASSWORD secret in Cloudflare is used.
   if (env.ADMIN_PASSWORD) return { salt: env.ADMIN_PASSWORD, fits: async password => same(await mark(password, 'secret'), await mark(env.ADMIN_PASSWORD, 'secret')) };
   return null;
+}
+/** The password of the CEO for deleting: { fits(password) }, or null while there is none. */
+export async function deleteLock(db) {
+  if (!openedToDelete.has(db)) openedToDelete.set(db, open(db, DELETE_SEAL).catch(error => { openedToDelete.delete(db); throw error; }));
+  const seal = await openedToDelete.get(db);
+  return seal ? { fits: async password => same(await mark(password, seal.salt), seal.mark) } : null;
 }
 /** The public half of the website's key, and whether the sealed password is in force. */
 export async function lockStatus(env, db) {

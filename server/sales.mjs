@@ -1,6 +1,6 @@
 /* The sales handbook for the team, at /sales. The colleagues in sales sign in there with a password of their own (team-door.mjs) and get the
-   handbook and nothing else: no messages of clients, no numbers, no ads, no settings. The owner chooses, changes or closes that password in
-   the panel, on the page of the handbook (assets/js/admin-sales.js). */
+   handbook and nothing else: no messages of clients, no numbers, no ads, no settings. There is no password now, so the door is closed:
+   the owner took the box for it out of the panel (28 December 2026). The POST to /api/sales below would still set one. */
 import { handbookFile, handbookText } from './handbook.mjs';
 import { teamDoor } from './team-door.mjs';
 

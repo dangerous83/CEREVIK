@@ -19,7 +19,7 @@ const TYPES = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 };
 /** Pictures every browser can show. Everything else is only downloaded. */
-const SHOWN = new Set(['jpg', 'png', 'gif', 'webp']);
+export const SHOWN = new Set(['jpg', 'png', 'gif', 'webp']);
 
 const latin = new TextDecoder('latin1');
 /** Word, PowerPoint and Excel files are zip files. Their list of contents stands at the end and says which one it is. */
@@ -139,6 +139,10 @@ export async function openFile(env, id) {
   const file = uuid(id) && env.FILM_BUCKET && await env.ANALYTICS_DB.prepare('SELECT enquiry, name, kind FROM enquiry_files WHERE id = ? AND stored = 1').bind(id).first();
   const object = file && await env.FILM_BUCKET.get(place(file.enquiry, id));
   if (!object) return json({ error: 'This file is not here any more.' }, 404);
+  return handOut(object, file);
+}
+/** A stored file on its way to somebody who is signed in. `file` has its name and its kind. */
+export function handOut(object, file) {
   const shown = SHOWN.has(file.kind), plain = file.name.replace(/[^\x20-\x7e]|["\\%]/g, '_'), full = encodeURIComponent(file.name).replace(/['()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
   return new Response(object.body, { headers: {
     'Content-Type': shown ? TYPES[file.kind] : 'application/octet-stream', 'Content-Length': String(object.size),

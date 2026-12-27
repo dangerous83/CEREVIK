@@ -46,8 +46,8 @@
   function menu(on) { if (ops.classList.contains('has-menu') === on) return; ops.classList.toggle('has-menu', on); shade.hidden = !on; button.setAttribute('aria-expanded', String(on)); if (on) ($('[aria-current]', side) || $('a', side)).focus({ preventScroll: true }); else if (side.contains(document.activeElement)) button.focus({ preventScroll: true }); }
   button.addEventListener('click', () => menu(true)); shade.addEventListener('click', () => menu(false));
   side.addEventListener('click', event => { if (event.target.closest('a')) menu(false); }); addEventListener('keydown', event => { if (event.key === 'Escape') menu(false); });
-  // On the phone the menu is closed, so its button carries a dot while something in it is new.
-  const marks = $$('b', side).filter(b => b.closest('[data-to]')), dot = () => { $('[data-menu-dot]').hidden = marks.every(b => b.hidden); };
+  // On the phone the menu is closed, so its button carries a dot while something in it is new. Open tasks and reports are only counted, they are not news.
+  const marks = $$('b', side).filter(b => b.closest('[data-to]') && !b.matches('[data-tasks-badge], [data-report-badge]')), dot = () => { $('[data-menu-dot]').hidden = marks.every(b => b.hidden); };
   const news = $('[data-trends-badge]'), reports = () => { const n = news.hidden ? 0 : Number(news.textContent) || 0; tell('trends', { todo: n ? [{ rank: 40, title: n === 1 ? 'Your team sent you a trend' : `Your team sent you ${n} trends`, text: 'Have a look and mark the good ones.', button: 'See what they sent', to: 'trends/team' }] : [] }); };
   new MutationObserver(() => { dot(); reports(); }).observe(side, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 

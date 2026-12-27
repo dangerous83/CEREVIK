@@ -1,26 +1,13 @@
 import { icon } from '../helpers.mjs';
-import { SITE } from '../site.mjs';
 import { symbol } from './trends.mjs';
 
 /* The page of the sales team (/sales): a door with a password of its own, and behind it the sales handbook and nothing else. It is the same
    handbook as in the panel, drawn by the same script (assets/js/admin-handbook.js). Its texts never stand here, because this file is
-   public: the server hands them out after the sign-in (server/sales.mjs). The owner opens, changes and closes the door in the panel, in
-   the box `salesEntry` on the page of the handbook. */
+   public: the server hands them out after the sign-in (server/sales.mjs). The door is closed: the owner took the box for its password out of
+   the panel on 28 December 2026 and works with the team in the panel itself. */
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const HANDBOOK_PARTS = [['services', 'Services'], ['pro', 'Become a professional'], ['messages', 'Messages and emails'], ['downloads', 'Downloads']];
-/** A blade of light that runs around a button without an end (assets/css/admin-handbook.css). */
-export const saber = '<svg class="hb-saber" aria-hidden="true" focusable="false"><rect class="hb-saber__glow" width="100%" height="100%" pathLength="100"/><rect class="hb-saber__core" width="100%" height="100%" pathLength="100"/></svg>';
-export const langButton = `<button class="hb-lang" type="button" data-hb-lang hidden>${saber}<img src="assets/img/flags/ph.svg" alt="" width="26" height="26"><i aria-hidden="true">EN</i><span>Basahin sa Tagalog</span></button>`;
-
-const LINK = `${new URL(SITE.url).hostname}/sales`;
-/** In the panel: the link for the team, its password, and how many are signed in (assets/js/admin-sales.js). */
-export const salesEntry = `<section class="hb-entry" lang="en" data-entry data-link="${LINK}" aria-labelledby="hb-entry-title" hidden>
-        <span class="hb-entry__sign" aria-hidden="true">${line('M9.5 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM3.8 19v-.8a4.7 4.7 0 0 1 4.7-4.7h2a4.7 4.7 0 0 1 4.7 4.7v.8M15.8 5.3a3 3 0 0 1 0 5.4M17.2 13.9a4.7 4.7 0 0 1 3 4.3v.8')}</span>
-        <div class="hb-entry__text"><h2 id="hb-entry-title" data-entry-title></h2><p data-entry-state></p></div>
-        <div class="hb-entry__acts" data-entry-acts hidden><button type="button" class="ops-button ops-button--main" data-entry-copy>${icon('copy')}<span>Copy link</span></button><a class="ops-button" href="sales.html" target="_blank" rel="noopener">${icon('eye')}<span>See their page</span></a><button type="button" class="ops-button" data-entry-more aria-expanded="false" aria-controls="hb-entry-form">Change password</button></div>
-        <form class="hb-entry__form" id="hb-entry-form" data-entry-form hidden><label for="entry-password" data-entry-label></label><span><input id="entry-password" name="password" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="10" maxlength="200" required><button type="button" class="ops-button" data-entry-show aria-pressed="false">Show</button><button type="submit" class="ops-button ops-button--main">Save</button></span><p class="ops-small">At least 10 characters, and not the password of this panel. <span data-entry-out>A new password signs everybody out.</span></p><button type="button" class="ops-link" data-entry-close hidden>Close the entry</button></form>
-        <p class="hb-entry__say" role="status" aria-live="polite" data-entry-say></p>
-      </section>`;
+export const langButton = `<button class="hb-lang" type="button" data-hb-lang hidden><img src="assets/img/flags/ph.svg" alt="" width="26" height="26"><i aria-hidden="true">EN</i><span>Basahin sa Tagalog</span></button>`;
 
 // Our own work beside the door. The first six stand on a phone as well.
 const WALL = ['branding', 'ai-video', 'motion', 'websites', 'graphic', 'photo', 'animation-2d', 'screens', 'editing', 'social', 'videography', 'animation-3d'];
