@@ -188,7 +188,7 @@ ${fitSection()}
 
 <section class="section section--tight fnext"><div class="container">
   <h2 class="h3">Keep reading</h2>
-  <p class="fp-links">${s.related.map(x => `<a class="link-arrow" href="${r}services/${x}.html">${esc(SERVICE_LINKS[x])} ${icon('arrowRight')}</a>`).join('')}<a class="link-arrow" href="${r}guides/ai-video-production-cost.html">What an AI video costs ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a></p>
+  <p class="fp-links">${s.related.map(x => `<a class="link-arrow" href="${r}services/${x}.html">${esc(SERVICE_LINKS[x])} ${icon('arrowRight')}</a>`).join('')}<a class="link-arrow" href="${r}pricing.html">Starting prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-video-production-cost.html">What an AI video costs ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a></p>
 </div></section>
 
 ${ctaBand(r, { title: 'Tell us about your film.', lead: 'A few lines are enough: what it is for, who should see it and when it has to be ready.', interest: 'ai-video', text: 'Discuss your film' })}

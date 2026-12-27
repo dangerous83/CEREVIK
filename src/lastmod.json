@@ -36,20 +36,20 @@
   "date": "2026-12-25"
  },
  "services/ai-video.html": {
-  "hash": "a24dbf9e2e016fd3",
-  "date": "2026-12-26"
+  "hash": "e2b7107386fd07e5",
+  "date": "2026-12-27"
  },
  "services/ai-brand-films.html": {
-  "hash": "e29c28e4deceddf8",
-  "date": "2026-12-23"
+  "hash": "882b16aff3dd00ab",
+  "date": "2026-12-27"
  },
  "services/ai-commercials.html": {
-  "hash": "ca1ea23f71668750",
-  "date": "2026-12-23"
+  "hash": "15cb195a48054979",
+  "date": "2026-12-27"
  },
  "services/ai-video-dubai.html": {
-  "hash": "48ba5c9983398623",
-  "date": "2026-12-23"
+  "hash": "7664a1b5d71552fd",
+  "date": "2026-12-27"
  },
  "services/social-media.html": {
   "hash": "1e84301715e31392",
@@ -96,12 +96,12 @@
   "date": "2026-12-23"
  },
  "guides/ai-video-production-cost.html": {
-  "hash": "05da1fbad53a9c77",
-  "date": "2026-12-23"
+  "hash": "5af953ce8e3dc608",
+  "date": "2026-12-27"
  },
  "guides/ai-film-brief.html": {
-  "hash": "eceecd778724c27e",
-  "date": "2026-12-23"
+  "hash": "b2d53094903dbed0",
+  "date": "2026-12-27"
  },
  "platforms.html": {
   "hash": "7c6eb06f7dfb530e",
@@ -196,24 +196,24 @@
   "date": "2026-12-25"
  },
  "ar/services/ai-video.html": {
-  "hash": "8710a56b7387fee6",
-  "date": "2026-12-26"
+  "hash": "f798462731dbf16c",
+  "date": "2026-12-27"
  },
  "ar/services/ai-brand-films.html": {
-  "hash": "d25dba9301906388",
-  "date": "2026-12-23"
+  "hash": "c0f93eb268629626",
+  "date": "2026-12-27"
  },
  "ar/services/ai-commercials.html": {
-  "hash": "c7eaf12e246ea8e6",
-  "date": "2026-12-23"
+  "hash": "7151596b236f3740",
+  "date": "2026-12-27"
  },
  "ar/services/ai-video-dubai.html": {
-  "hash": "f714a5bfd8065436",
-  "date": "2026-12-23"
+  "hash": "eb588cb100ba7a9a",
+  "date": "2026-12-27"
  },
  "ar/services/social-media.html": {
-  "hash": "6297e7b77b18157d",
-  "date": "2026-12-25"
+  "hash": "d48c7634a720f9de",
+  "date": "2026-12-27"
  },
  "ar/services/videography.html": {
   "hash": "957bd31028d30998",
@@ -325,6 +325,14 @@
  },
  "ar/case-studies.html": {
   "hash": "29d7024804d5eb48",
+  "date": "2026-12-27"
+ },
+ "pricing.html": {
+  "hash": "a5e60f5635888e2d",
+  "date": "2026-12-27"
+ },
+ "ar/pricing.html": {
+  "hash": "1a3585d3f83b1c9b",
   "date": "2026-12-27"
  }
 }

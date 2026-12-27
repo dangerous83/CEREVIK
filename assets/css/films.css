@@ -121,5 +121,5 @@ html:not(.js) .fp-screen { aspect-ratio: auto; max-height: none; } html:not(.js)
 
 /* Case studies: the guide layout, with room between its parts and smaller film pictures. */
 .page-cases .guide__body h3 { margin: 34px 0 8px; }
-.page-cases .guide__check { margin-top: 16px; }
+.page-cases .guide__check { margin-top: 16px; } .page-cases .guide__check + p { margin-top: 18px; }
 .page-cases .guide__body .fs { max-width: 480px; margin-top: 28px; }

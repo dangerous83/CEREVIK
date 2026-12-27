@@ -1,6 +1,6 @@
 // Everything the assistant may say about CEREVIK, collected from the texts of the website. tools/build.mjs writes it to server/facts.mjs.
 // A correction on the website corrects the assistant too. Keep it short: the AI reads all of it for every question.
-import { SITE, TEAM, MARKETS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS } from './site.mjs';
+import { PRICES, PRICE_PACKAGE, SITE, TEAM, MARKETS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS } from './site.mjs';
 import { FILM_SERVICES } from './film-services.mjs';
 import { FILMS } from './films.mjs';
 
@@ -11,7 +11,7 @@ export function assistantFacts(homeFaq) {
   return `COMPANY
 CEREVIK, ${SITE.descriptor}. Tagline: ${SITE.tagline}. A remote-first studio in the ${SITE.location} that works with clients worldwide. The name joins CERE, from cerebral (thinking, ideas), with VIK, an ending chosen for its sound.
 Website in English and Arabic. Email ${SITE.email}. Phone and WhatsApp: ${SITE.phones.map(p => `${p.label} ${p.number}`).join(', ')}. Project brief: the Contact page, about two minutes, answered within one business day.
-Prices: every project is quoted after a brief, in a written proposal with scope, timeline and price. No price is published.
+Starting prices (the Pricing page, cerevik.com/pricing). The written proposal after a brief sets the exact scope and price. ${PRICES.map(g => `${g.title}: ${g.items.map(([what, aed, usd]) => `${what} from AED ${aed} (about USD ${usd})`).join('; ')}.`).join(' ')} Package: ${PRICE_PACKAGE.what} ${PRICE_PACKAGE.price}
 Timing: first AI concepts often arrive within days; campaigns, identities and websites run over a few weeks; the proposal confirms the schedule.
 An NDA can be agreed before confidential details are shared. Careers: send a portfolio by email.
 

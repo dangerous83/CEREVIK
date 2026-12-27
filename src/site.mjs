@@ -767,3 +767,27 @@ export const SAMPLE_PROPOSAL = {
   themes: [['movement', 'Movement'], ['people', 'People'], ['care', 'Care'], ['education', 'Education'], ['digital', 'Digital']],
   posts: [['Move with confidence', 'movement'], ['Your next chapter starts with movement', 'movement'], ['Expert care. Human connection.', 'people'], ['Strength begins with support', 'care'], ['Back to what you love', 'movement'], ['Every step matters', 'care'], ['Make room for recovery', 'care'], ['Care that moves with you', 'movement'], ['Meet your movement team', 'people'], ['A stronger tomorrow', 'care'], ['Your shoulders carry a lot', 'education'], ['Small steps. Meaningful progress.', 'care'], ['Built around you', 'people'], ['From desk to movement', 'education'], ['The science of movement', 'education'], ['Beyond the finish line', 'movement'], ['Confidence in every consultation', 'people'], ['Recovery has a rhythm', 'care'], ['A better digital care journey', 'digital'], ['People behind the care', 'people'], ['Leadership with purpose', 'people'], ['Welcome to your next step', 'care'], ['Movement for every generation', 'movement'], ['Discover your care pathway', 'digital'], ['Health. Wellness. Fitness.', 'movement']]
 };
+
+/** Starting prices, approved by the owner. The Pricing page and the assistant both read this list.
+    [offer, from AED, about USD] */
+export const PRICES = [
+  { id: 'films', title: 'AI films and ads', items: [
+    ['15-second AI ad, one language', '2,500', '680'],
+    ['15-second AI ad, Arabic and English', '4,000', '1,090'],
+    ['Product or brand film, 45–60 seconds', '7,500', '2,040'],
+    ['Brand film, about 2 minutes', '12,000', '3,270']
+  ] },
+  { id: 'websites', title: 'Websites', items: [
+    ['White label website, rebranded', '2,000', '545'],
+    ['Business website, up to 6 pages, one language', '4,000', '1,090'],
+    ['Business website, up to 6 pages, Arabic and English', '6,000', '1,630']
+  ] },
+  { id: 'identity', title: 'Brand identity', items: [
+    ['Logo and starter identity', '2,800', '760'],
+    ['Full brand identity', '9,500', '2,590']
+  ] }
+];
+export const PRICE_PACKAGE = {
+  what: 'A business website of up to 6 pages and two 15-second AI ads, all in Arabic and English.',
+  price: 'From AED 12,500 (about USD 3,400). Bought separately, these start at AED 14,000.'
+};
