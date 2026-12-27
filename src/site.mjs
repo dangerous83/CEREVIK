@@ -410,7 +410,7 @@ export const SERVICES = [
       ['How fast can you deliver an AI video?', 'First concepts often arrive within days. Final timelines depend on length, revisions and finishing, and we confirm a schedule in every proposal.'],
       ['Will it look obviously AI-generated?', 'Every frame is reviewed and refined by our team. We direct the tools toward your brand’s look and fix the details that give generic AI work away.'],
       ['Who owns the final video?', 'You do. Usage rights for delivered work are set out clearly in every agreement.'],
-      ['What does an AI video cost?', 'It depends on the length, the number of scenes, how exact the product has to be and how many versions you need. The proposal states scope and price before work begins.'],
+      ['What does an AI video cost?', 'A 15-second AI video is AED 450, 45 to 60 seconds is AED 750, and one and a half to two minutes is AED 1,300. Picture, voice-over and music are included.'],
       ['Can you combine AI scenes with our own footage?', 'Yes. Send us a sample of your material. We match light, colour and lens, so both can stand in one film.']
     ],
     related: ['video-editing', 'motion-design', 'social-media']
@@ -768,28 +768,39 @@ export const SAMPLE_PROPOSAL = {
   posts: [['Move with confidence', 'movement'], ['Your next chapter starts with movement', 'movement'], ['Expert care. Human connection.', 'people'], ['Strength begins with support', 'care'], ['Back to what you love', 'movement'], ['Every step matters', 'care'], ['Make room for recovery', 'care'], ['Care that moves with you', 'movement'], ['Meet your movement team', 'people'], ['A stronger tomorrow', 'care'], ['Your shoulders carry a lot', 'education'], ['Small steps. Meaningful progress.', 'care'], ['Built around you', 'people'], ['From desk to movement', 'education'], ['The science of movement', 'education'], ['Beyond the finish line', 'movement'], ['Confidence in every consultation', 'people'], ['Recovery has a rhythm', 'care'], ['A better digital care journey', 'digital'], ['People behind the care', 'people'], ['Leadership with purpose', 'people'], ['Welcome to your next step', 'care'], ['Movement for every generation', 'movement'], ['Discover your care pathway', 'digital'], ['Health. Wellness. Fitness.', 'movement']]
 };
 
-/** Starting prices, approved by the owner. The Pricing page and the assistant both read this list.
-    [offer, from AED, about USD] */
+/** The price list, given by the owner. The Pricing page, the assistant and the questions about cost all read it.
+    was: the amount that is crossed out, and why it is a real one:
+      'Before' is the price this page showed until December 2026; 'Month by month' is the same work without the agreement;
+      the others are the same amount of work at the rate of the smallest package. Never put in an amount nobody could have paid.
+    gives: what is in the package; not: what is not. */
+const FILM_TOOLS = ['Picture by Seedance 2.6 on Higgsfield', 'Voice-over by ElevenLabs', 'Background music by Suno AI'];
+const SITE_TOOLS = ['WhatsApp widget', 'AI chatbot', 'Lead form'];
 export const PRICES = [
-  // [offer, from AED, about USD, short name, detail, picture, contact form interest]
-  { id: 'films', title: 'AI films and ads', short: 'Film', items: [
-    ['15-second AI ad, one language', '900', '245', '15 seconds', 'One language', 'films/alcon-mobile.webp', 'ai-video'],
-    ['15-second AI ad, Arabic and English', '1,300', '355', '15 seconds', 'Arabic and English', 'films/cyber-knuckle.webp', 'ai-video'],
-    ['Product or brand film, 45–60 seconds', '2,500', '680', '45–60 seconds', 'Product or brand film', 'films/two-souls.webp', 'ai-video'],
-    ['Brand film, about 2 minutes', '4,500', '1,225', 'About 2 minutes', 'Brand film', 'films/cerevik-brand-film.webp', 'ai-video']
+  { id: 'ai-video', title: 'AI video', interest: 'ai-video', line: 'Picture, voice and music in one price.', plans: [
+    { name: '15 seconds', aed: 450, was: [900, 'Before'], gives: FILM_TOOLS },
+    { name: '45–60 seconds', aed: 750, was: [2500, 'Before'], gives: FILM_TOOLS },
+    { name: '1:30–2 minutes', aed: 1300, was: [4500, 'Before'], gives: FILM_TOOLS }
   ] },
-  { id: 'websites', title: 'Websites', short: 'Website', items: [
-    ['White label website, rebranded', '950', '260', 'Ready design', 'Rebranded as yours', 'white-label/wl-coffee.jpg', 'white-label'],
-    ['Business website, up to 6 pages, one language', '1,900', '515', 'Up to 6 pages', 'One language', 'sites/inow.webp', 'web-ui-ux-design'],
-    ['Business website, up to 6 pages, Arabic and English', '2,700', '735', 'Up to 6 pages', 'Arabic and English', 'sites/arcane.webp', 'web-ui-ux-design']
+  { id: 'social', title: 'Social media management', interest: 'social-media', line: 'Your Facebook and Instagram, filled and looked after.', plans: [
+    { name: '15 days', aed: 900, gives: ['10 static posts', '2 AI videos, 15-second stories', 'Facebook and Instagram only'] },
+    { name: '1 month', aed: 1700, was: [1800, '30 days at the 15-day price'], gives: ['22 static posts', '4 AI videos', 'Facebook and Instagram only'] },
+    { name: '1-year agreement', aed: 1360, per: 'a month', was: [1700, 'Month by month'], gives: ['22 static posts every month', '4 AI videos every month', 'Facebook and Instagram only', '50% down payment'] }
   ] },
-  { id: 'identity', title: 'Brand identity', short: 'Brand', items: [
-    ['Logo and starter identity', '900', '245', 'Logo', 'And starter identity', 'logo-branding/salam.webp', 'brand-identity'],
-    ['Full brand identity', '3,500', '955', 'Full identity', 'The complete brand', 'brand-books/idevant.webp', 'brand-identity']
+  { id: 'websites', title: 'Websites', interest: 'web-ui-ux-design', line: 'Every website answers your visitors from day one.', plans: [
+    { name: 'Starter', size: '1 page', aed: 850, gives: [...SITE_TOOLS, '1 month of support'], not: ['Domain not included'] },
+    { name: 'Essential', size: '1 to 10 pages', aed: 2400, was: [8500, '10 pages at the one-page price'], gives: [...SITE_TOOLS, '1 month of support'], not: ['Domain not included'] },
+    { name: 'Pro', size: '1 to 30 pages', aed: 4500, was: [25500, '30 pages at the one-page price'], gives: [...SITE_TOOLS, '1 month of support', 'Domain included for 1 year', 'Professional email with Microsoft 365 for 1 year'] }
+  ] },
+  { id: 'branding', title: 'Logo and branding', interest: 'brand-identity', line: 'You keep the original Adobe Illustrator file.', plans: [
+    { name: 'Starter', size: '1 to 4 pages', aed: 450, gives: ['Logo only', 'Original Adobe Illustrator file'] },
+    { name: 'Essential', size: '1 to 25 pages', aed: 2000, was: [2812, '25 pages at the Starter rate'], gives: ['Logo and branding', 'Original Adobe Illustrator file'] },
+    { name: 'Pro', size: '1 to 60 pages', aed: 4700, was: [6750, '60 pages at the Starter rate'], gives: ['Logo, branding and full identity', 'Interactive PDF', 'Original Adobe Illustrator file', 'Company profile', 'Stationery mockup', 'Business card', 'Letterhead', 'Stamp', 'Email signature'] }
+  ] },
+  { id: 'screens', title: 'Interactive screens', interest: 'other', line: 'For a kiosk, an event booth, a television or a menu tablet.', plans: [
+    { name: 'Starter', size: '1 to 5 pages', aed: 2400, gives: ['Touch design for your screen', 'Kiosk, booth, television or tablet'], not: ['Screen hardware not included'] },
+    { name: 'Essential', size: '1 to 15 pages', aed: 3100, was: [7200, '15 pages at the Starter rate'], gives: ['Touch design for your screen', 'Kiosk, booth, television or tablet'], not: ['Screen hardware not included'] },
+    { name: 'Pro', size: '16 to 30 pages', aed: 3850, was: [14400, '30 pages at the Starter rate'], gives: ['Touch design for your screen', 'Kiosk, booth, television or tablet'], not: ['Screen hardware not included'] }
   ] }
 ];
-export const PRICE_PACKAGE = {
-  what: 'A business website of up to 6 pages and two 15-second AI ads, all in Arabic and English.',
-  aed: '4,500', usd: '1,225', apart: '5,300',
-  price: 'From AED 4,500 (about USD 1,225). Bought separately, these start at AED 5,300.'
-};
+export const money = n => n.toLocaleString('en-US');
+export const inUsd = aed => money(Math.round(aed / 3.6725));

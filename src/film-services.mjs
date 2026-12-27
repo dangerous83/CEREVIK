@@ -32,7 +32,7 @@ export const FILM_SERVICES = [
     faqs: [
       ['How long should a brand film be?', 'One to two minutes is enough for most stories. We plan the shorter cuts for social media at the same time, so they do not feel like leftovers.'],
       ['Can our product and our people look the same in every shot?', 'Products, places and invented characters are planned for that: you approve their look before production starts. Real people need to give their permission first, and we tell you honestly when a camera is the better choice for them.'],
-      ['What does an AI brand film cost?', 'It depends on the length, the number of scenes, how exact the product has to be and how many versions you need. Our guide explains each point, and the proposal states scope and price before work begins.'],
+      ['What does an AI brand film cost?', 'A 15-second AI video is AED 450, 45 to 60 seconds is AED 750, and one and a half to two minutes is AED 1,300. Picture, voice-over and music are included.'],
       ['Who owns the finished film?', 'You do. Usage rights for delivered work are set out clearly in every agreement.'],
       ['Our project is confidential. How do we start?', 'Write to us without the details and say that it is confidential. We agree with you how to handle the material before you share it.']
     ],
@@ -99,7 +99,7 @@ export const FILM_SERVICES = [
       ['Do you have an office in Dubai?', 'No. Our studio is in the Philippines, and we work with clients in the UAE remotely. You reach us on a UAE phone number and on WhatsApp.'],
       ['Can you make the film in Arabic and in English?', 'Yes. Titles, layout and voice-over can be made for both languages. We ask an Arabic speaker on your side to approve the final wording.'],
       ['Can you also film in Dubai?', 'AI films, animation and editing are produced remotely. If your project needs a camera on location, tell us in the brief and we will say what is possible.'],
-      ['What does an AI video cost in Dubai?', 'The place does not change the price. Length, number of scenes, product detail and versions do. Our guide explains each point, and you get a fixed scope in the proposal.'],
+      ['What does an AI video cost in Dubai?', 'The place does not change the price. A 15-second AI video is AED 450, 45 to 60 seconds is AED 750, and one and a half to two minutes is AED 1,300. Picture, voice-over and music are included.'],
       ['How do we start?', 'Send a short brief with your goal, your references and your date. A strategist replies within one business day.']
     ],
     related: ['ai-commercials', 'ai-brand-films', 'ai-video']
@@ -188,7 +188,7 @@ ${fitSection()}
 
 <section class="section section--tight fnext"><div class="container">
   <h2 class="h3">Keep reading</h2>
-  <p class="fp-links">${s.related.map(x => `<a class="link-arrow" href="${r}services/${x}.html">${esc(SERVICE_LINKS[x])} ${icon('arrowRight')}</a>`).join('')}<a class="link-arrow" href="${r}pricing.html">Starting prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-video-production-cost.html">What an AI video costs ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a></p>
+  <p class="fp-links">${s.related.map(x => `<a class="link-arrow" href="${r}services/${x}.html">${esc(SERVICE_LINKS[x])} ${icon('arrowRight')}</a>`).join('')}<a class="link-arrow" href="${r}pricing.html">Prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-video-production-cost.html">What an AI video costs ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a></p>
 </div></section>
 
 ${ctaBand(r, { title: 'Tell us about your film.', lead: 'A few lines are enough: what it is for, who should see it and when it has to be ready.', interest: 'ai-video', text: 'Discuss your film' })}

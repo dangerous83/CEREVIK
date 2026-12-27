@@ -218,7 +218,7 @@ function aboutDrop(r) {
     ['about.html', 'About CEREVIK', 'Intelligence expressed through creativity.', 'sparkles'],
     ['work.html', 'Our work', 'The films, brands and websites we have made.', 'layers'],
     ['case-studies.html', 'Case studies', 'What SecureVisa and ITSEC needed, and what we made.', 'film'],
-    ['pricing.html', 'Pricing', 'Where each offer starts.', 'folder'],
+    ['pricing.html', 'Pricing', 'Clear packages for every service.', 'folder'],
     ['where-we-work.html', 'Where we work', 'One remote studio, ten countries.', 'globe']
   ];
   return `<div class="drop" id="drop-about" data-mega data-native-scroll role="region" aria-label="About">
