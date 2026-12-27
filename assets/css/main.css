@@ -1015,6 +1015,7 @@ html.has-bookview { overflow: hidden; }
 /* ---------- 20. Footer --------------------------------------------------- */
 .site-footer { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(96px, 12vw, 180px); }
 .site-footer .silk { z-index: -1; height: 70%; }
+.site-footer--quiet { padding-top: 8px; } .site-footer--quiet .footer__grid { border-top: 0; }
 .footer-cta { text-align: center; margin-bottom: clamp(80px, 10vw, 140px); }
 .footer-cta .label { justify-content: center; }
 .footer-cta__title { max-width: 14ch; margin: 0 auto 40px; font-size: clamp(42px, 7vw, 108px); font-weight: 300; line-height: 1; letter-spacing: -.045em; color: var(--ink); text-wrap: balance; }
@@ -1569,7 +1570,7 @@ body:has(.assistant.is-open) .wa { opacity: 0; visibility: hidden; transition: o
   .nav__menu, .nav__cta { display: none; }
   .site-header.is-open .topbar { height: 0; opacity: 0; visibility: hidden; } .site-header.is-open .nav { height: 70px !important; } /* the menu starts right below */
   .nav__burger { display: inline-grid; }
-  .nav__actions { margin-left: auto; }
+  .nav__actions { margin-inline-start: auto; }
   .care-grid, .caps, .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .svc-row { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.2fr) 48px; }

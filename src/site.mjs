@@ -772,7 +772,7 @@ export const SAMPLE_PROPOSAL = {
     was: the amount that is crossed out, and why it is a real one:
       'Before' is the price this page showed until December 2026; 'Month by month' is the same work without the agreement;
       the others are the same amount of work at the rate of the smallest package. Never put in an amount nobody could have paid.
-    gives: what is in the package; not: what is not. */
+    gives: what is in the package; not: what is not, and the conditions. The Pricing page shows the second list in grey, without a tick. */
 const FILM_TOOLS = ['Picture by Seedance 2.6 on Higgsfield', 'Voice-over by ElevenLabs', 'Background music by Suno AI'];
 const SITE_TOOLS = ['WhatsApp widget', 'AI chatbot', 'Lead form'];
 export const PRICES = [
@@ -782,9 +782,9 @@ export const PRICES = [
     { name: '1:30–2 minutes', aed: 1300, was: [4500, 'Before'], gives: FILM_TOOLS }
   ] },
   { id: 'social', title: 'Social media management', interest: 'social-media', line: 'Your Facebook and Instagram, filled and looked after.', plans: [
-    { name: '15 days', aed: 900, gives: ['10 static posts', '2 AI videos, 15-second stories', 'Facebook and Instagram only'] },
-    { name: '1 month', aed: 1700, was: [1800, '30 days at the 15-day price'], gives: ['22 static posts', '4 AI videos', 'Facebook and Instagram only'] },
-    { name: '1-year agreement', aed: 1360, per: 'a month', was: [1700, 'Month by month'], gives: ['22 static posts every month', '4 AI videos every month', 'Facebook and Instagram only', '50% down payment'] }
+    { name: '15 days', aed: 900, gives: ['10 static posts', '2 AI videos, 15-second stories'], not: ['Facebook and Instagram only'] },
+    { name: '1 month', aed: 1700, was: [1800, '30 days at the 15-day price'], gives: ['22 static posts', '4 AI videos'], not: ['Facebook and Instagram only'] },
+    { name: '1-year agreement', aed: 1360, per: 'a month', was: [1700, 'Month by month'], gives: ['22 static posts every month', '4 AI videos every month'], not: ['Facebook and Instagram only', '50% down payment'] }
   ] },
   { id: 'websites', title: 'Websites', interest: 'web-ui-ux-design', line: 'Every website answers your visitors from day one.', plans: [
     { name: 'Starter', size: '1 page', aed: 850, gives: [...SITE_TOOLS, '1 month of support'], not: ['Domain not included'] },

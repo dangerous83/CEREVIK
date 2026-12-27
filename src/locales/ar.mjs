@@ -1922,6 +1922,13 @@ Object.assign(AR, {
  'The place does not change the price. A 15-second AI video is AED 450, 45 to 60 seconds is AED 750, and one and a half to two minutes is AED 1,300. Picture, voice-over and music are included.':'المكان لا يغيّر السعر. سعر فيديو الذكاء الاصطناعي لمدة 15 ثانية 450 درهماً، ومن 45 إلى 60 ثانية 750 درهماً، ومن دقيقة ونصف إلى دقيقتين 1,300 درهم. ويشمل ذلك الصورة والتعليق الصوتي والموسيقى.',
 });
 
+// Pricing page (src/pages/pricing.mjs)
+Object.assign(AR, {
+ 'Choose a service to see its packages and prices.':'اختر خدمة لترى باقاتها وأسعارها.', 'Regular price':'السعر العادي', 'You save':'توفّر', 'AI videos':'فيديوهات AI', 'from':'من',
+ 'Films we made.':'أفلام من إنتاجنا.', 'A sample month of posts.':'نموذج لمنشورات شهر كامل.', 'See all posts':'شاهد كل المنشورات', 'See all logos':'شاهد كل الشعارات', 'Screens we made.':'شاشات صممناها.', 'See all screens':'شاهد كل الشاشات',
+ 'Not sure which package fits?':'لست متأكداً أي باقة تناسبك؟', 'Tell us what you need. A person answers within one business day.':'أخبرنا بما تحتاج إليه. يرد عليك شخص من فريقنا خلال يوم عمل واحد.',
+});
+
 // Landing pages (src/pages/landing.mjs). The words after "An AI film for", "A website for" and "A logo for" carry their own ل.
 Object.assign(AR, {
  'An AI film for':'فيلم بالذكاء الاصطناعي', 'A website for':'موقع إلكتروني', 'A logo for':'شعار',

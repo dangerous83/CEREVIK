@@ -55,7 +55,7 @@ export function passages(pages) {
     for (const [, tag, inner] of main.matchAll(/<(h[1-4]|p|li|dd|summary|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
       const line = words(inner);
       if (tag[0] === 'h' || tag === 'summary') { if (/^h[12]$/.test(tag) || text.length > 350) { close(); heading = line; } else if (line) text += ` ${line}:`; continue; }
-      if (line.length < 25 || seen.has(line)) continue;
+      if (line.length < 25 || seen.has(line) || /<s\b/.test(inner)) continue; // a crossed-out price is history; FACTS holds the prices of today
       seen.add(line); text = `${text} ${line}`.trim();
       if (text.length > 500) close();
     }

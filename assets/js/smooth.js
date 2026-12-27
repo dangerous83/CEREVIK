@@ -73,7 +73,7 @@
   const locked = () => document.body.classList.contains('is-locked') || html.classList.contains('screening-open') || !!document.querySelector('dialog[open]');
 
   addEventListener('wheel', event => {
-    if (still.matches || event.defaultPrevented || !event.cancelable) return;
+    if (still.matches || event.defaultPrevented || !event.cancelable || document.body.hasAttribute('data-native-scroll')) return; // a page may ask for the browser's own scrolling
     if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (locked() || nested(event)) return;
     event.preventDefault();
