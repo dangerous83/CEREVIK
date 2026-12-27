@@ -300,6 +300,32 @@
     }
   },
   {
+    "path": "assets/img/og/motion-design-video.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Motion design — CEREVIK",
+    "title": "Motion Design Video from AED 300 | CEREVIK",
+    "description": "Type your business name and see it move. A motion design video of up to 15 seconds costs AED 300, up to 60 seconds AED 450, up to 2 minutes AED 700.",
+    "background": "assets/img/landing/card-motion.webp",
+    "landing": {
+      "before": "Motion design for",
+      "from": "300"
+    }
+  },
+  {
+    "path": "assets/img/og/interactive-screen-design.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Interactive screens — CEREVIK",
+    "title": "Interactive Touch Screen Design from AED 2,400 | CEREVIK",
+    "description": "Touch a live kiosk with your business name on it. Screen design for kiosks, event booths, televisions and tablets: up to 5 pages cost AED 2,400.",
+    "background": "assets/img/landing/card-screen.webp",
+    "landing": {
+      "before": "An interactive screen for",
+      "from": "2,400"
+    }
+  },
+  {
     "path": "assets/img/og/platforms.jpg",
     "width": 1200,
     "height": 630,

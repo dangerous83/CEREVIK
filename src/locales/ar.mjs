@@ -1974,3 +1974,37 @@ Object.assign(AR, {
 });
 for (const n of ['ILS', 'Arcane', 'UHUD', 'Kangen Water 4 Life', 'CREAIVA', 'FPH Ice Plant']) AR[`Website for ${n}`] = `موقع ${n}`;
 for (const n of ['Bake Point', 'Salam', 'Al Masar', 'Artistic Imagery', 'Habit Mahshi', 'DSPS']) AR[`Logo for ${n}`] = `شعار ${n}`;
+
+// Landing pages for motion design and interactive screens (src/pages/landing-motion.mjs, landing-screen.mjs). The words after "Motion design for" and "An interactive screen for" carry their own ل.
+Object.assign(AR, {
+ 'Motion design for':'موشن جرافيك', 'An interactive screen for':'شاشة تفاعلية', 'your logo':'لشعارك', 'your offer':'لعرضك', 'your event':'لفعاليتك', 'your service':'لخدمتك', 'your hotel':'لفندقك', 'your showroom':'لمعرضك',
+ 'Your brand':'علامتك', 'Your event':'فعاليتك', 'Your service':'خدمتك', 'Your hotel':'فندقك', 'Your showroom':'معرضك', 'Get my video':'اطلب الفيديو', 'Get your video':'اطلب الفيديو', 'Get my screen':'اطلب شاشتي',
+ 'Get your screen':'اطلب شاشتك', 'and see it move':'وشاهده يتحرك', 'and see it on the screen':'وشاهده على الشاشة', 'I would like a motion design video':'أرغب في فيديو موشن جرافيك',
+ 'I would like an interactive screen':'أرغب في شاشة تفاعلية', 'Explainer':'فيديو توضيحي', 'Hotel lobby':'بهو فندق', 'Showroom':'معرض', 'Kinds of motion design':'أنواع الموشن جرافيك', 'Example screens':'شاشات للمثال',
+ 'Example of a touch screen':'مثال على شاشة لمس', 'Only a first look. Our designers make the real one for you.':'هذه لمحة أولى فقط. مصممونا يصنعون لك النسخة الحقيقية.',
+ 'Go ahead, touch the screen. Yours is made for you.':'جرّب والمس الشاشة. شاشتك تُصنع خصيصاً لك.', '1–15 seconds':'1–15 ثانية', '30–60 seconds':'30–60 ثانية', '1–2 minutes':'دقيقة إلى دقيقتين', 'this week':'هذا الأسبوع',
+ 'Save the date':'احفظ الموعد', 'The question':'السؤال', 'The idea':'الفكرة', 'The answer':'الإجابة', 'Storyboard before we animate':'لوحة مشاهد قبل التحريك', 'Your logo and your brand colours':'شعارك وألوان علامتك',
+ 'Files for every platform you use':'ملفات لكل منصة تستخدمها', 'How much does motion design cost?':'كم تكلفة الموشن جرافيك؟',
+ 'A film of 1 to 15 seconds costs AED 300. One of 30 to 60 seconds costs AED 450, and one of 1 to 2 minutes costs AED 700.':'سعر الفيديو حتى 15 ثانية 300 درهم، ومن 30 إلى 60 ثانية 450 درهماً، ومن دقيقة إلى دقيقتين 700 درهم.',
+ 'What is motion design?':'ما هو الموشن جرافيك؟',
+ 'Words, shapes, pictures and your logo move together and explain one idea. It works for a logo animation, an offer, an event or a short explainer.':'تتحرك الكلمات والأشكال والصور وشعارك معاً لتشرح فكرة واحدة. ويناسب تحريك شعار أو الإعلان عن عرض أو فعالية أو فيديو توضيحياً قصيراً.',
+ 'What do I need to send you?':'ماذا أحتاج أن أرسل إليكم؟',
+ 'Your logo, your brand colours and a few sentences about your idea. If you have a script or a video you like, even better.':'شعارك وألوان علامتك وبضع جمل عن فكرتك. وإن كان لديك نص أو فيديو يعجبك فذلك أفضل.',
+ 'Can you add music and sound effects?':'هل يمكنكم إضافة موسيقى ومؤثرات صوتية؟', 'Yes. We choose or create music and sounds that match the movement.':'نعم. نختار أو نصنع موسيقى وأصواتاً تناسب الحركة.',
+ 'It depends on the length and on your changes. We agree on the delivery date before work begins.':'يعتمد ذلك على المدة وعلى تعديلاتك. ونتفق على موعد التسليم قبل بدء العمل.',
+ 'Welcome. What can we show you?':'أهلاً بك. ماذا تحب أن ترى؟', 'Dinner':'العشاء', 'Find your way':'اعرف طريقك', 'Garden room':'غرفة تطل على الحديقة', 'For two guests, with breakfast':'لضيفين، مع الإفطار',
+ 'Ask the front desk':'اسأل الاستقبال', 'Somebody is on the way.':'أحد موظفينا في الطريق إليك.', 'Dinner tonight':'عشاء الليلة', 'The kitchen is open until eleven':'المطبخ مفتوح حتى الحادية عشرة',
+ 'Your table is waiting.':'طاولتك بانتظارك.', 'To the pool':'إلى المسبح', 'Two minutes on foot':'دقيقتان سيراً على الأقدام', 'Hungry? Touch a dish.':'جائع؟ المس طبقاً.', 'With fresh strawberries':'مع فراولة طازجة',
+ 'Add to my order':'أضف إلى طلبي', 'Added to your order.':'أُضيف إلى طلبك.', 'With lemon, for two':'مع الليمون، لشخصين', 'Parsley, tomato and lemon':'بقدونس وطماطم وليمون', 'Find a place to come home to.':'اعثر على بيت تعود إليه.',
+ 'Four bedrooms and a garden':'أربع غرف نوم وحديقة', 'We call you today.':'سنتصل بك اليوم.', 'One to three bedrooms':'من غرفة إلى ثلاث غرف نوم', 'One home on every floor':'مسكن واحد في كل طابق',
+ 'Good to see you here.':'سعداء برؤيتك هنا.', 'Programme':'البرنامج', 'Hall map':'خريطة القاعة', 'Meet the team':'تعرّف على الفريق', 'Today':'اليوم', 'Opening':'الافتتاح', 'Talk on the main stage':'حوار على المسرح الرئيسي',
+ 'Lunch in the garden':'غداء في الحديقة', 'Workshops':'ورش عمل', 'To the main stage':'إلى المسرح الرئيسي', 'One minute on foot':'دقيقة سيراً على الأقدام', 'We are at the stand by the door':'نحن في الجناح قرب الباب',
+ 'We are looking forward to it.':'يسعدنا لقاؤك.', 'These are pages of touch screens we made.':'هذه صفحات من شاشات لمس من إنتاجنا.', 'Open one and try it yourself.':'افتح إحداها وجرّبها بنفسك.', 'See your screen':'شاهد شاشتك',
+ 'Ask for changes in two rounds. The finished design is yours.':'اطلب التعديلات في جولتين. والتصميم النهائي ملكك.', 'How much does an interactive screen cost?':'كم تكلفة الشاشة التفاعلية؟',
+ 'Up to 5 pages cost AED 2,400. Up to 15 pages cost AED 3,100, and 16 to 30 pages cost AED 3,850.':'حتى 5 صفحات بسعر 2,400 درهم، وحتى 15 صفحة بسعر 3,100 درهم، ومن 16 إلى 30 صفحة بسعر 3,850 درهماً.',
+ 'Where can I use it?':'أين يمكنني استخدامها؟', 'On a touch kiosk, at an event booth, on a television or on a menu tablet.':'على كشك لمس، أو في جناح فعالية، أو على تلفاز، أو على جهاز لوحي لقائمة الطعام.',
+ 'What counts as a page?':'ما الذي يُحسب صفحة؟',
+ 'Everything people see at one time: a start page, a menu, a map or a product. The list of pages stands in your proposal.':'كل ما يراه الزائر في وقت واحد: صفحة بداية أو قائمة أو خريطة أو منتج. وتجد قائمة الصفحات في عرضك.',
+ 'Is the screen itself in the price?':'هل يشمل السعر الشاشة نفسها؟', 'No. The price is for the design and its pages. The screen itself is not included.':'لا. السعر للتصميم وصفحاته. والشاشة نفسها غير مشمولة.',
+ 'Interactive screen for ILS Summit':'شاشة تفاعلية لـ ILS Summit', 'Interactive screen for HFGC Expo 2026':'شاشة تفاعلية لـ HFGC Expo 2026', 'Interactive screen for ITSEC & SVG':'شاشة تفاعلية لـ ITSEC & SVG',
+});

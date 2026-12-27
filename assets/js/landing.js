@@ -2,6 +2,7 @@
    CEREVIK — the landing pages (src/pages/landing.mjs)
    · The name of the business, written into the form, stands in the headline, on the website and on the logo at once
    · The pictures change by themselves until somebody chooses one, stops them or asks the device for less movement
+   · Two pages have a stage of their own (landing-motion.js, landing-screen.js). They hear the name with "ld:name" and the picture with "ld:show"
    · The form sends like the one on the contact page: through CEREVIK.deliver (main.js) to our server, then the mail service
    ========================================================================== */
 (() => {
@@ -32,7 +33,7 @@
     for (const word of $$('[data-ld-fit]')) {
       const box = word.closest('[data-ld-fitbox]'), sign = $('.lg-m', box), look = getComputedStyle(box); if (!box.clientWidth) continue;
       word.style.setProperty('--fit', 1); word.classList.remove('is-two');
-      const beside = look.flexDirection === 'row' && sign.offsetWidth ? sign.offsetWidth + parseFloat(look.columnGap || 0) : 0;
+      const beside = look.flexDirection === 'row' && sign?.offsetWidth ? sign.offsetWidth + parseFloat(look.columnGap || 0) : 0;
       const room = box.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight) - beside, k = room / Math.max(1, word.offsetWidth); if (k >= 1) continue;
       // A long name of several words stands in two lines, as on a real sign.
       if (k < .6 && /\S\s+\S/.test(word.textContent)) { word.classList.add('is-two'); word.style.setProperty('--room', `${room}px`); word.style.setProperty('--fit', Math.max(.3, Math.min(.8, k * 1.72)).toFixed(3)); } else word.style.setProperty('--fit', Math.max(.24, k * .98).toFixed(3));
@@ -50,14 +51,16 @@
     }).catch(() => {});
   }
   function brand(name) {
-    for (const el of brands) { el.textContent = name || el.dataset.own; const box = el.closest('.lg, .ws'), sign = box && $('[data-ld-initial]', box); if (sign) sign.textContent = letter(el.textContent, !!name && !!typed); if (box) box.classList.toggle('is-arabic', ARABIC.test(el.textContent)); }
+    for (const el of brands) { el.textContent = name || el.dataset.own; const box = el.closest('.lg, .ws, .lk-app'), sign = box && $('[data-ld-initial]', box); if (sign) sign.textContent = letter(el.textContent, !!name && !!typed); if (box) box.classList.toggle('is-arabic', ARABIC.test(el.textContent)); }
     if (address) address.textContent = `${typed.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '').slice(0, 26) || 'yourname'}.com`;
   }
   function type() {
     typed = clean(typing.value, 60).replace(/\s+/g, ' ');
     $('[data-ld-hint]').style.opacity = typed ? 0 : '';
-    const p = picks[at].dataset; headline(typed || say(p.word), false); brand(typed || (kind === 'logo' ? say(p.brand) : '')); fit();
+    const p = picks[at].dataset; headline(typed || say(p.word), false); brand(typed || (kind === 'logo' ? say(p.brand) : '')); fit(); tell(true);
   }
+  /** The stage of a page with its own film hears which name is on it. */
+  const tell = typing => hero.dispatchEvent(new CustomEvent('ld:name', { detail: { name: typed || say(picks[at].dataset.brand || ''), own: !!typed, typing } }));
 
   /* ---------- The pictures ---------- */
   let at = 0, place = $('[data-ld-place].is-on')?.dataset.ldPlace, chosen = false, liked = '', stopped = calm;
@@ -78,7 +81,7 @@
   const swap = (el, text) => { if (!el || el.textContent === text) return; el.textContent = text; if (!calm) el.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 520, easing: EASE }); };
   let notice = 0;
   function show(i) {
-    const before = at; at = i; const p = picks[i].dataset, next = (i + 1) % COUNT;
+    const before = at; at = i; hero.dataset.ldAt = i; const p = picks[i].dataset, next = (i + 1) % COUNT;
     picks.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
     scenes.forEach((s, k) => { if (k % COUNT === i) load(s); s.classList.toggle('is-on', k % COUNT === i); });
     if (stage) stage.dataset.ldStyle = p.style;
@@ -87,7 +90,7 @@
     swap(line, say(p.line || '')); swap(chat, say(p.chat || ''));
     if (lead) { const card = lead.closest('.lw-lead'); clearTimeout(notice); card.classList.remove('is-on'); notice = setTimeout(() => { lead.textContent = say(p.lead); card.classList.add('is-on'); }, 900); }
     const row = picks[i].parentElement, R = row.getBoundingClientRect(), b = picks[i].getBoundingClientRect(); if (row.scrollWidth > row.clientWidth + 2) row.scrollBy({ left: b.left - R.left - (R.width - b.width) / 2, behavior: calm ? 'auto' : 'smooth' });
-    film(i); fit(); time();
+    film(i); fit(); time(); tell(false); hero.dispatchEvent(new CustomEvent('ld:show', { detail: { i, chosen } }));
     setTimeout(() => { scenes.forEach((s, k) => { if (k % COUNT === next) load(s); }); places.forEach(load); }, 900);
   }
   function put(name) { place = name; places.forEach(s => { if (s.dataset.ldPlace === name) load(s); s.classList.toggle('is-on', s.dataset.ldPlace === name); }); }
@@ -100,6 +103,8 @@
   const holding = () => { hold.setAttribute('aria-pressed', String(stopped)); hold.setAttribute('aria-label', say(stopped ? 'Move the pictures' : 'Pause the pictures')); hero.style.setProperty('--ld-run', stopped || away ? 'paused' : 'running'); };
   let away = false;
   hold.addEventListener('click', () => { stopped = !stopped; if (!stopped) { chosen = false; film(at); time(); } else scenes.forEach(s => $('video', s)?.pause()); holding(); });
+  // Somebody uses the stage itself: this picture stays.
+  hero.addEventListener('ld:stay', () => { chosen = true; liked = picks[at].dataset.en; time(); });
   if (calm) hold.hidden = true;
   new IntersectionObserver(([e]) => { away = !e.isIntersecting; holding(); const v = kind === 'film' && $('video', scenes[at]); if (v) { if (away || stopped) v.pause(); else v.play().catch(() => {}); } }).observe(hero);
 

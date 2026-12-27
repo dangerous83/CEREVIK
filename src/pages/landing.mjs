@@ -1,14 +1,17 @@
 import { icon, esc } from '../helpers.mjs';
-import { PRICES, SITE, CLIENT_SITES, LOGO_DECKS, MARKETS, money, inUsd } from '../site.mjs';
+import { PRICES, LANDING_PRICES, SITE, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, MARKETS, money, inUsd } from '../site.mjs';
+import { MOTIONS, MOTION_FILMS, chip, motionBack, motionFront } from './landing-motion.mjs';
+import { PLACES_ON_GLASS, SCREEN_PAGES, REAL_SCREENS, kiosk } from './landing-screen.mjs';
 
-/* Three pages for ads and for search results. Nothing on the website leads to them: no menu, no link and no search (tools/build.mjs).
+/* Five pages for ads and for search results. Nothing on the website leads to them: no menu, no link and no search (tools/build.mjs).
    They are in the sitemap, so Google reads them, and the panel lists them under "Landing pages".
-   One idea carries all three: the visitor writes the name of the business into the form and sees it in the headline, on the
-   website and on the logo at once. Prices come from PRICES (src/site.mjs), the movement from assets/js/landing.js. */
+   One idea carries all five: the visitor writes the name of the business into the form and sees it at once in the headline, on the
+   website, on the logo, in a moving film and on a touch screen. Prices come from PRICES and LANDING_PRICES (src/site.mjs), the
+   movement from assets/js/landing.js. The first screens of the last two pages live in landing-motion.mjs and landing-screen.mjs. */
 const pic = (r, file, w, h, { now = false, alt = '', cls = '' } = {}) => `<img${cls ? ` class="${cls}"` : ''} src="${r}assets/img/${file}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${now ? '' : ' loading="lazy"'}>`;
 const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const two = n => String(n).padStart(2, '0');
-const plansOf = id => PRICES.find(g => g.id === id).plans;
+const plansOf = id => [...PRICES, ...LANDING_PRICES].find(g => g.id === id).plans;
 
 /** The words that show the name of the business. Until somebody writes one, assets/js/landing.js changes them with the pictures. */
 const NAME = '<span class="ld-name" data-ld-name data-no-translate><span dir="auto">your business</span></span>';
@@ -66,7 +69,7 @@ const logoStage = r => `<div class="ll" data-ld-style="modern" aria-hidden="true
     <div class="ll-place ll-place--${id}${i ? '' : ' is-on'}" data-ld-place="${id}"><img ${i ? 'data-' : ''}src="${r}assets/img/landing/${id}.webp" ${i ? 'data-' : ''}srcset="${r}assets/img/landing/${id}-sm.webp 960w, ${r}assets/img/landing/${id}.webp 1600w" sizes="(max-width: 860px) 100vw, max(100vw, 177vh)" alt="" width="1600" height="900" decoding="async"${i ? '' : ' fetchpriority="high"'}>${marks.map(mark).join('')}</div>`).join('')}
   </div></div>`;
 
-// ── The three pages ──
+// ── The five pages ──
 const WA_SIGN = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.08.89.83-3-.2-.31a8.2 8.2 0 1 1 6.93 3.74Zm4.5-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.4-.13-.56.12-.16.24-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.3-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.57.68 2.19.74 2.97.62.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.47-.29Z"/></svg>`;
 const NOTHING = ['Do I pay anything when I send the form?', 'No. The form is a question to us. You get a written proposal first, and the payment steps stand in it.'];
 const CHANGES = ['Can I ask for changes?', 'Yes. Two rounds of changes are in the price.'];
@@ -82,7 +85,7 @@ const REAL_FILMS = [
   [{ file: 'alcon-mobile', who: 'Alcon Mobile', what: 'Product film', time: '0:44', w: 1280, h: 720 }],
   [{ file: 'two-souls', who: 'Two Souls, One Heartbeat', what: 'Concept film', time: '2:10', w: 1920, h: 1080 }]
 ];
-const filmShelf = (r, i) => `<div class="ld-shelf${REAL_FILMS[i].length > 1 ? ' ld-shelf--tall' : ''}">${REAL_FILMS[i].map(f => {
+const filmShelf = (r, i, films = REAL_FILMS) => `<div class="ld-shelf${films[i].length > 1 ? ' ld-shelf--tall' : ''}">${films[i].map(f => {
   const tall = f.h > f.w;
   return `<button type="button" class="ld-film ld-film--${f.file}" data-ld-film="/media/${f.file}.mp4" data-w="${f.w}" data-h="${f.h}">${pic(r, `films/${f.file}${tall ? '-sm' : ''}.webp`, tall ? 400 : 1280, tall ? 711 : 720)}<i aria-hidden="true">${icon('play')}</i><span class="${tall ? 'sr-only' : 'ld-film__text'}"><span class="sr-only">Play</span> <b>${esc(f.who)}</b> <span>${esc(f.what)}</span></span>${tall ? '' : `<time>${f.time}</time>`}</button>`;
 }).join('')}</div>`;
@@ -91,7 +94,7 @@ const SITE_TILES = ['uhud', 'inow', 'creaiva', 'mts', 'arcane', 'fph', 'kangen',
 const PAGES = [
   {
     id: 'film', path: 'ai-video-film.html', panel: 'AI video film', plans: 'ai-video', what: 'AI video', service: 'AI video production',
-    before: 'An AI film for', act: 'Get my film', ask: 'I would like an AI video', stage: filmStage,
+    before: 'An AI film for', act: 'Get my film', ask: 'I would like an AI video', stage: filmStage, hint: 'and see it in the headline', last: 'trip',
     picks: { name: 'Scenes', list: SCENES.map(s => ({ label: s.label, pic: `landing/${s.id}-xs.webp`, word: s.word, line: s.line })) },
     size: p => [p.name], formTitle: 'Get your film',
     packs: ['Pick a length.', 'These are films we made. Press play.'],
@@ -109,7 +112,7 @@ const PAGES = [
   },
   {
     id: 'site', path: 'website-design.html', panel: 'Website services', plans: 'websites', what: 'Website', service: 'Website design and development',
-    before: 'A website for', act: 'Get my website', ask: 'I would like a website', stage: siteStage,
+    before: 'A website for', act: 'Get my website', ask: 'I would like a website', inside: siteStage, hint: 'and see it in the picture', last: 'laptop',
     picks: { name: 'Example designs', note: 'Example designs. Yours is made for you.', list: EXAMPLES.map(s => ({ label: s.label, pic: `landing/${s.id === 'trip' ? 'blue' : s.id}-xs.webp`, word: s.word, brand: s.brand, chat: s.chat, lead: s.lead })) },
     size: p => [p.size, p.name], formTitle: 'Get your website',
     packs: ['Pick a size.', 'One page, ten pages or thirty.'],
@@ -128,7 +131,7 @@ const PAGES = [
   },
   {
     id: 'logo', path: 'logo-design.html', panel: 'Logo branding', plans: 'branding', what: 'Logo and branding', service: 'Logo design and branding',
-    before: 'A logo for', act: 'Get my logo', ask: 'I would like a logo', stage: logoStage,
+    before: 'A logo for', act: 'Get my logo', ask: 'I would like a logo', stage: logoStage, hint: 'and see it in the picture', last: 'box',
     picks: { name: 'Styles', note: 'Only a first look. Our designers draw the real one for you.', list: STYLES.map(s => ({ label: s.label, style: s.id, word: s.word, brand: s.brand, place: s.place })) },
     size: p => [p.size, p.name], formTitle: 'Get your logo',
     packs: ['Pick a size.', 'From the logo alone to the whole identity.'],
@@ -144,6 +147,49 @@ const PAGES = [
       CHANGES, ['Who owns the logo?', 'You do. The logo artwork and its source files are yours once the work is complete and paid for.'], NOTHING
     ],
     card: 'assets/img/landing/box.webp'
+  },
+  {
+    id: 'motion', path: 'motion-design-video.html', panel: 'Motion design', plans: 'motion', what: 'Motion design', service: 'Motion design and motion graphics',
+    before: 'Motion design for', act: 'Get my video', ask: 'I would like a motion design video', stage: motionBack, inside: motionFront, hint: 'and see it move', last: 'orbit',
+    styles: ['landing-motion.css'], scripts: ['landing-motion.js'],
+    picks: { name: 'Kinds of motion design', note: 'Only a first look. Our designers make the real one for you.', list: MOTIONS.map(m => ({ label: m.label, chip: chip(m), word: m.word, brand: m.brand })) },
+    size: p => [p.name], formTitle: 'Get your video',
+    packs: ['Pick a length.', 'These are films we made. Press play.'],
+    visual: (r, i) => filmShelf(r, i, MOTION_FILMS),
+    always: ['In every film', [['layers', 'Storyboard before we animate'], ['pen', 'Your logo and your brand colours'], ['monitor', 'Files for every platform you use'], ['check', 'Two rounds of changes']]],
+    steps: [['Send the form', 'Pick a length and tell us how to reach you. We answer within one business day.'], PLAN, ['See your film', 'Ask for changes in two rounds. The final film is yours.']],
+    faqs: [
+      ['How much does motion design cost?', 'A film of 1 to 15 seconds costs AED 300. One of 30 to 60 seconds costs AED 450, and one of 1 to 2 minutes costs AED 700.'],
+      ['What is motion design?', 'Words, shapes, pictures and your logo move together and explain one idea. It works for a logo animation, an offer, an event or a short explainer.'],
+      ['What do I need to send you?', 'Your logo, your brand colours and a few sentences about your idea. If you have a script or a video you like, even better.'],
+      ['Can you add music and sound effects?', 'Yes. We choose or create music and sounds that match the movement.'],
+      ['Can the film speak Arabic?', 'Yes. We make films in Arabic and in English. If you need the same film in a second language, we quote it separately.'],
+      ['How long does it take?', 'It depends on the length and on your changes. We agree on the delivery date before work begins.'],
+      CHANGES, NOTHING
+    ],
+    card: 'assets/img/landing/card-motion.webp'
+  },
+  {
+    id: 'screen', path: 'interactive-screen-design.html', panel: 'Interactive screens', plans: 'screens', what: 'Interactive screen', service: 'Interactive touch screen design',
+    before: 'An interactive screen for', act: 'Get my screen', ask: 'I would like an interactive screen', stage: kiosk, hint: 'and see it on the screen', last: 'hall',
+    styles: ['landing-screen.css'], scripts: ['landing-screen.js'],
+    picks: { name: 'Example screens', note: 'Go ahead, touch the screen. Yours is made for you.', list: PLACES_ON_GLASS.map(p => ({ label: p.label, pic: `landing/${p.cover}.webp`, word: p.word, brand: p.brand })) },
+    size: p => [p.size, p.name], formTitle: 'Get your screen',
+    packs: ['Pick a size.', 'These are pages of touch screens we made.'],
+    visual: (r, i) => `<div class="ld-tiles ld-tiles--${['five', 'fifteen', 'thirty'][i]}">${SCREEN_PAGES.slice(0, [5, 15, 30][i]).map((n, k) => pic(r, `${n}.webp`, k ? 320 : 720, k ? 180 : 405)).join('')}</div>`,
+    always: ['In every package', [['hand', 'Touch design for your screen'], ['monitor', 'Kiosk, booth, television or tablet'], ['globe', 'In Arabic or in English'], ['check', 'Two rounds of changes']]],
+    proof: ['Screens we made.', 'Open one and try it yourself.'],
+    steps: [['Send the form', 'Pick a size and tell us how to reach you. We answer within one business day.'], PLAN, ['See your screen', 'Ask for changes in two rounds. The finished design is yours.']],
+    faqs: [
+      ['How much does an interactive screen cost?', 'Up to 5 pages cost AED 2,400. Up to 15 pages cost AED 3,100, and 16 to 30 pages cost AED 3,850.'],
+      ['Where can I use it?', 'On a touch kiosk, at an event booth, on a television or on a menu tablet.'],
+      ['What counts as a page?', 'Everything people see at one time: a start page, a menu, a map or a product. The list of pages stands in your proposal.'],
+      ['Is the screen itself in the price?', 'No. The price is for the design and its pages. The screen itself is not included.'],
+      ['Can I have it in Arabic and English?', 'Yes. The Arabic pages read from right to left, as they should. A second language is quoted separately.'],
+      ['How long does it take?', 'It depends on the number of pages and on how soon we have your texts and pictures. We agree on the delivery date before work begins.'],
+      CHANGES, NOTHING
+    ],
+    card: 'assets/img/landing/card-screen.webp'
   }
 ];
 
@@ -155,7 +201,7 @@ const form = (r, l) => {
       <div class="ld-form__in" data-ld-open>
         <div class="ld-form__head"><h2 id="ld-form-title">${l.formTitle}</h2><p class="ld-form__price" aria-live="polite"><span data-ld-was${p.was ? '' : ' hidden'}><span class="sr-only">Before</span> <s><i>AED</i> <b data-ld-was-n>${p.was ? money(p.was[0]) : ''}</b></s></span><strong><i>AED</i> <b data-ld-aed>${money(p.aed)}</b></strong></p></div>
         <fieldset class="ld-size"><legend class="sr-only">Package</legend>${plans.map((q, i) => { const [a, b] = l.size(q); return `<label><input type="radio" name="package" value="${i}"${i ? '' : ' checked'} data-aed="${q.aed}" data-was="${q.was ? q.was[0] : ''}" data-en="${esc([q.name, q.size].filter(Boolean).join(', '))}"><span><b>${esc(a)}</b>${b ? `<i>${esc(b)}</i>` : ''}</span></label>`; }).join('')}</fieldset>
-        ${field('company', 'company', 'Business name', 'autocomplete="organization" maxlength="60" data-ld-type', `<em data-ld-hint>${l.id === 'film' ? 'and see it in the headline' : 'and see it in the picture'}</em>`)}
+        ${field('company', 'company', 'Business name', 'autocomplete="organization" maxlength="60" data-ld-type', `<em data-ld-hint>${l.hint}</em>`)}
         <div class="ld-two">${field('name', 'name', 'Your name', 'autocomplete="name" maxlength="80" required')}${field('phone', 'phone', 'WhatsApp number', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="24" dir="ltr"')}</div>
         ${field('email', 'email', 'Email', 'type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr" required')}
         <label class="ld-ok" data-ld-field><input type="checkbox" name="consent" required aria-describedby="ld-ok-say"><i aria-hidden="true">${icon('check')}</i><span><span>You may contact me about this request.</span> <a href="${r}privacy.html" target="_blank" rel="noopener">Privacy notice</a></span></label>
@@ -175,16 +221,17 @@ const form = (r, l) => {
     </form>`;
 };
 
-const picks = (r, l) => `<div class="ld-picks${l.id === 'logo' ? ' ld-picks--type' : ''}" role="group" aria-label="${l.picks.name}">${l.picks.list.map((s, i) => `<button type="button" class="ld-pick${i ? '' : ' is-on'}${s.style ? ` ld-pick--${s.style}` : ''}" data-ld-pick data-en="${s.label}${s.style ? ' style' : ''}" aria-pressed="${!i}"${Object.entries({ word: s.word, brand: s.brand, line: s.line, chat: s.chat, lead: s.lead }).filter(([, v]) => v).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${s.style ? ` data-style="${s.style}" data-place="${s.place}"` : ''}>${s.pic ? pic(r, s.pic, 176, 132, { now: true }) : ''}<span>${s.label}</span><i aria-hidden="true"></i></button>`).join('')}<button type="button" class="ld-hold" data-ld-hold aria-pressed="false" aria-label="Pause the pictures">${icon('pause')}${icon('play')}</button></div>`;
+const picks = (r, l) => `<div class="ld-picks${l.id === 'logo' ? ' ld-picks--type' : ''}" role="group" aria-label="${l.picks.name}">${l.picks.list.map((s, i) => `<button type="button" class="ld-pick${i ? '' : ' is-on'}${s.style ? ` ld-pick--${s.style}` : ''}" data-ld-pick data-en="${s.label}${s.style ? ' style' : ''}" aria-pressed="${!i}"${Object.entries({ word: s.word, brand: s.brand, line: s.line, chat: s.chat, lead: s.lead }).filter(([, v]) => v).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}${s.style ? ` data-style="${s.style}" data-place="${s.place}"` : ''}>${s.pic ? pic(r, s.pic, 176, 132, { now: true }) : s.chip || ''}<span>${s.label}</span><i aria-hidden="true"></i></button>`).join('')}<button type="button" class="ld-hold" data-ld-hold aria-pressed="false" aria-label="Pause the pictures">${icon('pause')}${icon('play')}</button></div>`;
 const VOICE = `<svg viewBox="0 0 44 18" aria-hidden="true" focusable="false">${[5, 9, 14, 8, 16, 11, 6, 13, 7].map((h, i) => `<rect x="${i * 5}" y="${9 - h / 2}" width="2.6" height="${h}" rx="1.3"/>`).join('')}</svg>`;
 
 const hero = (r, l) => `<section class="ld-hero ld-hero--${l.id}" data-ld-hero aria-labelledby="ld-title">
-  ${l.id === 'site' ? '' : l.stage(r)}
+  ${l.stage ? l.stage(r) : ''}
   <div class="ld-hero__in">
     <div class="ld-say">
+      ${l.id === 'motion' ? l.inside(r) : ''}
       <h1 id="ld-title"><span>${l.before}</span> ${NAME}</h1>
       ${l.id === 'film' ? `<p class="ld-voice">${VOICE}<span data-ld-line data-no-translate>${SCENES[0].line}</span></p>` : ''}
-      ${l.id === 'site' ? l.stage(r) : ''}
+      ${l.id === 'site' ? l.inside(r) : ''}
       ${picks(r, l)}
       ${l.picks.note ? `<p class="ld-say__note">${l.picks.note}</p>` : ''}
     </div>
@@ -224,6 +271,7 @@ const proof = (r, l) => {
   const row = (picture, name, what) => `<span class="ld-show__pic">${picture}</span><span class="ld-show__text"><b>${esc(name)}</b> <span>${esc(what)}</span></span>`;
   const rows = l.id === 'site'
     ? REAL_SITES.map(k => CLIENT_SITES.find(c => c.shot === k)).map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${row(`<img src="${r}assets/img/sites/${c.shot}-sm.webp" srcset="${r}assets/img/sites/${c.shot}-sm.webp 640w, ${r}assets/img/sites/${c.shot}.webp 1372w" sizes="(max-width: 860px) 92vw, 860px" alt="${esc(`Website for ${c.name}`)}" width="1372" height="857" loading="lazy" decoding="async">`, c.name, c.tags[0])}${icon('arrowUpRight')}</a>`)
+    : l.id === 'screen' ? INTERACTIVE_PROJECTS.map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${row(pic(r, `landing/${REAL_SCREENS[c.name]}.webp`, 1280, 800, { alt: `Interactive screen for ${c.name}` }), c.name, c.label)}${icon('arrowUpRight')}</a>`)
     : REAL_LOGOS.map(k => LOGO_DECKS.find(c => c.slug === k)).map(c => `<button type="button">${row(pic(r, `logo-branding/${c.slug}.webp`, 1280, 800, { alt: `Logo for ${c.short || c.name}` }), c.short || c.name, c.sector)}</button>`);
   return `<section class="ld-proof ld-proof--${l.id}" aria-labelledby="ld-proof-title">
   <div class="ld-wrap"><div class="ld-show" data-reveal data-ld-show>
@@ -248,7 +296,7 @@ const questions = l => `<section class="ld-faq" aria-labelledby="ld-faq-title">
 </section>`;
 
 const last = (r, l) => `<section class="ld-last ld-last--${l.id}" aria-labelledby="ld-last-title">
-  ${(n => `<img src="${r}assets/img/landing/${n}.webp" srcset="${r}assets/img/landing/${n}-sm.webp 960w, ${r}assets/img/landing/${n}.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async">`)({ film: 'trip', site: 'laptop', logo: 'box' }[l.id])}
+  ${(n => `<img src="${r}assets/img/landing/${n}.webp" srcset="${r}assets/img/landing/${n}-sm.webp 960w, ${r}assets/img/landing/${n}.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async">`)(l.last)}
   <div class="ld-wrap" data-reveal>
     <h2 id="ld-last-title"><span>${l.before}</span> ${NAME}</h2>
     <p class="ld-last__from"><span>From</span> <i>AED</i> <b>${money(plansOf(l.plans)[0].aed)}</b></p>
@@ -259,7 +307,7 @@ const last = (r, l) => `<section class="ld-last ld-last--${l.id}" aria-labelledb
 export const landings = PAGES.map(l => ({
   path: l.path, title: l.panel, crumb: l.panel, description: l.faqs[0][1], nav: '',
   landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), aed: p.aed })), from: money(plansOf(l.plans)[0].aed), countries: MARKETS.map(m => m.name) },
-  faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css'], scripts: ['landing.js'],
+  faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css', ...(l.styles || [])], scripts: ['landing.js', ...(l.scripts || [])],
   body: r => `${hero(r, l)}
 ${packages(r, l)}
 ${proof(r, l)}

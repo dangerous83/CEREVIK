@@ -803,5 +803,14 @@ export const PRICES = [
     { name: 'Pro', size: '16 to 30 pages', aed: 3850, was: [14400, '30 pages at the Starter rate'], gives: ['Touch design for your screen', 'Kiosk, booth, television or tablet'], not: ['Screen hardware not included'] }
   ] }
 ];
+/** Prices that stand on a landing page only (the owner's wish, 27 December 2026). The assistant knows them, the Pricing page does not show them. */
+const MOTION_TOOLS = ['Storyboard before we animate', 'Your logo and your brand colours', 'Files for every platform you use', 'Two rounds of changes'];
+export const LANDING_PRICES = [
+  { id: 'motion', title: 'Motion design', interest: 'motion-design', line: 'Moving words, shapes and logos.', plans: [
+    { name: '1–15 seconds', aed: 300, gives: MOTION_TOOLS },
+    { name: '30–60 seconds', aed: 450, gives: MOTION_TOOLS },
+    { name: '1–2 minutes', aed: 700, gives: MOTION_TOOLS }
+  ] }
+];
 export const money = n => n.toLocaleString('en-US');
 export const inUsd = aed => money(Math.round(aed / 3.6725));

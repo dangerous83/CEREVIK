@@ -40,13 +40,16 @@ One page is one job. Never put a second job on a page, and never show two pages 
 
 ## Landing pages
 
-Three pages that ask for one thing, a message: `/ai-video-film`, `/website-design` and `/logo-design`, each in English and Arabic. They come from `src/pages/landing.mjs` (words, packages, first screen), `assets/css/landing.css` and `assets/js/landing.js`. The prices are the ones of `PRICES` in `src/site.mjs`.
+Five pages that ask for one thing, a message: `/ai-video-film`, `/website-design`, `/logo-design`, `/motion-design-video` and `/interactive-screen-design`, each in English and Arabic. They come from `src/pages/landing.mjs` (words, packages, first screen), `assets/css/landing.css` and `assets/js/landing.js`. The prices are the ones of `PRICES` in `src/site.mjs`; motion design stands in `LANDING_PRICES` beside it, because the Pricing page does not show it.
+
+- **Motion design** plays four small films with the visitor's own name in them (`src/pages/landing-motion.mjs`, `landing-motion.css`, `landing-motion.js`). They are letters and shapes, no video files. Colours of the films start with `--m-`, so the form stays CEREVIK green.
+- **Interactive screens** has a kiosk that works (`src/pages/landing-screen.mjs`, `landing-screen.css`, `landing-screen.js`). The app is a flat 300 × 600 page laid on the glass of the photo; the four corners of the glass are numbers in `landing-screen.js` and belong to `assets/img/landing/kiosk.webp`. A new photo needs new corners.
 
 - **Hidden, but open to Google** (the owner's wish, 27 December 2026). No menu, no page, not the search and not the assistant leads to them. They are in the sitemap, and nothing forbids search engines to show them. Never link to them from the website.
 - **Requests** go the way of every other brief. The form writes `Landing page: …` into `source`; the panel counts the messages by it, and the inbox shows it as *Found CEREVIK through*. The name is `panel` in `src/pages/landing.mjs`. If it changes, older requests are no longer counted for the page.
 - **Google was here**: the server notes the time when Googlebot opens one of these pages, English or Arabic, in the table `crawls`. It counts only from Google's own network (AS15169), because anybody can call themselves Googlebot. It says that Google read the page, not that Google shows it.
 - **The pictures** in the panel are photos of the real pages: `assets/img/landing/shot-<id>.webp` (window of 1440 × 900, saved at 960 × 600) and `shot-<id>-phone.webp` (390 × 844, saved at 260 × 563). Take them again when a first screen changes.
-- **A fourth page**: one more entry in the list of `src/pages/landing.mjs`, its words in `src/locales/ar.mjs`, title and description in `src/seo.mjs`, two photos, and the numbers in `tools/check-locales.mjs`. The panel, the counting and the sitemap follow by themselves.
+- **A new page**: one more entry in the list of `src/pages/landing.mjs`, its words in `src/locales/ar.mjs`, title and description in `src/seo.mjs`, two photos, and the numbers in `tools/check-locales.mjs`. The panel, the counting and the sitemap follow by themselves.
 
 ## How people are counted
 

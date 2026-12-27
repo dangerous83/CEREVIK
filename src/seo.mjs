@@ -69,10 +69,12 @@ const PAGE_SEO = {
   },
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
   'pricing.html': { title: 'AI Video, Website and Branding Prices in AED', description: 'Package prices in AED: AI video from 450, social media from 900, websites from 850, logos from 450 and interactive screens from 2,400, by CEREVIK.', keywords: [] },
-  // The three pages for ads (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
+  // The five pages for ads (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
   'ai-video-film.html': { title: 'AI Video for Your Business from AED 450', description: 'A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.', keywords: ['AI video for business', 'AI video price AED', 'AI video ad Dubai', 'AI film UAE'] },
   'website-design.html': { title: 'Business Website from AED 850 with AI Chatbot', description: 'One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.', keywords: ['business website Dubai', 'website price AED', 'website with AI chatbot', 'website design UAE'] },
   'logo-design.html': { title: 'Logo Design from AED 450 with Illustrator File', description: 'See your business name as a logo in four styles. A logo costs AED 450, a full brand identity AED 4,700, always with the original Adobe Illustrator file.', keywords: ['logo design Dubai', 'logo price AED', 'logo and branding UAE', 'business logo'] },
+  'motion-design-video.html': { title: 'Motion Design Video from AED 300', description: 'Type your business name and see it move. A motion design video of up to 15 seconds costs AED 300, up to 60 seconds AED 450, up to 2 minutes AED 700.', keywords: ['motion design Dubai', 'motion graphics price AED', 'logo animation UAE', 'explainer video UAE'] },
+  'interactive-screen-design.html': { title: 'Interactive Touch Screen Design from AED 2,400', description: 'Touch a live kiosk with your business name on it. Screen design for kiosks, event booths, televisions and tablets: up to 5 pages cost AED 2,400.', keywords: ['interactive screen Dubai', 'touch screen kiosk design', 'digital kiosk UAE', 'event touch screen'] },
   'case-studies.html': { title: 'AI Video Case Studies: SecureVisa and ITSEC', description: 'Two CEREVIK client stories from Dubai: what SecureVisa and ITSEC needed, what we made and how we made it, with films and websites you can open.', keywords: [] },
   'contact.html': {
     title: 'Contact CEREVIK: Start Your Project',
@@ -145,6 +147,7 @@ const AR_PAGE_TITLES = {
  'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'عن CEREVIK',
  'where-we-work.html':'أين نعمل: استوديو واحد عن بُعد وعشر دول', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
  'ai-video-film.html':'فيديو بالذكاء الاصطناعي لنشاطك من 450 درهماً', 'website-design.html':'موقع إلكتروني لنشاطك من 850 درهماً', 'logo-design.html':'تصميم شعار من 450 درهماً مع ملف Illustrator',
+ 'motion-design-video.html':'فيديو موشن جرافيك لنشاطك من 300 درهم', 'interactive-screen-design.html':'تصميم شاشات لمس تفاعلية من 2,400 درهم',
  'pricing.html':'أسعار الفيديو بالذكاء الاصطناعي والمواقع والهوية', 'case-studies.html':'دراسات حالة: SecureVisa وITSEC', 'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'الشاشات والتجارب التفاعلية',
  'platforms/studio.html':'استوديو CEREVIK', 'platforms/creative-lab.html':'مختبر الإبداع بالذكاء الاصطناعي',
  'platforms/brand-hub.html':'مركز أصول العلامة التجارية', 'platforms/insights.html':'تحليلات الحملات الإبداعية',
@@ -155,6 +158,8 @@ const AR_PAGE_DESCRIPTIONS = {
  'ai-video-film.html':'فيلم مدته 15 ثانية بالصورة والتعليق الصوتي والموسيقى بسعر 450 درهماً. اختر المدة وأرسل النموذج، ونرد عليك خلال يوم عمل واحد.',
  'website-design.html':'صفحة واحدة بسعر 850 درهماً، وحتى 10 صفحات بسعر 2,400 درهم. كل موقع يضم زر واتساب وروبوت محادثة ونموذجاً للعملاء وشهراً من الدعم.',
  'logo-design.html':'شاهد اسم نشاطك شعاراً بأربعة أساليب. الشعار بسعر 450 درهماً والهوية الكاملة بسعر 4,700 درهم، مع ملف Adobe Illustrator الأصلي دائماً.',
+ 'motion-design-video.html':'اكتب اسم نشاطك وشاهده يتحرك. فيديو موشن جرافيك حتى 15 ثانية بسعر 300 درهم، وحتى 60 ثانية بسعر 450 درهماً، وحتى دقيقتين بسعر 700 درهم.',
+ 'interactive-screen-design.html':'المس شاشة حية تحمل اسم نشاطك. تصميم شاشات للأكشاك وأجنحة الفعاليات والتلفاز والأجهزة اللوحية، وحتى 5 صفحات بسعر 2,400 درهم.',
  'pricing.html':'باقات بالدرهم والدولار لإعلانات وأفلام الذكاء الاصطناعي والمواقع بالعربية والإنجليزية والشعارات والهوية البصرية من CEREVIK.',
  'case-studies.html':'قصتان من عملاء CEREVIK في دبي: ما احتاجته SecureVisa وITSEC، وما صنعناه وكيف صنعناه، مع أفلام ومواقع يمكنك فتحها.',
  'services/ai-video.html':'شركة إنتاج فيديو بالذكاء الاصطناعي لأفلام العلامات والإعلانات وأفلام المنتجات. مشاهد واقعية يخرجها البشر ويمنتجونها. شاهد أفلاماً حقيقية.',

@@ -358,5 +358,21 @@
  "ar/logo-design.html": {
   "hash": "54bff4c2d59ff096",
   "date": "2026-12-27"
+ },
+ "motion-design-video.html": {
+  "hash": "6942113d20370225",
+  "date": "2026-12-27"
+ },
+ "interactive-screen-design.html": {
+  "hash": "15a7cff70787b28e",
+  "date": "2026-12-27"
+ },
+ "ar/motion-design-video.html": {
+  "hash": "67448b118264c734",
+  "date": "2026-12-27"
+ },
+ "ar/interactive-screen-design.html": {
+  "hash": "2c04c180be2d753d",
+  "date": "2026-12-27"
  }
 }

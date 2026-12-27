@@ -60,7 +60,7 @@ def offer(card, source):
     # The words stand on the left, so the picture moves to the right and green fills the space it leaves.
     move = {'laptop.webp': 210, 'trip.webp': 170, 'box.webp': 120}.get(source.name, 80)
     photo = Image.new('RGB', (1200, 630), (0, 74, 57)); photo.paste(picture, (move, 0))
-    hold = 40 if source.name == 'laptop.webp' else 210  # how far the green stays full: the laptop leaves room for the words, the others do not
+    hold = {'laptop.webp': 40, 'card-motion.webp': 60, 'card-screen.webp': 120}.get(source.name, 210)  # how far the green stays full: some pictures leave room for the words, the others do not
     shade = Image.new('L', (1200, 1)); shade.putdata([round(255 * (1 - min(1, max(0, (x - move - hold) / 400))) ** 1.2) for x in range(1200)])
     green = Image.new('RGBA', (1200, 630), (0, 74, 57, 0)); green.putalpha(shade.resize((1200, 630)))
     canvas = Image.alpha_composite(photo.convert('RGBA'), green); draw = ImageDraw.Draw(canvas)
