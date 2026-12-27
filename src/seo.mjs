@@ -374,6 +374,6 @@ export function schemaFor(page, seo) {
 
 export function socialImageFor(page) {
   page = {...page,path:page.sourcePath || page.path};
-  const filename = ({ 'terms.html': 'privacy', 'admin.html': 'index', 'trends.html': 'index' })[page.path] || page.path.replace(/\.html$/, '').replace(/\//g, '-');
+  const filename = ({ 'terms.html': 'privacy', 'admin.html': 'index', 'trends.html': 'index', 'sales.html': 'index' })[page.path] || page.path.replace(/\.html$/, '').replace(/\//g, '-');
   return { path: `assets/img/og/${filename}.jpg`, width: 1200, height: 630, alt: `${strip(page.title)} — CEREVIK` };
 }

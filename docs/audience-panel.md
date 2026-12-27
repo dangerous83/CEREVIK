@@ -13,6 +13,8 @@ A private panel that shows who is on the website, how many people came on each d
 | Post planner | `server/social.mjs`, `assets/js/admin-social.js` |
 | Ad centre (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/js/admin-centre.js`, and their styles |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
+| The page of the sales team | `server/sales.mjs`, `assets/js/sales.js`, `src/pages/sales.mjs`, `assets/js/admin-sales.js` (see `sales-handbook.md`) |
+| The door both pages share | `server/team-door.mjs` |
 | Sales handbook (its own notes: `docs/sales-handbook.md`) | `src/handbook/`, `server/handbook.mjs`, `assets/js/admin-handbook.js`, `assets/css/admin-handbook.css` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `GROUPS`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |

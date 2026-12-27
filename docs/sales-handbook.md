@@ -14,6 +14,15 @@ What a new colleague in sales needs to know: every service in plain words, how t
 | Look of the PDFs | `src/handbook/print.mjs` |
 | Tools | `tools/handbook-samples.mjs`, `tools/handbook-pdf.mjs`, `tools/check-handbook.mjs` |
 
+## The entry of the sales team (`/sales`)
+
+- The team opens `www.cerevik.com/sales` with a password of its own and gets this handbook and nothing else: no messages, no ads, no numbers, no settings.
+- **The owner sets the password** in the panel, in the box on the first page of the handbook. A new password or *Close the entry* signs everybody out. The password is never shown again: only a salted hash is kept.
+- A sign-in stays for 30 days (`STAY` in `server/team-door.mjs`). After eight wrong tries a place waits 15 minutes, and after five the owner gets an alert.
+- **Two doors, one lock maker.** `server/team-door.mjs` serves `/trends` and `/sales`. Each has its own cookie, table and counters, and nothing under `/api/admin` accepts either of them.
+- `sales.html` is public and holds no text of the handbook. The same script as in the panel draws it (`data-home` and `data-api` tell it where it is). `tools/check-handbook.mjs` watches both.
+- Visits of a signed-in colleague do not count in the statistics.
+
 ## Changing something
 
 1. Change the text file. English stands after `=== en`, Tagalog after `=== tl`. Change both.

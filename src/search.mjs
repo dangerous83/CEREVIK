@@ -155,7 +155,7 @@ export function checkSearch(lists, pages) {
   const bad = [];
   for (const [path] of pages) { const lang = path.startsWith('ar/') ? 'ar' : 'en', url = path.replace(/^ar\//, '').replace(/\.html$/, '').replace(/^index$/, ''); if (!lists[lang].some(e => e.url === url && e.words.length > 20)) bad.push(`${path} is not in the search`); }
   for (const [lang, list] of Object.entries(lists)) for (const e of list) {
-    if (/^(?:ar\/)?(?:admin|trends|404|api|private)\b/.test(e.url)) bad.push(`private address in the search (${lang}): ${e.url}`);
+    if (/^(?:ar\/)?(?:admin|trends|sales|404|api|private)\b/.test(e.url)) bad.push(`private address in the search (${lang}): ${e.url}`);
     if (!e.title || (e.group !== 'page' && e.group !== 'film' && !e.url)) bad.push(`empty entry in the search (${lang}): ${e.title || e.url}`);
   }
   // Every film a visitor can press on a page must be found by its name.

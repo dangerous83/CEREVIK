@@ -1,11 +1,11 @@
-/* The sales handbook in the panel: the services, the guide, messages and downloads, in English and Tagalog. The texts come from
-   /api/admin/handbook after the login (server/handbook.mjs) and never stand in a public file. What somebody ticks stays on this device,
-   what somebody types into a message is not kept at all. */
+/* The sales handbook in the panel and on the page of the sales team (/sales): the services, the guide, messages and downloads, in English and
+   Tagalog. The texts come after the login from /api/admin/handbook or /api/sales/handbook and never stand in a public file. What somebody
+   ticks stays on this device, what somebody types into a message is not kept at all. */
 (() => {
   'use strict';
   const sheet = document.querySelector('[data-sheet="handbook"]'); if (!sheet) return;
   const room = sheet.querySelector('[data-hb]'), say = sheet.querySelector('[data-hb-say]'), lead = sheet.querySelector('.cr-lead'), turn = document.querySelector('[data-hb-lang]');
-  const HOME = '#handbook', API = '/api/admin/handbook', LANGS = ['en', 'tl'];
+  const HOME = sheet.dataset.home || '#handbook', API = sheet.dataset.api || '/api/admin/handbook', LANGS = ['en', 'tl'];
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.flat(3).filter(x => x || x === 0)); return n; };
   const SIGNS = {
     go: 'M5 12h14M13 6l6 6-6 6', back: 'M19 12H5M11 6l-6 6 6 6', out: 'M7 17 17 7M9 7h8v8', tick: 'm5 12.5 4.5 4.5L19 7.5', cross: 'm7 7 10 10M17 7 7 17', copy: 'M9 9h10.5v10.5H9zM5 15V5h10', down: 'M12 4.5v11M7 11l5 5 5-5M5 19.5h14',
@@ -23,7 +23,7 @@
 
   const books = {}, waiting = {}; let book = null, at = null, asked = 0;
   const t = (key, vars = {}) => String(key.split('.').reduce((o, k) => o?.[k], book.ui) ?? key).replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
-  const load = lang => books[lang] ? Promise.resolve(books[lang]) : waiting[lang] ||= fetch(`${API}?lang=${lang}`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(b => (books[lang] = b)).finally(() => { delete waiting[lang]; });
+  const load = lang => books[lang] ? Promise.resolve(books[lang]) : waiting[lang] ||= fetch(`${API}?lang=${lang}`).then(r => { if (r.status === 401) document.dispatchEvent(new Event('cerevik:out')); if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(b => (books[lang] = b)).finally(() => { delete waiting[lang]; });
   const pdf = (name, lang = store.lang) => `${API}/file?name=cerevik-${name}-${lang}.pdf`, fileOf = (name, lang = store.lang) => book.files[`cerevik-${name}-${lang}.pdf`];
   const short = url => url.replace(/^https:\/\/(www\.)?/, '');
   const service = id => book.services.find(s => s.id === id), known = id => store.known.includes(id), done = id => store.read.includes(id);
@@ -161,7 +161,7 @@
   }
   function chapterPage(c) {
     const all = book.guide.length, before = book.guide[c.number - 2], next = book.guide[c.number];
-    const read = button(t(done(c.id) ? 'unread' : 'read'), { class: done(c.id) ? '' : 'ops-button--main', 'aria-pressed': String(done(c.id)), onclick: () => { const on = !done(c.id); tick('read', c.id, on); if (on && next) window.CEREVIK.pages.open(`handbook/pro/${next.id}`); else draw(true); } }, done(c.id) ? false : 'tick');
+    const read = button(t(done(c.id) ? 'unread' : 'read'), { class: done(c.id) ? '' : 'ops-button--main', 'aria-pressed': String(done(c.id)), onclick: () => { const on = !done(c.id); tick('read', c.id, on); if (on && next) window.CEREVIK.pages.open(`${HOME}/pro/${next.id}`.slice(1)); else draw(true); } }, done(c.id) ? false : 'tick');
     return [
       el('a', { class: 'hb-back', href: `${HOME}/pro` }, ico('back'), el('span', { text: t('allChapters') })),
       el('div', { class: 'hb-page' }, el('div', { class: 'hb-main' }, el('header', { class: 'hb-chapter' }, el('p', { class: 'hb-chapter__at' }, el('b', { text: t('chapterOf', { n: c.number, all }) }), el('span', { text: t(`groups.${c.group}`) }), el('span', { text: t('minutes', { n: c.minutes }) }), done(c.id) && el('span', { class: 'is-read' }, ico('tick'), t('readTick'))), el('h2', { tabindex: '-1', text: c.title }), el('p', { class: 'hb-service__line', text: c.line })),
@@ -232,10 +232,12 @@
     if (part === 'downloads') return downloadsPage();
     const s = service(id); return s ? servicePage(s, STEPS.includes(step) ? step : 'learn') : servicesFront();
   }
+  /** Is this address a page of its own (a service, a chapter)? Everything else shows the front of its part. */
+  const inner = () => { const id = at.more.split('/')[0]; return at.part === 'services' ? Boolean(service(id)) : at.part === 'pro' && book.guide.some(c => c.id === id); };
   function dress() {
     const lang = store.lang; turn.classList.toggle('is-tl', lang === 'tl'); turn.querySelector('span').textContent = book.ui.switch; turn.setAttribute('aria-label', book.ui.switchSay); turn.lang = lang === 'en' ? 'tl' : 'en';
-    sheet.lang = lang; sheet.querySelectorAll('[data-part]').forEach(a => { a.textContent = book.ui.parts[a.dataset.part]; }); sheet.querySelector('.cr-parts').setAttribute('aria-label', book.ui.name);
-    lead.textContent = book.ui.leads[at.part]; lead.hidden = Boolean(at.more) && at.part !== 'messages';
+    sheet.lang = lang; sheet.querySelectorAll('[data-part]').forEach(a => { a.textContent = book.ui.parts[a.dataset.part]; }); sheet.querySelector('.cr-parts').setAttribute('aria-label', book.ui.name); sheet.querySelectorAll('[data-hb-text]').forEach(n => { n.textContent = book.ui[n.dataset.hbText]; });
+    lead.textContent = book.ui.leads[at.part]; lead.hidden = inner();
   }
   /** `calm`: the same page again (another language, a tick). Then nothing moves and the reader stays at the same paragraph. */
   function draw(calm = false) {
@@ -262,7 +264,7 @@
   // `inside` is the page of the handbook somebody came from: only then the focus moves, and a step of the same service stays in view.
   document.addEventListener('cerevik:page', ({ detail: { page, part, more = '' } }) => {
     const mine = page === 'handbook'; turn.hidden = !mine; document.documentElement.classList.remove('hb-down'); if (!mine) { at = null; spy = null; return; }
-    if (document.querySelector('[data-admin-dashboard]').hidden) return;
+    if (sheet.closest('.ops-room').hidden) return;
     const before = at && at.part === part ? at.more.split('/')[0] || 'front' : at ? 'front' : ''; open(part, more, before);
   });
 })();

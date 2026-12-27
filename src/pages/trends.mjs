@@ -3,7 +3,7 @@ import { SITE, TEAM } from '../site.mjs';
 
 /* The page of the team: headlines about social media, design and AI, and a form to report a trend to Alvin.
    The same block stands in the panel (/admin), where the owner reads the reports and sets the password of the team. */
-const symbol = `<svg class="ops-symbol" viewBox="-222 -172 304 334" aria-hidden="true" focusable="false">${PETALS.map(d => `<path d="${d}"/>`).join('')}</svg>`;
+export const symbol = `<svg class="ops-symbol" viewBox="-222 -172 304 334" aria-hidden="true" focusable="false">${PETALS.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 const names = TEAM.map(m => m.name.split(' ')[0]).filter(name => name !== 'Alvin');
 const TOPICS = [['all', 'All'], ['social', 'Social media'], ['design', 'Design'], ['ai', 'AI creative']];
 

@@ -37,7 +37,9 @@ assert.equal(old.length, 0, `These PDFs are old: ${old.join(', ')}\nnode tools/h
 
 // Nothing of it may stand in a public file. The folder itself is closed in functions/_middleware.js.
 const secret = [en.services[0].say, en.guide[8].text[0], en.messages[5].texts.en.text.slice(0, 60), tl.guide[2].text[0]];
-for (const f of ['admin.html', 'assets/js/admin-handbook.js', 'assets/js/admin-handbook.min.js', 'assets/js/admin-pages.js', ...readdirSync(join(ROOT, 'search')).map(n => `search/${n}`)]) { const t = read(f); for (const s of secret) assert(!t.includes(s), `${f} shows a text of the handbook`); }
+for (const f of ['admin.html', 'sales.html', 'assets/js/sales.js', 'assets/js/sales.min.js', 'assets/js/admin-sales.js', 'assets/js/admin-handbook.js', 'assets/js/admin-handbook.min.js', 'assets/js/admin-pages.js', ...readdirSync(join(ROOT, 'search')).map(n => `search/${n}`)]) { const t = read(f); for (const s of secret) assert(!t.includes(s), `${f} shows a text of the handbook`); }
 assert(/server/.test(read('functions/_middleware.js').match(/WORKSHOP\s*=\s*(.+)/)[1]), 'functions/_middleware.js must close /server');
 assert(read('admin.html').includes('data-hb-lang') && read('server/analytics.mjs').includes('/api/admin/handbook'));
+// The page of the sales team asks for its sign-in before it hands anything out.
+{ const page = read('server/sales.mjs'); assert(/noindex/.test(read('sales.html')) && page.indexOf('if (!owner && !team)') > 0 && page.indexOf('if (!owner && !team)') < page.indexOf('return handbookFile')); }
 console.log(`Handbook: ${en.services.length} services, ${en.guide.length} chapters, ${en.messages.length} messages in English and Tagalog, ${links} links, ${files.length} PDFs. All fine.`);

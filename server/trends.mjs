@@ -1,19 +1,17 @@
 /* Trends: fresh headlines about social media, design and AI creative work, and the trends the team reports to the owner.
-   The team opens /trends with a password of its own. Its sign-in lives in another cookie and another table than the one of the
-   panel, so nothing under /api/admin ever accepts it: the team cannot reach enquiries, numbers or settings.
+   The team opens /trends with a password of its own (team-door.mjs). Its sign-in lives in another cookie and another table than the one of
+   the panel, so nothing under /api/admin ever accepts it: the team cannot reach enquiries, numbers or settings.
    What people search for comes with its search volume from Google Trends, one public feed for each market.
    Only headline, name of the source, link, the address of the preview picture and, where the source allows it, the one-sentence
    summary of its feed are kept. No article and no picture is stored:
    the picture is fetched for a signed-in viewer when it is shown (see `picture`), so no other website sees who looks. */
-import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
-import { adminLock, pack, unpack } from './lock.mjs';
+import { teamDoor } from './team-door.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, MINUTE = 60000;
-const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, SOON = 30000, KEEP = 60 * DAY, STAY = 30 * DAY; // STAY: how long a team member stays signed in.
-const ROUNDS = 25000, SHORTEST = 10, REPORTS_A_DAY = 60;
+const FRESH = 2 * HOUR, AGAIN = 15 * MINUTE, SOON = 30000, KEEP = 60 * DAY, REPORTS_A_DAY = 60;
 export const TEAM_COOKIE = '__Host-cerevik_team';
-const LOCK = 'trends:lock';
+const door = teamDoor({ id: 'team', cookie: TEAM_COOKIE, table: 'trend_sessions', lock: 'trends:lock' });
 
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS trend_news (url TEXT PRIMARY KEY, mark TEXT NOT NULL UNIQUE, title TEXT NOT NULL, source TEXT NOT NULL, topic TEXT NOT NULL, published INTEGER NOT NULL)',
@@ -23,7 +21,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS trend_pictures (url TEXT PRIMARY KEY, picture TEXT NOT NULL DEFAULT '', asked INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS trend_searches (id TEXT PRIMARY KEY, geo TEXT NOT NULL, title TEXT NOT NULL, volume INTEGER NOT NULL, started INTEGER NOT NULL, seen INTEGER NOT NULL, headline TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', picture TEXT NOT NULL DEFAULT '')",
   'CREATE TABLE IF NOT EXISTS trend_summaries (url TEXT PRIMARY KEY, summary TEXT NOT NULL)',
-  'CREATE TABLE IF NOT EXISTS trend_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)'
+  door.schema
 ];
 const ready = new WeakMap();
 function prepare(db) {
@@ -210,27 +208,6 @@ export async function trendsDue(db, now) {
   await illustrate(db, now);
 }
 
-// ── The password of the team ──
-async function stretch(password, salt, rounds) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, key, 256));
-}
-const lockOf = async db => { try { return JSON.parse(await meta(db, LOCK) || 'null'); } catch { return null; } };
-async function fits(lock, password) {
-  const a = await stretch(password, unpack(lock.salt), lock.rounds), b = unpack(lock.hash);
-  let different = a.length ^ b.length; for (let i = 0; i < a.length; i++) different |= a[i] ^ b[i];
-  return different === 0;
-}
-async function setPassword(env, db, now, value) {
-  const password = typeof value === 'string' ? value.trim() : '';
-  if (password.length < SHORTEST || password.length > 200) return { error: `Please use at least ${SHORTEST} characters.` };
-  if (await (await adminLock(env, db))?.fits(password)) return { error: 'This is the password of your own panel. Please choose another one for the team.' };
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  await setMeta(db, LOCK, JSON.stringify({ salt: pack(salt), rounds: ROUNDS, hash: pack(await stretch(password, salt, ROUNDS)), since: now }));
-  await db.prepare('DELETE FROM trend_sessions').run(); // A new password signs everybody out.
-  return { ok: true };
-}
-
 // ── Reports ──
 async function report(env, db, now, data, allowed) {
   const name = line(data.name, 40), title = line(data.title, 140), note = String(data.note ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 1000);
@@ -247,58 +224,42 @@ async function report(env, db, now, data, allowed) {
 const uuid = value => /^[a-f0-9-]{36}$/.test(value || '');
 
 async function state(db, now, owner) {
-  const [reports, sources, sessions, searches, ...news] = (await db.batch([
+  const [reports, sources, searches, ...news] = (await db.batch([
     db.prepare('SELECT id, created, name, title, link, note, state FROM trend_reports ORDER BY created DESC LIMIT 100'),
     db.prepare('SELECT id, next, good, note FROM trend_sources'),
-    db.prepare('SELECT COUNT(*) AS n FROM trend_sessions WHERE expires > ?').bind(now),
     db.prepare("SELECT id, geo, title, volume, started, headline, source, link, picture <> '' AS picture FROM trend_searches WHERE seen > ? ORDER BY volume DESC, started DESC").bind(now - DAY),
     ...['social', 'design', 'ai'].map(topic => db.prepare("SELECT n.url, n.title, n.source, n.topic, n.published, COALESCE(p.picture, '') <> '' AS picture, COALESCE(s.summary, '') AS summary FROM trend_news n LEFT JOIN trend_pictures p ON p.url = n.url LEFT JOIN trend_summaries s ON s.url = n.url WHERE n.topic = ? ORDER BY n.published DESC LIMIT 40").bind(topic))
   ])).map(r => r.results);
-  const lock = owner ? await lockOf(db) : null;
   return { who: owner ? 'owner' : 'team', now, checked: Math.max(0, ...sources.map(s => s.good)), more: SOURCES.some(({ id }) => { const s = sources.find(x => x.id === id); return !s || s.next <= now; }), searches,
     // Headlines kept before the name of the website was cut off are judged again.
     news: news.flat().map(n => ({ ...n, title: bare(n.title, n.source) })).filter(n => n.topic !== 'ai' || !n.source.includes('.') || AI.test(n.title) && CRAFT.test(n.title)), reports,
-    ...(owner ? { lock: lock ? { since: lock.since, devices: Number(sessions[0].n) } : null, sources } : {}) };
+    ...(owner ? { lock: await door.state(db, now), sources } : {}) };
 }
 
 /** Everything under /api/trends. `tools` are the sign-in helpers of analytics.mjs; `owner` says that the panel's own session is open. */
 export async function handleTrends({ request, env, waitUntil }, db, now, route, tools) {
-  const { json, cookieValue, digest, random, limit, count, guessed, bodyJSON, address, owner } = tools;
+  const { json, limit, bodyJSON, owner } = tools;
   await prepare(db);
-  const token = cookieValue(request, TEAM_COOKIE), known = /^[a-f0-9]{64}$/.test(token) ? await digest(token) : '';
-  const team = Boolean(known && await db.prepare('SELECT 1 AS yes FROM trend_sessions WHERE token = ? AND expires > ?').bind(known, now).first());
+  const team = await door.knows(request, db, now, tools);
   if (request.method === 'GET') {
     if (!['/api/trends', '/api/trends/picture'].includes(route)) return json({ error: 'Method not allowed' }, 405);
-    if (!owner && !team) return json({ error: 'Please sign in.', open: Boolean(await lockOf(db)) }, 401);
+    if (!owner && !team) return json({ error: 'Please sign in.', open: await door.isOpen(db) }, 401);
     if (route === '/api/trends/picture') return picture(db, new URL(request.url).searchParams, json);
     waitUntil(trendsDue(db, now).catch(() => {}));
     // The panel asks as the owner, the page of the team as the team, also when both are open in one browser.
     return json(await state(db, now, owner && new URL(request.url).searchParams.get('as') !== 'team'));
   }
   const data = await bodyJSON(request); if (!data || typeof data !== 'object') throw new Error('Invalid request');
-  if (route === '/api/trends/login') {
-    const lock = await lockOf(db); if (!lock) return json({ error: 'This page is not open yet. Ask Alvin for the password.' }, 503);
-    if (typeof data.password !== 'string' || data.password.length > 256) return json({ error: 'Invalid login' }, 400);
-    const place = await digest(`trends:${address}:${lock.salt}`);
-    if (await count(`team-login:${place}:${Math.floor(now / 900000)}`, now + 900000) > 8) return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' });
-    if (await count(`team-login:${place}:day${Math.floor(now / DAY)}`, now + DAY) > 60) return json({ error: 'Too many attempts today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' });
-    if (!await fits(lock, data.password.trim())) { guessed({ mine: await count(`team-wrong:${place}:${Math.floor(now / DAY)}`, now + DAY), all: await count(`team-wrong:${Math.floor(now / DAY)}`, now + DAY), place: place.slice(-12) }); return json({ error: 'Incorrect password.' }, 401); }
-    const fresh = random();
-    await db.batch([db.prepare('DELETE FROM trend_sessions WHERE expires <= ?').bind(now), db.prepare('INSERT INTO trend_sessions (token, expires) VALUES (?, ?)').bind(await digest(fresh), now + STAY)]);
-    return json({ ok: true }, 200, { 'Set-Cookie': `${TEAM_COOKIE}=${fresh}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${STAY / 1000}` });
-  }
-  if (route === '/api/trends/logout') {
-    if (known) await db.prepare('DELETE FROM trend_sessions WHERE token = ?').bind(known).run();
-    return json({ ok: true }, 200, { 'Set-Cookie': `${TEAM_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
-  }
+  if (route === '/api/trends/login') return door.login(db, now, data.password, tools);
+  if (route === '/api/trends/logout') return door.logout(request, db, tools);
   if (route !== '/api/trends') return json({ error: 'Not found' }, 404);
   if (!owner && !team) return json({ error: 'Please sign in.' }, 401);
   const answer = result => json(result, result.error ? 400 : 200);
   if (data.action === 'report') { const { alert, ...done } = await report(env, db, now, data, limit); if (alert) waitUntil(alert().catch(() => {})); return answer(done); }
   // Everything below belongs to the owner alone.
   if (!owner) return json({ error: 'Only the owner can do this.' }, 403);
-  if (data.action === 'password') return answer(await setPassword(env, db, now, data.password));
-  if (data.action === 'close') { await db.batch([db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(LOCK), db.prepare('DELETE FROM trend_sessions')]); return answer({ ok: true }); }
+  if (data.action === 'password') return answer(await door.setPassword(env, db, now, data.password));
+  if (data.action === 'close') return answer(await door.close(db, now));
   if (data.action === 'mark' && uuid(data.id) && ['new', 'seen', 'good'].includes(data.state)) { await db.prepare('UPDATE trend_reports SET state = ? WHERE id = ?').bind(data.state, data.id).run(); return answer({ ok: true }); }
   if (data.action === 'remove' && uuid(data.id)) { await db.prepare('DELETE FROM trend_reports WHERE id = ?').bind(data.id).run(); return answer({ ok: true }); }
   return answer({ error: 'Unknown action.' });

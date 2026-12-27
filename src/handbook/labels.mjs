@@ -11,6 +11,7 @@ export const LABELS = {
       downloads: 'Keep the handbook on your phone, or print it and put it on your desk.'
     },
     switch: 'Basahin sa Tagalog', switchSay: 'Switch the handbook to Tagalog',
+    out: 'Sign out', website: 'Open the website',
     wait: 'Opening your handbook …', failed: 'The handbook did not open. Please check your internet and try again.', again: 'Try again',
 
     hintTag: 'Hint for the sales team', hintTitle: 'How to become a professional CEREVIK sales person',
@@ -67,6 +68,7 @@ export const LABELS = {
       downloads: 'Itabi ang handbook sa cellphone mo, o i-print at ilagay sa mesa mo.'
     },
     switch: 'Read in English', switchSay: 'Ibalik sa English ang handbook',
+    out: 'Mag-sign out', website: 'Buksan ang website',
     wait: 'Binubuksan ang handbook mo …', failed: 'Hindi nabuksan ang handbook. Pakitingnan ang internet mo at subukan ulit.', again: 'Subukan ulit',
 
     hintTag: 'Hint para sa sales team', hintTitle: 'Paano maging propesyonal na sales person ng CEREVIK',

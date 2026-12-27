@@ -28,6 +28,7 @@ import { privacy, terms, notFound } from '../src/pages/legal.mjs';
 import { markets } from '../src/pages/markets.mjs';
 import { admin, catalogueEntry } from '../src/pages/admin.mjs';
 import { trends } from '../src/pages/trends.mjs';
+import { sales } from '../src/pages/sales.mjs';
 import { assistantFacts, teamInArabic, passages } from '../src/facts.mjs';
 import { anchor, searchLists, searchFile, checkSearch, searchFacts } from '../src/search.mjs';
 import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
@@ -40,14 +41,14 @@ const englishPages = [
   servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
   films, ...filmPages, ...guides, caseStudies, pricing, ...landings,
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, trends, notFound
+  clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, trends, sales, notFound
 ];
 
 // Guides stay in English until an Arabic speaker has read a translation.
 const localized = englishPages.filter(p => !p.noindex && !p.englishOnly && !['404.html', 'admin.html'].includes(p.path));
 setLocalizedPaths(localized.map(p => p.path));
 const pages = [...englishPages, ...localized.map(arabicPage)];
-admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html', 'trends.html'].includes(p.path)).map(catalogueEntry);
+admin.catalogue = englishPages.filter(p => !['404.html', 'admin.html', 'trends.html', 'sales.html'].includes(p.path)).map(catalogueEntry);
 const NAMES = Object.fromEntries(admin.catalogue.map(p => [p.path === '/' ? 'index.html' : `${p.path.slice(1)}.html`, p.name]));
 // The morning report on the server uses the same page names and target countries as the panel.
 writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n/** Are visits and leads counted for each ad? SITE.adSource in src/site.mjs. */\nexport const AD_SOURCE = ${SITE.adSource === true};\n/** May the WhatsApp agent answer? SITE.whatsappAgent in src/site.mjs. */\nexport const WHATSAPP_AGENT = ${SITE.whatsappAgent === true};\n`);

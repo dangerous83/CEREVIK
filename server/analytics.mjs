@@ -7,6 +7,7 @@ import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
 import { adminLock, lockStatus, renew } from './lock.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
+import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
 import { handleCampaigns } from './campaigns.mjs';
 import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
@@ -157,7 +158,7 @@ const whole = (value, maximum) => Math.max(0, Math.min(maximum, Math.round(Numbe
 
 async function collect({ request, env, waitUntil }, db, now) {
   // Staff visits and automated browser agents do not contribute to visitor totals.
-  if (cookieValue(request) || cookieValue(request, OWN) || cookieValue(request, TEAM_COOKIE) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
+  if (cookieValue(request) || cookieValue(request, OWN) || cookieValue(request, TEAM_COOKIE) || cookieValue(request, SALES_COOKIE) || /bot|crawler|spider|headless|lighthouse/i.test(request.headers.get('User-Agent') || '')) return json({ ok: true });
   const data = await bodyJSON(request), checkIn = CHECK_INS.has(data.event);
   if (!checkIn && !EVENTS.has(data.event) || !validPath(data.path) || !uuid(data.session) || !uuid(data.id)) return json({ error: 'Invalid event' }, 400);
   const agreed = data.agreed === 1, last = lastVisit(request, now, agreed);
@@ -228,7 +229,7 @@ async function access(db, now, expires) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -268,9 +269,11 @@ export async function handleAnalytics(context) {
       const done = await alertsAction(env, db, now, await bodyJSON(request));
       return json(done, done.error ? 400 : 200);
     }
-    if (route.startsWith('/api/trends')) {
-      return await handleTrends({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route, { json, cookieValue, digest, random, bodyJSON,
-        limit: (key, maximum, expires) => limit(db, key, maximum, expires), count: (key, expires) => count(db, key, expires), guessed: found => context.waitUntil(guessingAlert(env, db, now, { ...found, team: true, country: countryOf(request), device: deviceOf(request) }).catch(() => {})), address: networkOf(request), owner: await authenticated(request, db, now) > 0 });
+    // The two pages for the team, each with a password of its own (team-door.mjs).
+    if (route.startsWith('/api/trends') || route.startsWith('/api/sales')) {
+      const sales = route.startsWith('/api/sales'), tools = { json, cookieValue, digest, random, bodyJSON, limit: (key, maximum, expires) => limit(db, key, maximum, expires), count: (key, expires) => count(db, key, expires),
+        guessed: found => context.waitUntil(guessingAlert(env, db, now, { ...found, door: sales ? 'sales' : 'team', country: countryOf(request), device: deviceOf(request) }).catch(() => {})), address: networkOf(request), owner: await authenticated(request, db, now) > 0 };
+      return sales ? await handleSales({ request, env, url }, db, now, route, tools) : await handleTrends({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route, tools);
     }
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
