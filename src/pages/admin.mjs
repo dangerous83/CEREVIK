@@ -31,7 +31,7 @@ const SHEETS = {
   messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
   // The texts of the handbook never stand here, because this page is public. They come after the login (server/handbook.mjs).
   handbook: { name: 'Sales handbook', icon: 'book', lead: 'Everything a new colleague needs to know about our services.', deep: true, parts: HANDBOOK_PARTS },
-  tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished and it leaves the list.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished']] },
+  tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished, and it moves to Finished.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished'], ['trash', 'Trash']] },
   report: { name: 'Sales report', icon: 'report', lead: 'What the team tells the CEO: open work, discounts, unpaid clients, invoices and quotations.', badge: 'data-report-badge', parts: [['all', 'Everything open'], ['work', 'Pending work'], ['discount', 'Discount requests'], ['unpaid', 'Not paid'], ['papers', 'Invoices and quotations'], ['closed', 'Settled']] },
   social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },

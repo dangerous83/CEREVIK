@@ -7,6 +7,7 @@
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat(3).filter(x => x || x === 0)); return n; };
   const SIGNS = {
     tick: 'm5 12.5 4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', cross: 'm7 7 10 10M17 7 7 17', clock: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 7.8V12l2.8 2', bin: 'M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5', pen: 'M5 19l.8-3.6L15.6 5.6a1.8 1.8 0 0 1 2.6 0l.2.2a1.8 1.8 0 0 1 0 2.6L8.6 18.2z', back: 'M9 7 4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-2',
+    play: 'M8 5.5v13l10.5-6.5z',
     work: 'M6.5 4h11M6.5 20h11M8 4c0 4.2 8 5.4 8 8s-8 3.8-8 8M16 4c0 4.2-8 5.4-8 8s8 3.8 8 8', discount: 'M12.5 4.5H19V11l-8.5 8.5L4 13zM15.7 7.8v.1M9.3 12.2l3 3', unpaid: 'M4 7h16v10.5H4zM12 9.8a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8M7 12.2v.1M17 12.2v.1', papers: 'M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5', file: 'M16.5 8.5 9.8 15.2a1.9 1.9 0 0 0 2.7 2.7l6.6-6.6a3.7 3.7 0 0 0-5.3-5.3L7 12.8a5.6 5.6 0 0 0 7.9 7.9l3.6-3.6', note: 'M4.5 5.5h15v10.5H11l-4.5 3.5V16h-2zM8 9.5h8M8 12.5h5', down: 'M12 4.5v11M7 11l5 5 5-5M5 19.5h14', lock: 'M6.5 11h11v8.5h-11zM8.8 11V8a3.2 3.2 0 0 1 6.4 0v3'
   };
   const ico = name => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); for (const [k, v] of Object.entries({ class: 'ico', viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v); p.setAttribute('d', SIGNS[name]); s.append(p); return s; };
@@ -50,16 +51,16 @@
   async function run(node, out, work) { if (node.disabled) return; node.disabled = true; out.textContent = ''; try { await work(); } catch (e) { out.textContent = e.message; } finally { node.disabled = false; } }
 
   /** "Only the CEO can delete": the question for the password, in the card itself. */
-  function deleter(what, work) {
-    const out = el('p', { class: 'dk-error', role: 'alert' }), password = input('ceo', { type: 'password', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: 200, required: true, id: `dk-${++numbers}` }), go = el('button', { type: 'submit', class: 'ops-button ops-button--bad' }, el('span', { text: 'Delete forever' }));
-    const form = el('form', { class: 'dk-delete', 'data-kind': `delete ${what}`, onsubmit: event => { event.preventDefault(); run(go, out, async () => { try { await work(password.value); } catch (e) { password.select(); throw e; } }); } }, el('p', {}, ico('lock'), el('span', {}, el('b', { text: 'Only the CEO can delete. ' }), what)), el('label', { for: password.id, text: 'Password of the CEO' }), el('div', {}, password, go, button('Keep it', () => form.remove())), out);
+  function deleter(what, work, { yes = 'Delete forever', no = 'Keep it' } = {}) {
+    const out = el('p', { class: 'dk-error', role: 'alert' }), password = input('ceo', { type: 'password', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: 200, required: true, id: `dk-${++numbers}` }), go = el('button', { type: 'submit', class: 'ops-button ops-button--bad' }, el('span', { text: yes }));
+    const form = el('form', { class: 'dk-delete', 'data-kind': `delete ${what}`, onsubmit: event => { event.preventDefault(); run(go, out, async () => { try { await work(password.value); } catch (e) { password.select(); throw e; } }); } }, el('p', {}, ico('lock'), el('span', {}, el('b', { text: 'Only the CEO can delete. ' }), what)), el('label', { for: password.id, text: 'Password of the CEO' }), el('div', {}, password, go, button(no, () => form.remove())), out);
     return form;
   }
   /** Opens a small form in a card, and closes the one that was open there. */
   function unfold(card, form) { const old = card.querySelector('.dk-delete, .dk-inline'), same = Boolean(old) && old.dataset.kind === form.dataset.kind; old?.remove(); if (same) return; card.append(form); form.querySelector('input:not([type="file"]), textarea')?.focus(); }
 
   // A list is not drawn again while somebody writes in it. What came in the meantime is shown afterwards.
-  const busy = room => Boolean(room.querySelector('.dk-delete, .dk-inline') || room.querySelector('.is-leaving'));
+  const busy = room => Boolean(sure.open || [...room.querySelectorAll('audio')].some(a => !a.paused) || room.querySelector('.dk-delete, .dk-inline') || room.querySelector('.is-leaving'));
   let page = '', part = ''; const S = { tasks: null, report: null }, only = { tasks: '', report: '' }, looked = { tasks: 0, report: 0 };
   async function load(name, force = false) {
     try { const fresh = await ask(name); looked[name] = Date.now(); S[name] = fresh; badges(); if (force || !busy(rooms[name])) (name === 'tasks' ? drawTasks : drawReport)(); }
@@ -80,15 +81,16 @@
     const today = S.tasks.today, monday = plus(today, (8 - new Date(at(today)).getUTCDay()) % 7 || 7), out = el('p', { class: 'dk-error', role: 'alert' }), start = task?.start || today;
     const picker = who(task?.person || person || only.tasks, 'Whose task is it?'), title = input('title', { maxlength: 160, required: true, placeholder: 'For example: call the ten restaurants from the list', value: task?.title }), client = input('client', { maxlength: 100, value: task?.client }), note = area('note', task?.note, { maxlength: 800 }), due = input('due', { type: 'date', value: task?.due, min: '2026-01-01' }), day = input('start', { type: 'date', value: start, min: '2026-01-01', 'aria-label': 'First day' }), other = el('span', { class: 'dk-other' }, day);
     let begin = start <= today ? 'now' : start === plus(today, 1) ? 'next' : 'day'; const turn = value => { begin = value; other.hidden = value !== 'day'; if (value === 'day' && day.value <= today) day.value = monday; }; turn(begin);
-    const go = el('button', { type: 'submit', class: 'ops-button ops-button--main' }, el('span', { text: task ? 'Save' : 'Save the task' })); let id = task?.id || crypto.randomUUID();
+    const go = el('button', { type: 'submit', class: 'ops-button ops-button--main' }, el('span', { text: task ? 'Save' : 'Save the task' })); let id = task?.id || crypto.randomUUID(), saved = Boolean(task); const files = papers(true);
     const form = el('form', { class: 'dk-form', onsubmit: event => { event.preventDefault(); run(go, out, async () => {
       const name = picker.value(); if (!name) throw new Error('Please choose whose task it is.');
-      await ask('tasks', { action: task ? 'change' : 'add', id, person: name, title: title.value, client: client.value, note: note.value, due: due.value, start: begin === 'now' ? (task && task.start <= today ? task.start : today) : begin === 'next' ? plus(today, 1) : day.value });
-      if (task) { taskForm = null; say('Saved.'); } else { id = crypto.randomUUID(); title.value = client.value = note.value = due.value = ''; say(`${short(name)} has a new task.`); title.focus(); }
+      await ask('tasks', { action: saved ? 'change' : 'add', id, person: name, title: title.value, client: client.value, note: note.value, due: due.value, start: begin === 'now' ? (task && task.start <= today ? task.start : today) : begin === 'next' ? plus(today, 1) : day.value });
+      saved = true; try { await files.send(id, name); } catch (e) { load('tasks'); throw new Error(`The task is saved, but one file is missing. ${e.message}`); }
+      if (task) { taskForm = null; say('Saved.'); } else { id = crypto.randomUUID(); saved = false; title.value = client.value = note.value = due.value = ''; say(`${short(name)} has a new task.`); title.focus(); }
       await load('tasks', true);
     }); } },
       el('div', { class: 'dk-form__head' }, el('h2', { text: task ? 'Change the task' : 'New task' }), el('button', { type: 'button', class: 'ops-icon ops-icon--sm', 'aria-label': 'Close', onclick: () => { taskForm = null; drawTasks(); } }, ico('cross'))),
-      picker.node, el('div', { class: 'dk-fields' }, field('What is there to do?', title, { wide: true }), field('Client', client, { hint: 'if there is one' }), field('Finished by', due, { hint: 'if there is a last day' }), field('More about it', note, { wide: true, hint: 'phone number, link, what matters' })),
+      picker.node, el('div', { class: 'dk-fields' }, field('What is there to do?', title, { wide: true }), field('Client', client, { hint: 'if there is one' }), field('Finished by', due, { hint: 'if there is a last day' }), field('More about it', note, { wide: true, hint: 'phone number, link, what matters' })), files.node,
       el('div', { class: 'dk-when' }, choice('When does it begin?', [['now', 'Now'], ['next', 'Tomorrow'], ['day', 'On another day']], begin, turn), other),
       el('div', { class: 'dk-form__go' }, go, button(task ? 'Do not change it' : 'Close', () => { taskForm = null; drawTasks(); }), out));
     return form;
@@ -98,23 +100,71 @@
   function taskLine(t, today) {
     const n = t.due ? between(today, t.due) : 0, when = t.start > today ? `Begins ${nameOfDay(t.start, today)}${t.due ? `, finished by ${nameOfDay(t.due, today)}` : ''}` : !t.due ? '' : n < 0 ? `${days(-n)} late` : `Finished by ${nameOfDay(t.due, today)}`;
     const line = el('li', { class: `dk-task${n < 0 ? ' is-late' : ''}` },
-      el('button', { type: 'button', class: 'dk-check', 'aria-label': `Finished: ${t.title}`, onclick: event => finish(t, line, event.currentTarget) }, ico('tick')),
-      el('div', { class: 'dk-task__text' }, el('b', { text: t.title }), t.client && el('span', { class: 'dk-client', text: t.client }), t.note && el('p', { text: t.note }), when && el('span', { class: 'dk-due' }, ico('clock'), when)),
-      el('div', { class: 'dk-acts' }, el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Change: ${t.title}`, title: 'Change', onclick: () => openTask(t) }, ico('pen')), el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Delete: ${t.title}`, title: 'Delete', onclick: () => unfold(line, deleter('This task leaves the list for good.', async password => { await ask('tasks', { action: 'delete', id: t.id, password }); say('Deleted.'); await load('tasks', true); })) }, ico('bin'))));
+      el('button', { type: 'button', class: 'dk-check', 'aria-label': `Finished: ${t.title}`, onclick: event => askSure(t, line, event.currentTarget) }, ico('tick')),
+      el('div', { class: 'dk-task__text' }, el('b', { text: t.title }), t.client && el('span', { class: 'dk-client', text: t.client }), t.note && el('p', { text: t.note }), when && el('span', { class: 'dk-due' }, ico('clock'), when), proofs(t)),
+      el('div', { class: 'dk-acts' }, el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Add a file: ${t.title}`, title: 'Add a file', onclick: () => unfold(line, addProof(t)) }, ico('file')), el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Change: ${t.title}`, title: 'Change', onclick: () => openTask(t) }, ico('pen')), el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Delete: ${t.title}`, title: 'Delete', onclick: () => unfold(line, deleter('This task leaves the list for good.', async password => { await ask('tasks', { action: 'delete', id: t.id, password }); say('Deleted.'); await load('tasks', true); })) }, ico('bin'))));
     return line;
   }
-  async function finish(t, line, check) {
-    if (line.classList.contains('is-done')) return; line.classList.add('is-done', 'is-leaving'); check.disabled = true;
-    try { await Promise.all([ask('tasks', { action: 'done', id: t.id }), new Promise(go => setTimeout(go, 650))]); }
-    catch (e) { line.classList.remove('is-done', 'is-leaving'); check.disabled = false; say(e.message, { bad: true }); return; }
-    say(`Finished: ${t.title}`, { undo: async () => { try { await ask('tasks', { action: 'back', id: t.id }); } catch (e) { say(e.message, { bad: true }); } load('tasks', true); } });
-    line.style.height = `${line.offsetHeight}px`; line.offsetHeight; line.classList.add('is-gone'); setTimeout(() => { line.remove(); load('tasks'); }, 340);
+  // ── The files of a task: what shows that the work is done ──
+  const HEAR = { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac', amr: 'audio/amr', flac: 'audio/flac' };
+  /** Fetches the sound when somebody wants to hear it. A browser that cannot play this kind offers to save it. */
+  async function listen(f, start) {
+    start.disabled = true;
+    try {
+      const r = await fetch(`/api/admin/report/file?id=${f.id}`); if (!r.ok) throw new Error('This file is not here any more.');
+      const src = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: HEAR[f.kind] })), player = el('audio', { controls: true, src, 'aria-label': f.name });
+      const cannot = () => { URL.revokeObjectURL(src); player.replaceWith(el('p', { class: 'dk-none', text: 'This device cannot play this file here. Press its name to save it.' })); };
+      player.addEventListener('error', cannot, { once: true }); start.closest('li').append(player); start.remove(); player.play().catch(() => {});
+    } catch (e) { start.disabled = false; say(e.message, { bad: true }); }
   }
+  function proofs(t) {
+    const mine = S.tasks.files.filter(f => f.task === t.id); if (!mine.length) return null;
+    return el('ul', { class: 'dk-proofs' }, mine.map(f => { const line = el('li', {}, el('a', { href: `/api/admin/report/file?id=${f.id}`, ...(f.picture ? { target: '_blank', rel: 'noopener' } : { download: '' }) }, f.picture ? el('img', { src: `/api/admin/report/file?id=${f.id}`, alt: '', loading: 'lazy' }) : el('i', { text: f.kind.toUpperCase() }), el('span', {}, el('b', { text: f.name }), el('small', { text: size(f.size) }))), f.sound && button('Listen', event => listen(f, event.currentTarget), { sign: 'play' })); return line; }));
+  }
+  function addProof(t) {
+    const list = papers(true), out = el('p', { class: 'dk-error', role: 'alert' }), go = el('button', { type: 'submit', class: 'ops-button ops-button--main' }, el('span', { text: 'Save the file' }));
+    const form = el('form', { class: 'dk-inline', 'data-kind': 'file', onsubmit: event => { event.preventDefault(); run(go, out, async () => { if (!list.some()) throw new Error('Please choose a file first.'); await list.send(t.id, t.person); say('The file is there.'); await load('tasks', true); }); } }, list.node, el('div', {}, go, button('Cancel', () => form.remove())), out); return form;
+  }
+
+  // ── "Are you sure it is done?" ──
+  const sure = el('dialog', { class: 'dk dk-sure', 'aria-labelledby': 'dk-sure-title' }); document.querySelector('[data-ops]').append(sure);
+  sure.addEventListener('click', event => { if (event.target === sure && !sure.querySelector('.is-sending')) sure.close(); }); sure.addEventListener('cancel', event => { if (sure.querySelector('.is-sending')) event.preventDefault(); });
+  function askSure(t, line, check) {
+    if (line.classList.contains('is-done')) return;
+    const files = papers(true), out = el('p', { class: 'dk-error', role: 'alert' }), yes = el('button', { type: 'submit', class: 'ops-button ops-button--main' }, ico('tick'), el('span', { text: 'Yes, it is done' })), no = button('Not yet', () => sure.close());
+    const form = el('form', { onsubmit: event => { event.preventDefault(); run(yes, out, async () => {
+      form.classList.add('is-sending'); no.disabled = true;
+      try { await files.send(t.id, t.person); await ask('tasks', { action: 'done', id: t.id }); } finally { form.classList.remove('is-sending'); no.disabled = false; }
+      sure.close(); leave(t, line, check);
+    }); } }, el('h2', { id: 'dk-sure-title', text: 'Are you sure it is done?' }), el('div', { class: 'dk-sure__task' }, face(t.person), el('div', {}, el('b', { text: t.title }), el('span', { class: 'dk-client', text: [t.person, t.client].filter(Boolean).join(', ') }))),
+      el('p', { class: 'dk-sure__why', text: 'The CEO checks it in “Finished”. You can add a file that shows your work.' }), files.node, out, el('div', { class: 'dk-form__go' }, yes, no));
+    sure.replaceChildren(form); sure.showModal(); yes.focus();
+  }
+  function leave(t, line, check) {
+    line.classList.add('is-done', 'is-leaving'); check.disabled = true;
+    say(`Finished: ${t.title}`, { undo: () => move('back', t, 'The task is on the list again.') });
+    setTimeout(() => { line.style.height = `${line.offsetHeight}px`; line.offsetHeight; line.classList.add('is-gone'); setTimeout(() => { line.remove(); load('tasks', true); }, 340); }, 650);
+  }
+  /** Finished, Trash and back again. */
+  async function move(action, t, text, undo) { try { await ask('tasks', { action, id: t.id }); say(text, { undo }); } catch (e) { say(e.message, { bad: true }); } await load('tasks', true); }
+  /** A list by days: Finished and Trash. */
+  function overList(list, when, line) {
+    const byDay = new Map(); list.forEach(t => { const day = new Date(t[when] + 8 * 3600000).toISOString().slice(0, 10); byDay.set(day, [...(byDay.get(day) || []), t]); });
+    return [...byDay].map(([day, all]) => el('section', { class: 'dk-day' }, el('h2', { text: nameOfDay(day, S.tasks.today).replace(/^./, c => c.toUpperCase()) }), el('ul', { class: 'dk-list' }, all.map(line))));
+  }
+  const overLine = (t, acts) => el('li', { class: 'dk-task is-over' }, face(t.person), el('div', { class: 'dk-task__text' }, el('b', { text: t.title }), el('span', { class: 'dk-client', text: [t.person, t.client, `finished ${WHEN.format(t.done)}`].filter(Boolean).join(', ') }), t.note && el('p', { text: t.note }), proofs(t)), el('div', { class: 'dk-acts' }, acts));
+
   function drawTasks() {
-    const { today, open, done } = S.tasks, room = rooms.tasks;
+    const { today, open, done, trash, trashed } = S.tasks, room = rooms.tasks, mine = t => !only.tasks || t.person === only.tasks;
     if (part === 'done' && page === 'tasks') {
-      const list = done.filter(t => !only.tasks || t.person === only.tasks), byDay = new Map(); list.forEach(t => { const day = new Date(t.done + 8 * 3600000).toISOString().slice(0, 10); byDay.set(day, [...(byDay.get(day) || []), t]); });
-      room.replaceChildren(...[names('tasks', done), ...[...byDay].map(([day, all]) => el('section', { class: 'dk-day' }, el('h2', { text: nameOfDay(day, today).replace(/^./, c => c.toUpperCase()) }), el('ul', { class: 'dk-list' }, all.map(t => { const line = el('li', { class: 'dk-task is-over' }, face(t.person), el('div', { class: 'dk-task__text' }, el('b', { text: t.title }), el('span', { class: 'dk-client', text: [t.person, t.client].filter(Boolean).join(', ') })), el('div', { class: 'dk-acts' }, quiet('Put it back', 'back', () => ask('tasks', { action: 'back', id: t.id }).then(() => { say('The task is on the list again.'); return load('tasks', true); }, e => say(e.message, { bad: true }))), el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Delete: ${t.title}`, title: 'Delete', onclick: () => unfold(line, deleter('This task leaves the list for good.', async password => { await ask('tasks', { action: 'delete', id: t.id, password }); say('Deleted.'); await load('tasks', true); })) }, ico('bin')))); return line; })))), !list.length && el('div', { class: 'dk-empty' }, el('h2', { text: 'Nothing is finished yet' }), el('p', { text: 'A task that somebody ticks off moves here, with the name and the day.' }))].filter(Boolean)); return;
+      const list = done.filter(mine), line = t => overLine(t, [quiet('Not done yet', 'back', () => move('back', t, 'The task is on the list again.'), { title: 'Back to the list of the colleague' }), quiet('Move to Trash', 'bin', () => move('trash', t, 'Moved to Trash.', () => move('restore', t, 'It is in “Finished” again.')))]);
+      room.replaceChildren(...[names('tasks', done), list.length && el('p', { class: 'dk-tip', text: 'Look at each task. When all is OK, move it to Trash, so this list stays short.' }), ...overList(list, 'done', line), !list.length && el('div', { class: 'dk-empty' }, el('h2', { text: 'Nothing is waiting here' }), el('p', { text: 'A task that somebody ticks off moves here, with the name, the day and the files.' }))].filter(Boolean)); return;
+    }
+    if (part === 'trash' && page === 'tasks') {
+      const list = trash.filter(mine), top = el('div', { class: 'dk-bin' }), all = `${trashed} ${trashed === 1 ? 'task' : 'tasks'}`, seen = S.tasks.now;
+      const line = t => { const row = overLine(t, [quiet('Put it back', 'back', () => move('restore', t, 'It is in “Finished” again.')), el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Delete: ${t.title}`, title: 'Delete forever', onclick: () => unfold(row, deleter('This task and its files are gone for good.', async password => { await ask('tasks', { action: 'delete', id: t.id, password }); say('Deleted.'); await load('tasks', true); })) }, ico('bin'))]); return row; };
+      top.append(el('p', { class: 'dk-tip', text: 'Everything here can still be put back. Only the CEO can empty Trash.' }), button('Empty Trash', () => unfold(top, deleter(`${all} with all files, of everybody, will be gone for good.`, async password => { await ask('tasks', { action: 'empty', before: seen, password }); say('Trash is empty.'); await load('tasks', true); }, { yes: 'Empty Trash', no: 'Keep everything' })), { sign: 'bin' }));
+      room.replaceChildren(...[trashed && top, names('tasks', trash), ...overList(list, 'trashed', line), !list.length && el('div', { class: 'dk-empty' }, el('h2', { text: 'Trash is empty' }), el('p', { text: 'Finished tasks that you have checked can be moved here.' }))].filter(Boolean)); return;
     }
     const order = (a, b) => (a.due || '9').localeCompare(b.due || '9') || a.created - b.created, busyNames = [...new Set([...TEAM.map(p => p.name), ...open.map(t => t.person)])], with_ = busyNames.filter(n => open.some(t => t.person === n) && (!only.tasks || n === only.tasks)), free = busyNames.filter(n => !open.some(t => t.person === n));
     const card = name => { const mine = open.filter(t => t.person === name), now = mine.filter(t => t.start <= today).sort(order), next = mine.filter(t => t.start > today).sort((a, b) => a.start.localeCompare(b.start) || order(a, b)), role = TEAM.find(p => p.name === name)?.role, overdue = now.filter(t => late(t, today)).length;
@@ -140,13 +190,13 @@
   let reportForm = null;
 
   /** The place for documents in a form: choose or drop, and say for each what it is. */
-  function papers() {
-    let list = []; const rows = el('ul', { class: 'dk-chosen' }), out = el('p', { class: 'dk-error', role: 'alert' }), id = `dk-${++numbers}`, pick = el('input', { type: 'file', id, multiple: true, accept: '.pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.docx,.xlsx,.pptx', onchange: () => { add(pick.files); pick.value = ''; } });
+  function papers(proof = false) {
+    let list = []; const rows = el('ul', { class: 'dk-chosen' }), out = el('p', { class: 'dk-error', role: 'alert' }), id = `dk-${++numbers}`, pick = el('input', { type: 'file', id, multiple: true, accept: proof ? '.pdf,.jpg,.jpeg,.png,audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.amr' : '.pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.docx,.xlsx,.pptx', onchange: () => { add(pick.files); pick.value = ''; } });
     const guess = name => /quot/i.test(name) ? 'quotation' : /inv|bill|receipt/i.test(name) ? 'invoice' : 'other';
-    function add(files) { out.textContent = ''; for (const file of files) { if (file.size > MAX) { out.textContent = `“${file.name}” is larger than 10 MB.`; continue; } list.push({ file, id: crypto.randomUUID(), label: guess(file.name) }); } draw(); }
-    function draw() { rows.replaceChildren(...list.map(f => { const kind = el('select', { 'aria-label': `What is ${f.file.name}?`, onchange: () => { f.label = kind.value; } }, LABELS.map(([v, t]) => el('option', { value: v, text: t }))); kind.value = f.label; return el('li', {}, ico('papers'), el('span', {}, el('b', { text: f.file.name }), el('small', { text: size(f.file.size) })), kind, el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Take ${f.file.name} away`, onclick: () => { list = list.filter(x => x !== f); draw(); } }, ico('cross'))); })); }
-    const drop = el('label', { class: 'dk-drop', for: id, ondragover: e => { e.preventDefault(); drop.classList.add('is-over'); }, ondragleave: () => drop.classList.remove('is-over'), ondrop: e => { e.preventDefault(); drop.classList.remove('is-over'); add(e.dataTransfer.files); } }, pick, ico('file'), el('span', {}, el('b', { text: 'Add an invoice, a quotation or another document' }), el('small', { text: 'PDF, picture, Word, Excel or PowerPoint, up to 10 MB each' })));
-    return { node: el('div', { class: 'dk-papers' }, drop, rows, out), some: () => list.length > 0,
+    function add(files) { out.textContent = ''; for (const file of files) { if (file.size > MAX) { out.textContent = `“${file.name}” is larger than 10 MB.`; continue; } if (proof && !/\.(pdf|jpe?g|png|mp3|m4a|wav|ogg|oga|opus|aac|amr|flac|3gp|mp4)$/i.test(file.name) && !/^audio\//.test(file.type)) { out.textContent = `“${file.name}” does not fit here. Please use a PDF, a JPEG, a PNG or an audio file.`; continue; } list.push({ file, id: crypto.randomUUID(), label: guess(file.name) }); } draw(); }
+    function draw() { rows.replaceChildren(...list.map(f => { const kind = el('select', { 'aria-label': `What is ${f.file.name}?`, onchange: () => { f.label = kind.value; } }, LABELS.map(([v, t]) => el('option', { value: v, text: t }))); kind.value = f.label; return el('li', {}, ico('papers'), el('span', {}, el('b', { text: f.file.name }), el('small', { text: size(f.file.size) })), !proof && kind, el('button', { type: 'button', class: 'dk-mini', 'aria-label': `Take ${f.file.name} away`, onclick: () => { list = list.filter(x => x !== f); draw(); } }, ico('cross'))); })); }
+    const drop = el('label', { class: 'dk-drop', for: id, ondragover: e => { e.preventDefault(); drop.classList.add('is-over'); }, ondragleave: () => drop.classList.remove('is-over'), ondrop: e => { e.preventDefault(); drop.classList.remove('is-over'); add(e.dataTransfer.files); } }, pick, ico('file'), el('span', {}, el('b', { text: proof ? 'Add a file' : 'Add an invoice, a quotation or another document' }), el('small', { text: `${proof ? 'PDF, JPEG, PNG or audio' : 'PDF, picture, Word, Excel or PowerPoint'}, up to 10 MB each` })));
+    return { node: el('div', { class: `dk-papers${proof ? ' is-proof' : ''}` }, drop, rows, out), some: () => list.length > 0,
       /** Sends one after the other. What has arrived leaves the list, so a second try sends only the rest. */
       async send(report, person) { while (list.length) { const f = list[0], r = await fetch('/api/admin/report/file', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Report': report, 'X-File': f.id, 'X-File-Name': encodeURIComponent(f.file.name), 'X-File-Label': f.label, 'X-Person': encodeURIComponent(person) }, body: f.file }).catch(() => null), said = r && await r.json().catch(() => ({})); if (!r?.ok) throw new Error(`“${f.file.name}”: ${said?.error || 'The file did not arrive. Please try again.'}`); list.shift(); draw(); } } };
   }
@@ -225,6 +275,7 @@
   function badges() {
     const pages = window.CEREVIK.pages, set = (query, n) => { const b = document.querySelector(query); b.textContent = n; b.hidden = !n; };
     if (S.tasks) { const { today, open } = S.tasks, now = open.filter(t => t.start <= today), over = now.filter(t => late(t, today)); set('[data-tasks-badge]', now.length);
+      for (const a of rooms.tasks.closest('[data-sheet]').querySelectorAll('[data-part]')) { const n = { done: S.tasks.done.length, trash: S.tasks.trashed }[a.dataset.part] || 0; let b = a.querySelector('b'); if (!b) { b = el('b'); a.append(b); } b.textContent = n; b.hidden = !n; }
       const whose = [...new Set(over.map(t => short(t.person)))].join(', '); pages.tell('tasks', { todo: over.length ? [{ rank: 30, title: over.length === 1 ? 'One task of your team is late' : `${over.length} tasks of your team are late`, text: `${whose}: ${over[0].title}`, button: 'See the tasks', to: 'tasks' }] : [] }); }
     if (S.report) { const { reports, files, today } = S.report, open = reports.filter(r => !r.closed && r.kind !== 'papers'), of = k => open.filter(r => r.kind === k), wait = of('discount'), owe = of('unpaid').filter(r => !r.due || r.due < today); set('[data-report-badge]', open.length);
       for (const a of rooms.report.closest('[data-sheet]').querySelectorAll('[data-part]')) { const k = a.dataset.part, n = k === 'all' ? open.length : k === 'papers' ? files.length : k === 'closed' ? 0 : of(k).length; let b = a.querySelector('b'); if (!b) { b = el('b'); a.append(b); } b.textContent = n; b.hidden = !n; }

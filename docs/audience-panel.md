@@ -32,7 +32,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Home | `/admin#home` | What to do first, the next steps, five real numbers |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
 | Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
-| Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`) |
+| Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`), Trash (`/trash`) |
 | Sales report | `#report` | Everything open, Pending work (`/work`), Discount requests (`/discount`), Not paid (`/unpaid`), Invoices and quotations (`/papers`), Settled (`/closed`) |
 | Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list) |
 | Trends | `#trends` | Trending now, News (`/news`), From your team (`/team`, with the password of the team) |
@@ -49,7 +49,8 @@ One page is one job. Never put a second job on a page, and never show two pages 
 ## Sales tasks and Sales report
 
 - **Names** come from `TEAM` in `src/site.mjs`; any other name can be typed. Everybody uses the same panel, so a name is chosen, not proven.
-- **A task** has a first day. Until then it stands under *Coming next*, and on that day (Philippine time) it moves to *To do now* by itself. A tick takes it off the list and into *Finished*, where it can be put back.
+- **A task** has a first day. Until then it stands under *Coming next*, and on that day (Philippine time) it moves to *To do now* by itself. A tick asks *Are you sure it is done?* and moves the task to *Finished*, where the CEO checks it and moves it to *Trash*. Both steps can be taken back. Emptying Trash, or deleting one task for good, asks for the password of the CEO every time.
+- **Files of a task**: PDF, JPEG, PNG or audio (`soundOf` in `server/desk.mjs` reads the first bytes; a film is refused). They leave together with the task.
 - **A report** is one of four kinds (`KINDS`). A change never loses anything: what stood there before is written into the history of the report.
 - **Only the CEO deletes**: tasks, reports and documents. The server asks for a second password each time. It is sealed like the one of the panel, never written here. To change it: `node tools/seal-admin.mjs '<text of /api/admin/lock>' delete`, then publish. After eight wrong tries a place waits 15 minutes.
 - **Documents** lie in the private bucket under `desk/` and open only after the sign-in: PDF, pictures, Word, Excel, PowerPoint, 10 MB each, 12 for a report, 1 GB together (`LIMITS` in `server/desk.mjs`). Nothing here is removed by time.
