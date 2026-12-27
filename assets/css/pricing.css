@@ -58,6 +58,8 @@
 .pr-work ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; } .pr-work li a { display: block; }
 .pr-work__pic { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; background: var(--surface-2); } .pr-work__pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(153, 239, 214, .12); } .pr-work__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pr-work__pic.is-group { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; background: none; } .is-group i { display: block; overflow: hidden; } .pr-work__pic.is-group::after { display: none; }
+/* The films are cards as on the home page (film-cards.css). Here they always show their real colours. */
+.pr-work .fc { aspect-ratio: 5 / 4.4; } .pr-work .fc__pic img { filter: none; } .pr-work .fc__pic::after { opacity: 0; } .pr-work .fc::after { border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(153, 239, 214, .14); } .pr-work li .fc:hover b { text-decoration: none; }
 .pr-work--screens li:nth-child(1) img { object-position: 0 50%; } .pr-work--screens li:nth-child(2) .pr-work__pic { padding-block: 12px; } .pr-work--screens li:nth-child(2) img { width: auto; margin-inline: auto; border-radius: 8px; }
 .pr-work__name { display: flex; flex-wrap: wrap; gap: 0 10px; margin-block-start: 12px; font-size: 16px; line-height: 1.45; } .pr-work__name b { font-weight: 600; } .pr-work__name span { color: var(--ink-3); } .pr-work li a:hover b { text-decoration: underline; text-decoration-color: var(--mint); text-underline-offset: 4px; }
 

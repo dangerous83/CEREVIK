@@ -1,5 +1,7 @@
 import { icon, esc, btn } from '../helpers.mjs';
 import { imagePath } from '../media.mjs';
+import { watchCard, PICKS } from '../films.mjs';
+import { playerDialog } from '../ai-projects.mjs';
 import { PRICES, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, money, inUsd } from '../site.mjs';
 
 /* The price list, dark like the whole website and in plain order: choose a service, see its three packages side by side, everything open.
@@ -22,17 +24,20 @@ const card = (g, r) => p => `<article class="pr-card">
         <ul class="pr-card__list">${p.gives.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}${(p.not || []).map(t => `<li class="is-not">${icon('minus')}<span>${esc(t)}</span></li>`).join('')}</ul>
       </article>`;
 
-// ── Real work under the packages: three pictures on the same three columns. ──
+// ── Real work under the packages: three pictures on the same three columns. The films are cards as on the home page and play in the window. ──
 const work = (href, html, name, note, out) => `<li><a href="${href}"${out ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="pr-work__pic${html.includes('</i>') ? ' is-group' : ''}">${html}</span><span class="pr-work__name"><b data-no-translate>${esc(name)}</b> <span>${esc(note)}</span></span></a></li>`;
-const ad = (r, f) => `<i>${img(r, `films/${f}-sm.webp`, 400, 711)}</i>`;
+const film = r => f => `<li>${watchCard(f, r, { sizes: '(max-width: 720px) 92vw, 33vw' })}</li>`;
+// Boss Alvin's three films for this page (Dec 27): a face or a scene as the cover, a short silent preview under the hand, the whole film in the window.
+const AI_FILMS = [
+  { ...PICKS.cyber, cover: 'pick-cyber-knuckle', clip: '/media/cut-cyber-knuckle.mp4' },
+  { ...PICKS.services, cover: 'pick-my-services', poster: 'door-my-services', clip: '/media/cut-my-services.mp4' },
+  { ...PICKS.nexosphere, clip: '/media/cut-nexosphere.mp4' }
+];
 const site = (r, shot) => { const c = CLIENT_SITES.find(x => x.shot === shot); return work(c.url, img(r, `sites/${shot}-sm.webp`, 640, 400, ` srcset="${r}assets/img/sites/${shot}-sm.webp 640w, ${r}assets/img/sites/${shot}.webp 1372w" sizes="(max-width: 720px) 92vw, 400px"`), c.name, c.tags[0], true); };
 const logo = (r, slug) => { const c = LOGO_DECKS.find(x => x.slug === slug); return work(`${r}logo-branding.html`, img(r, `logo-branding/${slug}.webp`, 1280, 800), c.name, c.sector); };
 const SHOTS = { 'ILS Summit': 'ils', 'HFGC Expo 2026': 'hfgc', 'ITSEC & SVG': 'command' };
 const WORK = {
-  'ai-video': r => ['Films we made.', `${r}films.html`, 'See all films', [
-    work(`${r}films/securevisa-licensing-ads.html`, ['securevisa-dfsa-difc-licensing', 'securevisa-crypto-company-gold', 'securevisa-vara-virtual-asset'].map(f => ad(r, f)).join(''), 'SecureVisa', '15 seconds'),
-    work(`${r}films/alcon-mobile.html`, img(r, 'films/alcon-mobile.webp', 1280, 720), 'Alcon Mobile', '0:44'),
-    work(`${r}films/two-souls-one-heartbeat.html`, img(r, 'films/two-souls.webp', 1600, 788), 'Two Souls, One Heartbeat', '2:10')]],
+  'ai-video': r => ['Films we made.', `${r}films.html`, 'See all films', AI_FILMS.map(film(r))],
   social: r => ['A sample month of posts.', `${r}services/social-media.html`, 'See all posts', [['Movement', '01', '05'], ['People', '03', '13'], ['Care', '07', '10']].map(([theme, ...two]) => work(`${r}services/social-media.html`, two.map(k => `<i>${img(r, `social/orthosports-${k}.webp`, 448, 560)}</i>`).join(''), 'OrthoSports', theme))],
   websites: r => ['Websites we built.', `${r}client-websites.html`, 'All client websites', ['ils', 'kangen', 'arcane'].map(s => site(r, s))],
   branding: r => ['Logos we drew.', `${r}logo-branding.html`, 'See all logos', ['almasar', 'bakepoint', 'salam'].map(s => logo(r, s))],
@@ -47,7 +52,7 @@ const service = r => g => {
       ${g.plans.map(card(g, r)).join('\n      ')}
     </div>
     <p class="pr-note">Answer within one business day. You pay nothing now.</p>
-    <div class="pr-work pr-work--${g.id}">
+    <div class="pr-work pr-work--${g.id}">${g.id === 'ai-video' ? '<!-- late styles -->' : ''}
       <div class="pr-work__head"><h3>${esc(title)}</h3><a class="link-arrow" href="${href}">${esc(more)} ${icon('arrowRight')}</a></div>
       <ul>${items.join('')}</ul>
     </div>
@@ -59,7 +64,7 @@ const ALWAYS = [['mail', 'A written proposal with scope and price.'], ['pen', 'T
 export const pricing = {
   path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'services', bodyClass: 'page-pricing', nativeScroll: true,
   description: 'Package prices for AI video, social media management, websites, branding and interactive screens by CEREVIK, in AED and USD.',
-  styles: ['pricing.css'], scripts: ['kit.js', 'pricing.js'], card: 'assets/img/editorial/brand.webp',
+  styles: ['pricing.css'], lateStyles: ['film-cards.css', 'ai-projects.css'], scripts: ['kit.js', 'pricing.js', 'films.js', 'ai-projects.js'], card: 'assets/img/editorial/brand.webp',
   body: r => `
 <div class="container pr" data-pr>
   <div class="pr-top">
@@ -81,5 +86,6 @@ export const pricing = {
     <p class="pr-ask__acts">${btn({ href: `${r}contact.html`, text: 'Get a proposal' })}${btn({ href: 'https://wa.me/971561643886', text: 'Ask on WhatsApp', variant: 'ghost', ico: 'message', attrs: 'target="_blank" rel="noopener noreferrer"' })}</p>
   </div>
 </div></section>
+${playerDialog()}
 `
 };

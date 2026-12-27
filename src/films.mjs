@@ -115,12 +115,21 @@ export const filmCard = (f, r, { sizes = '(max-width: 760px) 92vw, 50vw', note =
 </a>`; };
 
 /** A film as a card that plays in the window on the same page (playerDialog must be on it). line says whose film it is.
-    still: true keeps a large film from playing under the hand; nothing of it loads before a press. */
-export const watchCard = ({ line, ...film }, r, { sizes = '(max-width: 760px) 92vw, 50vw' } = {}) => `<a class="fc" ${watchAttrs({ ...film, poster: `${r}assets/img/films/${film.cover}.webp` })} data-film-card${film.type === 'site' && !film.still ? ` data-clip="${film.url}"` : ''} aria-label="Watch ${esc(film.title)}">
+    still: true keeps a large film from playing under the hand; nothing of it loads before a press.
+    clip: a short silent preview (/media/cut-....mp4) plays instead of the film. poster: the picture in the window, when it is not the cover. */
+export const watchCard = ({ line, clip, poster, ...film }, r, { sizes = '(max-width: 760px) 92vw, 50vw' } = {}) => `<a class="fc" ${watchAttrs({ ...film, poster: `${r}assets/img/films/${poster || film.cover}.webp` })} data-film-card${clip || film.type === 'site' && !film.still ? ` data-clip="${clip || film.url}"` : ''} aria-label="Watch ${esc(film.title)}">
   <span class="fc__pic"><img src="${r}assets/img/films/${film.cover}.webp" srcset="${r}assets/img/films/${film.cover}-sm.webp 800w, ${r}assets/img/films/${film.cover}.webp 1280w" sizes="${sizes}" alt="" width="1280" height="720" loading="lazy" decoding="async"></span>
   <span class="fc__play" aria-hidden="true">${icon('play')}<i>${time(film.seconds)}</i></span>
   <span class="fc__text"><b>${esc(film.title)}</b><small>${esc(line)}</small></span>
 </a>`;
+
+/** Boss Alvin's own choice of films. Home and Pricing show them as cards that play in the window on the page (watchCard). */
+export const PICKS = {
+  services: { id: 'my-services', title: 'My Services — Showreel', line: 'Presented by Alvin Jampazar', type: 'site', url: '/media/ceo-film-2.mp4', still: true, seconds: 175, cover: 'door-my-services' },
+  cyber: { id: 'cyber-knuckle', title: 'Cyber Knuckle: Endless Battle', line: 'Self-initiated', type: 'site', url: '/media/cyber-knuckle.mp4', seconds: 347, cover: 'door-cyber-knuckle' },
+  nexosphere: { id: 'nexosphere', title: 'NexoSphere', line: 'Product film for a digital platform', type: 'site', url: '/media/nexosphere.mp4', still: true, seconds: 127, cover: 'pick-nexosphere' },
+  alcon: { id: 'alcon-mobile', title: 'Alcon Mobile', line: 'Self-initiated', type: 'site', url: '/media/alcon-mobile.mp4', seconds: 44, cover: 'alcon-mobile' }
+};
 
 /** A reason to look for a film. The card plays its film in the window on the same page; the round arrow is the way to the service page. */
 export const serviceDoor = ({ to, title, line, film }, r) => `<div class="fc fc--door" data-film-card${film.type === 'site' && !film.still ? ` data-clip="${film.url}"` : ''}>

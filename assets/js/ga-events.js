@@ -24,7 +24,7 @@
     if (/^mailto:/.test(href)) send('email_click', { place });
     else if (/^tel:/.test(href)) send('phone_click', { place });
     else if (/^https:\/\/wa\.me\//.test(href)) send('whatsapp_click', { place });
-    else if (a.matches('[data-film-card]')) send('select_content', { content_type: 'film', content_id: a.pathname.split('/').pop().replace('.html', '') });
+    else if (a.matches('[data-film-card]')) send('select_content', { content_type: 'film', content_id: a.hash.startsWith('#watch-') ? a.hash.slice(7) : a.pathname.split('/').pop().replace('.html', '') });
   }, true);
   // Films on their own pages. The names are those Google uses for videos.
   const STEP = { start: 'video_start', 'progress-25': 'video_progress', 'progress-50': 'video_progress', 'progress-75': 'video_progress', complete: 'video_complete' };

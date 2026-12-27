@@ -34,7 +34,8 @@
     let clip = null, wait = 0;
     const play = () => {
       if (calm.matches || saving) return;
-      if (!clip) { clip = Object.assign(d.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', className: 'fc__clip', src: card.dataset.clip }); clip.setAttribute('aria-hidden', 'true'); clip.addEventListener('loadedmetadata', () => { clip.currentTime = Math.min(clip.duration * .22, 30); }, { once: true }); clip.addEventListener('playing', () => clip.classList.add('is-on')); $('.fc__pic', card).after(clip); }
+      // A whole film starts some way in, a short preview at its first picture.
+      if (!clip) { clip = Object.assign(d.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', className: 'fc__clip', src: card.dataset.clip }); clip.setAttribute('aria-hidden', 'true'); clip.addEventListener('loadedmetadata', () => { if (clip.duration > 20) clip.currentTime = Math.min(clip.duration * .22, 30); }, { once: true }); clip.addEventListener('playing', () => clip.classList.add('is-on')); $('.fc__pic', card).after(clip); }
       clip.play().catch(() => {});
     };
     card.addEventListener('pointerenter', () => { wait = setTimeout(play, 260); });
