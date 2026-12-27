@@ -43,6 +43,7 @@ const outside = href => /^https?:/.test(href) ? ' target="_blank" rel="noopener"
 const link = (href, text) => `<a class="link-arrow" href="${href}"${outside(href)}>${esc(text)} ${icon('arrowRight')}</a>`;
 
 export const caseStudies = {
+  cases: CASES,
   path: 'case-studies.html', title: 'Case Studies', crumb: 'Case studies', nav: 'work', bodyClass: 'page-guide page-cases',
   description: 'Two CEREVIK client stories from Dubai: what SecureVisa and ITSEC needed, what we made and how we made it.',
   styles: ['film-cards.css', 'films.css'], scripts: ['films.js'], card: `assets/img/films/${crypto.videos[0].file}.webp`,

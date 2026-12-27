@@ -1,4 +1,5 @@
 User-agent: *
 Disallow: /api/
+Disallow: /go/
 
 Sitemap: https://www.cerevik.com/sitemap.xml

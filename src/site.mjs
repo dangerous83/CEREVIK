@@ -675,16 +675,21 @@ export const PLATFORMS = [
   }
 ];
 
+// ── Demos that live on another server ───────────────────────────────────────
+// The website shows only our own address /go/<name>; _redirects says where it leads. robots.txt keeps search engines
+// away from /go/, so no page of ours leads Google to the workshop addresses (the owner's wish, 28 December 2026).
+const demo = name => `${SITE.url}/go/${name}`;
+
 // ── Client websites (shown on /client-websites.html and in the mega-menu) ────
 // Replace each name / url / category with your real client projects.
 // ── Live platforms (built end to end; each links to the live product) ──────
 export const LIVE_PLATFORMS = [
-  { name: 'CodeFarm', url: 'https://dangerous83.github.io/GAS-Agent/', domain: 'dangerous83.github.io/GAS-Agent', icon: 'terminal', tagline: 'AI Workspace by Job Role', description: 'One workspace with ready tools for each job, such as accountant, finance manager and marketing manager: calculators, documents and projects side by side.', features: ['Tools by Job Role', 'VAT Calculator', 'Documents', 'Projects'], impact: 'Pick a role and its tools are ready' },
+  { name: 'CodeFarm', url: demo('codefarm'), domain: 'cerevik.com/go/codefarm', icon: 'terminal', tagline: 'AI Workspace by Job Role', description: 'One workspace with ready tools for each job, such as accountant, finance manager and marketing manager: calculators, documents and projects side by side.', features: ['Tools by Job Role', 'VAT Calculator', 'Documents', 'Projects'], impact: 'Pick a role and its tools are ready' },
   { name: 'NexoMedia', url: 'https://nexosmedia.vercel.app/', domain: 'nexosmedia.vercel.app', icon: 'film', tagline: 'Private Media Space', description: 'A private space where a team uploads, browses and views its images and videos. It opens with a passphrase.', features: ['Images & Video', 'Team Uploads', 'Private Access'], impact: 'One place for the media of a team' },
   { name: 'UIForge', url: 'https://www.uiforge.site/', domain: 'uiforge.site', icon: 'grid', tagline: 'AI UI/UX Design Platform', description: 'Describe a screen and UIForge designs it: wireframes, finished mobile and desktop interfaces, and clickable prototypes.', features: ['Wireframes', 'High-Fidelity UI', 'Clickable Prototypes', 'Version History'], impact: 'From a written idea to a screen' },
   { name: 'Alvin~AI', url: 'https://www.alvinai-dev.com/', domain: 'alvinai-dev.com', icon: 'sparkles', tagline: 'AI Image & Video Creation', description: 'Make images from a written idea, restyle your own pictures, replace a background and create short video clips.', features: ['AI Image Generation', 'Image Editing', 'Background Replacement', 'Video Creation'], impact: 'From a few words to a picture' },
   { name: 'WorshipPlatform', url: 'https://www.vineyardchrist.com/', domain: 'vineyardchrist.com', icon: 'users', tagline: 'Church Presentation Platform', description: 'Slides for worship, sermons and announcements, made for a church community. It opens with an account.', features: ['Worship Slides', 'Sermons', 'Announcements', 'Member Sign-in'], impact: 'Everything for the screen on Sunday' },
-  { name: 'BuildFlow', url: 'https://www.buildflow-tech.com', domain: 'buildflow-tech.com', icon: 'layers', tagline: 'AI Website & App Builder', description: 'Describe a website or an app in plain English and BuildFlow builds it. A visual editor and one-click publishing come with it.', features: ['AI App Generation', 'Visual Editor', 'One-Click Publishing', 'GitHub Sync'], impact: 'From a written idea to a working app' },
+  { name: 'BuildFlow', url: 'https://www.buildflow-tech.com', domain: 'buildflow-tech.com', icon: 'layers', tagline: 'AI Website & App Builder', description: 'Describe a website or an app in plain English and BuildFlow builds it. A visual editor and one-click publishing come with it.', features: ['AI App Generation', 'Visual Editor', 'One-Click Publishing', 'Code Sync'], impact: 'From a written idea to a working app' },
   { name: 'Pixela', url: 'https://www.pixela-ai.com', domain: 'pixela-ai.com', icon: 'pen', tagline: 'Icons, Animations & UI Kits', description: 'A marketplace for icons, animated graphics and UI kits, with AI tools that make new icons and animations.', features: ['AI Icons', 'Animated Icons', 'UI Kits', 'Arabic-First Design'], impact: 'Design assets, ready to use' },
   { name: 'Global Harvest', url: 'https://www.globalharvest.online/', domain: 'globalharvest.online', icon: 'globe', tagline: 'Church & Ministry Platform', description: 'The online home of Global Harvest Christian Fellowship. Visitors read the daily Bible verse, follow messages and join the ministry’s global platform.', features: ['Bible Verse', 'Messages', 'Global Platform', 'Community Hub'], impact: 'One home for a worldwide ministry' },
   { name: 'ForgeSuite', url: 'https://www.forgesuite.online', domain: 'forgesuite.online', icon: 'folder', tagline: 'Online Office Suite', description: 'Presentations, documents and spreadsheets in one workspace in the browser, with AI help for slides and speaker notes.', features: ['Presentations', 'Documents', 'Spreadsheets', 'AI Slides'], impact: 'Three office tools in one place' },
@@ -726,8 +731,8 @@ export const CLIENT_SITES = [
 
 // ── Brand presentations and interactive screen projects ────────────────────
 export const BRANDING_PROJECTS = [
-  { name: 'Dar Albahja B', url: 'https://dangerous83.github.io/Dar-Albahja_B/#p6', label: 'Brand direction B', summary: 'Explore the Dar Albahja B logo and brand presentation.' },
-  { name: 'Dar Albahja A', url: 'https://dangerous83.github.io/Dar-Albahja---A/', label: 'Brand direction A', summary: 'Explore the Dar Albahja A logo and brand presentation.' }
+  { name: 'Dar Albahja B', url: demo('dar-albahja-b'), label: 'Brand direction B', summary: 'Explore the Dar Albahja B logo and brand presentation.' },
+  { name: 'Dar Albahja A', url: demo('dar-albahja-a'), label: 'Brand direction A', summary: 'Explore the Dar Albahja A logo and brand presentation.' }
 ];
 
 // Client brand identity guidelines. Pages are images in /assets/books/<slug>/ (no PDF is published); covers in /assets/img/brand-books
@@ -757,14 +762,14 @@ export const BRAND_FILMS = [
 ]
 
 export const INTERACTIVE_PROJECTS = [
-  { name: 'ILS Summit', url: 'https://dangerous83.github.io/FREIGHT-FORWARDERS-SUMMIT-2026/', label: 'Event experience', summary: 'Explore the ILS Summit interactive screen project.' },
+  { name: 'ILS Summit', url: demo('ils-summit'), label: 'Event experience', summary: 'Explore the ILS Summit interactive screen project.' },
   { name: 'HFGC Expo 2026', url: 'https://hfgc-expo2026.online/', label: 'Welcome kiosk', summary: 'Explore the HFGC Expo 2026 hospitality kiosk.' },
-  { name: 'ITSEC & SVG', url: 'https://dangerous83.github.io/SVG-Interactive-Screen/', label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' }
+  { name: 'ITSEC & SVG', url: demo('itsec-svg'), label: 'Brand experience', summary: 'Explore the ITSEC & SVG interactive screen project.' }
 ];
 
 /** The sample proposal on the Social Media page: one month of posts for one clinic. Pictures: assets/books/orthosports (large) and assets/img/social (cards). */
 export const SAMPLE_PROPOSAL = {
-  slug: 'orthosports', name: 'OrthoSports', url: 'https://dangerous83.github.io/orthopedic/', pages: 25, ratio: .8,
+  slug: 'orthosports', name: 'OrthoSports', url: demo('orthosports'), pages: 25, ratio: .8,
   themes: [['movement', 'Movement'], ['people', 'People'], ['care', 'Care'], ['education', 'Education'], ['digital', 'Digital']],
   posts: [['Move with confidence', 'movement'], ['Your next chapter starts with movement', 'movement'], ['Expert care. Human connection.', 'people'], ['Strength begins with support', 'care'], ['Back to what you love', 'movement'], ['Every step matters', 'care'], ['Make room for recovery', 'care'], ['Care that moves with you', 'movement'], ['Meet your movement team', 'people'], ['A stronger tomorrow', 'care'], ['Your shoulders carry a lot', 'education'], ['Small steps. Meaningful progress.', 'care'], ['Built around you', 'people'], ['From desk to movement', 'education'], ['The science of movement', 'education'], ['Beyond the finish line', 'movement'], ['Confidence in every consultation', 'people'], ['Recovery has a rhythm', 'care'], ['A better digital care journey', 'digital'], ['People behind the care', 'people'], ['Leadership with purpose', 'people'], ['Welcome to your next step', 'care'], ['Movement for every generation', 'movement'], ['Discover your care pathway', 'digital'], ['Health. Wellness. Fitness.', 'movement']]
 };

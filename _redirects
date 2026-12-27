@@ -3,3 +3,11 @@
 /realistic-ai.html /services/ai-video#private-ai-films 302
 /ar/realistic-ai /ar/services/ai-video#private-ai-films 302
 /ar/realistic-ai.html /ar/services/ai-video#private-ai-films 302
+
+# Demos on another server. The pages link only to /go/..., search engines stay out (robots.txt).
+/go/codefarm https://dangerous83.github.io/GAS-Agent/ 302
+/go/dar-albahja-b https://dangerous83.github.io/Dar-Albahja_B/#p6 302
+/go/dar-albahja-a https://dangerous83.github.io/Dar-Albahja---A/ 302
+/go/ils-summit https://dangerous83.github.io/FREIGHT-FORWARDERS-SUMMIT-2026/ 302
+/go/itsec-svg https://dangerous83.github.io/SVG-Interactive-Screen/ 302
+/go/orthosports https://dangerous83.github.io/orthopedic/ 302

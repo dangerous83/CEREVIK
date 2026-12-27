@@ -1819,7 +1819,7 @@ Object.assign(AR, {
  'AI App Generation':'إنشاء التطبيقات بالذكاء الاصطناعي',
  'Visual Editor':'محرر مرئي',
  'One-Click Publishing':'نشر بنقرة واحدة',
- 'GitHub Sync':'مزامنة مع GitHub',
+ 'Code Sync':'مزامنة الكود',
  'From a written idea to a working app':'من فكرة مكتوبة إلى تطبيق يعمل',
  'Icons, Animations & UI Kits':'أيقونات ورسوم متحركة وحزم واجهات',
  'A marketplace for icons, animated graphics and UI kits, with AI tools that make new icons and animations.':'سوق للأيقونات والرسوم المتحركة وحزم الواجهات، مع أدوات ذكاء اصطناعي تصنع أيقونات ورسوماً متحركة جديدة.',
@@ -1898,7 +1898,7 @@ Object.assign(AR, {
 
 // Pricing page
 Object.assign(AR, {
- 'Pricing':'الأسعار', 'Prices':'الأسعار', 'Clear packages for every service.':'باقات واضحة لكل خدمة.',
+ 'Pricing':'الأسعار', 'AI video film':'فيلم بالذكاء الاصطناعي', 'Website services':'خدمات المواقع', 'Prices':'الأسعار', 'Clear packages for every service.':'باقات واضحة لكل خدمة.',
  'Know the price before we start.':'اعرف السعر قبل أن نبدأ.',
  'AI video, social media, websites, branding and interactive screens, in clear packages.':'فيديو بالذكاء الاصطناعي، وسوشيال ميديا، ومواقع، وهويات، وشاشات تفاعلية، في باقات واضحة.',
  'Branding':'هوية',

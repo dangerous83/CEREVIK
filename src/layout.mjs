@@ -57,7 +57,7 @@ ${hasArabic(page) || page.englishOnly ? `<!-- Google Tag Manager: GTM-TCFV9DXW -
 ${hasArabic(page) ? `<link rel="alternate" hreflang="en" href="${pageURL(sourcePath)}">
 <link rel="alternate" hreflang="ar" href="${pageURL(sourcePath, 'ar')}">
 <link rel="alternate" hreflang="x-default" href="${pageURL(sourcePath)}">` : ''}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${page.guide ? 'article' : 'website'}">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(seo.description)}">
@@ -576,7 +576,7 @@ ${cookies(r)}
   <a class="ld-logo" href="${r}index.html" aria-label="CEREVIK — home">${brandPic(r, 'dark')}${brandPic(r, 'light')}</a>
   <div class="ld-top__side">
     ${languageSwitch(page, r)}
-    <a class="ld-chat" href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer" data-ld-wa>${LANDING_WA}<span>WhatsApp</span></a>
+    <a class="ld-chat" aria-label="WhatsApp" href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer" data-ld-wa>${LANDING_WA}<span>WhatsApp</span></a>
     <a class="ld-top__go" href="#start" data-ld-go tabindex="-1">${page.landing.act}</a>
   </div>
 </header>`;

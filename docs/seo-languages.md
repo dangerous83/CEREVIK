@@ -11,8 +11,20 @@ Build and verify:
 ```sh
 node tools/build.mjs
 node tools/check-locales.mjs
+node tools/check-schema.mjs
 ```
 
 The build writes 28 language pairs plus the existing noindex/error pages and a bilingual sitemap. Dynamic Arabic UI includes gallery search/results, form validation/review/confirmation, assistant navigation and screening messages. User-entered form values and chat messages are excluded from text translation.
 
 After deployment, submit `https://www.cerevik.com/sitemap.xml` in the verified Google Search Console property and inspect a few English/Arabic URLs. Search engines determine indexing and rankings; schema and keywords do not guarantee placement or rich results.
+
+## Structured data (schema.org)
+
+Every page carries one block of it, written by `schemaFor` in `src/seo.mjs`. All pages: Organization, WebSite, WebPage (with the date of the last change) and the breadcrumb trail. On top of that: Service and FAQPage (services, landing pages), services with prices (Pricing), Article (guides, case studies), VideoObject (films), Person (About), ItemList (lists of work, films, platforms, websites).
+
+`tools/check-schema.mjs` stops when something is wrong: a missing field, a reference to nothing, a question, answer, price or person that a visitor cannot read on the page, a trail that differs from the visible one. Never add ratings, reviews or an address that do not exist: Google punishes that.
+
+## No GitHub in Google
+
+- Demos on another server are linked as `/go/<name>`. `_redirects` says where they lead, `robots.txt` keeps search engines out of `/go/`, and the check above stops the build of a page with a GitHub address. A new demo needs a line in `_redirects` and `demo('<name>')` in `src/site.mjs`.
+- The website cannot hide pages that Google finds on github.com or github.io itself. That is decided in the settings of each repository: Private, or GitHub Pages switched off.

@@ -73,6 +73,8 @@ const stamp = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|assets\/(?
 const clean = href => /^(?:#|mailto:|tel:|javascript:)/.test(href) || (/^[a-z]+:|^\/\//i.test(href) && !href.startsWith(SITE.url)) ? href
   : href.replace(/(^|\/)index\.html(?=$|[?#])/, (m, slash) => slash || './').replace(/\.html(?=$|[?#])/, '').replace(/(^|\/)contact\?(?=interest=|design=)/, '$1contact#');
 const tidy = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|(<a\b[^>]*?\shref=")([^"]*)(")/g, (m, head, href, end) => head ? head + clean(href) + end : m)
+  // Search engines are asked not to follow the demos (robots.txt keeps them out as well).
+  .replace(/(<a\b[^>]*?\shref="[^"]*\/go\/[^"]*"[^>]*?\srel=")/g, '$1nofollow ')
   // Cloudflare would replace every email address with a link that leads nowhere for a search engine. This asks it not to.
   .replace(/<body\b[^>]*>/, m => `${m}<!--email_off-->`).replace('</body>', '<!--/email_off--></body>');
 
@@ -94,11 +96,12 @@ for (const page of pages) {
   const out = join(ROOT, page.path);
   mkdirSync(dirname(out), { recursive: true });
   // The headings get their addresses last, so the dates in the sitemap still follow the texts alone.
-  const done = tidy(stamp(html)), full = page.minimal ? done : anchor(done);
+  const done = tidy(stamp(html)), open = !page.noindex && page.path !== '404.html';
+  const dated = open ? done.replaceAll('"LAST-CHANGE"', `"${dateOf(page.path, done)}"`) : done;
+  const full = page.minimal ? dated : anchor(dated);
   writeFileSync(out, full);
   // The landing pages are for ads and for Google. The search and the assistant of the website never lead there.
   if (!page.noindex && !page.landing && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, full]);
-  if (!page.noindex && page.path !== '404.html') dateOf(page.path, done);
   bytes += html.length;
   if (page.lang === 'ar') continue;
   const social = socialImageFor(page);
@@ -135,7 +138,7 @@ writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 for (const path of Object.keys(dates)) if (!pages.some(p => p.path === path)) delete dates[path];
 writeFileSync(DATES, JSON.stringify(dates, null, 1) + '\n');
 // The panel answers with "noindex", and a search engine can only read that if it may open the page. The door itself is the password.
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /api/\nDisallow: /go/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 // The sales handbook of the panel, in English and Tagalog. Not a page: the server hands it out after the login (server/handbook.mjs).
 mkdirSync(join(ROOT, 'server/handbook'), { recursive: true });

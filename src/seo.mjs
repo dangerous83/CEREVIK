@@ -9,7 +9,7 @@ import { translate, pageURL } from './i18n.mjs';
 import { PIECES, COLLECTIONS } from './work-data.mjs';
 import { FILM_SERVICES } from './film-services.mjs';
 import { FILMS, videoData, PUBLISHED } from './films.mjs';
-import { SITE, MARKETS, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
+import { SITE, TEAM, PRICES, MARKETS, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 
 // The countries we work for from our studio. This describes the business; it is no promise about rankings.
 const AREA_SERVED = [{ '@type': 'City', name: 'Dubai' }, ...MARKETS.map(m => ({ '@type': 'Country', name: m.name }))];
@@ -55,7 +55,7 @@ const PAGE_SEO = {
     description: `Explore ${CLIENT_SITES.length} client websites, including INOW and CREAIVA, across corporate, creative, technology and other industries.`,
     keywords: ['client websites', 'website portfolio', 'web design portfolio', 'business websites', 'corporate website design', 'real estate website', 'logistics website', 'cybersecurity website']
   },
-  'logo-branding.html': { title: 'Logo Branding: Identity Presentations, Brand Books & Films', description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.', keywords: ['logo branding', 'logo design Dubai', 'brand identity presentation', 'brand book', 'brand guidelines', 'logo reveal', 'Habit Mahshi', 'Bake Point', 'Al Masar', 'Salam', 'Dar Albahja'] },
+  'logo-branding.html': { title: 'Logo Branding: Identity Decks, Brand Books & Films', description: 'Logo and identity presentations for Habit Mahshi, Salam, DSPS, Al Masar, Bake Point and Artistic Imagery, Mac Millan Trust brand films and full brand books.', keywords: ['logo branding', 'logo design Dubai', 'brand identity presentation', 'brand book', 'brand guidelines', 'logo reveal', 'Habit Mahshi', 'Bake Point', 'Al Masar', 'Salam', 'Dar Albahja'] },
   'interactive-screens.html': { title: 'Interactive Screens & Touch Kiosks: Selected Projects', description: 'Touch screens you can try: the ILS Summit stage, the HFGC Expo 2026 welcome kiosk and the ITSEC & SVG command wall, designed for events and showrooms.', keywords: ['interactive screens', 'touch kiosk design', 'expo kiosk', 'interactive experience', 'event screens'] },
   'work.html': {
     title: 'Our Work: AI Films, Websites, Brands & Photography',
@@ -142,9 +142,14 @@ const WEB = `${SITE.url}/#website`;
 const strip = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 const AR_PAGE_TITLES = {
+ // The services say for whom, like their English titles. The studio works remotely, so: for clients in Dubai and the Emirates.
+ 'services/brand-identity.html':'تصميم الهوية البصرية لعملاء دبي والإمارات', 'services/graphic-design.html':'خدمات التصميم الجرافيكي لعملاء دبي والإمارات', 'services/motion-design.html':'فيديوهات موشن جرافيك لعملاء دبي والإمارات',
+ 'services/2d-animation.html':'رسوم متحركة ثنائية الأبعاد لعملاء دبي والإمارات', 'services/3d-animation.html':'رسوم متحركة ثلاثية الأبعاد لعملاء دبي والإمارات', 'services/photography.html':'التصوير الفوتوغرافي التجاري للعلامات والمنتجات',
+ 'services/seo.html':'تحسين محركات البحث للمواقع العربية والإنجليزية', 'services/social-media.html':'محتوى واستراتيجية التواصل الاجتماعي للشركات', 'services/video-editing.html':'مونتاج الفيديو للإعلانات والأفلام', 'services/videography.html':'تصوير الفيديو للشركات والفعاليات',
+ 'services/weekend-tutorials.html':'ورش نهاية الأسبوع في التصميم والذكاء الاصطناعي', 'services/white-label.html':'مواقع بعلامتك التجارية: 97 تصميماً للاختيار',
  'index.html':'أفلام الذكاء الاصطناعي والتصميم لعملاء دبي والإمارات',
  'services.html':'خدمات التصميم والفيديو والإنتاج الإعلامي', 'platforms.html':'منصات رقمية وتطبيقات أعمال',
- 'client-websites.html':'مواقع العملاء', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'عن CEREVIK',
+ 'client-websites.html':'مواقع إلكترونية صممناها لعملائنا', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'من نحن: فريق CEREVIK وطريقة عملنا',
  'where-we-work.html':'أين نعمل: استوديو واحد عن بُعد وعشر دول', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
  'ai-video-film.html':'فيديو بالذكاء الاصطناعي لنشاطك من 450 درهماً', 'website-design.html':'موقع إلكتروني لنشاطك من 850 درهماً', 'logo-design.html':'تصميم شعار من 450 درهماً مع ملف Illustrator',
  'motion-design-video.html':'فيديو موشن جرافيك لنشاطك من 300 درهم', 'interactive-screen-design.html':'تصميم شاشات لمس تفاعلية من 2,400 درهم',
@@ -185,7 +190,7 @@ const AR_PAGE_DESCRIPTIONS = {
  'index.html':'CEREVIK: إنتاج أفلام وإعلانات بالذكاء الاصطناعي وتصميم هوية بصرية ومواقع لدبي والإمارات والسعودية وقطر وسنغافورة وأستراليا ونيوزيلندا وكندا وأمريكا. شاهد أفلامنا.',
  'contact.html':'ابدأ مشروعك مع CEREVIK في التصميم أو أفلام الذكاء الاصطناعي أو المواقع. تواصل عبر info@cerevik.com أو رقم الإمارات +971561643886.',
  'services.html':'اكتشف خدمات CEREVIK: الهوية البصرية والمواقع والموشن جرافيك والرسوم ثلاثية الأبعاد وأفلام الذكاء الاصطناعي والتصوير والمونتاج.',
- 'where-we-work.html':'استوديو يعمل عن بُعد في فيديو الذكاء الاصطناعي والهوية البصرية وتصميم المواقع لعملاء الإمارات والسعودية وقطر وسنغافورة وأستراليا ونيوزيلندا وكندا وأمريكا وإسبانيا والفلبين.',
+ 'where-we-work.html':'استوديو عن بُعد لفيديو الذكاء الاصطناعي والهوية والمواقع لعملاء الإمارات والسعودية وقطر وسنغافورة وأستراليا ونيوزيلندا وكندا وأمريكا وإسبانيا والفلبين.',
  'privacy.html':'تعرف على كيفية تعامل CEREVIK مع بيانات نماذج المشاريع والنشرة البريدية وتحليلات استخدام الموقع.',
  'terms.html':'شروط استخدام موقع CEREVIK ومعاينات التصاميم ونماذج الاستفسار ومعلومات الخدمات الإبداعية.'
 };
@@ -249,23 +254,51 @@ function faq(items) {
   return { '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: strip(q), acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) };
 }
 
+/** Demos on another server open through /go/, which search engines may not read. Here they get the address of the page that shows them. */
+const own = (address, page) => address.startsWith(`${SITE.url}/go/`) ? page : address;
+
+// Names that stand only in the structured data, in Arabic.
+const LIST_AR = {
+  'CEREVIK services': 'خدمات CEREVIK', 'Digital platforms built by CEREVIK': 'منصات رقمية من تطوير CEREVIK', 'Client websites designed and built by CEREVIK': 'مواقع عملاء من تصميم وتطوير CEREVIK',
+  'Logo presentations and brand books by CEREVIK': 'عروض الشعارات وأدلة الهوية من CEREVIK', 'Interactive screens by CEREVIK': 'الشاشات التفاعلية من CEREVIK', 'Work by CEREVIK': 'أعمال CEREVIK',
+  'Interactive touch screen design': 'تصميم الشاشات التفاعلية', 'Logo design and branding': 'تصميم الشعارات والهوية', 'Motion design and motion graphics': 'تصميم الموشن جرافيك', 'Website design and development': 'تصميم وتطوير المواقع',
+  'AI video, branding and web design': 'فيديو الذكاء الاصطناعي والهوية البصرية وتصميم المواقع', 'Creative studio services': 'خدمات استوديو إبداعي', 'Digital platform': 'منصة رقمية'
+};
+const named = (name, lang) => lang === 'ar' ? LIST_AR[name] || translate(name) : name;
+
 function itemList(name, items) {
   return { '@type': 'ItemList', name, numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, item: it })) };
 }
 
+// The trail a visitor reads at the top of the page, so both say the same.
+const CRUMB = { 'work.html': 'Work', 'privacy.html': 'Privacy', 'terms.html': 'Terms' };
+const PARENT = { 'case-studies.html': ['Work', 'work.html'], 'interactive-screens.html': ['Work', 'work.html'], 'logo-branding.html': ['Work', 'work.html'], 'pricing.html': ['Services', 'services.html'] };
 function crumbs(page, lang = 'en') {
   const U = path => pageURL(path, lang);
-  const short = strip((page.crumb || page.title).split(/\s[|—:]\s/)[0]);
+  const short = CRUMB[page.path] || strip((page.crumb || page.title).split(/\s[|—:]\s/)[0]);
   const trail = [[lang === 'ar' ? 'الرئيسية' : 'Home', U('index.html')]];
   if (page.path.startsWith('services/')) trail.push([lang === 'ar' ? 'الخدمات' : 'Services', U('services.html')]);
-  if (page.filmService || page.guide || page.path === 'films.html') trail.push([lang === 'ar' ? 'فيديو الذكاء الاصطناعي' : 'AI Video', U('services/ai-video.html')]);
+  if (page.filmService || page.guide || page.path === 'films.html') trail.push([lang === 'ar' ? 'فيديو بالذكاء الاصطناعي' : 'AI Video', U('services/ai-video.html')]);
   if (page.film) trail.push([lang === 'ar' ? 'الأفلام' : 'Films', U('films.html')]);
   if (page.path.startsWith('platforms/')) trail.push([lang === 'ar' ? 'المنصات الرقمية' : 'Digital Platform', U('platforms.html')]);
+  if (PARENT[page.path]) trail.push([lang === 'ar' ? translate(PARENT[page.path][0]) : PARENT[page.path][0], U(PARENT[page.path][1])]);
   if (page.path !== 'index.html') trail.push([lang === 'ar' ? translate(short) : short, U(page.path)]);
   return { '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
 }
 
 const PAGE_TYPE = { 'where-we-work.html': 'WebPage', 'logo-branding.html': 'CollectionPage', 'interactive-screens.html': 'CollectionPage', 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'films.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
+
+/** The Pricing page: one service for each group, with the packages and the prices that stand on the page. */
+function priceList(url, lang) {
+  const say = t => lang === 'ar' ? translate(t) : t;
+  return PRICES.map(g => ({
+    '@type': 'Service', '@id': `${url}#${g.id}-service`, name: say(g.title), serviceType: say(g.title), description: say(g.line), url: `${url}#${g.id}`, provider: { '@id': ORG }, areaServed: AREA_SERVED,
+    offers: g.plans.map(p => ({
+      '@type': 'Offer', name: `${say(g.title)}: ${say(p.name)}${p.size ? ` (${say(p.size)})` : ''}`, description: p.gives.map(say).join(', '), url: `${url}#${g.id}`, price: p.aed, priceCurrency: 'AED',
+      ...(p.per === 'a month' ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: p.aed, priceCurrency: 'AED', unitCode: 'MON', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' } } } : {})
+    }))
+  }));
+}
 
 export function schemaFor(page, seo) {
   const lang = page.lang || 'en';
@@ -279,13 +312,16 @@ export function schemaFor(page, seo) {
     url, name: seo.title, description: seo.description, inLanguage: lang,
     isPartOf: { '@id': WEB }, about: { '@id': ORG },
     primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE.url}/${socialImageFor(page).path}`, width: 1200, height: 630 },
-    breadcrumb: { '@id': `${url}#breadcrumb` }
+    breadcrumb: { '@id': `${url}#breadcrumb` },
+    // tools/build.mjs writes the date of the last change here, the same as in the sitemap.
+    ...(page.noindex || page.path === '404.html' ? {} : { dateModified: 'LAST-CHANGE' })
   };
   const bc = { ...crumbs(page, lang), '@id': `${url}#breadcrumb` };
   const graph = [organization(lang), website(), webpage, bc];
 
-  if (page.faqs && lang !== 'ar') graph.push(faq(page.faqs));
-  if (page.path === 'services.html') graph.push(itemList('CEREVIK services', SERVICES.map(s => ({ '@type': 'Service', name: lang === 'ar' ? translate(s.title) : s.title, url: U(`services/${s.slug}.html`), description: lang === 'ar' ? translate(s.menu) : s.menu }))));
+  // The landing pages and the film services bring their Arabic questions themselves, further down.
+  if (page.faqs && (lang !== 'ar' || !(page.landing || page.filmService))) graph.push(faq(lang === 'ar' ? page.faqs.map(([q, a]) => [translate(q), translate(a)]) : page.faqs));
+  if (page.path === 'services.html') graph.push(itemList(named('CEREVIK services', lang), SERVICES.map(s => ({ '@type': 'Service', name: lang === 'ar' ? translate(s.title) : s.title, url: U(`services/${s.slug}.html`), description: lang === 'ar' ? translate(s.menu) : s.menu }))));
   if (page.filmService) {
     const s = page.filmService, say = t => lang === 'ar' ? translate(t) : t;
     graph.push({
@@ -300,8 +336,8 @@ export function schemaFor(page, seo) {
   if (page.landing) {
     const l = page.landing, say = t => lang === 'ar' ? translate(t) : t;
     graph.push({
-      '@type': 'Service', '@id': `${url}#service`, name: say(l.service), serviceType: say(l.service), description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED,
-      hasOfferCatalog: { '@type': 'OfferCatalog', name: say(l.service), itemListElement: l.plans.map(p => ({ '@type': 'Offer', price: p.aed, priceCurrency: 'AED', url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${say(l.service)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) }
+      '@type': 'Service', '@id': `${url}#service`, name: named(l.service, lang), serviceType: named(l.service, lang), description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED,
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: named(l.service, lang), itemListElement: l.plans.map(p => ({ '@type': 'Offer', price: p.aed, priceCurrency: 'AED', url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${named(l.service, lang)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) }
     });
     if (lang === 'ar') graph.push(faq(page.faqs.map(([q, a]) => [translate(q), translate(a)])));
     webpage.mainEntity = { '@id': `${url}#service` };
@@ -323,7 +359,7 @@ export function schemaFor(page, seo) {
   if (page.path === 'films.html') graph.push(itemList(lang === 'ar' ? 'أفلام CEREVIK' : 'Films by CEREVIK', FILMS.map(f => ({ '@type': 'WebPage', '@id': `${U(`films/${f.slug}.html`)}#webpage`, name: lang === 'ar' ? translate(f.title) : f.title, url: U(`films/${f.slug}.html`) }))));
   if (page.guide) {
     graph.push({
-      '@type': 'Article', '@id': `${url}#article`, headline: page.guide.headline, description: seo.description, url, inLanguage: 'en', datePublished: page.guide.published, dateModified: page.guide.published,
+      '@type': 'Article', '@id': `${url}#article`, headline: page.guide.headline, description: seo.description, url, inLanguage: 'en', datePublished: page.guide.published, dateModified: 'LAST-CHANGE',
       image: `${SITE.url}/${socialImageFor(page).path}`, author: { '@id': ORG }, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: ['AI video production', 'Film production briefs']
     });
     webpage.mainEntity = { '@id': `${url}#article` };
@@ -335,39 +371,53 @@ export function schemaFor(page, seo) {
     webpage.mainEntity = { '@id': `${url}#service` };
   }
   if (page.path === 'platforms.html') {
-    graph.push(itemList('Digital platforms built by CEREVIK', LIVE_PLATFORMS.map(p => ({
-      '@type': 'CreativeWork', name: p.name, url: p.url, description: `${p.tagline}. ${p.description}`, genre: 'Web platform', creator: { '@id': ORG }
+    graph.push(itemList(named('Digital platforms built by CEREVIK', lang), LIVE_PLATFORMS.map(p => ({
+      '@type': 'CreativeWork', name: p.name, url: own(p.url, url), description: lang === 'ar' ? `${translate(p.tagline)}. ${translate(p.description)}` : `${p.tagline}. ${p.description}`, genre: 'Web platform', creator: { '@id': ORG }
     }))));
   }
   if (page.path.startsWith('platforms/')) {
     const p = PLATFORMS.find(x => x.slug === slug);
     graph.push({
-      '@type': 'Service', '@id': `${url}#service`, name: p.title, serviceType: 'Digital platform', url, description: lang === 'ar' ? translate(p.intro) : p.intro,
+      '@type': 'Service', '@id': `${url}#service`, name: p.title, serviceType: named('Digital platform', lang), url, description: lang === 'ar' ? translate(p.intro) : p.intro,
       provider: { '@id': ORG }, areaServed: AREA_SERVED,
       hasOfferCatalog: { '@type': 'OfferCatalog', name: p.title, itemListElement: p.features.map(f => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: lang === 'ar' ? translate(f[0]) : f[0] } })) }
     });
     webpage.mainEntity = { '@id': `${url}#service` };
   }
   if (page.path === 'client-websites.html') {
-    graph.push(itemList('Client websites designed and built by CEREVIK', CLIENT_SITES.map(c => ({ '@type': 'WebSite', name: c.name, url: c.url, description: c.tags[0] }))));
+    graph.push(itemList(named('Client websites designed and built by CEREVIK', lang), CLIENT_SITES.map(c => ({ '@type': 'WebSite', name: c.name, url: c.url, description: c.tags[0] }))));
   }
   if (page.path === 'logo-branding.html') {
-    graph.push(itemList('Logo presentations and brand books by CEREVIK', [...LOGO_DECKS, ...BRAND_BOOKS].map(b => ({
-      '@type': 'CreativeWork', name: `${b.name} brand identity`, about: b.sector, creator: { '@id': ORG }, url
+    graph.push(itemList(named('Logo presentations and brand books by CEREVIK', lang), [...LOGO_DECKS, ...BRAND_BOOKS].map(b => ({
+      '@type': 'CreativeWork', name: lang === 'ar' ? `هوية ${b.name}` : `${b.name} brand identity`, about: lang === 'ar' ? translate(b.sector) : b.sector, creator: { '@id': ORG }, url
     }))));
   }
   if (page.path === 'interactive-screens.html') {
-    graph.push(itemList('Interactive screens by CEREVIK', INTERACTIVE_PROJECTS.map(p => ({ '@type': 'CreativeWork', name: p.name, description: p.summary, url: p.url, creator: { '@id': ORG } }))));
+    graph.push(itemList(named('Interactive screens by CEREVIK', lang), INTERACTIVE_PROJECTS.map(p => ({ '@type': 'CreativeWork', name: p.name, description: lang === 'ar' ? translate(p.summary) : p.summary, url: own(p.url, url), creator: { '@id': ORG } }))));
   }
   if (page.path === 'work.html') {
-    graph.push(itemList('Work by CEREVIK', [...PIECES.filter(p => !['photo', 'social'].includes(p.kind)), ...COLLECTIONS].map(p => ({ '@type': p.open === 'link' && p.kind === 'site' ? 'WebSite' : p.kind === 'photo' ? 'ImageGallery' : 'CreativeWork', name: p.title, genre: p.what, ...(p.who ? { about: p.who } : {}), image: `${SITE.url}/assets/img/work/${p.id}.webp`, creator: { '@id': ORG }, url: p.open === 'link' ? p.url : p.open === 'page' ? `${SITE.url}/${p.url.replace('.html', '')}` : `${url}#${p.id}` }))));
+    graph.push(itemList(named('Work by CEREVIK', lang), [...PIECES.filter(p => !['photo', 'social'].includes(p.kind)), ...COLLECTIONS].map(p => ({ '@type': p.open === 'link' && p.kind === 'site' ? 'WebSite' : p.kind === 'photo' ? 'ImageGallery' : 'CreativeWork', name: lang === 'ar' ? translate(p.title) : p.title, genre: lang === 'ar' ? translate(p.what) : p.what, ...(p.who ? { about: lang === 'ar' ? translate(p.who) : p.who } : {}), image: `${SITE.url}/assets/img/work/${p.id}.webp`, creator: { '@id': ORG }, url: p.open === 'link' ? own(p.url, `${url}#${p.id}`) : p.open === 'page' ? `${SITE.url}/${p.url.replace('.html', '')}` : `${url}#${p.id}` }))));
   }
   if (page.path === 'where-we-work.html') {
     const id = `${url}#remote-studio`;
-    graph.push({ '@type': 'Service', '@id': id, name: 'AI video, branding and web design', serviceType: 'Creative studio services', description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED });
+    graph.push({ '@type': 'Service', '@id': id, name: named('AI video, branding and web design', lang), serviceType: named('Creative studio services', lang), description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED });
     webpage.mainEntity = { '@id': id };
   }
-  if (page.path === 'about.html' || page.path === 'contact.html') webpage.mainEntity = { '@id': ORG };
+  if (page.path === 'pricing.html') graph.push(...priceList(url, lang));
+  if (page.cases) {
+    const say = t => lang === 'ar' ? translate(t) : t;
+    const list = page.cases.map(c => ({
+      '@type': 'Article', '@id': `${url}#${c.id}-story`, headline: say(c.title), description: say(c.need), url: `${url}#${c.id}`, inLanguage: lang,
+      image: `${SITE.url}/${socialImageFor(page).path}`, author: { '@id': ORG }, publisher: { '@id': ORG }, isPartOf: { '@id': `${url}#webpage` },
+      about: { '@type': 'Organization', name: c.name, url: c.site }
+    }));
+    graph.push(...list);
+    webpage.mainEntity = list.map(c => ({ '@id': c['@id'] }));
+  }
+  if (page.path === 'about.html') graph.push(...TEAM.map(p => ({
+    '@type': 'Person', '@id': `${url}#${p.photo}`, name: p.name, jobTitle: lang === 'ar' ? p.roleAr : p.role, image: `${SITE.url}/assets/img/team/${p.photo}-480.webp`, worksFor: { '@id': ORG }
+  })));
+  if (['index.html', 'about.html', 'contact.html'].includes(page.path)) webpage.mainEntity = { '@id': ORG };
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
