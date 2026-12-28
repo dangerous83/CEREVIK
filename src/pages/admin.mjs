@@ -111,7 +111,7 @@ export const admin = {
           <p class="ops-gate__step"><b data-code-title></b><span data-code-lead></span></p>
           <div class="ops-gate__app" data-code-app hidden>
             <p>1. Open <b>Google Authenticator</b> on your phone. Press <b>+</b>, then <b>Scan a QR code</b>.</p>
-            <p>2. Point your phone at this picture. CEREVIK is then saved in the app.</p>
+            <p>2. Point your phone at this picture. “User Credential” is then saved in the app.</p>
             <div data-code-qr role="img" aria-label="QR code for your authenticator app"></div>
             <details><summary>I cannot scan it</summary><p>If you are on that phone now: <a data-code-link href="#">open the app</a>. Or press + in the app, choose “Enter a setup key”, and type:</p><code data-code-key></code></details>
           </div>
@@ -130,7 +130,8 @@ export const admin = {
         </section>
         <section class="ops-gate__list" data-gate-list aria-labelledby="gate-list-title" hidden>
           <header><h2 id="gate-list-title">Team credentials</h2><button type="button" class="ops-button" data-gate-close>Close</button></header>
-          <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th></tr></thead><tbody data-gate-rows></tbody></table></div>
+          <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th><th scope="col" aria-label="Delete"></th></tr></thead><tbody data-gate-rows></tbody></table></div>
+          <p class="ops-gate__said" role="status" aria-live="polite" data-gate-said></p>
           <p>It closes by itself after 3 minutes.</p>
         </section>
         <ul class="ops-gate__facts"><li>${icon('shield')}Encrypted sign-in</li><li>${icon('clock')}Signs out after 8 hours</li><li>${icon('eye')}Every try is logged</li></ul>

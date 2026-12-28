@@ -17,6 +17,8 @@
   const TEAM = JSON.parse(document.querySelector('[data-admin-people]').textContent), ME = 'cerevik-desk-name', CURRENCIES = ['AED', 'USD', 'SGD', 'PHP', 'CAD', 'AUD', 'NZD'], MAX = 10 * 1048576;
   const short = name => { const parts = name.split(' '); return parts.length > 1 ? parts.slice(0, -1).join(' ') : name; };
   const remember = name => { try { localStorage.setItem(ME, name); } catch { /* a private window */ } }, last = () => { try { return localStorage.getItem(ME) || ''; } catch { return ''; } };
+  let faces = [...TEAM]; // Who was deleted in the admin cannot be chosen any more, but keeps the picture on older tasks.
+  document.addEventListener('cerevik:gone', event => { faces = TEAM.filter(p => !event.detail.some(photo => p.photo.includes(`/${photo}-480.`))); });
   const face = name => { const p = TEAM.find(t => t.name === name); return p ? el('img', { class: 'dk-face', src: p.photo, alt: '', width: 480, height: 600, loading: 'lazy', decoding: 'async' }) : el('i', { class: 'dk-face', 'aria-hidden': 'true', text: name.slice(0, 1).toUpperCase() }); };
 
   // ── Days. The server says which day it is in the Philippines ──
@@ -40,9 +42,9 @@
   const input = (name, props = {}) => el('input', { name, autocomplete: 'off', ...props }), area = (name, value, props = {}) => { const a = el('textarea', { name, rows: 3, ...props }); a.value = value || ''; return a; };
   /** The faces of the team to choose from, and a line for a name that is not there. */
   function who(chosen, title) {
-    const group = `dk-who-${++numbers}`, known = TEAM.some(p => p.name === chosen), other = input('other', { maxlength: 60, placeholder: 'Write the name', 'aria-label': 'Another name', value: chosen && !known ? chosen : '' }), box = el('span', { class: 'dk-other', hidden: !chosen || known }, other);
+    const group = `dk-who-${++numbers}`, known = faces.some(p => p.name === chosen), other = input('other', { maxlength: 60, placeholder: 'Write the name', 'aria-label': 'Another name', value: chosen && !known ? chosen : '' }), box = el('span', { class: 'dk-other', hidden: !chosen || known }, other);
     const choice = (value, picture, text) => el('label', { class: 'dk-pick' }, el('input', { type: 'radio', name: group, value, checked: chosen ? (value ? value === chosen : !known) : false, onchange: () => { box.hidden = Boolean(value); if (!value) other.focus(); } }), picture, el('span', { text }));
-    const node = el('fieldset', { class: 'dk-who' }, el('legend', { text: title }), el('div', {}, TEAM.map(p => choice(p.name, face(p.name), short(p.name))), choice('', el('i', { class: 'dk-face' }, ico('plus')), 'Another name')), box);
+    const node = el('fieldset', { class: 'dk-who' }, el('legend', { text: title }), el('div', {}, faces.map(p => choice(p.name, face(p.name), short(p.name))), choice('', el('i', { class: 'dk-face' }, ico('plus')), 'Another name')), box);
     return { node, value: () => { const on = node.querySelector('input[type="radio"]:checked'); return !on ? '' : on.value || other.value.trim(); } };
   }
   /** Buttons for one choice. `list`: [value, text]. */

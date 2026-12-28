@@ -5,8 +5,8 @@ import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
-import { CEO, adminLock, lockStatus, renew } from './lock.mjs';
-import { AT_SIGN_IN, begin, checkCode, connected, finish, setupFits } from './phone-code.mjs';
+import { CEO, adminLock, lockStatus, memberNames, renew } from './lock.mjs';
+import { AT_SIGN_IN, begin, checkCode, connected, finish, giveTicket, setupFits, ticketFits } from './phone-code.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
@@ -273,13 +273,25 @@ async function credentials(request, env, db, now, later) {
   const { found, log, refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.list(data.password.trim()) });
   if (refused) return refused;
   if (!await connected(db)) return json({ need: 'app' });
-  return await secondStep(request, env, db, now, later, data.code, log) || json({ team: found });
+  return await secondStep(request, env, db, now, later, data.code, log) || json({ team: found, ticket: await giveTicket(db, now) });
+}
+/** Deletes a member: the login, the password and every open session. Only out of the open list, and only with the password of the CEO. */
+async function removeMember(request, env, db, now, later) {
+  const lock = await adminLock(env, db), data = await bodyJSON(request);
+  if (!lock?.remove) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
+  if (!typed(data.password) || !typed(data.user) || !data.user || !typed(data.ticket)) return json({ error: 'Invalid request' }, 400);
+  if (!await ticketFits(db, data.ticket, now)) return json({ error: 'This page was open too long. Close it and open it again.' }, 403);
+  const { refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.member('', data.password.trim()) });
+  if (refused) return refused;
+  const done = await lock.remove(data.user, data.password.trim()); if (!done) return json({ error: 'This member is not in the list any more.' }, 404);
+  await db.prepare('INSERT INTO admin_access (ts, result, country, device, member) VALUES (?, ?, ?, ?, ?)').bind(now, 'removed', countryOf(request), deviceOf(request), done.name).run();
+  return json({ team: done.team });
 }
 
 async function access(db, now, expires, member) {
   const [log, counts] = await db.batch([
     db.prepare('SELECT ts, result, country, device, member FROM admin_access ORDER BY ts DESC LIMIT 12'),
-    db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result NOT IN ('opened', 'phone') AND ts > ?2) AS refused").bind(now, now - DAY)
+    db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result NOT IN ('opened', 'phone', 'removed') AND ts > ?2) AS refused").bind(now, now - DAY)
   ]);
   return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member };
 }
@@ -287,7 +299,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -321,8 +333,9 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/credentials' && request.method === 'POST') return await credentials(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/phone' && request.method === 'POST') return await connectPhone(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
+    if (route === '/api/admin/member' && request.method === 'POST') return await removeMember(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
-    if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires }); }
+    if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires, members: await memberNames(db) }); }
     if (route === '/api/admin/alerts') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       if (request.method === 'GET') return json(await alertsState(env, db));
