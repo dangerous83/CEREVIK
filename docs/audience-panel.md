@@ -25,6 +25,8 @@ A private panel that shows who is on the website, how many people came on each d
 | Sales handbook (its own notes: `docs/sales-handbook.md`) | `src/handbook/`, `server/handbook.mjs`, `assets/js/admin-handbook.js`, `assets/css/admin-handbook.css` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `GROUPS`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
+| Team chat (*Team chat*, live, who is online) | `server/team-chat.mjs`, `assets/js/admin-chat.js`, `assets/css/admin-chat.css` |
+| Files of the team, one storage for every part of the panel | `server/team-files.mjs`, `assets/js/team-files.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
 | Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
 
@@ -37,6 +39,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Home | `/admin#home` | The dashboard of whoever is signed in (picture, own tasks, newest posts of the team), then what to do first, the next steps, five real numbers |
 | Team pages | `#team` | The posts of everybody. One page for each member (`#team/connie`) |
 | AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner |
+| Team chat | `#chat` | One room for every member, with files and videos, and who is online |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
 | Working hours | `#hours` | Who works now, the report, every log in. Alvin sees everybody, a member only their own |
 | Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
@@ -74,6 +77,17 @@ The owner's wish, 28 December 2026: each member has a dashboard and a page of th
 - **A report** is one of four kinds (`KINDS`). A change never loses anything: what stood there before is written into the history of the report.
 - **Only the CEO deletes**: tasks, reports and documents. The server asks for a second password each time. It is sealed like the one of the panel, never written here. To change it: `node tools/seal-admin.mjs '<text of /api/admin/lock>' delete`, then publish. After eight wrong tries a place waits 15 minutes.
 - **Documents** lie in the private bucket under `desk/` and open only after the sign-in: PDF, pictures, Word, Excel, PowerPoint, 10 MB each, 12 for a report, 1 GB together (`LIMITS` in `server/desk.mjs`). Nothing here is removed by time.
+
+## Team chat
+
+One room for everybody who can sign in (the owner's wish, 28 December 2026). The name on a message comes from the sign-in.
+
+- **Live** without a paid service: each open panel keeps one question waiting at the server for up to 24 seconds (`HELD`), which looks every two seconds whether something is new. That is about 150 questions an hour for each open panel. All questions of the website share Cloudflare's free 100,000 a day, so do not make it ask more often.
+- **Online** means: the panel is open and the member is signed in. It ends at once with *Sign out*, and about a minute after the panel is closed (`ONLINE`). It is no record of working hours.
+- **New messages** show as a number in the menu, on Home, and as a note on every other page. A device where alerts are on also shows a pop-up while the panel is open in the background. With the panel closed nothing arrives, because devices for pop-ups are not tied to a member.
+- **Deleting** is for the CEO alone and for good, files included. The talk then says that a message was deleted. Nothing leaves by time.
+- **The AI agent does not read the chat.** Keep it that way: its questions go to an AI model.
+- **Files** (`team-files.mjs`) lie in the private bucket under `team/`, 200 MB each, 10 in a message, and open only after the sign-in. They travel in pieces of 8 MB. Before each upload the real size of the whole bucket is measured, films included; above 9 GB (`STORE`) nothing more is taken, so it stays inside Cloudflare's free 10 GB. The first bytes decide what is shown as a picture, video or sound; everything else is only downloaded, and programs are refused. A file that was never sent leaves after a day. Other parts of the panel use the same storage: `CEREVIK.teamFiles.send` in the browser, `mayTie`, `tie`, `filesOf` and `dropOwned` on the server.
 
 ## AI agent
 
