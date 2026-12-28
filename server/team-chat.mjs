@@ -14,7 +14,7 @@ const PAGE = 40, HELD = 24000, STEP = 2000, ONLINE = 70000, LONGEST = 4000, FILE
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS chat_messages (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, rev INTEGER NOT NULL, member TEXT NOT NULL, ts INTEGER NOT NULL, text TEXT NOT NULL DEFAULT '', gone INTEGER NOT NULL DEFAULT 0)",
   'CREATE INDEX IF NOT EXISTS chat_messages_rev ON chat_messages(rev)',
-  'CREATE TABLE IF NOT EXISTS chat_people (member TEXT PRIMARY KEY, seen INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0)'
+  "CREATE TABLE IF NOT EXISTS chat_people (member TEXT PRIMARY KEY, seen INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0, session TEXT NOT NULL DEFAULT '')"
 ];
 const ready = new WeakMap();
 function prepare(db) {
@@ -27,11 +27,12 @@ const NEXT = '(SELECT COALESCE(MAX(rev), 0) + 1 FROM chat_messages)';
 const words = value => typeof value !== 'string' ? '' : value.normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\n{4,}/g, '\n\n\n').trim();
 
 const dress = async (db, rows) => { const files = await filesOf(db, rows.filter(m => !m.gone).map(m => `chat:${m.id}`)); return rows.map(m => ({ ...m, files: files[`chat:${m.id}`] || [] })); };
+/** Is this member here? Their panel answered a moment ago, and the sign-in it answered with is still open. ?1 is now, ?2 is ONLINE before now. */
+const HERE = '(seen > ?2 AND EXISTS (SELECT 1 FROM admin_sessions s WHERE s.token = p.session AND s.expires > ?1))';
 /** Everybody who can sign in, with the time their panel last answered and the last message they have seen. */
 async function people(db, now, members) {
-  const [rows, open] = await db.batch([db.prepare('SELECT member, seen, read FROM chat_people'), db.prepare('SELECT DISTINCT member FROM admin_sessions WHERE expires > ?').bind(now)]);
-  const known = new Map(rows.results.map(p => [p.member, p])), signed = new Set(open.results.map(s => s.member));
-  return members.map(name => { const p = known.get(name); return { name, online: Boolean(p && p.seen > now - ONLINE && signed.has(name)), seen: p?.seen || 0, read: p?.read || 0 }; });
+  const rows = await db.prepare(`SELECT member, seen, read, ${HERE} AS online FROM chat_people p`).bind(now, now - ONLINE).all(), known = new Map(rows.results.map(p => [p.member, p]));
+  return members.map(name => { const p = known.get(name); return { name, online: Boolean(p?.online), seen: p?.seen || 0, read: p?.read || 0 }; });
 }
 
 async function ask({ url }, db, now, { member, session, members }) {
@@ -41,12 +42,12 @@ async function ask({ url }, db, now, { member, session, members }) {
     const rows = (await db.prepare('SELECT seq, id, rev, member, ts, text, gone FROM chat_messages WHERE seq < ? ORDER BY seq DESC LIMIT ?').bind(before, PAGE + 1).all()).results;
     return { messages: await dress(db, rows.slice(0, PAGE).reverse()), more: rows.length > PAGE };
   }
-  await db.prepare('INSERT INTO chat_people (member, seen) VALUES (?1, ?2) ON CONFLICT(member) DO UPDATE SET seen = ?2 WHERE seen < ?2 - 15000').bind(member, now).run();
+  await db.prepare('INSERT INTO chat_people (member, seen, session) VALUES (?1, ?2, ?3) ON CONFLICT(member) DO UPDATE SET seen = ?2, session = ?3 WHERE seen < ?2 - 15000 OR NOT EXISTS (SELECT 1 FROM admin_sessions s WHERE s.token = chat_people.session)').bind(member, now, session).run();
   let after = number('after');
   const mark = url.searchParams.get('mark') || '';
   /* One small question for everything that can be new: the last change, the sign-in of this browser, who is online, and who has seen what. */
-  const look = async at => await db.prepare(`SELECT (SELECT COALESCE(MAX(rev), 0) FROM chat_messages) AS rev, EXISTS (SELECT 1 FROM admin_sessions WHERE token = ?1 AND expires > ?2) AS open,
-    (SELECT group_concat(member || ':' || read || ':' || (seen > ?3 AND EXISTS (SELECT 1 FROM admin_sessions s WHERE s.member = p.member AND s.expires > ?2)), ',') FROM (SELECT * FROM chat_people ORDER BY member) p) AS mark`).bind(session, at, at - ONLINE).first();
+  const look = async at => await db.prepare(`SELECT (SELECT COALESCE(MAX(rev), 0) FROM chat_messages) AS rev, EXISTS (SELECT 1 FROM admin_sessions WHERE token = ?3 AND expires > ?1) AS open,
+    (SELECT group_concat(member || ':' || read || ':' || ${HERE}, ',') FROM (SELECT * FROM chat_people ORDER BY member) p) AS mark`).bind(at, at - ONLINE, session).first();
   let state = await look(now), at = now;
   while (known && state.open && state.rev <= after && state.mark === mark && at - now < HELD) { await wait(STEP); at = Date.now(); state = await look(at); }
   if (!state.open) return no('Please sign in.', 401);
