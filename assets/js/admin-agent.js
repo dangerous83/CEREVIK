@@ -15,7 +15,7 @@
   const KEYS = { idle: ['ask'], opening: ['cancel'], listening: ['done', 'cancel'], thinking: ['cancel'], speaking: ['next', 'stop'], tap: ['hear', 'cancel'], after: ['again', 'repeat'] };
   let state = 'idle', turn = 0, last = null, asked = '';
   function set(next, text = next === 'speaking' && asked ? `“${asked}”` : SAYS[next]) {
-    // The question stands under the petals as soon as it is known, and in the place of the words while the answer is heard.
+    // The question stands under the sound bars as soon as it is known, and in the place of the words while the answer is heard.
     show('asked', asked && ['thinking', 'tap'].includes(next) ? `“${asked}”` : '');
     const active = document.activeElement, held = keys.includes(active);
     state = box.dataset.state = opener.dataset.state = next; $('[data-agent-say]').textContent = text;
@@ -25,13 +25,39 @@
   }
   const busy = () => !['idle', 'after'].includes(state), rest = text => set(last ? 'after' : 'idle', text || undefined);
 
-  // ── The petals move with the sound that comes in or goes out ──
-  const still = matchMedia('(prefers-reduced-motion: reduce)'); let level = () => 0, frame = 0, shown = 0;
-  function move() { if (!frame && !still.matches) frame = requestAnimationFrame(draw); }
-  function draw() {
-    frame = 0; const on = state === 'listening' || state === 'speaking', now = on ? Math.min(1, level()) : 0; shown += (now - shown) * (now > shown ? .42 : .13);
-    face.style.setProperty('--l', shown.toFixed(3)); if (on || shown > .004) move();
+  // ── The sound bars ──
+  /* Every bar shows how loud it was a moment ago. While the agent speaks, its voice begins in the middle and runs out to both sides, with two
+     paler echoes behind it. While it listens, the voice of whoever speaks comes in from both sides. While it thinks, a light wanders over quiet bars. */
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), board = $('[data-agent-wave]'), ink = board.getContext('2d'), STEP = 16, trail = new Float32Array(160), tall = new Float32Array(200), light = new Float32Array(200);
+  let level = () => 0, frame = 0, shown = 0, clock = 0, painted = 0, echo = 0, W = 0, H = 0, D = 1, tint = null;
+  const back = ms => { if (still.matches) return .6; const at = Math.min(trail.length - 2, ms / STEP), i = at | 0; return (trail[i] + (trail[i + 1] - trail[i]) * (at - i)) ** .85; };
+  function paint(now) {
+    painted = now; const t = now / 1000, small = W < 420, wide = small ? 4 : 6, pitch = small ? 10 : 13, half = Math.min(99, Math.floor((W / 2 - wide) / pitch)), most = H / 2 - wide / 2 - 1, live = state === 'speaking', quick = still.matches ? 1 : live || state === 'listening' ? .62 : .17;
+    const bar = (x, h, a) => { ink.globalAlpha = a; ink.beginPath(); ink.moveTo(x, H / 2 - h); ink.lineTo(x, H / 2 + h); ink.stroke(); };
+    echo += (live - echo) * quick; ink.setTransform(D, 0, 0, D, 0, 0); ink.clearRect(0, 0, W, H); ink.lineCap = 'round'; ink.lineWidth = wide; ink.strokeStyle = tint;
+    for (let k = -half; k <= half; k++) {
+      const d = Math.abs(k), i = k + half, x = W / 2 + k * pitch, taper = Math.cos(d / (half + 1) * Math.PI / 2), grain = .78 + .22 * Math.sin(d * 2.4 + t * 1.7); let h = 0, a = .35;
+      if (live) { h = back(d * 22) * taper * grain; a = .5 + .5 * taper; }
+      else if (state === 'listening') { h = back((half - d) * 15) * (.35 + .65 * taper) * grain * .9; a = .95; }
+      else if (state === 'thinking') { const near = Math.exp(-(((k - half * .84 * Math.sin(t * 1.9)) / 2.6) ** 2)); h = near * .38; a = .28 + .72 * near; }
+      else if (state !== 'opening') { const ready = state === 'tap'; h = (ready ? .2 : .085) * taper * (1 + Math.sin(t * (ready ? 3.4 : 1.5) - d * .4)); a = .42 + .43 * taper; }
+      tall[i] += (Math.max(.5, h * most) - tall[i]) * quick; light[i] += (a - light[i]) * quick;
+      if (echo > .02) for (const e of [2, 1]) bar(x, Math.min(most, Math.max(.5, back(d * 22 + e * 150) * taper * (1 + e * .15) * most)), echo * taper * (e === 2 ? .14 : .28));
+      bar(x, tall[i], light[i]);
+    }
   }
+  function move() { if (!W) return; if (still.matches) paint(0); else if (!frame) frame = requestAnimationFrame(draw); }
+  function draw(now) {
+    frame = 0; const on = state === 'listening' || state === 'speaking'; if (!W) return; move(); if (!on && state !== 'thinking' && now - painted < 30) return; // At rest half of the pictures are enough.
+    const heard = on ? Math.min(1, level()) : 0; shown += (heard - shown) * (heard > shown ? .5 : .16); face.style.setProperty('--l', shown.toFixed(3));
+    for (clock = Math.max(clock, now - 2500); clock + STEP <= now; clock += STEP) { trail.copyWithin(1, 0); trail[0] = shown; } paint(now);
+  }
+  still.addEventListener('change', move);
+  // The bars are drawn for the size they have. In a closed card they have none, and then nothing runs.
+  new ResizeObserver(() => {
+    W = board.clientWidth; H = board.clientHeight; if (!W) return; D = Math.min(3, devicePixelRatio || 1); board.width = Math.round(W * D); board.height = Math.round(H * D); tall.fill(.5); light.fill(.35);
+    tint = ink.createLinearGradient(0, 0, W, 0); for (const [at, green] of [[0, '#1B7F67'], [.24, '#3CC7A4'], [.5, '#D9FFF2'], [.76, '#3CC7A4'], [1, '#1B7F67']]) tint.addColorStop(at, green); move();
+  }).observe(board);
   const loud = data => { let sum = 0; for (const v of data) sum += v * v; return Math.sqrt(sum / data.length); };
 
   // ── Its mouth ──
@@ -44,11 +70,11 @@
   }
   const TAGALOG = /\b(ang|mga|ng|sa|hindi|naman|natin|kayo|po|yung|para|wala|tayo|ito)\b/gi;
   /** The voice of the device, when there is no ElevenLabs. It says whether anybody could hear it. */
-  function aloud(text) {
+  function aloud(text, word) {
     const speech = window.speechSynthesis; if (!speech) return Promise.resolve(false);
     const tongue = /[\u0600-\u06ff]/.test(text) ? 'ar' : (text.match(TAGALOG) || []).length > 2 ? 'fil' : 'en', fits = speech.getVoices().filter(v => v.lang.toLowerCase().startsWith(tongue)), u = new SpeechSynthesisUtterance(text);
     u.voice = fits.find(v => /natural|premium|enhanced|siri/i.test(v.name)) || fits.find(v => /google|samantha|daniel/i.test(v.name)) || fits.find(v => v.default) || fits[0] || null; u.lang = u.voice?.lang || { ar: 'ar-SA', fil: 'fil-PH', en: 'en-US' }[tongue];
-    return new Promise(done => { let began = false; const late = setTimeout(() => { if (!began) { speech.cancel(); done(false); } }, 5000); u.onstart = () => { began = true; }; u.onend = () => { clearTimeout(late); done(began || text.length < 3); }; u.onerror = () => { clearTimeout(late); done(began); }; speech.speak(u); });
+    return new Promise(done => { let began = false; const late = setTimeout(() => { if (!began) { speech.cancel(); done(false); } }, 5000); u.onstart = () => { began = true; }; u.onboundary = event => { if (event.name !== 'sentence') word(); }; u.onend = () => { clearTimeout(late); done(began || text.length < 3); }; u.onerror = () => { clearTimeout(late); done(began); }; speech.speak(u); });
   }
   /** One answer on its way to the ear. Pieces of sound go one behind the other without a gap, and all of it stays for "Hear it again". */
   function mouth(kept = []) {
@@ -64,7 +90,10 @@
     };
     m.say = text => {
       if (!Object.isFrozen(kept)) kept.push(text);
-      line = line.then(async () => { while (playing.size && !m.gone) await wait(60); if (m.gone) return; const from = performance.now(); start(() => { const t = (performance.now() - from) / 1000; return .22 + .5 * Math.abs(Math.sin(t * 8.4) * Math.sin(t * 2.3 + 1)); }); if (!await aloud(text) && !m.gone) { const n = $('[data-agent-words]'); n.textContent = `${n.textContent}${n.textContent ? ' ' : ''}${text}`; n.hidden = false; } });
+      line = line.then(async () => { while (playing.size && !m.gone) await wait(60); if (m.gone) return; const from = performance.now(); let beat = 0;
+        // Nobody can measure the voice of the device. Many of them tell when a word begins, and then every word gives a beat.
+        start(() => { const now = performance.now(), t = (now - from) / 1000, sway = Math.abs(Math.sin(t * 8.4) * Math.sin(t * 2.3 + 1)); return beat ? .08 + Math.exp((beat - now) / 210) * (.5 + .4 * sway) : .22 + .5 * sway; });
+        if (!await aloud(text, () => { beat = performance.now(); }) && !m.gone) { const n = $('[data-agent-words]'); n.textContent = `${n.textContent}${n.textContent ? ' ' : ''}${text}`; n.hidden = false; } });
     };
     m.end = async () => { over = true; check(); await line; await Promise.race([quiet, new Promise(done => { m.free = done; })]); };
     m.stop = () => { if (m.gone) return; m.gone = true; for (const node of playing) { node.onended = null; try { node.stop(); } catch { /* It had not begun. */ } } playing.clear(); window.speechSynthesis?.cancel(); tell(); m.free?.(); };

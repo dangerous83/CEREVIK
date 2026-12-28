@@ -10,7 +10,7 @@ export const RATE = 24000;
 /** ElevenLabs cannot speak now. `code` says why, the message says it to the owner in plain words. */
 export class Mute extends Error { constructor(code, message) { super(message); this.code = code; } }
 
-const WHERE = 'In ElevenLabs click your name at the bottom left, then API Keys, then Create Key.';
+const WHERE = 'In ElevenLabs press MCP and API in the menu on the left, then API Keys, then Create Key.';
 const REASONS = [
   // Out of credits also comes as "401", so what ElevenLabs writes is read before the number.
   [/unusual_activity/, 'refused', 'ElevenLabs does not let free accounts speak on a website. With a paid plan of ElevenLabs it works, also with the smallest one.'],

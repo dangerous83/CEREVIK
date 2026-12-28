@@ -1,4 +1,4 @@
-import { icon, PETALS } from '../helpers.mjs';
+import { icon } from '../helpers.mjs';
 import { asset } from '../assets.mjs';
 
 /* The AI agent of the panel (server/agent.mjs, assets/js/admin-agent.js). There is one of it: on its own page (/admin#agent) it sits in the
@@ -6,16 +6,15 @@ import { asset } from '../assets.mjs';
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const MICROPHONE = line('M12 3.8a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0-3-3zM5.8 11.4a6.2 6.2 0 0 0 12.4 0M12 17.6v3');
 const STOP = line('M7.5 7.5h9v9h-9z').replace('<path ', '<path fill="currentColor" '), AGAIN = line('M5.2 13a7 7 0 1 0 1.9-6L5 9.1M5 4.8v4.3h4.3'), SOUND = line('M4.5 10v4h3l4 3.4V6.6L7.5 10zM15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4');
-const petals = cls => PETALS.map((d, i) => `<path class="${cls}" style="--n:${i}" d="${d}"/>`).join('');
+/* Its sign is sound, not the logo (the owner's wish, 28 December 2026): bars that move with the voice. */
+const BARS = `<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true" focusable="false">${[7, 16, 25, 13, 7].map((h, i) => `<path style="--n:${i}" d="M${5 + i * 6} ${17 - h / 2}v${h}"/>`).join('')}</svg>`;
 
-/* What it can do in each state. The first one of a state is also what a tap on the petals does. */
+/* What it can do in each state. The first one of a state is also what a tap on the sound bars does. */
 const KEYS = [['ask', MICROPHONE, 'Ask me', 1], ['done', icon('check'), 'I am done', 1], ['next', MICROPHONE, 'Ask something else', 1], ['again', MICROPHONE, 'Ask again', 1], ['hear', SOUND, 'Hear the answer', 1], ['repeat', AGAIN, 'Hear it again'], ['stop', STOP, 'Stop'], ['cancel', '', 'Cancel']];
 const TRY = ['Give me a briefing for today.', 'Who has not paid us yet?', 'How is the website doing this week?', 'Give me an idea for a post.'];
 
 const talker = `<div class="ag" data-agent data-state="idle" data-ear="${asset('js/agent-mic.js')}">
-        <button type="button" class="ag-face" data-agent-face aria-label="Ask me"><svg viewBox="-262 -212 384 414" aria-hidden="true" focusable="false">
-          <g class="ag-rings">${[0, 1, 2].map(i => `<g style="--n:${i}">${petals('')}</g>`).join('')}</g>
-          <g class="ag-petals">${petals('ag-petal')}</g><g class="ag-lights">${petals('ag-light').replace(/<path /g, '<path pathLength="100" ')}</g></svg></button>
+        <button type="button" class="ag-face" data-agent-face aria-label="Ask me"><canvas data-agent-wave aria-hidden="true"></canvas></button>
         <p class="ag-say" dir="auto" role="status" aria-live="polite" data-agent-say>Tap and ask me anything.</p>
         <div class="ag-more">
           <p class="ag-asked" dir="auto" data-agent-asked hidden></p>
@@ -29,7 +28,7 @@ const talker = `<div class="ag" data-agent data-state="idle" data-ear="${asset('
       </div>`;
 
 /** The green button at the corner, and the card it opens. */
-export const agentDock = `<button type="button" class="ag-open" data-agent-open aria-haspopup="dialog" aria-expanded="false" aria-controls="ag-dock" aria-label="Ask the AI agent"><svg viewBox="-222 -172 304 334" aria-hidden="true" focusable="false">${petals('')}</svg><span>Ask the agent</span></button>
+export const agentDock = `<button type="button" class="ag-open" data-agent-open aria-haspopup="dialog" aria-expanded="false" aria-controls="ag-dock" aria-label="Ask the AI agent">${BARS}<span>Ask the agent</span></button>
     <aside class="ag-dock" id="ag-dock" data-agent-dock role="dialog" aria-label="AI agent" tabindex="-1" hidden>
       <header><h2>AI agent</h2><a href="#agent">Voice and settings</a><button type="button" class="ops-icon ops-icon--sm" data-agent-close aria-label="Close the agent">${icon('close')}</button></header>
       <div data-agent-dock-seat>${talker}</div>
@@ -44,7 +43,12 @@ export const agentPage = sign => `<div class="ag-page">
           <h2 id="ag-voice">Its voice</h2>
           <p class="ag-lead" data-agent-voice-lead>Checking the voice</p>
           <form class="ag-connect" data-agent-key>
-            <ol><li>Open your keys in ElevenLabs and press <b>Create Key</b>. <a class="ops-link" href="${KEY_PAGE}" target="_blank" rel="noopener noreferrer">Open ElevenLabs${icon('arrowUpRight')}</a></li><li>Give it <b>Text to Speech: Access</b> and <b>Voices: Read</b>. Nothing else is needed.</li><li>Paste the key here, only once.</li></ol>
+            <ol>
+              <li>Open your ElevenLabs account and sign in. <a class="ops-button" href="${KEY_PAGE}" target="_blank" rel="noopener noreferrer">Open ElevenLabs${icon('arrowUpRight')}</a></li>
+              <li>If you do not see your keys there, press <b>MCP and API</b> in the menu on the left, then <b>API Keys</b>.</li>
+              <li>Press <b>Create Key</b>. Choose <b>Text to Speech: Access</b> and <b>Voices: Read</b>, then press <b>Create Key</b> again.</li>
+              <li>Copy the key at once, because ElevenLabs shows it only once. Paste it here and press <b>Connect</b>.</li>
+            </ol>
             <div class="ops-notify__key"><label for="ag-key">ElevenLabs key</label><span><input id="ag-key" name="key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" required><button type="submit" class="ops-button ops-button--main">Connect</button></span></div>
           </form>
           <div class="ag-voices" data-agent-voices hidden><h3>Press a voice to hear it. The last one you press stays.</h3><ul data-agent-voice-list></ul><button type="button" class="ops-link" data-agent-more hidden></button></div>
