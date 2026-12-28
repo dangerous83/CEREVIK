@@ -180,12 +180,16 @@ function mouth(db, out, mine, now) {
         return;
       } catch (error) {
         if (out.signal.aborted) throw error; if (!(error instanceof Mute)) throw error;
-        // A voice can leave the account, for example the old standard voices of ElevenLabs. Then the next one of the account takes over.
-        const next = error.code === 'voice' && !mine.moved && (await voices(mine.key).catch(() => [])).find(v => v.id !== mine.voice);
-        if (next) {
-          const before = mine.name; mine = { ...mine, voice: next.id, name: next.name, moved: now, problem: null };
-          try { await pour(out, mine, text); await keep(db, mine); await note('voice', `The voice ${before} is not in your ElevenLabs account any more, so I speak with ${next.name} now. You can choose another one.`); return; }
-          catch (again) { if (!(again instanceof Mute)) throw again; error = again; }
+        // A voice can leave the account. ElevenLabs ends its old standard voices on 31 December 2026 and does not say how it will refuse them, so an
+        // answer nobody knows counts too when the voice is not in the account any more. Then the next one that speaks takes over, once an hour at most.
+        const list = ['voice', 'other'].includes(error.code) && now - (mine.moved || 0) > 3600000 ? await voices(mine.key).catch(() => null) : null;
+        if (list && (error.code === 'voice' || !list.some(v => v.id === mine.voice))) {
+          if (!list.length) error = new Mute('voice', 'There is no voice in your ElevenLabs account any more. Add one there from the Voice Library, then choose it on the page AI agent.');
+          for (const v of list.filter(v => v.id !== mine.voice).slice(0, 4)) {
+            const next = { ...mine, voice: v.id, name: v.name, moved: now, problem: null }, before = mine.name;
+            try { next.model = await pour(out, next, text); mine = next; await keep(db, mine); await note('voice', `The voice ${before} is not in your ElevenLabs account any more, so I speak with ${v.name} now. You can choose another one.`); return; }
+            catch (again) { if (!(again instanceof Mute)) throw again; error = again; if (!['voice', 'plan', 'other'].includes(again.code)) break; }
+          }
         }
         own = false; if (error.code !== 'busy' && error.code !== 'away') await keep(db, { ...mine, problem: { code: error.code, text: error.message, at: now } });
         await note(error.code, `${error.message} Until then I speak with the voice of this device.`);
@@ -208,7 +212,7 @@ async function connect(db, now, value, waitUntil) {
       catch (error) {
         if (!(error instanceof Mute)) throw error; last = error;
         if (['empty', 'busy', 'away'].includes(error.code)) { mine = { ...mine, problem: error.code === 'empty' ? { code: error.code, text: error.message, at: now } : null }; await keep(db, mine); await out.tell({ t: 'voice', voice: seen(mine), voices: list }); await out.tell({ t: 'note', code: error.code, text: `The key is right and saved. ${error.message}` }); await out.tell({ t: 'end' }); return; }
-        if (!['plan', 'voice'].includes(error.code)) break;
+        if (!['plan', 'voice', 'other'].includes(error.code)) break;
       }
     }
     throw new Refused(last?.message || 'ElevenLabs did not speak. Please try again.');

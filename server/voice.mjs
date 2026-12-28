@@ -17,7 +17,7 @@ const REASONS = [
   [/quota|insufficient_credits|credits?_(?:exceeded|exhausted)|character_limit/, 'empty', 'Your ElevenLabs credits are used up for this month.'],
   [/missing_permission/, 'permission', 'This key may not do everything the agent needs. In ElevenLabs open the key, set Text to Speech to "Access" and Voices to "Read", and save it.'],
   [/paid_plan|payment|subscription|upgrade|only_for_creator|free_users/, 'plan', 'This voice needs a paid plan of ElevenLabs. Choose another voice, or change your plan there.'],
-  [/voice_(?:not_found|does_not_exist|id_invalid|expired|disabled)|invalid_voice/, 'voice', 'This voice is not in your ElevenLabs account any more. Please choose another one.'],
+  [/voice.*(?:not_found|exist|invalid|expired|disabled|retired|deprecated|removed|deleted|unavailable|not_available|discontinued|denied|sunset)|(?:invalid|expired|retired|deprecated|unavailable|discontinued)_voice/, 'voice', 'This voice is not in your ElevenLabs account any more. Please choose another one.'],
   [/invalid_api_key|api_key/, 'key', `ElevenLabs does not accept this key. ${WHERE}`],
   [/too_many_concurrent|system_busy|rate_limit/, 'busy', 'ElevenLabs is busy right now.'],
   [/model/, 'model', 'This ElevenLabs account cannot use the model for speaking.']

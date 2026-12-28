@@ -212,7 +212,9 @@
   async function settings() { if (info) return; try { const r = await fetch('/api/admin/agent?voices=1'); if (!r.ok) throw new Error(); info = await r.json(); drawn(); } catch { $('[data-agent-voice-lead]').textContent = 'The voice could not be checked. Please open this page again.'; } }
   function drawn() {
     const { voice, voices = [], credits: c, trouble, left, brain } = info; side.dataset.voice = voice.connected ? 'on' : 'off';
-    $('[data-agent-voice-lead]').textContent = voice.connected ? `It speaks with ${voice.name}, from your ElevenLabs account.` : 'Now it speaks with the voice of this device. Connect your ElevenLabs account, and it speaks with yours.';
+    // ElevenLabs ends its old standard voices on 31 December 2026. Until the change is over, whoever uses one is told so.
+    const ends = Date.now() < Date.UTC(2027, 1, 1) && voices.some(v => v.id === voice.id && !v.mine), stays = voices.some(v => v.mine) ? 'A voice marked “Yours” stays.' : 'Add a voice from the Voice Library there, and it stays.';
+    $('[data-agent-voice-lead]').textContent = voice.connected ? `It speaks with ${voice.name}, from your ElevenLabs account.${ends ? ` This is a standard voice, and ElevenLabs ends the old ones on 31 December 2026. ${stays}` : ''}` : 'Now it speaks with the voice of this device. Connect your ElevenLabs account, and it speaks with yours.';
     $('[data-agent-key]').hidden = voice.connected; $('[data-agent-off]').hidden = !voice.connected; if (trouble || voice.problem) tone(voice.problem || trouble, 'bad');
     const own = voices.filter(v => v.mine), few = wide ? voices : [...new Set([...voices.filter(v => v.id === voice.id), ...own, ...voices])].slice(0, Math.max(6, Math.min(own.length + 1, 12)));
     $('[data-agent-voices]').hidden = !voice.connected || !voices.length; more.hidden = voices.length <= few.length; more.textContent = `Show all ${voices.length} voices`;

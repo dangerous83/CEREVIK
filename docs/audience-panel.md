@@ -74,7 +74,7 @@ Somebody asks, by voice or by typing, and the agent answers out loud. **The answ
 - **Limits:** 60 questions a day for everybody together (`QUESTIONS`), 200 recordings. One question takes about 250 neurons; 10,000 a day are free for the whole website, its assistant included. On Cloudflare's free plan all AI stops when they are gone, until 8:00 Philippine time, and the agent says so. On a paid plan the fullest day costs about 20 US cents. One answer takes about 150 to 300 credits of ElevenLabs.
 - **Nothing of a talk is saved.** The browser keeps the last sentences for the next question and forgets them when the panel is closed or after 20 minutes.
 - **The microphone** is allowed for `/admin` only (`_headers` and `functions/_middleware.js`, both). The browser still asks the person.
-- **Voices leave.** The old standard voices of ElevenLabs end on 31 December 2026. When the chosen voice is gone, the agent takes the next one of the account and says so.
+- **Voices leave.** The old standard voices of ElevenLabs end on 31 December 2026. When the chosen voice is gone, the agent takes the next one of the account that speaks (those marked “Yours” first) and says so. ElevenLabs does not say how it will refuse the old ones, so an unknown refusal counts too when the voice is not in the account any more. Until February 2027 the page tells whoever has chosen a standard voice.
 - **Privacy page:** it says that an AI reads what is saved in the panel, and that ElevenLabs gets the spoken words. Change it together with this.
 
 ## Landing pages
