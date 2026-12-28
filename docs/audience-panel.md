@@ -34,7 +34,8 @@ One page is one job. Never put a second job on a page, and never show two pages 
 
 | Page | Address | Parts |
 |---|---|---|
-| Home | `/admin#home` | What to do first, the next steps, five real numbers |
+| Home | `/admin#home` | The dashboard of whoever is signed in (picture, own tasks, newest posts of the team), then what to do first, the next steps, five real numbers |
+| Team pages | `#team` | The posts of everybody. One page for each member (`#team/connie`) |
 | AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
 | Working hours | `#hours` | Who works now, the report, every log in. Alvin sees everybody, a member only their own |
@@ -52,6 +53,18 @@ One page is one job. Never put a second job on a page, and never show two pages 
 - `CEREVIK.pages.open('messages')` opens a page, `mark` writes the address of a room of the ads, and the event `cerevik:page` says that a page was opened. A chart has no width on a closed page, so it is drawn again on that event.
 - **Home** shows only what the other scripts report with `CEREVIK.pages.tell`: `todo` (the smallest `rank` comes first) and `now`. Nothing on it is counted or made up there.
 - Every page is in the document all the time and only hidden, so words that are half written stay when another page is opened.
+
+## Dashboards and pages of the members
+
+The owner's wish, 28 December 2026: each member has a dashboard and a page of their own, like on Facebook, and only signed-in members see it. `server/people.mjs`, `assets/js/admin-people.js`, `assets/css/admin-people.css`.
+
+- **Who it is** comes from the sign-in (`admin_sessions.member`), never from the browser. Everybody writes only on their own page. A post or a comment is deleted by who wrote it, or by the CEO.
+- **A profile** has a picture (their own, a drawn avatar, or the photo of the About page), a cover and 200 letters about them. The pictures of the sign-in page stay the photos of the About page, because that page is public.
+- **A post** has up to 3,000 letters and up to 6 pictures, or one video. The browser makes pictures smaller first, which also takes away where they were taken.
+- **Files** lie in the one private storage of the team (`server/team-files.mjs`), as `post:<id>`, `avatar:<member>:<id>` and `cover:<member>:<id>`. Nothing of it is in this repository.
+- **A deleted member** is not shown any more: the names come from the list of the sign-in. What they wrote stays in the database.
+- **Places for other parts** on Home: `data-dash-slot="time"` (working hours) and `data-dash-slot="chat"`. An empty one is not shown. `CEREVIK.people.face(name)` gives the picture of a member as it is now, and the event `cerevik:people` says when it changed.
+- A new member needs a line in `DOOR` and `TEAM`, like for the sign-in.
 
 ## Sales tasks and Sales report
 
@@ -245,7 +258,7 @@ The owner's wish, 28 December 2026: when each member logs in and out, how long t
 
 The panel always stays behind its sign-in (`server/lock.mjs`). Do not remove it.
 
-**Everybody signs in with their own user and password** (the owner's wish, 28 December 2026). `/admin` opens with a picture of each member (`DOOR` in `src/pages/admin.mjs`). Alvin types only a password, the others a user and a password. Everybody sees the same panel. *Settings, Sign-ins* shows who it was. *Sign out on every device* signs out the devices of that person, and everybody when Alvin presses it.
+**Everybody signs in with their own user and password** (the owner's wish, 28 December 2026). `/admin` opens with a picture of each member (`DOOR` in `src/pages/admin.mjs`). Alvin types only a password, the others a user and a password. Home and the own page differ for each member; the other pages are the same for everybody. *Settings, Sign-ins* shows who it was. *Sign out on every device* signs out the devices of that person, and everybody when Alvin presses it.
 
 **Team credentials**, below the pictures, is the list of all users and passwords. Only Alvin's password opens it, each time again (`/api/admin/credentials`), and it is checked on the server. The list is locked twice: with the key of the website and with that password.
 
