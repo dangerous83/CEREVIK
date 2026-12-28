@@ -17,6 +17,10 @@ A private panel that shows who is on the website, how many people came on each d
 | Sales tasks and Sales report | `server/desk.mjs`, `assets/js/admin-desk.js`, `assets/css/admin-desk.css` |
 | The password for deleting there | `server/lock.mjs` (`deleteLock`), `server/delete-seal.mjs`, `tools/seal-admin.mjs` |
 | The door both pages share | `server/team-door.mjs` |
+| AI agent: one question from the ear to the voice | `server/agent.mjs` |
+| AI agent: what it knows, and its search | `server/agent-knowledge.mjs`, `server/agent-pages.mjs`, `server/known.mjs` |
+| AI agent: the ElevenLabs account | `server/voice.mjs` |
+| AI agent: button, card, page, microphone | `src/pages/agent.mjs`, `assets/js/admin-agent.js`, `assets/js/agent-mic.js`, `assets/css/admin-agent.css` |
 | Sales handbook (its own notes: `docs/sales-handbook.md`) | `src/handbook/`, `server/handbook.mjs`, `assets/js/admin-handbook.js`, `assets/css/admin-handbook.css` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `GROUPS`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
@@ -30,6 +34,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Page | Address | Parts |
 |---|---|---|
 | Home | `/admin#home` | What to do first, the next steps, five real numbers |
+| AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
 | Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
 | Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`), Trash (`/trash`) |
@@ -54,6 +59,22 @@ One page is one job. Never put a second job on a page, and never show two pages 
 - **A report** is one of four kinds (`KINDS`). A change never loses anything: what stood there before is written into the history of the report.
 - **Only the CEO deletes**: tasks, reports and documents. The server asks for a second password each time. It is sealed like the one of the panel, never written here. To change it: `node tools/seal-admin.mjs '<text of /api/admin/lock>' delete`, then publish. After eight wrong tries a place waits 15 minutes.
 - **Documents** lie in the private bucket under `desk/` and open only after the sign-in: PDF, pictures, Word, Excel, PowerPoint, 10 MB each, 12 for a report, 1 GB together (`LIMITS` in `server/desk.mjs`). Nothing here is removed by time.
+
+## AI agent
+
+Somebody asks, by voice or by typing, and the agent answers out loud. **The answer is never shown as text** (the owner's wish, 27 December 2026); only a device that has no voice at all shows the words. It is not the assistant of the website: that one talks to visitors and knows only the website, this one talks to the team and knows the panel.
+
+1. **Ear:** the browser records until nobody speaks for a moment (`agent-mic.js`, 16 kHz, at most 40 seconds). Whisper on Cloudflare writes down the words. It gets the names of the team and the clients, so it can spell them.
+2. **Knowledge:** `panelNow` writes everything that is saved into short lines, from every page of the panel. Counts and sums are made there, never by the AI. `found` adds passages of the website and the handbook, `about` searches the names and numbers of the question through all messages, tasks and reports, also the finished ones. A new page of the panel needs a line in `PAGES` and `GUIDE` (`server/agent-pages.mjs`; the build checks the addresses) and its data in `panelNow`.
+3. **Brain:** the models in `BRAINS` (`server/agent.mjs`), tried in this order. Cloudflare switches models off from time to time; then the next one answers. The answer can hold three signs that are never spoken: `PAGE:` (a button to a page), `OPEN:` (opens the page) and `LOOK:` (search once more, then answer).
+4. **Voice:** ElevenLabs speaks sentence by sentence while the rest is still being written. The owner pastes a key once under *Its voice* (Text to Speech: Access, Voices: Read). It is kept in the database (`agent:voice`) and never goes to a browser. Without a key, without credits, or when ElevenLabs says no, the voice of the device speaks, and one line says why.
+
+- **It cannot do anything but talk.** There is no way from here to write, change, send or delete, whatever a message of a client says. Keep it that way.
+- **Limits:** 60 questions a day for everybody together (`QUESTIONS`), 200 recordings. One question takes about 250 neurons; 10,000 a day are free for the whole website, its assistant included. On Cloudflare's free plan all AI stops when they are gone, until 8:00 Philippine time, and the agent says so. On a paid plan the fullest day costs about 20 US cents. One answer takes about 150 to 300 credits of ElevenLabs.
+- **Nothing of a talk is saved.** The browser keeps the last sentences for the next question and forgets them when the panel is closed or after 20 minutes.
+- **The microphone** is allowed for `/admin` only (`_headers` and `functions/_middleware.js`, both). The browser still asks the person.
+- **Voices leave.** The old standard voices of ElevenLabs end on 31 December 2026. When the chosen voice is gone, the agent takes the next one of the account and says so.
+- **Privacy page:** it says that an AI reads what is saved in the panel, and that ElevenLabs gets the spoken words. Change it together with this.
 
 ## Landing pages
 

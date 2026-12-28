@@ -18,11 +18,14 @@ const SAFETY = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com; media-src 'self' blob: https://www.alvinjampazar.com; connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://formspree.io https://api.web3forms.com https://formsubmit.co; frame-src https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com; form-action 'self' mailto: https://formspree.io https://api.web3forms.com https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 };
-function guard(response) {
+/* The AI agent of the panel listens to a spoken question, so the panel alone may ask for the microphone. The browser still asks the person. */
+const PANEL = /^\/admin(?:\.html)?\/?$/, LISTENS = SAFETY['Permissions-Policy'].replace('microphone=()', 'microphone=(self)');
+function guard(response, panel = false) {
   const missing = Object.keys(SAFETY).filter(name => !response.headers.has(name));
-  if (!missing.length) return response;
+  if (!missing.length && !panel) return response;
   const out = new Response(response.body, response);
   for (const name of missing) out.headers.set(name, SAFETY[name]);
+  if (panel) out.headers.set('Permissions-Policy', LISTENS);
   return out;
 }
 /* Tricks such as %73rc or //src must not reach the workshop files either. */
@@ -44,7 +47,7 @@ export async function onRequest(context) {
     const page = await context.env.ASSETS.fetch(new URL('/this-page-is-not-here', url));
     return guard(new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers: page.headers }));
   }
-  const page = guard(await context.next());
+  const page = guard(await context.next(), PANEL.test(url.pathname));
   // Google on a landing page: the panel shows when it was there. Whatever goes wrong here, the page itself is already on its way.
   if (context.env.ANALYTICS_DB && page.status < 400 && isGoogle(request, url.pathname)) context.waitUntil(noteGoogle(context.env.ANALYTICS_DB, url.pathname, Date.now()).catch(() => {}));
   return page;

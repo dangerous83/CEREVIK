@@ -12,6 +12,8 @@
 .cr-group a[aria-current] { background: rgba(81, 217, 184, .14); color: var(--mint-pale); font-weight: 600; } .cr-menu .ico { width: 20px; height: 20px; color: var(--ink-3); } .cr-group a[aria-current] .ico { color: var(--mint); }
 .cr-group b { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--gold); color: #1b1402; font: 600 12px/22px var(--mono); text-align: center; }
 .cr-menu__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--edge); } .cr-menu .cr-menu__foot > :is(a, button) { min-height: 42px; font-size: 14px; } .cr-menu__foot .ops-clock { display: flex; padding: 6px 12px; font-size: 13px; color: var(--ink-2); } .cr-menu__foot .ops-clock i { display: inline; }
+/* On a small laptop all of the menu fits without scrolling. */
+@media (min-width: 1100px) and (max-height: 960px) { .cr-menu { gap: 4px; padding-block: 12px 10px; } .cr-menu .cr-brand { padding-bottom: 10px; } .cr-group { margin-bottom: 7px; } .cr-menu .cr-group a { min-height: 41px; } .cr-group p { padding-block: 3px 2px; } .cr-menu__foot { padding-top: 6px; } .cr-menu .cr-menu__foot > :is(a, button) { min-height: 36px; } .cr-menu__foot .ops-clock { padding-block: 4px; } }
 .cr-shade { position: fixed; inset: 0; z-index: 45; width: 100%; background: rgba(0, 8, 5, .7) !important; }
 
 /* ---------- Head of a page ---------- */

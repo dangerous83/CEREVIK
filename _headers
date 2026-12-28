@@ -17,9 +17,12 @@
   Cache-Control: no-cache
   X-Robots-Tag: noindex
 
+# The AI agent of the panel listens to a spoken question, so this page alone may ask for the microphone.
 /admin*
   Cache-Control: no-store, private
   X-Robots-Tag: noindex, nofollow
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()
 
 /trends*
   Cache-Control: no-store, private

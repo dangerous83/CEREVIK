@@ -1,15 +1,11 @@
 /* What the WhatsApp agent says. It reads the same facts as the assistant on the website (server/facts.mjs) and gives back one answer
    and a few notes for the owner. Nothing here saves or sends anything: server/whatsapp.mjs does, and "Try it" in the panel does not.
    When the AI is away, refuses, or its answer fails the last look, ready-made questions take the message instead. */
-import { FACTS } from './facts.mjs';
+import { barred, known } from './known.mjs';
 import { checked, find } from './chat.mjs';
 
 const MODEL = '@cf/zai-org/glm-4.7-flash';
 export const TURNS = 11, ASK = 700;
-/** Names the agent never brings up (the owner's wish). They are taken out of what it reads, and an answer with one of them is not sent. */
-const BARRED = /itsec|secure\s?visa|\bkoll\b|malath|tabby|emirates\s?nbd|سكيور\s?فيزا|ملاذ|تابي|الإمارات دبي الوطني/i;
-const known = FACTS.split('\n').map(line => !BARRED.test(line) ? line : /^Q: /.test(line) ? '' : line.split(/(?<=[,;]) /).filter(part => !BARRED.test(part)).join(' ')).filter((line, i, all) => line && !BARRED.test(line) || all[i] === '').join('\n');
-export const barred = text => BARRED.test(text);
 
 const phones = (known.match(/Phone and WhatsApp: ([^.]+)\./)?.[1] || '').trim(), email = known.match(/Email (\S+@\S+?)\.?\s/)?.[1] || 'info@cerevik.com';
 export const DIRECT = { phones, email };

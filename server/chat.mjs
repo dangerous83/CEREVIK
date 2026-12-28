@@ -31,10 +31,12 @@ FACTS
 ${FACTS}`;
 
 /* The passages of the website that fit the question best: rare words count more, and the words of the last question most. */
-const fold = text => text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+/** Letters without marks and capitals, so that Café and cafe are the same word. */
+export const fold = text => text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 const COMMON = new Set('do my me we us it is in on of to an or if so be by at get got could would should any some there the and for you your are can with that this what how who have does not our was from will about also tell please want need cerevik هل ما من في على عن هو هي هذا هذه كيف ماذا ان او مع لكم'.split(' '));
 const stem = word => word.replace(/^(?:وال|بال|لل|ال)(?=.{3})/, '').replace(/s$/, '').replace(/(?<=.{3})(?:ing|e)$/, '');
-const terms = text => [...new Set((fold(text).match(/[\p{L}\p{N}]{2,}/gu) || []).filter(w => !COMMON.has(w)).map(stem))];
+/** The words of a text that say something, without their endings. The agent of the panel searches with them too. */
+export const terms = text => [...new Set((fold(text).match(/[\p{L}\p{N}]{2,}/gu) || []).filter(w => !COMMON.has(w)).map(stem))];
 let shelf;
 export function find(chat) {
   shelf ??= PASSAGES.map(([page, arabic, text]) => ({ page, arabic, text, words: new Set(terms(`${page.replace(/\W/g, ' ')} ${text}`)) }));
