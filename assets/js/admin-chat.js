@@ -17,7 +17,9 @@
 
   // ── Pictures of the members: the ones of the sign-in, or those they chose for themselves (admin-people.js) ──
   const faces = new Map([...document.querySelectorAll('[data-member]')].map(b => [b.dataset.member, b.querySelector('img')?.getAttribute('src')]));
-  const face = name => { const own = window.CEREVIK.people?.face?.(name); if (own instanceof Node) { const holder = el('span', { class: 'ct-face' }, own); return holder; } return el('span', { class: 'ct-face', 'aria-hidden': 'true' }, faces.get(name) ? el('img', { src: faces.get(name), alt: '', width: 480, height: 480, decoding: 'async' }) : name.slice(0, 1)); };
+  const picture = name => window.CEREVIK.people?.face?.(name) || (faces.get(name) ? el('img', { src: faces.get(name), alt: '', width: 480, height: 480, decoding: 'async' }) : name.slice(0, 1));
+  const face = name => el('span', { class: 'ct-face', 'aria-hidden': 'true', 'data-face': name }, picture(name));
+  document.addEventListener('cerevik:people', () => document.querySelectorAll('.ct-face').forEach(f => f.replaceChildren(picture(f.dataset.face)))); // Somebody chose a new picture.
 
   // ── The room ──
   const talk = el('ol', { class: 'ct-talk', 'aria-label': 'Messages' }), scroller = el('div', { class: 'ct-scroll', tabindex: 0, role: 'log', 'aria-label': 'Team chat' }, talk);
