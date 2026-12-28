@@ -16,6 +16,7 @@ import { AD_SOURCE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
 import { handleAgent } from './agent.mjs';
+import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', ...(AD_SOURCE ? ['ad_visit'] : [])]);
 // These update the open page view (time and depth) instead of adding a new row.
@@ -256,8 +257,9 @@ async function login(request, env, db, now, later) {
   const { found: member, log, refused } = await tryPassword(request, env, db, now, later, lock, { user, who: user ? '' : CEO, check: () => lock.member(user, data.password.trim()) });
   if (refused) return refused;
   if (member === CEO && AT_SIGN_IN && await connected(db)) { const stop = await secondStep(request, env, db, now, later, data.code, log); if (stop) return stop; }
-  const token = random();
-  await db.prepare('INSERT INTO admin_sessions (token, expires, member) VALUES (?, ?, ?)').bind(await digest(token), now + 8 * 3600000, member).run();
+  const token = random(), session = await digest(token), expires = now + 8 * 3600000;
+  await db.prepare('INSERT INTO admin_sessions (token, expires, member) VALUES (?, ?, ?)').bind(session, expires, member).run();
+  await clockIn(request, db, now, { session, member, expires }).catch(() => {}); // The clock never keeps anybody out; the first beat of the page starts it as well.
   later(newPlaceAlert(env, db, now, { country: countryOf(request), device: deviceOf(request) }));
   await log('opened', member); await forgetOwn(request, db, now);
   const answer = json({ ok: true, expires: now + 8 * 3600000, member }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` });
@@ -299,7 +301,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -317,7 +319,7 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM admin_access WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
-      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), whatsappCare(db, now)])).catch(() => {}));
+      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), whatsappCare(db, now), hoursCare(db, now)])).catch(() => {}));
     }
     if (schemaReady.get(db).careHour !== Math.floor(now / 3600000)) { schemaReady.get(db).careHour = Math.floor(now / 3600000); context.waitUntil(careForEnquiries(env, db, now).catch(() => {})); }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
@@ -383,6 +385,12 @@ export async function handleAnalytics(context) {
     }
     // The sales handbook is for the team. Its texts and PDFs leave the server only for somebody who is signed in.
     if (route.startsWith('/api/admin/handbook') && request.method === 'GET') return !await authenticated(request, db, now) ? json({error:'Please sign in.'},401) : route.endsWith('/file') ? handbookFile(env, url) : handbookText(env, url);
+    // The working hours of the team (hours.mjs).
+    if (route === '/api/admin/hours') {
+      const expires = await authenticated(request, db, now); if (!expires) return json({ error: 'Please sign in.' }, 401);
+      const done = await handleHours({ request, url }, db, now, { session: await digest(cookieValue(request)), member: await memberOf(request, db, now), expires }, { bodyJSON }); if (done instanceof Response) return done;
+      return json(done, done.error ? 400 : 200);
+    }
     // The tasks of the sales team and what the team reports (desk.mjs).
     if (route === '/api/admin/tasks' || route.startsWith('/api/admin/report')) {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
@@ -424,9 +432,10 @@ export async function handleAnalytics(context) {
       return answer;
     }
     if (route === '/api/admin/logout' && request.method === 'POST') {
-      const token = cookieValue(request), everywhere = (await bodyJSON(request)).everywhere === true && await authenticated(request, db, now);
+      const token = cookieValue(request), expires = await authenticated(request, db, now), everywhere = (await bodyJSON(request)).everywhere === true && expires > 0;
       // The CEO signs everybody out, a colleague only their own devices.
-      const member = everywhere ? await memberOf(request, db, now) : '';
+      const member = expires ? await memberOf(request, db, now) : '';
+      if (expires) await clockOut(request, db, now, { session: await digest(token), member, expires }, { everywhere }).catch(() => {});
       if (everywhere && member === CEO) await db.prepare('DELETE FROM admin_sessions').run();
       else if (everywhere && member) await db.prepare('DELETE FROM admin_sessions WHERE member = ?').bind(member).run();
       else if (token) await db.prepare('DELETE FROM admin_sessions WHERE token = ?').bind(await digest(token)).run();

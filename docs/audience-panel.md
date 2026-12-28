@@ -14,6 +14,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Ad centre (*Ads*) | `server/campaigns.mjs`, `server/campaigns-data.mjs`, `assets/js/admin-campaigns.js`, `assets/js/admin-centre.js`, and their styles |
 | Trends and the page of the team | `server/trends.mjs`, `assets/js/trends.js`, `src/pages/trends.mjs` |
 | The page of the sales team | `server/sales.mjs`, `assets/js/sales.js`, `src/pages/sales.mjs` (closed, see `sales-handbook.md`) |
+| Working hours of the team | `server/hours.mjs`, `assets/js/admin-hours.js`, `assets/css/admin-hours.css` |
 | Sales tasks and Sales report | `server/desk.mjs`, `assets/js/admin-desk.js`, `assets/css/admin-desk.css` |
 | The password for deleting there | `server/lock.mjs` (`deleteLock`), `server/delete-seal.mjs`, `tools/seal-admin.mjs` |
 | The door both pages share | `server/team-door.mjs` |
@@ -36,6 +37,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Home | `/admin#home` | What to do first, the next steps, five real numbers |
 | AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
+| Working hours | `#hours` | Who works now, the report, every log in. Alvin sees everybody, a member only their own |
 | Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
 | Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`), Trash (`/trash`) |
 | Sales report | `#report` | Everything open, Pending work (`/work`), Discount requests (`/discount`), Not paid (`/unpaid`), Invoices and quotations (`/papers`), Settled (`/closed`) |
@@ -225,6 +227,19 @@ The panel starts to judge pages once 20 people have visited in the chosen period
 - **Almost unseen / No visitors:** under 1.5% of the audience, or nobody.
 
 Contact, the legal pages and private pages are listed but not judged.
+
+## Working hours
+
+The owner's wish, 28 December 2026: when each member logs in and out, how long they work, and on what device. `server/hours.mjs` holds the rules.
+
+- **Two tables of its own:** `work_visits` (one sign-in: member, log in, device, how it ended) and `work_spans` (the time the panel was open in it). They are kept for 400 days.
+- **The clock** runs while the panel is open, also behind another window: a beat every minute. Without a beat for 5 minutes the time ends at the last one. When the page comes back, the member is asked whether they worked in between; a yes counts and is marked as added by the member.
+- **Counted once:** two devices at the same time, or two pages. A visit belongs to the day of its log in (Philippine time), so a night shift stays in one piece.
+- **After 8 hours** the sign-in ends and the clock with it. The next sign-in asks about the time in between.
+- **Who sees what:** the server sends Alvin everybody and a member only their own rows, also in the download. Alvin has no clock.
+- **Device:** Mobile, Tablet or Computer. A browser does not tell a laptop from a desktop.
+- `[data-hours]` (the report) and `[data-hours-clock]` (the timer) may stand on any page of the panel.
+- The time shows that the panel was open, not what somebody did.
 
 ## Settings
 
