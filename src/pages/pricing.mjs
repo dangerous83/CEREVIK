@@ -62,7 +62,7 @@ const service = r => g => {
 const ALWAYS = [['mail', 'A written proposal with scope and price.'], ['pen', 'Two rounds of changes.'], ['clock', 'A delivery date agreed before work begins.'], ['globe', 'Extra languages are quoted separately.']];
 
 export const pricing = {
-  path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'services', bodyClass: 'page-pricing', nativeScroll: true,
+  path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'pricing', bodyClass: 'page-pricing', nativeScroll: true,
   description: 'Package prices for AI video, social media management, websites, branding and interactive screens by CEREVIK, in AED and USD.',
   styles: ['pricing.css'], lateStyles: ['film-cards.css', 'ai-projects.css'], scripts: ['kit.js', 'pricing.js', 'films.js', 'ai-projects.js'], card: 'assets/img/editorial/brand.webp',
   body: r => `
