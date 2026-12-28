@@ -14,7 +14,7 @@ const PAGE = 40, HELD = 24000, STEP = 2000, ONLINE = 70000, LONGEST = 4000, FILE
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS chat_messages (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, rev INTEGER NOT NULL, member TEXT NOT NULL, ts INTEGER NOT NULL, text TEXT NOT NULL DEFAULT '', gone INTEGER NOT NULL DEFAULT 0)",
   'CREATE INDEX IF NOT EXISTS chat_messages_rev ON chat_messages(rev)',
-  "CREATE TABLE IF NOT EXISTS chat_people (member TEXT PRIMARY KEY, seen INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0, session TEXT NOT NULL DEFAULT '')"
+  "CREATE TABLE IF NOT EXISTS chat_members (member TEXT PRIMARY KEY, seen INTEGER NOT NULL DEFAULT 0, read INTEGER NOT NULL DEFAULT 0, session TEXT NOT NULL DEFAULT '')"
 ];
 const ready = new WeakMap();
 function prepare(db) {
@@ -31,7 +31,7 @@ const dress = async (db, rows) => { const files = await filesOf(db, rows.filter(
 const HERE = '(seen > ?2 AND EXISTS (SELECT 1 FROM admin_sessions s WHERE s.token = p.session AND s.expires > ?1))';
 /** Everybody who can sign in, with the time their panel last answered and the last message they have seen. */
 async function people(db, now, members) {
-  const rows = await db.prepare(`SELECT member, seen, read, ${HERE} AS online FROM chat_people p`).bind(now, now - ONLINE).all(), known = new Map(rows.results.map(p => [p.member, p]));
+  const rows = await db.prepare(`SELECT member, seen, read, ${HERE} AS online FROM chat_members p`).bind(now, now - ONLINE).all(), known = new Map(rows.results.map(p => [p.member, p]));
   return members.map(name => { const p = known.get(name); return { name, online: Boolean(p?.online), seen: p?.seen || 0, read: p?.read || 0 }; });
 }
 
@@ -42,12 +42,12 @@ async function ask({ url }, db, now, { member, session, members }) {
     const rows = (await db.prepare('SELECT seq, id, rev, member, ts, text, gone FROM chat_messages WHERE seq < ? ORDER BY seq DESC LIMIT ?').bind(before, PAGE + 1).all()).results;
     return { messages: await dress(db, rows.slice(0, PAGE).reverse()), more: rows.length > PAGE };
   }
-  await db.prepare('INSERT INTO chat_people (member, seen, session) VALUES (?1, ?2, ?3) ON CONFLICT(member) DO UPDATE SET seen = ?2, session = ?3 WHERE seen < ?2 - 15000 OR NOT EXISTS (SELECT 1 FROM admin_sessions s WHERE s.token = chat_people.session)').bind(member, now, session).run();
+  await db.prepare('INSERT INTO chat_members (member, seen, session) VALUES (?1, ?2, ?3) ON CONFLICT(member) DO UPDATE SET seen = ?2, session = ?3 WHERE seen < ?2 - 15000 OR NOT EXISTS (SELECT 1 FROM admin_sessions s WHERE s.token = chat_members.session)').bind(member, now, session).run();
   let after = number('after');
   const mark = url.searchParams.get('mark') || '';
   /* One small question for everything that can be new: the last change, the sign-in of this browser, who is online, and who has seen what. */
   const look = async at => await db.prepare(`SELECT (SELECT COALESCE(MAX(rev), 0) FROM chat_messages) AS rev, EXISTS (SELECT 1 FROM admin_sessions WHERE token = ?3 AND expires > ?1) AS open,
-    (SELECT group_concat(member || ':' || read || ':' || ${HERE}, ',') FROM (SELECT * FROM chat_people ORDER BY member) p) AS mark`).bind(at, at - ONLINE, session).first();
+    (SELECT group_concat(member || ':' || read || ':' || ${HERE}, ',') FROM (SELECT * FROM chat_members ORDER BY member) p) AS mark`).bind(at, at - ONLINE, session).first();
   let state = await look(now), at = now;
   while (known && state.open && state.rev <= after && state.mark === mark && at - now < HELD) { await wait(STEP); at = Date.now(); state = await look(at); }
   if (!state.open) return no('Please sign in.', 401);
@@ -59,7 +59,7 @@ async function ask({ url }, db, now, { member, session, members }) {
     rows = (await db.prepare('SELECT seq, id, rev, member, ts, text, gone FROM chat_messages ORDER BY seq DESC LIMIT ?').bind(PAGE + 1).all()).results;
     more = rows.length > PAGE; rows = rows.slice(0, PAGE).reverse(); after = state.rev;
   }
-  const unread = await db.prepare('SELECT COUNT(*) AS n FROM chat_messages WHERE seq > COALESCE((SELECT read FROM chat_people WHERE member = ?1), 0) AND member <> ?1 AND gone = 0').bind(member).first();
+  const unread = await db.prepare('SELECT COUNT(*) AS n FROM chat_messages WHERE seq > COALESCE((SELECT read FROM chat_members WHERE member = ?1), 0) AND member <> ?1 AND gone = 0').bind(member).first();
   return { now: at, me: member, ceo: member === CEO, after, mark: state.mark || '', messages: await dress(db, rows), more, unread: Number(unread.n), people: await people(db, at, list) };
 }
 
@@ -78,13 +78,13 @@ async function act({ request, env }, db, now, { member }) {
     if (!await mayTie(db, member, ids)) return no('A file is not here any more. Please add it again.', 409);
     await db.batch([
       db.prepare(`INSERT OR IGNORE INTO chat_messages (id, rev, member, ts, text) VALUES (?, ${NEXT}, ?, ?, ?)`).bind(data.id, member, now, text), tie(db, member, ids, `chat:${data.id}`),
-      db.prepare('INSERT INTO chat_people (member, seen, read) SELECT ?1, ?2, seq FROM chat_messages WHERE id = ?3 ON CONFLICT(member) DO UPDATE SET read = MAX(read, excluded.read)').bind(member, now, data.id)
+      db.prepare('INSERT INTO chat_members (member, seen, read) SELECT ?1, ?2, seq FROM chat_messages WHERE id = ?3 ON CONFLICT(member) DO UPDATE SET read = MAX(read, excluded.read)').bind(member, now, data.id)
     ]);
     return { ok: true };
   }
   if (data.action === 'read') {
     if (!Number.isSafeInteger(data.seq) || data.seq < 1) return no('Invalid request');
-    await db.prepare('INSERT INTO chat_people (member, seen, read) SELECT ?1, ?2, COALESCE(MIN(?3, MAX(seq)), 0) FROM chat_messages WHERE 1 ON CONFLICT(member) DO UPDATE SET read = excluded.read WHERE read < excluded.read').bind(member, now, data.seq).run();
+    await db.prepare('INSERT INTO chat_members (member, seen, read) SELECT ?1, ?2, COALESCE(MIN(?3, MAX(seq)), 0) FROM chat_messages WHERE 1 ON CONFLICT(member) DO UPDATE SET read = excluded.read WHERE read < excluded.read').bind(member, now, data.seq).run();
     return { ok: true };
   }
   if (data.action === 'delete') {

@@ -17,6 +17,9 @@ const people = TEAM.map(p => ({ name: p.name, role: p.role, photo: `assets/img/t
    they lie sealed in server/admin-seal.mjs. */
 const DOOR = [['alvin-jampazar', 'Alvin'], ['darwin-villaflor', 'Darwin'], ['connie-jampazar', 'Connie'], ['francis-jampazar', 'Francis'], ['ashley-sumalinog', 'Ashley'], ['joe-marie-balais', 'Joe Marie'], ['regine-balonon', 'Regine'], ['hearty', 'Hearty']];
 for (const [photo] of DOOR) if (!TEAM.some(p => p.photo === photo)) throw new Error(`src/pages/admin.mjs: ${photo} is not in TEAM`);
+/* The page of each member in the panel (assets/js/admin-people.js), under the first name they sign in with. What they write and their own
+   pictures never stand here: they come after the sign-in (server/people.mjs). */
+const members = DOOR.map(([photo, name]) => { const { name: full, role } = TEAM.find(p => p.photo === photo); return { name, slug: name.toLowerCase().replace(/[^a-z]+/g, '-'), full, role, photo: `assets/img/team/${photo}-480.webp` }; });
 
 // The contact lines under every post must be the ones of the website.
 for (const part of [SITE.email, ...SITE.phones.map(p => p.number), SITE.url.replace('https://', '')]) if (!CONTACT.includes(part)) throw new Error(`server/words.mjs: CONTACT lacks ${part}`);
@@ -32,10 +35,13 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 /* The pages of the panel. One page is one job, with an address of its own (/admin#social). The second name is one part of a page
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
-const GROUPS = [['', ['home', 'chat', 'agent', 'messages', 'hours']], ['Sales team', ['handbook', 'tasks', 'report']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
+const GROUPS = [['', ['home', 'chat', 'team', 'agent', 'messages', 'hours']], ['Sales team', ['handbook', 'tasks', 'report']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
 const SHEETS = {
-  home: { name: 'Home', icon: 'home', lead: 'What needs you first.' },
+  // The dashboard of whoever is signed in. Its two slots (data-dash-slot) belong to the work time and the team chat; an empty one is not shown.
+  home: { name: 'Home', icon: 'home', lead: '' },
   chat: { name: 'Team chat', icon: 'talk', lead: 'Everybody in the team reads this. Send messages, pictures, videos and documents, up to 200 MB each.', badge: 'data-chat-badge' },
+  // Its parts are the members, who stand there with their faces instead of the usual buttons.
+  team: { name: 'Team pages', icon: 'people', lead: 'Everybody has a page of their own. Only signed-in members can see it.', faces: true, parts: [['all', 'Everybody'], ...members.map(m => [m.slug, m.name])] },
   agent: { name: 'AI agent', icon: 'agent', lead: 'Ask anything about CEREVIK, by voice or by typing. It answers out loud.' },
   messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
   // The server decides whose hours are shown (server/hours.mjs).
@@ -52,13 +58,13 @@ const SHEETS = {
   settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const SIGN = { agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
+const SIGN = { people: line('M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19.5c.4-3.4 2.8-5.2 6-5.2s5.6 1.8 6 5.2M15.8 5.4a3.2 3.2 0 0 1 0 5.8M17.6 14.6c2 .7 3.2 2.4 3.4 4.9'), agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
 // The AI agent leads people to pages. An address that is not in this menu would lead them to the front page.
 for (const address of Object.keys(PAGES)) { const [id, part] = address.split('/'); if (!SHEETS[id] || part && !SHEETS[id].parts?.some(([k]) => k === part)) throw new Error(`server/agent-pages.mjs: the panel has no page ${address}`); }
 for (const id of Object.keys(SHEETS)) if (!PAGES[id]) throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
-const sheet = (id, body) => { const { name, lead, parts, deep } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
-      <p class="cr-lead">${lead}</p>
-      ${parts ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
+const sheet = (id, body) => { const { name, lead, parts, deep, faces } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
+      ${lead ? `<p class="cr-lead">${lead}</p>` : ''}
+      ${parts && !faces ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
       ${body}
     </div>`; };
 const leaf = (id, body) => `<div data-leaf="${id}" hidden>${body}</div>`;
@@ -75,7 +81,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-agent.js', 'team-files.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-people.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'team-files.js', 'admin-people.js', 'admin-agent.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -83,6 +89,7 @@ export const admin = {
 <div class="ops" data-ops data-state="checking">
   <script type="application/json" data-admin-catalogue>${JSON.stringify(this.catalogue).replace(/</g, '\\u003c')}</script>
   <script type="application/json" data-admin-people>${JSON.stringify(people)}</script>
+  <script type="application/json" data-admin-members>${JSON.stringify(members)}</script>
   <script type="application/json" data-admin-markets>${JSON.stringify(markets)}</script>
 
   <section class="ops-gate" data-admin-login>
@@ -168,7 +175,14 @@ export const admin = {
     <p class="ops-error" role="alert" data-admin-error hidden></p>
     <div class="hr-ask" role="region" aria-label="Your working time" data-hours-ask hidden></div>
 
-    ${sheet('home', `<div class="cr-home" data-home>
+    ${sheet('home', `<div class="pp-dash" data-dash>
+        <section class="pp-hero" data-dash-me aria-label="You"><p class="cr-wait"><span></span>Opening your dashboard</p></section>
+        <div data-dash-slot="time"></div>
+        <section class="pp-box" data-dash-tasks aria-labelledby="pp-tasks-title" hidden></section>
+        <section class="pp-box" data-dash-news aria-labelledby="pp-news-title" hidden></section>
+        <div data-dash-slot="chat"></div>
+      </div>
+      <div class="cr-home" data-home>
         <section class="cr-first" data-home-first aria-live="polite"><p class="cr-wait"><span></span>Looking at what is new</p></section>
         <section class="cr-then" data-home-then hidden><h2>After that</h2><ol></ol></section>
         <section class="cr-now" aria-labelledby="cr-now-title"><h2 id="cr-now-title">Right now</h2><div data-home-now></div></section>
@@ -177,6 +191,8 @@ export const admin = {
       <p class="ops-call" data-notify-call hidden>${BELL}<span><b>Alerts are off on this device.</b> Switch them on and your phone or computer tells you when somebody writes to you.</span><a class="ops-button ops-button--main" href="#settings/alerts">Switch on alerts</a></p>`)}
 
     ${sheet('chat', '<div data-team-chat><p class="cr-wait"><span></span>Opening the team chat</p></div>')}
+
+    ${sheet('team', '<div class="pp" data-people><p class="cr-wait"><span></span>Opening the pages of the team</p></div>')}
 
     ${sheet('agent', agentPage(SIGN))}
 
