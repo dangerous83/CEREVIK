@@ -110,13 +110,16 @@ export const admin = {
         <form data-code-form hidden>
           <p class="ops-gate__step"><b data-code-title></b><span data-code-lead></span></p>
           <div class="ops-gate__app" data-code-app hidden>
+            <p>1. Open <b>Google Authenticator</b> on your phone. Press <b>+</b>, then <b>Scan a QR code</b>.</p>
+            <p>2. Point your phone at this picture. CEREVIK is then saved in the app.</p>
             <div data-code-qr role="img" aria-label="QR code for your authenticator app"></div>
-            <div><p>Scan this with your authenticator app. Are you on that phone now? Press the button.</p><a class="ops-button" data-code-link href="#">Open my app</a><p>Or type this key into the app:</p><code data-code-key></code></div>
+            <details><summary>I cannot scan it</summary><p>If you are on that phone now: <a data-code-link href="#">open the app</a>. Or press + in the app, choose “Enter a setup key”, and type:</p><code data-code-key></code></details>
           </div>
           <label for="admin-code" data-code-label></label>
-          <span class="ops-gate__field">${icon('lock')}<input id="admin-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" required></span>
+          <span class="ops-gate__field">${icon('lock')}<input id="admin-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="123456" required></span>
           <button class="ops-gate__go" type="submit"><span data-code-go></span>${icon('arrowRight')}</button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-code-message></p>
+          <p class="ops-gate__spare" data-code-spare>No phone with you? Type one of your backup codes instead.</p>
           <button type="button" class="ops-link" data-gate-back>Back</button>
         </form>
         <section class="ops-gate__list" data-gate-backup aria-labelledby="gate-backup-title" hidden>

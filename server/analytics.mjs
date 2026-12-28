@@ -223,6 +223,7 @@ async function secondStep(request, env, db, now, later, code, log) {
   const here = `code:${await digest(`${networkOf(request)}:${Math.floor(now / 900000)}`)}`, everywhere = `code-all:${dayOf(now)}`;
   const past = async key => Number((await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(key).first())?.count || 0);
   if (await past(everywhere) >= 40 || await count(db, here, now + 900000) > 6) return json({ error: 'Too many wrong codes. Please wait 15 minutes, or until tomorrow.' }, 429, { 'Retry-After': '900' });
+  if (await setupFits(db, code, now)) return json({ need: 'app', setup: true });
   const found = await checkCode(db, code, now);
   if (found === 'right') { await db.prepare('DELETE FROM analytics_limits WHERE key = ?').bind(here).run(); return null; }
   if (found === 'used') return json({ error: 'This code was used already. Please wait for the next one.' }, 401);
@@ -230,15 +231,16 @@ async function secondStep(request, env, db, now, later, code, log) {
   if (all === 3 || all === 10) later(codeAlert(env, db, now, { all, country: countryOf(request), device: deviceOf(request) }));
   return json({ error: 'This code is not right.' }, 401);
 }
-/** Connects the phone of the CEO: password and setup code give the key for the app, and a first code from the app finishes it. */
+/** Connects the phone of the CEO: the password gives the key for the app, and a first code from the app finishes it. While a phone is
+    connected, another one needs a setup code too. */
 async function connectPhone(request, env, db, now, later) {
   const lock = await adminLock(env, db), data = await bodyJSON(request);
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
-  if (!typed(data.password) || !typed(data.setup) || data.code !== undefined && !typed(data.code)) return json({ error: 'Invalid login' }, 400);
+  if (!typed(data.password) || data.setup !== undefined && !typed(data.setup) || data.code !== undefined && !typed(data.code)) return json({ error: 'Invalid login' }, 400);
   const { refused, log } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.member('', data.password.trim()) });
   if (refused) return refused;
   if (await count(db, `setup:${await digest(`${networkOf(request)}:${Math.floor(now / 900000)}`)}`, now + 900000) > 12) return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' });
-  if (!await setupFits(db, data.setup, now)) { await log('code'); return json({ error: 'This setup code is not right, or it was used already.' }, 401); }
+  if (await connected(db) && !await setupFits(db, data.setup || '', now)) { await log('code'); return json({ error: 'A phone is connected already.' }, 401); }
   if (data.code === undefined) return json(await begin(db, now));
   const backup = await finish(db, data.code, now); if (!backup) return json({ error: 'This code is not right. Type the newest one from the app.' }, 401);
   await log('phone'); return json({ backup });
@@ -270,7 +272,7 @@ async function credentials(request, env, db, now, later) {
   if (!typed(data.password)) return json({ error: 'Invalid login' }, 400);
   const { found, log, refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.list(data.password.trim()) });
   if (refused) return refused;
-  if (!await connected(db)) return json({ need: 'setup' });
+  if (!await connected(db)) return json({ need: 'app' });
   return await secondStep(request, env, db, now, later, data.code, log) || json({ team: found });
 }
 

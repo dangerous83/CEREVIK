@@ -1,8 +1,9 @@
 /* The second step of the CEO: a code from an authenticator app (TOTP, RFC 6238), asked after the password. Without it nobody opens the
    list of passwords, also not somebody who knows the password.
-   Connecting a phone needs the password and a setup code. The setup code lies sealed in setup-seal.mjs, works once and only for a few
-   days, so whoever only knows the password can never connect a phone of their own. When the phone and the backup codes are both lost,
-   a new setup code is the way back in: node tools/seal-admin.mjs '<text of /api/admin/lock>' setup, then publish. */
+   The first phone is connected right after the password: the page shows the QR code, and the first six digits finish it (the owner's
+   wish, 28 December 2026, no setup code to type). From then on the password alone can never connect another phone. When the phone and
+   the backup codes are both lost, a setup code is the way back in: node tools/seal-admin.mjs '<text of /api/admin/lock>' setup, then
+   publish. The CEO types it in place of the six digits, and the QR code for a new phone comes. It works once. */
 import { meta, setMeta } from './mail.mjs';
 import { pack, setupLock } from './lock.mjs';
 
@@ -66,6 +67,6 @@ export async function finish(db, typed, now) {
   const phone = { secret: pending.secret, since: now, salt, backup: await Promise.all(backup.map(code => hashOf(salt, code))) };
   const put = (key, value) => db.prepare('INSERT INTO analytics_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(key, value);
   // Whoever was signed in as the CEO before is signed out.
-  await db.batch([put(PHONE, JSON.stringify(phone)), put(USED, lock.id), put(LAST, String(step)), db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(PENDING), db.prepare("DELETE FROM admin_sessions WHERE member IN ('Alvin', '')")]);
+  await db.batch([put(PHONE, JSON.stringify(phone)), ...(lock ? [put(USED, lock.id)] : []), put(LAST, String(step)), db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(PENDING), db.prepare("DELETE FROM admin_sessions WHERE member IN ('Alvin', '')")]);
   return backup.map(code => code.match(/.{4}/g).join('-'));
 }
