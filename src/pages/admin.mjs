@@ -32,12 +32,14 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
 
 /* The pages of the panel. One page is one job, with an address of its own (/admin#social). The second name is one part of a page
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
-const GROUPS = [['', ['home', 'chat', 'agent', 'messages']], ['Sales team', ['handbook', 'tasks', 'report']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
+const GROUPS = [['', ['home', 'chat', 'agent', 'messages', 'hours']], ['Sales team', ['handbook', 'tasks', 'report']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
 const SHEETS = {
   home: { name: 'Home', icon: 'home', lead: 'What needs you first.' },
   chat: { name: 'Team chat', icon: 'talk', lead: 'Everybody in the team reads this. Send messages, pictures, videos and documents, up to 200 MB each.', badge: 'data-chat-badge' },
   agent: { name: 'AI agent', icon: 'agent', lead: 'Ask anything about CEREVIK, by voice or by typing. It answers out loud.' },
   messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
+  // The server decides whose hours are shown (server/hours.mjs).
+  hours: { name: 'Working hours', icon: 'clock', lead: 'When you log in and out of this admin, and how long you work. Alvin sees the hours of everybody, a member only their own.' },
   // The texts of the handbook never stand here, because this page is public. They come after the login (server/handbook.mjs).
   handbook: { name: 'Sales handbook', icon: 'book', lead: 'Everything a new colleague needs to know about our services.', deep: true, parts: HANDBOOK_PARTS },
   tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished, and it moves to Finished.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished'], ['trash', 'Trash']] },
@@ -50,7 +52,7 @@ const SHEETS = {
   settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const SIGN = { agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
+const SIGN = { agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
 // The AI agent leads people to pages. An address that is not in this menu would lead them to the front page.
 for (const address of Object.keys(PAGES)) { const [id, part] = address.split('/'); if (!SHEETS[id] || part && !SHEETS[id].parts?.some(([k]) => k === part)) throw new Error(`server/agent-pages.mjs: the panel has no page ${address}`); }
 for (const id of Object.keys(SHEETS)) if (!PAGES[id]) throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
@@ -73,7 +75,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-agent.js', 'team-files.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-agent.js', 'team-files.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -156,6 +158,7 @@ export const admin = {
       <button class="cr-open" type="button" data-menu-open aria-controls="cr-menu" aria-expanded="false">${line('M4.5 7h15M4.5 12h15M4.5 17h15')}<span>Menu</span><b data-menu-dot hidden></b></button>
       <h1 data-title tabindex="-1">Home</h1>
       <div class="cr-top__side">
+        <a class="hr-clock" href="#hours" data-hours-clock hidden></a>
         ${langButton}
         <div class="ops-seg" role="group" aria-label="Period" data-period hidden>${[7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === 30}" aria-label="Last ${d} days">${d}<span> days</span></button>`).join('')}</div>
         <button class="ops-icon" type="button" data-refresh aria-label="Refresh now">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button>
@@ -163,6 +166,7 @@ export const admin = {
       </div>
     </header>
     <p class="ops-error" role="alert" data-admin-error hidden></p>
+    <div class="hr-ask" role="region" aria-label="Your working time" data-hours-ask hidden></div>
 
     ${sheet('home', `<div class="cr-home" data-home>
         <section class="cr-first" data-home-first aria-live="polite"><p class="cr-wait"><span></span>Looking at what is new</p></section>
@@ -180,6 +184,8 @@ export const admin = {
 
     ${sheet('handbook', `<div class="hb" data-hb><p class="cr-wait"><span></span>Opening your handbook</p></div>
       <p class="sr-only" role="status" aria-live="polite" data-hb-say></p>`)}
+
+    ${sheet('hours', '<div class="hr" data-hours><p class="cr-wait"><span></span>Opening the hours</p></div>')}
 
     ${sheet('tasks', '<div class="dk" data-desk="tasks"><p class="cr-wait"><span></span>Opening the tasks</p></div>')}
 

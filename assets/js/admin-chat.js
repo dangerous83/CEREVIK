@@ -186,6 +186,9 @@
   document.addEventListener('cerevik:page', e => { if (e.detail.page === 'chat') { bottom(); badge(); } }); document.addEventListener('visibilitychange', () => { if (here()) { if (sticky) bottom(); read(); } });
   // The keyboard of a phone covers the page; the room gets the height that is left.
   window.visualViewport?.addEventListener('resize', () => box.style.setProperty('--seen', `${visualViewport.height}px`));
+  // The room ends where the window ends, however tall the head of the page is.
+  const measure = () => { const top = Math.round(box.getBoundingClientRect().top + scrollY); if (here() && top > 0) box.style.setProperty('--above', `${top}px`); };
+  document.addEventListener('cerevik:page', measure); addEventListener('resize', measure); new ResizeObserver(measure).observe(document.querySelector('.cr-top'));
   addEventListener('beforeunload', e => { if (chosen.some(f => !f.ready && !f.bad) || [...waiting.values()].some(m => m.state === 'on')) e.preventDefault(); });
   door();
 })();

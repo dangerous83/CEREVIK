@@ -1,7 +1,7 @@
 /* The chat of the team in the panel (assets/js/admin-chat.js): who is online at the side, the talk, and the line to write in. */
-.ct { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: clamp(16px, 1.8vw, 28px); height: calc(var(--seen, 100dvh) - 150px); min-height: 380px; font-size: 15px; } .ct :is(b, h2) { font-weight: 600; }
+.ct { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: clamp(16px, 1.8vw, 28px); height: calc(var(--seen, 100dvh) - var(--above, 130px) - 20px); min-height: 380px; font-size: 15px; } .ct :is(b, h2) { font-weight: 600; }
 .ops:has([data-sheet="chat"]:not([hidden])) .cr-main { padding-bottom: 20px; } .ops:has([data-sheet="chat"]:not([hidden])) .cr-foot { display: none; } [data-sheet="chat"] .cr-lead { max-width: none; }
-.ct-face { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #14513F; color: var(--mint-pale); font-weight: 600; } .ct-face :is(img, video) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
+.ct-face { position: relative; flex: none; display: grid; grid-template: 100% / 100%; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #14513F; color: var(--mint-pale); font-weight: 600; } .ct-face :is(img, video) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
 
 /* ---------- Who is online ---------- */
 .ct-side { order: 2; min-height: 0; padding-bottom: 84px; overflow-y: auto; scrollbar-width: thin; } .ct-count { margin-bottom: 10px !important; font-size: 16px; }
@@ -35,7 +35,7 @@
 .ct-mini { display: grid; gap: 10px; } .ct-mini > p { display: flex; align-items: center; gap: 11px; min-width: 0; } .ct-mini > p > span:last-child { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: var(--ink-2); } .ct-mini b { color: var(--ink); } .ct-mini .ops-button { justify-self: start; }
 
 @media (max-width: 860px) {
-  .ct { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; height: calc(var(--seen, 100dvh) - 84px); } [data-sheet="chat"] .cr-lead, .ops:has([data-sheet="chat"]:not([hidden])) .ag-open { display: none; } .ops:has([data-sheet="chat"]:not([hidden])) .cr-main { padding-bottom: 8px; }
+  .ct { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; height: calc(var(--seen, 100dvh) - var(--above, 76px) - 8px); } [data-sheet="chat"] .cr-lead, .ops:has([data-sheet="chat"]:not([hidden])) .ag-open { display: none; } .ops:has([data-sheet="chat"]:not([hidden])) .cr-main { padding-bottom: 8px; }
   .ct-side { order: 0; padding: 0; overflow: visible; } .ct-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ct-team { display: flex; gap: 4px; margin-inline: -16px; padding-inline: 12px !important; overflow-x: auto; scrollbar-width: none; } .ct-team li { flex: none; flex-direction: column; gap: 4px; width: 72px; padding: 4px 0 0; text-align: center; } .ct-team li > span:last-child { width: 100%; } .ct-team b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; } .ct-team small { display: none; }
   .ct-body { max-width: calc(100% - 49px); } .is-mine .ct-body { max-width: 88%; }
 }
