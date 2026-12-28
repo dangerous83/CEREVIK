@@ -16,6 +16,8 @@ import { AD_SOURCE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
 import { handleAgent } from './agent.mjs';
+import { handleTeamChat } from './team-chat.mjs';
+import { handleTeamFiles } from './team-files.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', ...(AD_SOURCE ? ['ad_visit'] : [])]);
 // These update the open page view (time and depth) instead of adding a new row.
@@ -299,7 +301,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/chat', '/api/admin/files', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -361,6 +363,14 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/agent' || route === '/api/admin/agent/ask') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       const done = await handleAgent({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route); if (done instanceof Response) return done;
+      const { status = 200, ...said } = done; return json(said, status);
+    }
+    // The chat of the team and the files members send each other (team-chat.mjs, team-files.mjs). Both need to know who it is.
+    if (route === '/api/admin/chat' || route === '/api/admin/files') {
+      const member = await authenticated(request, db, now) ? await memberOf(request, db, now) : '';
+      if (!member) return json({ error: 'Please sign in.' }, 401);
+      const done = route.endsWith('/files') ? await handleTeamFiles({ request, env, url }, db, now, { member, bodyJSON }) : await handleTeamChat({ request, env, url }, db, now, { member, session: await digest(cookieValue(request)), members: await memberNames(db) });
+      if (done instanceof Response) return done;
       const { status = 200, ...said } = done; return json(said, status);
     }
     if (route === '/api/admin/whatsapp') {
