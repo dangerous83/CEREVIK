@@ -13,6 +13,11 @@ const markets = MARKETS.map(m => ({ code: m.code, name: m.name, short: SHORT[m.c
 // The names for tasks and reports (assets/js/admin-desk.js). They are the ones of the About page.
 const people = TEAM.map(p => ({ name: p.name, role: p.role, photo: `assets/img/team/${p.photo}-480.webp` }));
 
+/* The pictures of the sign-in, in the order the owner gave. Users and passwords never stand here, because this page is public:
+   they lie sealed in server/admin-seal.mjs. */
+const DOOR = [['alvin-jampazar', 'Alvin'], ['darwin-villaflor', 'Darwin'], ['connie-jampazar', 'Connie'], ['francis-jampazar', 'Francis'], ['ashley-sumalinog', 'Ashley'], ['joe-marie-balais', 'Joe Marie'], ['regine-balonon', 'Regine'], ['hearty', 'Hearty']];
+for (const [photo] of DOOR) if (!TEAM.some(p => p.photo === photo)) throw new Error(`src/pages/admin.mjs: ${photo} is not in TEAM`);
+
 // The contact lines under every post must be the ones of the website.
 for (const part of [SITE.email, ...SITE.phones.map(p => p.number), SITE.url.replace('https://', '')]) if (!CONTACT.includes(part)) throw new Error(`server/words.mjs: CONTACT lacks ${part}`);
 
@@ -85,13 +90,28 @@ export const admin = {
       <div class="ops-gate__form">
         <p class="ops-tag">${icon('lock')}Private access</p>
         <h1>Cerevik admin</h1>
-        <p class="ops-gate__lead">Your messages, posts, trends, ads, visitors and the sales handbook, each on its own page.</p>
-        <form data-admin-form>
+        <div data-gate-who>
+          <p class="ops-gate__lead">Choose your picture to sign in.</p>
+          <p class="ops-gate__note" role="status" aria-live="polite" data-gate-note></p>
+          <ul class="ops-gate__team">${DOOR.map(([photo, name], i) => `<li><button type="button" data-member="${name}"${i ? '' : ' data-ceo'}><img src="assets/img/team/${photo}-480.webp" alt="" width="480" height="480" decoding="async"><span>${name}</span></button></li>`).join('')}</ul>
+          <button type="button" class="ops-gate__doc" data-gate-credentials>${icon('lock')}<span><b>Team credentials</b><small>Only Alvin can open this</small></span>${icon('arrowRight')}</button>
+        </div>
+        <form data-admin-form hidden>
+          <div class="ops-gate__me"><img data-gate-face src="assets/img/team/alvin-jampazar-480.webp" alt="" width="480" height="480"><p><b data-gate-name></b><small data-gate-hint></small></p><button type="button" class="ops-link" data-gate-back>Back</button></div>
+          <div data-gate-user>
+            <label for="admin-user">User</label>
+            <span class="ops-gate__field"><input id="admin-user" name="user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"></span>
+          </div>
           <label for="admin-password">Password</label>
           <span class="ops-gate__field">${icon('fingerprint')}<input id="admin-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"><button type="button" data-password-show aria-pressed="false" aria-label="Show password">${icon('eye')}</button></span>
           <button class="ops-gate__go" type="submit"><span>Open the admin</span>${icon('arrowRight')}</button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-admin-message></p>
         </form>
+        <section class="ops-gate__list" data-gate-list aria-labelledby="gate-list-title" hidden>
+          <header><h2 id="gate-list-title">Team credentials</h2><button type="button" class="ops-button" data-gate-close>Close</button></header>
+          <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th></tr></thead><tbody data-gate-rows></tbody></table></div>
+          <p>It closes by itself after 3 minutes.</p>
+        </section>
         <ul class="ops-gate__facts"><li>${icon('shield')}Encrypted sign-in</li><li>${icon('clock')}Signs out after 8 hours</li><li>${icon('eye')}Every try is logged</li></ul>
       </div>
     </div>
