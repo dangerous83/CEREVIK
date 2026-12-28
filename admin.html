@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="assets/css/main.min.css?v=854341f36614">
 
 <link rel="stylesheet" href="assets/css/language.min.css?v=e057f4b60746">
-<link rel="stylesheet" href="assets/css/admin.css?v=8f2b4caedcd4">
+<link rel="stylesheet" href="assets/css/admin.css?v=228b5b480a87">
 <link rel="stylesheet" href="assets/css/admin-campaigns.min.css?v=9a38c3642b7c">
 <link rel="stylesheet" href="assets/css/admin-centre.min.css?v=c03d7be2b9b0">
 <link rel="stylesheet" href="assets/css/trends.min.css?v=0ea2feb6b4db">
@@ -89,6 +89,24 @@
           <button class="ops-gate__go" type="submit"><span>Open the admin</span><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-admin-message></p>
         </form>
+        <form data-code-form hidden>
+          <p class="ops-gate__step"><b data-code-title></b><span data-code-lead></span></p>
+          <div class="ops-gate__app" data-code-app hidden>
+            <div data-code-qr role="img" aria-label="QR code for your authenticator app"></div>
+            <div><p>Scan this with your authenticator app. Are you on that phone now? Press the button.</p><a class="ops-button" data-code-link href="#">Open my app</a><p>Or type this key into the app:</p><code data-code-key></code></div>
+          </div>
+          <label for="admin-code" data-code-label></label>
+          <span class="ops-gate__field"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg><input id="admin-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" required></span>
+          <button class="ops-gate__go" type="submit"><span data-code-go></span><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+          <p class="ops-gate__message" role="status" aria-live="polite" data-code-message></p>
+          <button type="button" class="ops-link" data-gate-back>Back</button>
+        </form>
+        <section class="ops-gate__list" data-gate-backup aria-labelledby="gate-backup-title" hidden>
+          <header><h2 id="gate-backup-title">Your phone is connected</h2></header>
+          <p>Keep these 8 backup codes on paper or in a safe place, not on the same phone. Each one opens the door once when you do not have your phone. They are shown only now.</p>
+          <ol data-backup-codes></ol>
+          <div class="ops-gate__acts"><button type="button" class="ops-button" data-backup-copy>Copy the codes</button><button type="button" class="ops-button ops-button--main" data-backup-done>I have saved them</button></div>
+        </section>
         <section class="ops-gate__list" data-gate-list aria-labelledby="gate-list-title" hidden>
           <header><h2 id="gate-list-title">Team credentials</h2><button type="button" class="ops-button" data-gate-close>Close</button></header>
           <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th></tr></thead><tbody data-gate-rows></tbody></table></div>
@@ -496,11 +514,12 @@
 </div>
 </main>
 
+<script src="assets/js/qr-code.js?v=da9eb126577e" defer></script>
 <script src="assets/js/admin-pages.min.js?v=d35a2350ec56" defer></script>
 <script src="assets/js/admin-map.min.js?v=8aa4e400a239" defer></script>
 <script src="assets/js/admin-globe.min.js?v=314851625e72" defer></script>
 <script src="assets/js/admin-signals.min.js?v=0e38c0d02d4f" defer></script>
-<script src="assets/js/admin.js?v=6f671c66d395" defer></script>
+<script src="assets/js/admin.js?v=a7bc6951176a" defer></script>
 <script src="assets/js/admin-alerts.min.js?v=6474ab3046ae" defer></script>
 <script src="assets/js/admin-social.min.js?v=d48418cfbabf" defer></script>
 <script src="assets/js/admin-centre.min.js?v=20e17e573689" defer></script>

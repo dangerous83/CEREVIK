@@ -1,11 +1,12 @@
 import { ENQUIRIES_SCHEMA, ensureEnquiries, deliverEnquiry, relayFor } from './enquiries.mjs';
 import { filesFor, openFile, sweepFiles } from './files.mjs';
-import { ALERTS_SCHEMA, alertsAction, alertsState, guessingAlert, newPlaceAlert, noticed, runDue } from './alerts.mjs';
+import { ALERTS_SCHEMA, alertsAction, alertsState, codeAlert, guessingAlert, newPlaceAlert, noticed, runDue } from './alerts.mjs';
 import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
 import { CEO, adminLock, lockStatus, renew } from './lock.mjs';
+import { AT_SIGN_IN, begin, checkCode, connected, finish, setupFits } from './phone-code.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
@@ -214,6 +215,34 @@ async function tryPassword(request, env, db, now, later, lock, { user, who, chec
   later(guessingAlert(env, db, now, { mine, all, place: dayKey.slice(-12), country: countryOf(request), device: deviceOf(request) }));
   return { refused: json({ error: user ? 'The user or the password is not right.' : 'Incorrect password.' }, 401) };
 }
+/** The second step, after the right password of the CEO. Gives nothing when the code is right, else the answer to send. */
+async function secondStep(request, env, db, now, later, code, log) {
+  if (code === undefined) return json({ need: 'code' });
+  if (!typed(code)) return json({ error: 'Invalid login' }, 400);
+  // Six digits can be guessed, so wrong codes are counted for one place and for everywhere together. Only who knows the password gets this far.
+  const here = `code:${await digest(`${networkOf(request)}:${Math.floor(now / 900000)}`)}`, everywhere = `code-all:${dayOf(now)}`;
+  const past = async key => Number((await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(key).first())?.count || 0);
+  if (await past(everywhere) >= 40 || await count(db, here, now + 900000) > 6) return json({ error: 'Too many wrong codes. Please wait 15 minutes, or until tomorrow.' }, 429, { 'Retry-After': '900' });
+  const found = await checkCode(db, code, now);
+  if (found === 'right') { await db.prepare('DELETE FROM analytics_limits WHERE key = ?').bind(here).run(); return null; }
+  if (found === 'used') return json({ error: 'This code was used already. Please wait for the next one.' }, 401);
+  const all = await count(db, everywhere, now + DAY); await log('code');
+  if (all === 3 || all === 10) later(codeAlert(env, db, now, { all, country: countryOf(request), device: deviceOf(request) }));
+  return json({ error: 'This code is not right.' }, 401);
+}
+/** Connects the phone of the CEO: password and setup code give the key for the app, and a first code from the app finishes it. */
+async function connectPhone(request, env, db, now, later) {
+  const lock = await adminLock(env, db), data = await bodyJSON(request);
+  if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
+  if (!typed(data.password) || !typed(data.setup) || data.code !== undefined && !typed(data.code)) return json({ error: 'Invalid login' }, 400);
+  const { refused, log } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.member('', data.password.trim()) });
+  if (refused) return refused;
+  if (await count(db, `setup:${await digest(`${networkOf(request)}:${Math.floor(now / 900000)}`)}`, now + 900000) > 12) return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' });
+  if (!await setupFits(db, data.setup, now)) { await log('code'); return json({ error: 'This setup code is not right, or it was used already.' }, 401); }
+  if (data.code === undefined) return json(await begin(db, now));
+  const backup = await finish(db, data.code, now); if (!backup) return json({ error: 'This code is not right. Type the newest one from the app.' }, 401);
+  await log('phone'); return json({ backup });
+}
 const typed = value => typeof value === 'string' && value.length <= 256;
 
 /** Everybody signs in with a user and a password of their own. Without a user it is the CEO. */
@@ -224,6 +253,7 @@ async function login(request, env, db, now, later) {
   if (!typed(data.password) || user === null || data.user !== undefined && !user) return json({ error: 'Invalid login' }, 400);
   const { found: member, log, refused } = await tryPassword(request, env, db, now, later, lock, { user, who: user ? '' : CEO, check: () => lock.member(user, data.password.trim()) });
   if (refused) return refused;
+  if (member === CEO && AT_SIGN_IN && await connected(db)) { const stop = await secondStep(request, env, db, now, later, data.code, log); if (stop) return stop; }
   const token = random();
   await db.prepare('INSERT INTO admin_sessions (token, expires, member) VALUES (?, ?, ?)').bind(await digest(token), now + 8 * 3600000, member).run();
   later(newPlaceAlert(env, db, now, { country: countryOf(request), device: deviceOf(request) }));
@@ -232,19 +262,22 @@ async function login(request, env, db, now, later) {
   answer.headers.append('Set-Cookie', ownDevice);
   return answer;
 }
-/** The page with every user and password. Only the password of the CEO opens it, every time again; being signed in is not enough. */
+/** The page with every user and password. The password of the CEO and a code from his phone open it, every time again; being signed in is
+    not enough. Until a phone is connected it stays closed. */
 async function credentials(request, env, db, now, later) {
   const lock = await adminLock(env, db), data = await bodyJSON(request);
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
   if (!typed(data.password)) return json({ error: 'Invalid login' }, 400);
-  const { found, refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.list(data.password.trim()) });
-  return refused || json({ team: found });
+  const { found, log, refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.list(data.password.trim()) });
+  if (refused) return refused;
+  if (!await connected(db)) return json({ need: 'setup' });
+  return await secondStep(request, env, db, now, later, data.code, log) || json({ team: found });
 }
 
 async function access(db, now, expires, member) {
   const [log, counts] = await db.batch([
     db.prepare('SELECT ts, result, country, device, member FROM admin_access ORDER BY ts DESC LIMIT 12'),
-    db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result <> 'opened' AND ts > ?2) AS refused").bind(now, now - DAY)
+    db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result NOT IN ('opened', 'phone') AND ts > ?2) AS refused").bind(now, now - DAY)
   ]);
   return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member };
 }
@@ -252,7 +285,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -285,6 +318,7 @@ export async function handleAnalytics(context) {
     if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/credentials' && request.method === 'POST') return await credentials(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
+    if (route === '/api/admin/phone' && request.method === 'POST') return await connectPhone(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires }); }
     if (route === '/api/admin/alerts') {

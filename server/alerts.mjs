@@ -52,6 +52,8 @@ export async function guessingAlert(env, db, now, { mine, all, place, country, d
   const body = `${spread ? `${all} wrong passwords today, from everywhere together` : `5 wrong passwords${from(country)}, on a ${device === 'Mobile' ? 'phone' : device === 'Tablet' ? 'tablet' : 'computer'}`}. Nobody got in with them. If this was you or your team, all is well.`;
   return raise(env, db, now, { id: `guess:${door}:${dayOf(now)}:${spread ? all : place}`, kind: 'security', title, body, url, urgent: true, mail: await mailKey(env, db) ? { subject: title, fields: { What: body, 'What to do': 'If it was not you, choose a new, longer password. Your messages and settings are untouched.' } } : null });
 }
+/** Somebody typed the right password of the CEO, but not the code of the phone. */
+export const codeAlert = (env, db, now, { all, country, device }) => raise(env, db, now, { id: `code:${dayOf(now)}:${all > 3 ? 'many' : 'some'}`, kind: 'security', title: 'Someone knows your password', body: `Your password was typed${from(country)}, on a ${device === 'Mobile' ? 'phone' : device === 'Tablet' ? 'tablet' : 'computer'}, but the code from your phone was wrong ${all} times. Nobody got in. If this was not you, change your password.`, url: '/admin#access', urgent: true });
 /** The first sign-in from a country the panel was never opened from in the last 90 days. */
 export async function newPlaceAlert(env, db, now, { country, device }) {
   if (!country) return false;
