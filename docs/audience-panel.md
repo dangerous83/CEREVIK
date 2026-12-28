@@ -228,15 +228,19 @@ Contact, the legal pages and private pages are listed but not judged.
 
 ## Settings
 
-The panel always stays behind its password (`server/lock.mjs`). Do not remove it.
+The panel always stays behind its sign-in (`server/lock.mjs`). Do not remove it.
 
-This repository is public, so the password is not in it. The website keeps a key of its own in its database, and `server/admin-seal.mjs` holds the password check locked with that key: only the running website can open it. To change the password:
+**Everybody signs in with their own user and password** (the owner's wish, 28 December 2026). `/admin` opens with a picture of each member (`DOOR` in `src/pages/admin.mjs`). Alvin types only a password, the others a user and a password. Everybody sees the same panel. *Settings, Sign-ins* shows who it was. *Sign out on every device* signs out the devices of that person, and everybody when Alvin presses it.
+
+**Team credentials**, below the pictures, is the list of all users and passwords. Only Alvin's password opens it, each time again (`/api/admin/credentials`), and it is checked on the server. The list is locked twice: with the key of the website and with that password.
+
+This repository is public, so no user and no password is in it. The website keeps a key of its own in its database, and `server/admin-seal.mjs` holds the checks and the list locked with that key: only the running website can open it. To change a password:
 
 1. Open `https://www.cerevik.com/api/admin/lock` and copy the text (it is a public key, not a secret).
-2. Run `node tools/seal-admin.mjs '<that text>'`, type the new password and press Enter.
-3. Commit `server/admin-seal.mjs` and publish. The old password stops working and every open session ends.
+2. Run `node tools/seal-admin.mjs '<that text>' team < list.json` with the whole team (the form stands in the tool). Keep `list.json` outside this folder and delete it afterwards.
+3. Commit `server/admin-seal.mjs` and publish. The old passwords stop working and every open session ends.
 
-`/api/admin/lock` answers `"sealed": true` when the password is in force. If the database is ever replaced, the seal no longer fits: the panel then uses the encrypted secret `ADMIN_PASSWORD` in Cloudflare Pages, or stays closed when there is none. Five tries are allowed in 15 minutes and 20 wrong passwords a day from one address.
+`/api/admin/lock` answers `"sealed": true` when the passwords are in force. If the database is ever replaced, the seal no longer fits: the panel then uses the encrypted secret `ADMIN_PASSWORD` in Cloudflare Pages, or stays closed when there is none. From one address, five tries in 15 minutes are allowed for each user, and 40 wrong passwords a day for all together.
 
 Five wrong passwords from one place, or 15, 60 and 250 on one day from everywhere, raise a pop-up (`guessingAlert`, also for the Trends page). A sign-in from a country the panel was not opened from in the last 90 days raises one too.
 

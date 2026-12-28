@@ -5,7 +5,7 @@ import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
-import { adminLock, lockStatus, renew } from './lock.mjs';
+import { CEO, adminLock, lockStatus, renew } from './lock.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
@@ -24,7 +24,7 @@ const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays 
    It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
    message); everybody else is "cannot tell", and a cookie from before is taken away. */
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
-const SCHEMA_VERSION = '8';
+const SCHEMA_VERSION = '9';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -70,6 +70,7 @@ async function prepare(db) {
   };
   const existing = await extend('analytics_events', COLUMNS), cleaning = existing.includes('visitor') && !existing.includes('human');
   await extend('analytics_daily', DAILY_COLUMNS);
+  for (const table of ['admin_sessions', 'admin_access']) await extend(table, { member: "TEXT NOT NULL DEFAULT ''" }); // Who signed in, by first name.
   await extend('social_posts', { contact: 'INTEGER NOT NULL DEFAULT 0' });
   // New and returning visitors can only be told apart from this moment on.
   await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('returning_since', ?)").bind(String(Date.now())).run();
@@ -99,6 +100,8 @@ async function authenticated(request, db, now) {
   const session = await db.prepare('SELECT expires FROM admin_sessions WHERE token = ? AND expires > ?').bind(await digest(token), now).first();
   return Number(session?.expires || 0);
 }
+/** The first name of whoever is signed in, or ''. */
+const memberOf = async (request, db, now) => (await db.prepare('SELECT member FROM admin_sessions WHERE token = ? AND expires > ?').bind(await digest(cookieValue(request)), now).first())?.member || '';
 export const countryOf = request => /^[A-Z]{2}$/.test(request.cf?.country || '') ? request.cf.country : '';
 function deviceOf(request) {
   const ua = request.headers.get('User-Agent') || '';
@@ -194,44 +197,62 @@ async function collect({ request, env, waitUntil }, db, now) {
 /** The first touch turns the whole visit into a person. True when it was the first one. */
 const wake = async (db, session, now) => Number((await db.prepare('UPDATE analytics_events SET human = 1 WHERE session = ? AND human = 0 AND ts > ?').bind(session, now - DAY).run()).meta?.changes || 0) > 0;
 
+/** One try with a password. Tries are counted for each place and each user, so colleagues in one office do not lock each other out.
+    `check` gives what the password opens, or nothing. Answers with { found } or with { refused: the answer to send }. */
+async function tryPassword(request, env, db, now, later, lock, { user, who, check }) {
+  const address = networkOf(request), bucket = Math.floor(now / 900000);
+  const key = await digest(`${address}:${bucket}:${lock.salt}:${user}`), dayKey = `login-day:${await digest(`${address}:${dayOf(now)}:${lock.salt}`)}`;
+  const log = (result, name = who) => db.prepare('INSERT INTO admin_access (ts, result, country, device, member) VALUES (?, ?, ?, ?, ?)').bind(now, result, countryOf(request), deviceOf(request), name).run();
+  const tries = await count(db, `login:${key}`, now + 900000);
+  if (tries > 5) { if (tries === 6) await log('locked'); return { refused: json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' }) }; }
+  // Forty wrong passwords in one day close the door for that address until the next day.
+  const wrong = await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(dayKey).first();
+  if (Number(wrong?.count || 0) >= 40) return { refused: json({ error: 'Too many wrong passwords today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' }) };
+  const found = await check();
+  if (found) { await db.prepare('DELETE FROM analytics_limits WHERE key = ?').bind(`login:${key}`).run(); return { found, log }; }
+  const mine = await count(db, dayKey, now + DAY), all = await count(db, `login-all:${dayOf(now)}`, now + DAY); await log('refused');
+  later(guessingAlert(env, db, now, { mine, all, place: dayKey.slice(-12), country: countryOf(request), device: deviceOf(request) }));
+  return { refused: json({ error: user ? 'The user or the password is not right.' : 'Incorrect password.' }, 401) };
+}
+const typed = value => typeof value === 'string' && value.length <= 256;
+
+/** Everybody signs in with a user and a password of their own. Without a user it is the CEO. */
 async function login(request, env, db, now, later) {
   const lock = await adminLock(env, db);
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
-  const data = await bodyJSON(request);
-  if (typeof data.password !== 'string' || data.password.length > 256) return json({ error: 'Invalid login' }, 400);
-  const bucket = Math.floor(now / 900000);
-  const address = networkOf(request), key = await digest(`${address}:${bucket}:${lock.salt}`), dayKey = `login-day:${await digest(`${address}:${dayOf(now)}:${lock.salt}`)}`;
-  const log = result => db.prepare('INSERT INTO admin_access (ts, result, country, device) VALUES (?, ?, ?, ?)').bind(now, result, countryOf(request), deviceOf(request)).run();
-  const tries = await count(db, `login:${key}`, now + 900000);
-  if (tries > 5) { if (tries === 6) await log('locked'); return json({ error: 'Too many attempts. Please wait 15 minutes.' }, 429, { 'Retry-After': '900' }); }
-  // Twenty wrong passwords in one day close the door for that address until the next day.
-  const wrong = await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(dayKey).first();
-  if (Number(wrong?.count || 0) >= 20) return json({ error: 'Too many wrong passwords today. Please try again tomorrow.' }, 429, { 'Retry-After': '86400' });
-  if (!await lock.fits(data.password.trim())) {
-    const mine = await count(db, dayKey, now + DAY), all = await count(db, `login-all:${dayOf(now)}`, now + DAY); await log('refused');
-    later(guessingAlert(env, db, now, { mine, all, place: dayKey.slice(-12), country: countryOf(request), device: deviceOf(request) }));
-    return json({ error: 'Incorrect password.' }, 401); }
+  const data = await bodyJSON(request), user = data.user === undefined ? '' : typed(data.user) ? data.user.trim().toLowerCase() : null;
+  if (!typed(data.password) || user === null || data.user !== undefined && !user) return json({ error: 'Invalid login' }, 400);
+  const { found: member, log, refused } = await tryPassword(request, env, db, now, later, lock, { user, who: user ? '' : CEO, check: () => lock.member(user, data.password.trim()) });
+  if (refused) return refused;
   const token = random();
-  await db.prepare('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)').bind(await digest(token), now + 8 * 3600000).run();
+  await db.prepare('INSERT INTO admin_sessions (token, expires, member) VALUES (?, ?, ?)').bind(await digest(token), now + 8 * 3600000, member).run();
   later(newPlaceAlert(env, db, now, { country: countryOf(request), device: deviceOf(request) }));
-  await log('opened'); await forgetOwn(request, db, now);
-  const answer = json({ ok: true, expires: now + 8 * 3600000 }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` });
+  await log('opened', member); await forgetOwn(request, db, now);
+  const answer = json({ ok: true, expires: now + 8 * 3600000, member }, 200, { 'Set-Cookie': `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800` });
   answer.headers.append('Set-Cookie', ownDevice);
   return answer;
 }
+/** The page with every user and password. Only the password of the CEO opens it, every time again; being signed in is not enough. */
+async function credentials(request, env, db, now, later) {
+  const lock = await adminLock(env, db), data = await bodyJSON(request);
+  if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
+  if (!typed(data.password)) return json({ error: 'Invalid login' }, 400);
+  const { found, refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.list(data.password.trim()) });
+  return refused || json({ team: found });
+}
 
-async function access(db, now, expires) {
+async function access(db, now, expires, member) {
   const [log, counts] = await db.batch([
-    db.prepare('SELECT ts, result, country, device FROM admin_access ORDER BY ts DESC LIMIT 6'),
+    db.prepare('SELECT ts, result, country, device, member FROM admin_access ORDER BY ts DESC LIMIT 12'),
     db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result <> 'opened' AND ts > ?2) AS refused").bind(now, now - DAY)
   ]);
-  return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires };
+  return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member };
 }
 
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -263,6 +284,7 @@ export async function handleAnalytics(context) {
     context.waitUntil(socialDue(env, db, now).catch(() => {}));
     if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
+    if (route === '/api/admin/credentials' && request.method === 'POST') return await credentials(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires }); }
     if (route === '/api/admin/alerts') {
@@ -348,13 +370,16 @@ export async function handleAnalytics(context) {
       if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);
       await rollup(db, now);
       const days = Number(url.searchParams.get('days'));
-      const answer = json({ ...await summary(db, now, days), landing: await landings(db, now, days).catch(() => null), access: await access(db, now, expires) });
+      const answer = json({ ...await summary(db, now, days), landing: await landings(db, now, days).catch(() => null), access: await access(db, now, expires, await memberOf(request, db, now)) });
       if (!cookieValue(request, OWN)) answer.headers.append('Set-Cookie', ownDevice);
       return answer;
     }
     if (route === '/api/admin/logout' && request.method === 'POST') {
       const token = cookieValue(request), everywhere = (await bodyJSON(request)).everywhere === true && await authenticated(request, db, now);
-      if (everywhere) await db.prepare('DELETE FROM admin_sessions').run();
+      // The CEO signs everybody out, a colleague only their own devices.
+      const member = everywhere ? await memberOf(request, db, now) : '';
+      if (everywhere && member === CEO) await db.prepare('DELETE FROM admin_sessions').run();
+      else if (everywhere && member) await db.prepare('DELETE FROM admin_sessions WHERE member = ?').bind(member).run();
       else if (token) await db.prepare('DELETE FROM admin_sessions WHERE token = ?').bind(await digest(token)).run();
       return json({ ok: true }, 200, { 'Set-Cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
     }

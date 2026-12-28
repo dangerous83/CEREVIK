@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="assets/css/main.min.css?v=854341f36614">
 
 <link rel="stylesheet" href="assets/css/language.min.css?v=e057f4b60746">
-<link rel="stylesheet" href="assets/css/admin.min.css?v=5af6cc5194c6">
+<link rel="stylesheet" href="assets/css/admin.css?v=8f2b4caedcd4">
 <link rel="stylesheet" href="assets/css/admin-campaigns.min.css?v=9a38c3642b7c">
 <link rel="stylesheet" href="assets/css/admin-centre.min.css?v=c03d7be2b9b0">
 <link rel="stylesheet" href="assets/css/trends.min.css?v=0ea2feb6b4db">
@@ -72,13 +72,28 @@
       <div class="ops-gate__form">
         <p class="ops-tag"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg>Private access</p>
         <h1>Cerevik admin</h1>
-        <p class="ops-gate__lead">Your messages, posts, trends, ads, visitors and the sales handbook, each on its own page.</p>
-        <form data-admin-form>
+        <div data-gate-who>
+          <p class="ops-gate__lead">Choose your picture to sign in.</p>
+          <p class="ops-gate__note" role="status" aria-live="polite" data-gate-note></p>
+          <ul class="ops-gate__team"><li><button type="button" data-member="Alvin" data-ceo><img src="assets/img/team/alvin-jampazar-480.webp?v=df17d333" alt="" width="480" height="480" decoding="async"><span>Alvin</span></button></li><li><button type="button" data-member="Darwin"><img src="assets/img/team/darwin-villaflor-480.webp?v=2f7353f8" alt="" width="480" height="480" decoding="async"><span>Darwin</span></button></li><li><button type="button" data-member="Connie"><img src="assets/img/team/connie-jampazar-480.webp?v=72a108dc" alt="" width="480" height="480" decoding="async"><span>Connie</span></button></li><li><button type="button" data-member="Francis"><img src="assets/img/team/francis-jampazar-480.webp?v=01d3c6c0" alt="" width="480" height="480" decoding="async"><span>Francis</span></button></li><li><button type="button" data-member="Ashley"><img src="assets/img/team/ashley-sumalinog-480.webp?v=b4bfc8eb" alt="" width="480" height="480" decoding="async"><span>Ashley</span></button></li><li><button type="button" data-member="Joe Marie"><img src="assets/img/team/joe-marie-balais-480.webp?v=cf270c89" alt="" width="480" height="480" decoding="async"><span>Joe Marie</span></button></li><li><button type="button" data-member="Regine"><img src="assets/img/team/regine-balonon-480.webp?v=5d8557af" alt="" width="480" height="480" decoding="async"><span>Regine</span></button></li><li><button type="button" data-member="Hearty"><img src="assets/img/team/hearty-480.webp?v=0b873cf5" alt="" width="480" height="480" decoding="async"><span>Hearty</span></button></li></ul>
+          <button type="button" class="ops-gate__doc" data-gate-credentials><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg><span><b>Team credentials</b><small>Only Alvin can open this</small></span><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <form data-admin-form hidden>
+          <div class="ops-gate__me"><img data-gate-face src="assets/img/team/alvin-jampazar-480.webp?v=df17d333" alt="" width="480" height="480"><p><b data-gate-name></b><small data-gate-hint></small></p><button type="button" class="ops-link" data-gate-back>Back</button></div>
+          <div data-gate-user>
+            <label for="admin-user">User</label>
+            <span class="ops-gate__field"><input id="admin-user" name="user" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"></span>
+          </div>
           <label for="admin-password">Password</label>
           <span class="ops-gate__field"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 11v3.5a7 7 0 0 1-1.5 4.5M8.5 9.5a3.5 3.5 0 0 1 7 0v3.5a11 11 0 0 1-.8 4M5.5 8.5a7 7 0 0 1 13 0V12a15 15 0 0 1-.5 3.5M3.5 13v-1.5M19.5 18.5"/></svg><input id="admin-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"><button type="button" data-password-show aria-pressed="false" aria-label="Show password"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
           <button class="ops-gate__go" type="submit"><span>Open the admin</span><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-admin-message></p>
         </form>
+        <section class="ops-gate__list" data-gate-list aria-labelledby="gate-list-title" hidden>
+          <header><h2 id="gate-list-title">Team credentials</h2><button type="button" class="ops-button" data-gate-close>Close</button></header>
+          <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th></tr></thead><tbody data-gate-rows></tbody></table></div>
+          <p>It closes by itself after 3 minutes.</p>
+        </section>
         <ul class="ops-gate__facts"><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Encrypted sign-in</li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Signs out after 8 hours</li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Every try is logged</li></ul>
       </div>
     </div>
@@ -485,7 +500,7 @@
 <script src="assets/js/admin-map.min.js?v=8aa4e400a239" defer></script>
 <script src="assets/js/admin-globe.min.js?v=314851625e72" defer></script>
 <script src="assets/js/admin-signals.min.js?v=0e38c0d02d4f" defer></script>
-<script src="assets/js/admin.min.js?v=c34ba3c63119" defer></script>
+<script src="assets/js/admin.js?v=6f671c66d395" defer></script>
 <script src="assets/js/admin-alerts.min.js?v=6474ab3046ae" defer></script>
 <script src="assets/js/admin-social.min.js?v=d48418cfbabf" defer></script>
 <script src="assets/js/admin-centre.min.js?v=20e17e573689" defer></script>

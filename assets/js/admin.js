@@ -69,15 +69,38 @@
 
   // ── Gate ──
   function setState(state) { ops.dataset.state = state; gate.hidden = state === 'open'; room.hidden = state !== 'open'; }
+  /* The gate has four looks: the pictures, the password of one member, the password for the list, and the list itself. */
+  const user = form.elements.user, password = form.elements.password, list = $('[data-gate-list]'), LOOKS = { who: '', open: 'Open the admin', list: 'Open the list', shown: '' };
+  let listTimer;
+  function look(name, member) {
+    gate.dataset.look = name; $('[data-gate-who]').hidden = name !== 'who'; form.hidden = name !== 'open' && name !== 'list'; list.hidden = name !== 'shown';
+    clearTimeout(listTimer); if (name !== 'shown') $('[data-gate-rows]').replaceChildren(); // No password stays in the page.
+    password.value = ''; user.value = ''; gate.classList.remove('is-refused'); if (form.hidden) return;
+    const face = member || $('[data-member][data-ceo]'), ceo = 'ceo' in face.dataset;
+    $('[data-gate-face]').src = $('img', face).src; $('[data-gate-name]').textContent = name === 'list' ? 'Team credentials' : face.dataset.member;
+    $('[data-gate-hint]').textContent = name === 'list' ? `Only ${face.dataset.member} can open this` : ceo ? 'Type your password' : 'Type your user and password';
+    $('[data-gate-user]').hidden = ceo; user.required = !ceo; $('.ops-gate__go span').textContent = LOOKS[name]; message.textContent = '';
+    (ceo ? password : user).focus();
+  }
+  function showList(team) {
+    look('shown');
+    fill($('[data-gate-rows]'), team.map(m => el('tr', {}, el('th', { scope: 'row', text: m.name }), el('td', { text: m.user || 'No user needed' }), el('td', {}, el('code', { text: m.password })))));
+    $('[data-gate-close]').focus(); listTimer = setTimeout(() => look('who'), 180000);
+  }
+  $$('[data-member]').forEach(b => b.addEventListener('click', () => look('open', b)));
+  $('[data-gate-credentials]').addEventListener('click', () => look('list'));
+  $$('[data-gate-back], [data-gate-close]').forEach(b => b.addEventListener('click', () => { look('who'); message.textContent = ''; $('[data-member]').focus(); }));
   function showGate(text = '') {
-    setState('gate'); message.textContent = text; form.elements.password.value = ''; $('[data-gate-world]').append(canvas); globe?.data([]); if (!still) world(false); tip.hidden = true; data = null;
-    if (matchMedia('(hover: hover)').matches) form.elements.password.focus({ preventScroll: true });
+    look('who'); setState('gate'); $('[data-gate-note]').textContent = text; $('[data-gate-world]').append(canvas); globe?.data([]); if (!still) world(false); tip.hidden = true; data = null;
   }
   function showRoom() { if (ops.dataset.state === 'open') return; roomWorld.prepend(canvas); setState('open'); scrollTo(0, 0); ops.classList.add('is-booting'); setTimeout(() => ops.classList.remove('is-booting'), 1900); document.dispatchEvent(new CustomEvent('cerevik:panel')); }
   $('[data-password-show]').addEventListener('click', event => { const b = event.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); form.elements.password.type = on ? 'text' : 'password'; });
   form.addEventListener('submit', async event => {
     event.preventDefault(); const button = $('.ops-gate__go'); button.disabled = true; gate.classList.remove('is-refused'); gate.classList.add('is-working'); message.textContent = 'Checking…';
-    try { await api('login', { password: form.elements.password.value }); message.textContent = 'Access granted. Reading your numbers…'; gate.classList.add('is-granted'); first = true; await load(); message.textContent = ''; }
+    try {
+      if (gate.dataset.look === 'list') { showList((await api('credentials', { password: password.value })).team); return; }
+      await api('login', { password: password.value, ...(user.required ? { user: user.value } : {}) }); message.textContent = 'Access granted. Reading your numbers…'; gate.classList.add('is-granted'); first = true; await load(); message.textContent = ''; password.value = '';
+    }
     catch (e) { message.textContent = e.message; gate.classList.add('is-refused'); form.elements.password.select(); }
     finally { button.disabled = false; gate.classList.remove('is-working', 'is-granted'); }
   });
@@ -327,8 +350,8 @@
 
   function renderAccess() {
     const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], locked: ['Locked for 15 minutes', 'off'] };
-    fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
-    fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: words[e.result]?.[0] || e.result }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
+    fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ...(a.member ? [['You are', a.member]] : []), ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+    fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: `${words[e.result]?.[0] || e.result}${e.member ? (e.result === 'opened' ? ' by ' : ' for ') + e.member : ''}` }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
   }
 
   function drawDays() {
