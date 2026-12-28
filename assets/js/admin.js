@@ -69,11 +69,20 @@
 
   // ── Gate ──
   function setState(state) { ops.dataset.state = state; gate.hidden = state === 'open'; room.hidden = state !== 'open'; }
-  /* The gate has four looks: the pictures, the password of one member, the password for the list, and the list itself. */
+  /* The looks of the gate: the pictures (who), the password of one member (open), the password for the list (list), the code of the phone
+     (code), connecting a phone (setup, app, backup), and the list itself (shown). */
   const user = form.elements.user, password = form.elements.password, list = $('[data-gate-list]'), LOOKS = { who: '', open: 'Open the admin', list: 'Open the list', shown: '' };
-  let listTimer;
+  const codeForm = $('[data-code-form]'), code = codeForm.elements.code, codeSays = $('[data-code-message]');
+  const STEPS = {
+    code: ['Code from your phone', 'Open your authenticator app and type the 6 digits for CEREVIK. A backup code works too.', 'Code', 'Continue'],
+    setup: ['Connect your phone', 'This page opens only with your phone. Type the setup code from your chat with Claude. It works one time.', 'Setup code', 'Next'],
+    app: ['Add CEREVIK to your app', 'Use Google Authenticator, Microsoft Authenticator or another authenticator app.', '6 digits from the app', 'Connect this phone']
+  };
+  let listTimer, held = null; // held: what was typed before the code, kept only until the gate is done.
   function look(name, member) {
     gate.dataset.look = name; $('[data-gate-who]').hidden = name !== 'who'; form.hidden = name !== 'open' && name !== 'list'; list.hidden = name !== 'shown';
+    codeForm.hidden = !STEPS[name]; $('[data-gate-backup]').hidden = name !== 'backup'; if (name !== 'app') { $('[data-code-qr]').replaceChildren(); $('[data-code-key]').textContent = ''; $('[data-code-link]').removeAttribute('href'); } if (name !== 'backup') $('[data-backup-codes]').replaceChildren();
+    if (!STEPS[name]) held = null; else { const [title, lead, label, go] = STEPS[name]; $('[data-code-title]').textContent = title; $('[data-code-lead]').textContent = lead; $('[data-code-label]').textContent = label; $('[data-code-go]').textContent = go; $('[data-code-app]').hidden = name !== 'app'; codeSays.textContent = ''; code.value = ''; code.focus(); }
     clearTimeout(listTimer); if (name !== 'shown') $('[data-gate-rows]').replaceChildren(); // No password stays in the page.
     password.value = ''; user.value = ''; gate.classList.remove('is-refused'); if (form.hidden) return;
     const face = member || $('[data-member][data-ceo]'), ceo = 'ceo' in face.dataset;
@@ -98,12 +107,35 @@
   form.addEventListener('submit', async event => {
     event.preventDefault(); const button = $('.ops-gate__go'); button.disabled = true; gate.classList.remove('is-refused'); gate.classList.add('is-working'); message.textContent = 'Checking…';
     try {
-      if (gate.dataset.look === 'list') { showList((await api('credentials', { password: password.value })).team); return; }
-      await api('login', { password: password.value, ...(user.required ? { user: user.value } : {}) }); message.textContent = 'Access granted. Reading your numbers…'; gate.classList.add('is-granted'); first = true; await load(); message.textContent = ''; password.value = '';
+      const path = gate.dataset.look === 'list' ? 'credentials' : 'login', sent = { password: password.value, ...(user.required ? { user: user.value } : {}) }, got = await api(path, sent);
+      if (got.need) { held = { path, sent }; look(got.need); return; }
+      message.textContent = 'Access granted. Reading your numbers…'; gate.classList.add('is-granted'); first = true; await load(); message.textContent = ''; password.value = '';
     }
     catch (e) { message.textContent = e.message; gate.classList.add('is-refused'); form.elements.password.select(); }
     finally { button.disabled = false; gate.classList.remove('is-working', 'is-granted'); }
   });
+  codeForm.addEventListener('submit', async event => {
+    event.preventDefault(); const button = $('.ops-gate__go', codeForm), at = gate.dataset.look, step = held; button.disabled = true; gate.classList.remove('is-refused'); gate.classList.add('is-working'); codeSays.textContent = 'Checking…';
+    try {
+      if (at === 'code') {
+        const got = await api(step.path, { ...step.sent, code: code.value });
+        if (got.team) { showList(got.team); return; }
+        codeSays.textContent = 'Access granted. Reading your numbers…'; first = true; await load(); look('who');
+      } else if (at === 'setup') {
+        const setup = code.value, got = await api('phone', { password: step.sent.password, setup }), qr = window.qrcode(0, 'M'); qr.addData(got.link); qr.make();
+        look('app'); held = { ...step, setup }; const n = qr.getModuleCount(), drawing = svg('svg', { viewBox: `-4 -4 ${n + 8} ${n + 8}`, 'shape-rendering': 'crispEdges' }); let d = '';
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+        drawing.append(svg('path', { d })); $('[data-code-qr]').replaceChildren(drawing); $('[data-code-key]').textContent = got.secret.match(/.{1,4}/g).join(' '); $('[data-code-link]').href = got.link;
+      } else {
+        const got = await api('phone', { password: step.sent.password, setup: step.setup, code: code.value });
+        look('backup'); fill($('[data-backup-codes]'), got.backup.map(one => el('li', {}, el('code', { text: one }))));
+      }
+    }
+    catch (e) { codeSays.textContent = e.message; gate.classList.add('is-refused'); code.select(); }
+    finally { button.disabled = false; gate.classList.remove('is-working'); }
+  });
+  $('[data-backup-copy]').addEventListener('click', async event => { const b = event.currentTarget; try { await navigator.clipboard.writeText($$('[data-backup-codes] code').map(c => c.textContent).join('\n')); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('[data-backup-codes]')); b.textContent = 'Marked, copy them now'; } setTimeout(() => { b.textContent = 'Copy the codes'; }, 3000); });
+  $('[data-backup-done]').addEventListener('click', () => { look('who'); $('[data-gate-note]').textContent = 'Done. Your phone is connected.'; $('[data-member]').focus(); });
   async function signOut(everywhere) { try { await api('logout', { everywhere }); showGate(everywhere ? 'Signed out on every device.' : 'Signed out.'); } catch (e) { fail(e); } }
   $('[data-admin-logout]').addEventListener('click', () => signOut(false));
   const allOut = $('[data-logout-all]');
@@ -349,7 +381,7 @@
   });
 
   function renderAccess() {
-    const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], locked: ['Locked for 15 minutes', 'off'] };
+    const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], code: ['Wrong code', 'down'], phone: ['Phone connected', 'check'], locked: ['Locked for 15 minutes', 'off'] };
     fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ...(a.member ? [['You are', a.member]] : []), ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
     fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: `${words[e.result]?.[0] || e.result}${e.member ? (e.result === 'opened' ? ' by ' : ' for ') + e.member : ''}` }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
   }

@@ -2,9 +2,11 @@
    This repository is public, so the password is never written here. The website makes a key pair of its own once and keeps
    the private half in its database. admin-seal.mjs holds the password check of every member, locked with that key: everybody may
    read the file, only the running website can open it. Change the passwords with tools/seal-admin.mjs.
-   delete-seal.mjs holds a second password in the same way: the one of the CEO, asked before anything of the sales desk is deleted. */
+   delete-seal.mjs holds a second password in the same way: the one of the CEO, asked before anything of the sales desk is deleted.
+   setup-seal.mjs holds the setup code for the phone of the CEO (phone-code.mjs). */
 import { SEAL } from './admin-seal.mjs';
 import { SEAL as DELETE_SEAL } from './delete-seal.mjs';
+import { SEAL as SETUP_SEAL } from './setup-seal.mjs';
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' }, text = new TextEncoder(), HMAC = { name: 'HMAC', hash: 'SHA-256' };
 export const pack = data => btoa(String.fromCharCode(...new Uint8Array(data)));
@@ -20,26 +22,33 @@ export async function shared(privateKey, publicKey, use) {
   return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: text.encode('cerevik admin') }, base, { name: 'AES-GCM', length: 256 }, false, [use]);
 }
 
+/* Cloudflare keeps every older copy of the website open under an address of its own, with the same database. Those copies do not ask for
+   the code of the phone. So the website has a second key, which they do not know: once admin-seal.mjs is locked with it, renew() takes
+   the first key away and no older copy can check a password any more. */
+const KEY = 'lock:key2', FIRST_KEY = 'lock:key', KEPT_DELETE = 'lock:delete';
+const kept = async (db, key) => (await db.prepare('SELECT value FROM analytics_meta WHERE key = ?').bind(key).first())?.value;
 async function ownKey(db) {
-  const saved = () => db.prepare("SELECT value FROM analytics_meta WHERE key = 'lock:key'").first();
+  const saved = () => db.prepare('SELECT value FROM analytics_meta WHERE key = ?').bind(KEY).first();
   let row = await saved();
   if (!row) {
     const pair = await crypto.subtle.generateKey(CURVE, true, ['deriveBits']);
-    await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('lock:key', ?)").bind(JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey))).run();
+    await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES (?, ?)").bind(KEY, JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey))).run();
     row = await saved();
   }
   return JSON.parse(row.value);
 }
 
 const opened = new WeakMap(), openedToDelete = new WeakMap();
-async function open(db, seal) {
-  if (!seal) return null;
-  const own = await ownKey(db), privateKey = await crypto.subtle.importKey('jwk', own, CURVE, false, ['deriveBits']);
+async function openWith(own, seal) {
+  if (!own || !seal) return null;
+  const privateKey = await crypto.subtle.importKey('jwk', own, CURVE, false, ['deriveBits']);
   try {
     const key = await shared(privateKey, await crypto.subtle.importKey('raw', unpack(seal.from), CURVE, false, []), 'decrypt');
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unpack(seal.iv) }, key, unpack(seal.data))));
-  } catch { return null; /* Locked for another database. */ }
+  } catch { return null; /* Locked for another key. */ }
 }
+const firstKey = async db => JSON.parse(await kept(db, FIRST_KEY) || 'null');
+const open = async (db, seal) => await openWith(await ownKey(db), seal) || await openWith(await firstKey(db), seal);
 function same(a, b) {
   let different = a.length ^ b.length;
   for (let i = 0; i < a.length; i++) different |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -89,9 +98,15 @@ export async function adminLock(env, db) {
   if (env.ADMIN_PASSWORD) return alone(env.ADMIN_PASSWORD, async password => same(await mark(password, 'secret'), await mark(env.ADMIN_PASSWORD, 'secret')));
   return null;
 }
+/** The setup code in force: { id, until, fits(code) }, or null while there is none. */
+export async function setupLock(db) {
+  const seal = await open(db, SETUP_SEAL);
+  return seal ? { id: SETUP_SEAL.iv, until: seal.until, fits: async code => same(await mark(code, seal.salt), seal.mark) } : null;
+}
+const openDelete = async db => await open(db, DELETE_SEAL) || JSON.parse(await kept(db, KEPT_DELETE) || 'null');
 /** The password of the CEO for deleting: { fits(password) }, or null while there is none. */
 export async function deleteLock(db) {
-  if (!openedToDelete.has(db)) openedToDelete.set(db, open(db, DELETE_SEAL).catch(error => { openedToDelete.delete(db); throw error; }));
+  if (!openedToDelete.has(db)) openedToDelete.set(db, openDelete(db).catch(error => { openedToDelete.delete(db); throw error; }));
   const seal = await openedToDelete.get(db);
   return seal ? { fits: async password => same(await mark(password, seal.salt), seal.mark) } : null;
 }
@@ -99,13 +114,21 @@ export async function deleteLock(db) {
 export async function lockStatus(env, db) {
   const { kty, crv, x, y } = await ownKey(db);
   await adminLock(env, db);
-  return { key: { kty, crv, x, y }, sealed: Boolean(await opened.get(db)) };
+  // onlyThisKey: the first key is gone, so no older copy of the website opens the panel.
+  return { key: { kty, crv, x, y }, sealed: Boolean(await opened.get(db)), onlyThisKey: !await openWith(await firstKey(db), SEAL) && Boolean(await openWith(await ownKey(db), SEAL)) };
 }
-/** A new password ends every open session. */
+/** A new password ends every open session. The first key leaves as soon as the seal no longer needs it. */
 export async function renew(db) {
   if (!SEAL) return;
-  const last = await db.prepare("SELECT value FROM analytics_meta WHERE key = 'lock:seal'").first();
-  if (last?.value === SEAL.iv) return;
+  if (await kept(db, FIRST_KEY) && await openWith(await ownKey(db), SEAL)) {
+    // The password for deleting was sealed with the first key; its check moves into the database.
+    const forDeleting = await openDelete(db);
+    if (forDeleting) await db.batch([
+      db.prepare('INSERT INTO analytics_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(KEPT_DELETE, JSON.stringify(forDeleting)),
+      db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(FIRST_KEY)
+    ]);
+  }
+  if (await kept(db, 'lock:seal') === SEAL.iv) return;
   await db.batch([
     db.prepare('DELETE FROM admin_sessions'),
     db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('lock:seal', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(SEAL.iv)

@@ -234,6 +234,10 @@ The panel always stays behind its sign-in (`server/lock.mjs`). Do not remove it.
 
 **Team credentials**, below the pictures, is the list of all users and passwords. Only Alvin's password opens it, each time again (`/api/admin/credentials`), and it is checked on the server. The list is locked twice: with the key of the website and with that password.
 
+**The code of the phone** (the owner's wish, 28 December 2026, `server/phone-code.mjs`). After the CEO's password the list also asks for a code from an authenticator app; `AT_SIGN_IN` says whether his sign-in does too. A code works once, wrong codes are counted, and three on one day raise a pop-up. Connecting a phone takes the password and a **setup code**, so a stolen password alone cannot connect one. It gives 8 backup codes. When the phone and the backup codes are lost: `node tools/seal-admin.mjs '<text of /api/admin/lock>' setup`, publish `server/setup-seal.mjs`, and give the printed code to the CEO only. It works once, for 7 days, and replaces the old phone.
+
+**Older copies of the website.** Cloudflare keeps each one open under its own address, with the same database, and those from before do not ask for the code. That is why the website has a second key (`lock:key2`). `"onlyThisKey": true` in `/api/admin/lock` says that the first one is gone and no older copy opens the panel.
+
 This repository is public, so no user and no password is in it. The website keeps a key of its own in its database, and `server/admin-seal.mjs` holds the checks and the list locked with that key: only the running website can open it. To change a password:
 
 1. Open `https://www.cerevik.com/api/admin/lock` and copy the text (it is a public key, not a secret).

@@ -72,7 +72,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-agent.css'], scripts: ['admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-agent.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-agent.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-agent.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -107,6 +107,24 @@ export const admin = {
           <button class="ops-gate__go" type="submit"><span>Open the admin</span>${icon('arrowRight')}</button>
           <p class="ops-gate__message" role="status" aria-live="polite" data-admin-message></p>
         </form>
+        <form data-code-form hidden>
+          <p class="ops-gate__step"><b data-code-title></b><span data-code-lead></span></p>
+          <div class="ops-gate__app" data-code-app hidden>
+            <div data-code-qr role="img" aria-label="QR code for your authenticator app"></div>
+            <div><p>Scan this with your authenticator app. Are you on that phone now? Press the button.</p><a class="ops-button" data-code-link href="#">Open my app</a><p>Or type this key into the app:</p><code data-code-key></code></div>
+          </div>
+          <label for="admin-code" data-code-label></label>
+          <span class="ops-gate__field">${icon('lock')}<input id="admin-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" required></span>
+          <button class="ops-gate__go" type="submit"><span data-code-go></span>${icon('arrowRight')}</button>
+          <p class="ops-gate__message" role="status" aria-live="polite" data-code-message></p>
+          <button type="button" class="ops-link" data-gate-back>Back</button>
+        </form>
+        <section class="ops-gate__list" data-gate-backup aria-labelledby="gate-backup-title" hidden>
+          <header><h2 id="gate-backup-title">Your phone is connected</h2></header>
+          <p>Keep these 8 backup codes on paper or in a safe place, not on the same phone. Each one opens the door once when you do not have your phone. They are shown only now.</p>
+          <ol data-backup-codes></ol>
+          <div class="ops-gate__acts"><button type="button" class="ops-button" data-backup-copy>Copy the codes</button><button type="button" class="ops-button ops-button--main" data-backup-done>I have saved them</button></div>
+        </section>
         <section class="ops-gate__list" data-gate-list aria-labelledby="gate-list-title" hidden>
           <header><h2 id="gate-list-title">Team credentials</h2><button type="button" class="ops-button" data-gate-close>Close</button></header>
           <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th></tr></thead><tbody data-gate-rows></tbody></table></div>
