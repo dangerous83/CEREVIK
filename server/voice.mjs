@@ -52,6 +52,11 @@ export async function voices(key) {
   return (answer.voices || []).filter(v => v?.voice_id).map(v => ({ id: String(v.voice_id), name: String(v.name || 'Voice without a name').slice(0, 80), mine: Boolean(v.category) && v.category !== 'premade', about: about(v.labels) }))
     .sort((a, b) => b.mine - a.mine || a.name.localeCompare(b.name));
 }
+export const looksLikeVoice = id => /^[A-Za-z0-9]{4,40}$/.test(id);
+/** The name of one voice. A voice can speak without being in the list of the account, so without an answer it only has no name. */
+export async function nameOf(key, id) {
+  try { return String((await (await call(key, `/v1/voices/${encodeURIComponent(id)}`, {}, 6000)).json()).name || '').slice(0, 80) || 'the voice you chose'; } catch { return 'the voice you chose'; }
+}
 /** What is used of this month's credits. A key that may only speak does not say, and that is fine: null. */
 export async function credits(key) {
   try { const s = await (await call(key, '/v1/user/subscription', {}, 6000)).json(); return { used: Number(s.character_count || 0), all: Number(s.character_limit || 0), back: Number(s.next_character_count_reset_unix || 0) * 1000, plan: String(s.tier || '').replace(/_/g, ' ').slice(0, 40) }; }

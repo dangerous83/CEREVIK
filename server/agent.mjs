@@ -9,7 +9,7 @@
    Nothing of a talk is saved. The browser keeps the last few sentences for the next question and forgets them when the page is closed. */
 import { ALWAYS, PEOPLE, about, clientNames, found, look, panelNow, rightNow } from './agent-knowledge.mjs';
 import { PAGES } from './agent-pages.mjs';
-import { HELP, Mute, RATE, credits, looksRight, speak, voices } from './voice.mjs';
+import { HELP, Mute, RATE, credits, looksLikeVoice, looksRight, nameOf, speak, voices } from './voice.mjs';
 import { readUpTo } from './files.mjs';
 import { count, limit } from './guard.mjs';
 import { dayOf, DAY } from './audience.mjs';
@@ -200,13 +200,16 @@ function mouth(db, out, mine, now) {
 }
 
 const HELLO = 'Hello. This is my voice now. Ask me anything about Cerevik.';
-async function connect(db, now, value, waitUntil) {
-  const key = String(value ?? '').trim(); if (!looksRight(key)) throw new Refused(`That does not look like an ElevenLabs key. ${HELP}`);
-  let list; try { list = await voices(key); } catch (error) { throw new Refused(error.message); }
-  if (!list.length) throw new Refused('There is no voice in this ElevenLabs account yet. Add one there under Voices, then connect it here.');
+/** A voice ID pasted into the box. Empty means: choose one for me. */
+const wished = value => { const id = String(value ?? '').trim(); if (id && !looksLikeVoice(id)) throw new Refused('That does not look like a voice ID. It has letters and numbers only, for example pFZP5JQG7iQjIQuC4Bku.'); return id; };
+const strange = error => new Refused(error.code === 'voice' ? 'ElevenLabs does not know this voice ID in your account. Please check it, or paste another one.' : error.message);
+async function connect(db, now, value, wish, waitUntil) {
+  const key = String(value ?? '').trim(), id = wished(wish); if (/^[A-Za-z0-9]{20}$/.test(key)) throw new Refused('That looks like a voice ID, not a key. The key is longer and usually begins with sk_.'); if (!looksRight(key)) throw new Refused(`That does not look like an ElevenLabs key. ${HELP}`);
+  let list; try { list = await voices(key); } catch (error) { if (!id || error.code !== 'permission') throw new Refused(error.message); list = []; } // Whoever names a voice needs no list.
+  const one = id && (list.find(v => v.id === id) || { id, name: await nameOf(key, id) }); if (!one && !list.length) throw new Refused('There is no voice in this ElevenLabs account yet. Add one there under Voices, then connect it here.');
   return running(async out => {
     // Speaking is the only real test. A voice may need a better plan than the account has, so a few are tried.
-    let last; for (const v of [...list.filter(v => v.mine).slice(0, 3), ...list.filter(v => !v.mine).slice(0, 3)]) {
+    let last; for (const v of one ? [one] : [...list.filter(v => v.mine).slice(0, 3), ...list.filter(v => !v.mine).slice(0, 3)]) {
       let mine = { key, voice: v.id, name: v.name, model: '', since: now, problem: null };
       try { const sound = []; mine.model = await pour({ signal: out.signal, sound: async bytes => { if (!sound.length) { await keep(db, mine); await out.tell({ t: 'voice', voice: seen(mine), voices: list }); } sound.push(1); await out.sound(bytes); } }, mine, HELLO); await keep(db, mine); await out.tell({ t: 'end' }); return; }
       catch (error) {
@@ -215,15 +218,15 @@ async function connect(db, now, value, waitUntil) {
         if (!['plan', 'voice', 'other'].includes(error.code)) break;
       }
     }
-    throw new Refused(last?.message || 'ElevenLabs did not speak. Please try again.');
+    throw one && last ? strange(last) : new Refused(last?.message || 'ElevenLabs did not speak. Please try again.');
   }, waitUntil);
 }
-async function choose(db, now, id, waitUntil) {
-  const mine = await mineOf(db); if (!mine) throw new Refused('Connect your ElevenLabs account first.');
-  let list; try { list = await voices(mine.key); } catch (error) { throw new Refused(error.message); }
-  const v = list.find(v => v.id === id); if (!v) throw new Refused('This voice is not in your ElevenLabs account any more. Please choose another one.');
+async function choose(db, now, wish, waitUntil) {
+  const mine = await mineOf(db), id = wished(wish); if (!mine) throw new Refused('Paste your ElevenLabs key first.'); if (!id) throw new Refused('Please paste a voice ID.');
+  let list; try { list = await voices(mine.key); } catch (error) { if (error.code !== 'permission') throw new Refused(error.message); list = []; }
+  const v = list.find(v => v.id === id) || { id, name: await nameOf(mine.key, id) };
   const next = { ...mine, voice: v.id, name: v.name, moved: 0, problem: null };
-  return running(async out => { next.model = await pour(out, next, `Hello, I am ${v.name.split(/\s[-–—(]/)[0]}. This is how I sound.`); await keep(db, next); await out.tell({ t: 'voice', voice: seen(next) }); await out.tell({ t: 'end' }); }, waitUntil);
+  return running(async out => { next.model = await pour(out, next, /^the voice/.test(v.name) ? HELLO : `Hello, I am ${v.name.split(/\s[-–—(]/)[0]}. This is how I sound.`).catch(error => { throw error instanceof Mute ? strange(error) : error; }); await keep(db, next); await out.tell({ t: 'voice', voice: seen(next) }); await out.tell({ t: 'end' }); }, waitUntil);
 }
 
 // ── One question ──
@@ -294,14 +297,14 @@ async function serve({ request, env, waitUntil }, db, now, route) {
     if (route !== '/api/admin/agent') throw new Refused('Not found', 404);
     const mine = await mineOf(db), used = await asked(db, now), base = { brain: Boolean(env.AI), left: Math.max(0, QUESTIONS - used), voice: seen(mine) };
     if (!url.searchParams.has('voices') || !mine) return base;
-    const [list, spent] = await Promise.all([voices(mine.key).then(v => ({ voices: v }), error => ({ voices: [], trouble: error.message })), credits(mine.key)]);
+    const [list, spent] = await Promise.all([voices(mine.key).then(v => ({ voices: v }), error => ({ voices: [], trouble: error.code === 'permission' && !mine.problem ? '' : error.message })), credits(mine.key)]);
     return { ...base, ...list, credits: spent };
   }
   const bytes = await readUpTo(request, route.endsWith('/ask') ? SOUND + 20000 : 2000).catch(() => null); let data; try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Refused('Invalid request'); }
   if (route === '/api/admin/agent/ask') return answer({ env, waitUntil }, db, now, url, data);
   // Whoever sits at an open panel could try keys here one after the other.
-  if (data?.action === 'connect') { if (await count(db, `agent:key:${Math.floor(now / 3600000)}`, now + 3600000) > 20) throw new Refused('Too many tries. Please wait an hour.', 429); return connect(db, now, data.key, waitUntil); }
-  if (data?.action === 'voice') return choose(db, now, String(data.id ?? ''), waitUntil);
+  if (data?.action === 'connect') { if (await count(db, `agent:key:${Math.floor(now / 3600000)}`, now + 3600000) > 20) throw new Refused('Too many tries. Please wait an hour.', 429); return connect(db, now, data.key, data.voice, waitUntil); }
+  if (data?.action === 'voice') return choose(db, now, data.id, waitUntil);
   if (data?.action === 'remove') { await db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(KEY).run(); return { ok: true, voice: seen(null) }; }
   throw new Refused('Invalid request');
 }

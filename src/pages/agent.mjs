@@ -34,7 +34,9 @@ export const agentDock = `<button type="button" class="ag-open" data-agent-open 
       <div data-agent-dock-seat>${talker}</div>
     </aside>`;
 
-const KEY_PAGE = 'https://elevenlabs.io/app/settings/api-keys';
+const KEY_PAGE = 'https://elevenlabs.io/app/developers/api-keys';
+/** The voice the owner chose on 28 December 2026 (Lily). It stands in the box already, so only the key is missing. */
+const FIRST_VOICE = 'pFZP5JQG7iQjIQuC4Bku';
 /** Its own page: the agent in the middle, and beside it its voice and what it knows. `sign` holds the icons of the menu. */
 export const agentPage = sign => `<div class="ag-page">
       <section class="ag-seat" aria-label="Talk to the agent" data-agent-seat></section>
@@ -42,15 +44,24 @@ export const agentPage = sign => `<div class="ag-page">
         <section class="ag-card" aria-labelledby="ag-voice" data-agent-voice data-voice="checking">
           <h2 id="ag-voice">Its voice</h2>
           <p class="ag-lead" data-agent-voice-lead>Checking the voice</p>
-          <form class="ag-connect" data-agent-key>
-            <ol>
-              <li>Open your ElevenLabs account and sign in. <a class="ops-button" href="${KEY_PAGE}" target="_blank" rel="noopener noreferrer">Open ElevenLabs${icon('arrowUpRight')}</a></li>
-              <li>If you do not see your keys there, press <b>MCP and API</b> in the menu on the left, then <b>API Keys</b>.</li>
-              <li>Press <b>Create Key</b>. Choose <b>Text to Speech: Access</b> and <b>Voices: Read</b>, then press <b>Create Key</b> again.</li>
-              <li>Copy the key at once, because ElevenLabs shows it only once. Paste it here and press <b>Connect</b>.</li>
-            </ol>
-            <div class="ops-notify__key"><label for="ag-key">ElevenLabs key</label><span><input id="ag-key" name="key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" required><button type="submit" class="ops-button ops-button--main">Connect</button></span></div>
-          </form>
+          <button type="button" class="ops-button ops-button--main ag-set" data-agent-set aria-haspopup="dialog" hidden>Connect my voice</button>
+          <dialog class="dk-sure ag-box" data-agent-box aria-labelledby="ag-box-title">
+            <form class="ag-connect" data-agent-key novalidate>
+              <h2 id="ag-box-title">Your ElevenLabs voice</h2>
+              <label for="ag-key">ElevenLabs key</label><input id="ag-key" name="key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="Paste your key here">
+              <label for="ag-voice-id">Voice ID</label><input id="ag-voice-id" name="voice" type="text" value="${FIRST_VOICE}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Paste a voice ID here">
+              <p class="ops-notify__say" role="status" aria-live="polite" data-agent-box-say></p>
+              <div class="ag-box__go"><button type="submit" class="ops-button ops-button--main">Save and hear it</button><button type="button" class="ops-button" data-agent-box-close>Close</button></div>
+              <details><summary>I have no key yet</summary>
+                <ol>
+                  <li>Open ElevenLabs and sign in. <a class="ops-button" href="${KEY_PAGE}" target="_blank" rel="noopener noreferrer">Get my key${icon('arrowUpRight')}</a></li>
+                  <li>If you do not see your keys there, press <b>MCP and API</b> in the menu on the left, then <b>API Keys</b>.</li>
+                  <li>Press <b>Create Key</b>. Choose <b>Text to Speech: Access</b> and <b>Voices: Read</b>, then press <b>Create Key</b> again.</li>
+                  <li>Copy the key at once, because ElevenLabs shows it only once.</li>
+                </ol>
+              </details>
+            </form>
+          </dialog>
           <div class="ag-voices" data-agent-voices hidden><h3>Press a voice to hear it. The last one you press stays.</h3><ul data-agent-voice-list></ul><button type="button" class="ops-link" data-agent-more hidden></button></div>
           <p class="ops-notify__say" role="status" aria-live="polite" data-agent-voice-say></p>
           <div class="ag-left" data-agent-credits hidden></div>

@@ -203,19 +203,20 @@
   dock.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); card(false); } });
   document.addEventListener('cerevik:page', () => { if (ops.dataset.state === 'open') sit(); });
   // Nothing goes on behind a closed door: signing out ends the talk and forgets it.
-  new MutationObserver(() => { if (ops.dataset.state !== 'open') { fresh(); past = []; last = null; info = null; asked = ''; show('words'); show('note'); rest(); card(false, false); } }).observe(ops, { attributes: true, attributeFilter: ['data-state'] });
+  new MutationObserver(() => { if (ops.dataset.state !== 'open') { fresh(); past = []; last = null; info = null; asked = ''; show('words'); show('note'); rest(); card(false, false); $('[data-agent-box]').close(); } }).observe(ops, { attributes: true, attributeFilter: ['data-state'] });
   addEventListener('pagehide', () => { fresh(); });
 
   // ── Its voice: the owner's ElevenLabs account ──
   const side = $('[data-agent-voice]'), list = $('[data-agent-voice-list]'), more = $('[data-agent-more]'); let info = null, wide = false;
-  const tone = (text, how = '') => { const n = $('[data-agent-voice-say]'); n.textContent = text; n.dataset.tone = how; }, many = n => Number(n).toLocaleString('en-GB');
+  const voiceBox = $('[data-agent-box]'), keyField = $('#ag-key'), idField = $('#ag-voice-id'), setter = $('[data-agent-set]');
+  const tone = (text, how = '') => { for (const n of [$('[data-agent-voice-say]'), $('[data-agent-box-say]')]) { n.textContent = text; n.dataset.tone = how; } }, many = n => Number(n).toLocaleString('en-GB');
   async function settings() { if (info) return; try { const r = await fetch('/api/admin/agent?voices=1'); if (!r.ok) throw new Error(); info = await r.json(); drawn(); } catch { $('[data-agent-voice-lead]').textContent = 'The voice could not be checked. Please open this page again.'; } }
   function drawn() {
     const { voice, voices = [], credits: c, trouble, left, brain } = info; side.dataset.voice = voice.connected ? 'on' : 'off';
     // ElevenLabs ends its old standard voices on 31 December 2026. Until the change is over, whoever uses one is told so.
     const ends = Date.now() < Date.UTC(2027, 1, 1) && voices.some(v => v.id === voice.id && !v.mine), stays = voices.some(v => v.mine) ? 'A voice marked “Yours” stays.' : 'Add a voice from the Voice Library there, and it stays.';
-    $('[data-agent-voice-lead]').textContent = voice.connected ? `It speaks with ${voice.name}, from your ElevenLabs account.${ends ? ` This is a standard voice, and ElevenLabs ends the old ones on 31 December 2026. ${stays}` : ''}` : 'Now it speaks with the voice of this device. Connect your ElevenLabs account, and it speaks with yours.';
-    $('[data-agent-key]').hidden = voice.connected; $('[data-agent-off]').hidden = !voice.connected; if (trouble || voice.problem) tone(voice.problem || trouble, 'bad');
+    $('[data-agent-voice-lead]').textContent = voice.connected ? `It speaks with ${voice.name}, from your ElevenLabs account.${ends ? ` This is a standard voice, and ElevenLabs ends the old ones on 31 December 2026. ${stays}` : ''}` : 'Now it speaks with the voice of this device. Paste your ElevenLabs key, and it speaks with your voice.';
+    setter.hidden = false; setter.textContent = voice.connected ? 'Change key or voice ID' : 'Connect my voice'; setter.classList.toggle('ops-button--main', !voice.connected); keyField.placeholder = voice.connected ? 'Already saved' : 'Paste your key here'; if (voice.connected && !voiceBox.open) idField.value = voice.id; $('[data-agent-off]').hidden = !voice.connected; if (trouble || voice.problem) tone(voice.problem || trouble, 'bad');
     const own = voices.filter(v => v.mine), few = wide ? voices : [...new Set([...voices.filter(v => v.id === voice.id), ...own, ...voices])].slice(0, Math.max(6, Math.min(own.length + 1, 12)));
     $('[data-agent-voices]').hidden = !voice.connected || !voices.length; more.hidden = voices.length <= few.length; more.textContent = `Show all ${voices.length} voices`;
     list.replaceChildren(...(wide ? voices : few).map(v => el('li', {}, el('button', { type: 'button', class: 'ag-voice', 'aria-pressed': String(v.id === voice.id), onclick: () => sample({ action: 'voice', id: v.id }, v.name) }, el('b', { text: v.name }), el('small', { text: ([v.mine && 'yours', v.about].filter(Boolean).join(', ') || 'from ElevenLabs').replace(/^./, c => c.toUpperCase()) })))));
@@ -225,12 +226,19 @@
   /** Saves a key or chooses a voice, and lets it be heard at once. */
   async function sample(data, name) {
     const mine = fresh(), voice = current = mouth(Object.freeze([])), form = $('[data-agent-key]'); asked = ''; unlock(); let bad = ''; tone(name ? `Asking ${name} to speak` : 'Checking the key'); set('thinking', ''); form.classList.add('is-working');
-    try { await send('', data, voice, e => { if (e.t === 'voice') { info = { ...info, voice: e.voice, voices: e.voices || info?.voices }; $('#ag-key').value = ''; drawn(); tone(name ? `${name} is chosen.` : 'Connected. This is how it sounds.', 'good'); } else if (e.t === 'note') bad = e.text; }); if (bad) tone(bad, 'bad'); await voice.end(); }
+    try { await send('', data, voice, e => { if (e.t === 'voice') { info = { ...info, voice: e.voice, voices: e.voices || info?.voices }; voiceBox.close(); keyField.value = ''; drawn(); tone(data.action === 'voice' ? `${e.voice.name.replace(/^t/, 'T')} is chosen.` : 'Connected. This is how it sounds.', 'good'); } else if (e.t === 'note') bad = e.text; }); if (bad) tone(bad, 'bad'); await voice.end(); }
     catch (error) { if (mine === turn) tone(why(error), 'bad'); }
     finally { form.classList.remove('is-working'); }
     if (mine === turn) { rest(); if (data.action === 'connect' && info?.voice.connected) { const said = tone.last; info = null; await settings(); if (said) tone(...said); } }
   }
-  $('[data-agent-key]').addEventListener('submit', event => { event.preventDefault(); const key = $('#ag-key').value.trim(); if (key) sample({ action: 'connect', key }); });
+  setter.addEventListener('click', () => { tone(''); if (info?.voice.connected) idField.value = info.voice.id; voiceBox.showModal(); (info?.voice.connected ? idField : keyField).focus(); });
+  $('[data-agent-key]').addEventListener('submit', event => {
+    event.preventDefault(); const key = keyField.value.trim(), id = idField.value.trim();
+    if (key) sample({ action: 'connect', key, voice: id }); else if (!info?.voice.connected) { tone('Please paste your ElevenLabs key first.', 'bad'); keyField.focus(); } else if (!id) { tone('Please paste a voice ID.', 'bad'); idField.focus(); } else sample({ action: 'voice', id }, 'this voice');
+  });
+  // A key that was typed is not left standing in a closed box.
+  $('[data-agent-box-close]').addEventListener('click', () => voiceBox.close()); voiceBox.addEventListener('click', event => { if (event.target === voiceBox) voiceBox.close(); });
+  voiceBox.addEventListener('close', () => { keyField.value = ''; });
   more.addEventListener('click', () => { wide = true; drawn(); list.querySelector('button')?.focus({ preventScroll: true }); });
   $('[data-agent-off]').addEventListener('click', async event => {
     const b = event.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect ElevenLabs'; }, 5000); return; }
