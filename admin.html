@@ -43,7 +43,7 @@
 <link rel="stylesheet" href="assets/css/main.min.css?v=854341f36614">
 
 <link rel="stylesheet" href="assets/css/language.min.css?v=e057f4b60746">
-<link rel="stylesheet" href="assets/css/admin.css?v=b262e4b88a9d">
+<link rel="stylesheet" href="assets/css/admin.css?v=dba3cbb2b493">
 <link rel="stylesheet" href="assets/css/admin-campaigns.min.css?v=9a38c3642b7c">
 <link rel="stylesheet" href="assets/css/admin-centre.min.css?v=c03d7be2b9b0">
 <link rel="stylesheet" href="assets/css/trends.min.css?v=0ea2feb6b4db">
@@ -93,7 +93,7 @@
           <p class="ops-gate__step"><b data-code-title></b><span data-code-lead></span></p>
           <div class="ops-gate__app" data-code-app hidden>
             <p>1. Open <b>Google Authenticator</b> on your phone. Press <b>+</b>, then <b>Scan a QR code</b>.</p>
-            <p>2. Point your phone at this picture. CEREVIK is then saved in the app.</p>
+            <p>2. Point your phone at this picture. “User Credential” is then saved in the app.</p>
             <div data-code-qr role="img" aria-label="QR code for your authenticator app"></div>
             <details><summary>I cannot scan it</summary><p>If you are on that phone now: <a data-code-link href="#">open the app</a>. Or press + in the app, choose “Enter a setup key”, and type:</p><code data-code-key></code></details>
           </div>
@@ -112,7 +112,8 @@
         </section>
         <section class="ops-gate__list" data-gate-list aria-labelledby="gate-list-title" hidden>
           <header><h2 id="gate-list-title">Team credentials</h2><button type="button" class="ops-button" data-gate-close>Close</button></header>
-          <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th></tr></thead><tbody data-gate-rows></tbody></table></div>
+          <div><table><thead><tr><th scope="col">Name</th><th scope="col">User</th><th scope="col">Password</th><th scope="col" aria-label="Delete"></th></tr></thead><tbody data-gate-rows></tbody></table></div>
+          <p class="ops-gate__said" role="status" aria-live="polite" data-gate-said></p>
           <p>It closes by itself after 3 minutes.</p>
         </section>
         <ul class="ops-gate__facts"><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.8 8 10 4.6-1.2 8-5 8-10v-6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Encrypted sign-in</li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Signs out after 8 hours</li><li><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Every try is logged</li></ul>
@@ -522,7 +523,7 @@
 <script src="assets/js/admin-map.min.js?v=8aa4e400a239" defer></script>
 <script src="assets/js/admin-globe.min.js?v=314851625e72" defer></script>
 <script src="assets/js/admin-signals.min.js?v=0e38c0d02d4f" defer></script>
-<script src="assets/js/admin.js?v=93bbdfb8004c" defer></script>
+<script src="assets/js/admin.js?v=e0f5708400d7" defer></script>
 <script src="assets/js/admin-alerts.min.js?v=6474ab3046ae" defer></script>
 <script src="assets/js/admin-social.min.js?v=d48418cfbabf" defer></script>
 <script src="assets/js/admin-centre.min.js?v=20e17e573689" defer></script>
@@ -530,7 +531,7 @@
 <script src="assets/js/trends.min.js?v=593702162e78" defer></script>
 <script src="assets/js/admin-whatsapp.min.js?v=f14bb98e026e" defer></script>
 <script src="assets/js/admin-handbook.min.js?v=46be56931404" defer></script>
-<script src="assets/js/admin-desk.min.js?v=7275f925ce7f" defer></script>
+<script src="assets/js/admin-desk.js?v=296b53eeb0e6" defer></script>
 <script src="assets/js/admin-agent.min.js?v=fc08353ff14f" defer></script>
 <!--/email_off--></body>
 </html>

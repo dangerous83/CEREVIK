@@ -9,7 +9,7 @@ import { pack, setupLock } from './lock.mjs';
 
 /** true: the CEO also signs in with a code. false: only the list asks for one. */
 export const AT_SIGN_IN = true;
-const PHONE = 'code:phone', PENDING = 'code:pending', USED = 'code:setup-used', LAST = 'code:last';
+const PHONE = 'code:phone', PENDING = 'code:pending', USED = 'code:setup-used', LAST = 'code:last', TICKET = 'code:ticket';
 const STEP = 30000, BACKUPS = 8, WAIT = 20 * 60000, LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const read = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
 const changed = done => Number(done.meta?.changes || 0) === 1;
@@ -48,6 +48,13 @@ export async function checkCode(db, typed, now) {
   return changed(await db.prepare('UPDATE analytics_meta SET value = ? WHERE key = ? AND value = ?').bind(rest, PHONE, kept).run()) ? 'right' : 'used';
 }
 
+/** The list was opened with a code: for ten minutes the password alone is enough to delete somebody in it. */
+export async function giveTicket(db, now) {
+  const ticket = base32(crypto.getRandomValues(new Uint8Array(20)));
+  await setMeta(db, TICKET, JSON.stringify({ hash: await hashOf('ticket', ticket), until: now + 600000 })); return ticket;
+}
+export async function ticketFits(db, typed, now) { const kept = await read(db, TICKET); return Boolean(kept && now < kept.until && await hashOf('ticket', typed) === kept.hash); }
+
 /** Is this the setup code, still unused and in time? */
 export async function setupFits(db, typed, now) {
   const lock = await setupLock(db);
@@ -57,7 +64,7 @@ export async function setupFits(db, typed, now) {
 export async function begin(db, now) {
   const secret = base32(crypto.getRandomValues(new Uint8Array(20)));
   await setMeta(db, PENDING, JSON.stringify({ secret, made: now }));
-  return { secret, link: `otpauth://totp/CEREVIK:Alvin?secret=${secret}&issuer=CEREVIK` };
+  return { secret, link: `otpauth://totp/CEREVIK:User%20Credential?secret=${secret}&issuer=CEREVIK` };
 }
 /** Second half: the phone is connected. Gives the backup codes, which are shown this one time, or null when the code is wrong. */
 export async function finish(db, typed, now) {

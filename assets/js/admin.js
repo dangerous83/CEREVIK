@@ -74,7 +74,7 @@
   const user = form.elements.user, password = form.elements.password, list = $('[data-gate-list]'), LOOKS = { who: '', open: 'Open the admin', list: 'Open the list', shown: '' };
   const codeForm = $('[data-code-form]'), code = codeForm.elements.code, codeSays = $('[data-code-message]');
   const STEPS = {
-    code: ['Now the code from your phone', 'Open Google Authenticator on your phone and look for CEREVIK. It shows 6 numbers.', 'Type the 6 numbers here', 'Continue'],
+    code: ['Now the code from your phone', 'Open Google Authenticator on your phone and look for “User Credential”, from CEREVIK. It shows 6 numbers.', 'Type the 6 numbers here', 'Continue'],
     app: ['Connect your phone', 'You do this only one time.', '3. Type the 6 numbers from the app here', 'Finish']
   };
   let listTimer, held = null; // held: what was typed before the code, kept only until the gate is done.
@@ -90,9 +90,26 @@
     $('[data-gate-user]').hidden = ceo; user.required = !ceo; $('.ops-gate__go span').textContent = LOOKS[name]; message.textContent = '';
     (ceo ? password : user).focus();
   }
-  function showList(team) {
-    look('shown');
-    fill($('[data-gate-rows]'), team.map(m => el('tr', {}, el('th', { scope: 'row', text: m.name }), el('td', { text: m.user || 'No user needed' }), el('td', {}, el('code', { text: m.password })))));
+  /** Only members with a login have a picture here, and only they can be chosen for a new task. */
+  function showMembers(names) {
+    if (!names) return; const gone = [];
+    $$('[data-member]').forEach(b => { const away = !names.includes(b.dataset.member); b.closest('li').hidden = away; if (away) gone.push($('img', b).getAttribute('src').match(/team\/(.+)-480/)[1]); });
+    document.dispatchEvent(new CustomEvent('cerevik:gone', { detail: gone }));
+  }
+  /** The question before a member is deleted, in a row below the member. */
+  function askDelete(m, row, ticket) {
+    $('.ops-gate__sure')?.remove();
+    const says = el('p', { role: 'alert' }), typed = el('input', { type: 'password', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: 256, required: true, 'aria-label': 'Your password', placeholder: 'Your password' }), go = el('button', { type: 'submit', class: 'ops-button ops-button--bad', text: `Delete ${m.name}` });
+    const ask = el('form', { onsubmit: async event => {
+      event.preventDefault(); go.disabled = true; says.textContent = 'Checking…';
+      try { const { team } = await api('member', { user: m.user, password: typed.value, ticket }); showMembers(team.map(one => one.name)); showList(team, ticket); $('[data-gate-said]').textContent = `${m.name} is deleted and cannot sign in any more.`; }
+      catch (e) { says.textContent = e.message; go.disabled = false; typed.select(); }
+    } }, el('p', {}, el('b', { text: `Delete ${m.name}? ` }), 'The login stops working now, and the picture leaves the sign-in page.'), typed, el('div', { class: 'ops-gate__acts' }, go, el('button', { type: 'button', class: 'ops-button', text: 'Keep', onclick: () => box.remove() })), says);
+    const box = el('tr', { class: 'ops-gate__sure' }, el('td', { colspan: 4 }, ask)); row.after(box); typed.focus();
+  }
+  function showList(team, ticket) {
+    look('shown'); $('[data-gate-said]').textContent = '';
+    fill($('[data-gate-rows]'), team.map(m => el('tr', {}, el('th', { scope: 'row', text: m.name }), el('td', { text: m.user || 'No user needed' }), el('td', {}, el('code', { text: m.password })), el('td', {}, m.user ? el('button', { type: 'button', class: 'ops-gate__bin', 'aria-label': `Delete ${m.name}`, text: 'Delete', onclick: event => askDelete(m, event.currentTarget.closest('tr'), ticket) }) : null))));
     $('[data-gate-close]').focus(); listTimer = setTimeout(() => look('who'), 180000);
   }
   $$('[data-member]').forEach(b => b.addEventListener('click', () => look('open', b)));
@@ -126,7 +143,7 @@
       if (at === 'code') {
         const got = await api(step.path, { ...step.sent, code: code.value });
         if (got.need === 'app') { await showApp(code.value); return; }
-        if (got.team) { showList(got.team); return; }
+        if (got.team) { showList(got.team, got.ticket); return; }
         codeSays.textContent = 'Access granted. Reading your numbers…'; first = true; await load(); look('who');
       } else {
         const got = await api('phone', { password: step.sent.password, setup: step.setup, code: code.value });
@@ -383,7 +400,7 @@
   });
 
   function renderAccess() {
-    const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], code: ['Wrong code', 'down'], phone: ['Phone connected', 'check'], locked: ['Locked for 15 minutes', 'off'] };
+    const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], code: ['Wrong code', 'down'], phone: ['Phone connected', 'check'], removed: ['Login deleted', 'off'], locked: ['Locked for 15 minutes', 'off'] };
     fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ...(a.member ? [['You are', a.member]] : []), ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
     fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: `${words[e.result]?.[0] || e.result}${e.member ? (e.result === 'opened' ? ' by ' : ' for ') + e.member : ''}` }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
   }
@@ -593,5 +610,5 @@
   let width = 0; new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; draw(); } }).observe(room);
   document.addEventListener('cerevik:page', draw); // Charts can only be measured on the page that is open.
 
-  api('session').then(s => s.authenticated ? load() : showGate()).catch(e => showGate(e.status ? '' : e.message));
+  api('session').then(s => { showMembers(s.members); return s; }).then(s => s.authenticated ? load() : showGate()).catch(e => showGate(e.status ? '' : e.message));
 })();
