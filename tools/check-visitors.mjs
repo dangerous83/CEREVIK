@@ -45,15 +45,15 @@ const summary = await (await call('Alvin', 'summary?days=7')).json(); assert.equ
 
 // ── What is a trend, and what is news or an event ──
 const kind = (title, sort) => judge({ title, sort });
-for (const title of ['#UkraineWar', '#Trump', 'Senate vote', '#breakingnews', 'NFL Playoffs', '#ChristmasMarket', 'Typhoon Uwan', 'Golden Globes', '#Iran', 'Gaza ceasefire', '#NewYearsEve', '#BlackFriday', '#uselection', '#newyear2027']) assert.equal(kind(title), 'no', title);
-for (const sort of ['politics', 'sports', 'news', 'world-news', 'business', 'science']) assert.equal(kind('Anything at all', sort), 'no', sort);
-assert.deepEqual(['#Caturday', '#SilentSunday', '#DrawThisInYourStyle', '#IceBucketChallenge'].map(t => kind(t)), ['play', 'art', 'art', 'play']); assert.equal(kind('Hollow Knight', 'video-games'), 'games');
-for (const title of ['Star Wars', 'Miranda Lambert', '#pixelart', 'New Pokémon', 'Ukulele covers', '#Newsletter', '#selection']) assert.equal(kind(title), '', `${title} is a question for the AI`);
+for (const title of ['#UkraineWar', '#Trump', 'Senate vote', '#breakingnews', 'NFL Playoffs', '#ChristmasMarket', 'Typhoon Uwan', 'Golden Globes', '#Iran', 'Gaza ceasefire', '#NewYearsEve', '#BlackFriday', '#uselection', '#newyear2027', '#Cuba', '#kuba', 'New Zealand', 'Pacific storm hits the West']) assert.equal(kind(title), 'no', title);
+for (const sort of ['politics', 'sports', 'news', 'world-news', 'business', 'science-tech']) assert.equal(kind('Anything at all', sort), 'no', sort);
+assert.deepEqual(['#Caturday', '#SilentSunday', '#DrawThisInYourStyle', '#IceBucketChallenge', '#UnsatisfiablePeopleASong', '#FirstSnowDayAMovieOrPlay', '#artsummary2026'].map(t => kind(t)), ['play', 'art', 'art', 'play', 'play', 'play', 'art']); assert.equal(kind('Hollow Knight', 'video-games'), 'games');
+for (const title of ['Star Wars', 'Miranda Lambert', '#pixelart', 'New Pokémon', 'Ukulele covers', '#Newsletter', '#selection', '#JapaneseFood', 'Age yourself with a movie']) assert.equal(kind(title), '', `${title} is a question for the AI`);
 assert.deepEqual(readAnswer('<think>1 play</think>1 art\n2. no\n3: tech\n4 whatever\n9 play', 5), ['art', 'no', 'tech', 'no', 'no'], 'What is missing or unknown is never shown');
 for (const id of Object.keys(KINDS)) assert.deepEqual(readAnswer(`1 ${id}`, 1), [id]);
 
 // ── The answers of the networks ──
-const sky = [{ topic: 'x', displayName: 'Cozy Crochet', link: '/profile/trending.bsky.app/feed/1', startedAt: new Date(now - 7200000).toISOString(), postCount: 900, status: 'hot', category: 'other', actors: [{ handle: 'someone.private' }] }, { topic: 'Budget vote', displayName: 'Budget vote', link: '/profile/trending.bsky.app/feed/2', startedAt: 'nonsense', postCount: 5000, category: 'politics', actors: [] }, { displayName: 'Evil', link: 'javascript:alert(1)', postCount: 1 }, { displayName: 'Elsewhere', link: 'https://example.com/a', postCount: 1 }, null];
+const sky = [{ topic: 'x', displayName: 'Cozy Crochet', description: 'People show blankets\nthey made.', link: '/profile/trending.bsky.app/feed/1', startedAt: new Date(now - 7200000).toISOString(), postCount: 900, status: 'hot', category: 'other', actors: [{ handle: 'someone.private' }] }, { topic: 'Budget vote', displayName: 'Budget vote', link: '/profile/trending.bsky.app/feed/2', startedAt: 'nonsense', postCount: 5000, category: 'politics', actors: [] }, { displayName: 'Evil', link: 'javascript:alert(1)', postCount: 1 }, { displayName: 'Elsewhere', link: 'https://example.com/a', postCount: 1 }, null];
 const tags = [{ name: 'SilentSunday', url: 'https://mastodon.social/tags/x', history: [5, 60, 30, 20, 10, 9, 8].map((n, i) => ({ day: String(i), uses: String(n * 2), accounts: String(n) })) }, { name: 'pixelart', history: [{ day: '1', uses: '40', accounts: '22' }, { day: '0', uses: '10', accounts: '7' }] }, { name: 'bad name"', history: [{ uses: '9', accounts: '9' }] }, { name: 'Empty', history: [] }];
 assert.deepEqual(readBluesky(JSON.stringify({ trends: sky })).map(t => [t.title, t.link, t.posts, t.hot, t.sort]), [['Cozy Crochet', 'https://bsky.app/profile/trending.bsky.app/feed/1', 900, true, 'other'], ['Budget vote', 'https://bsky.app/profile/trending.bsky.app/feed/2', 5000, false, 'politics']]);
 assert.deepEqual(readMastodon(JSON.stringify(tags)).map(t => [t.title, t.posts, t.people, t.week]), [['#SilentSunday', 130, 65, [8, 9, 10, 20, 30, 60, 5]], ['#pixelart', 50, 29, [7, 22]]]);
@@ -61,14 +61,14 @@ assert.deepEqual(readBluesky('{}'), []); assert.deepEqual(readMastodon('{}'), []
 
 let asks = 0, reply = '1 art\n2 life', down = false; const real = globalThis.fetch;
 globalThis.fetch = async url => { assert(SOURCES.some(s => s.url === String(url)), `Only the two networks are asked: ${url}`); if (down) return new Response('', { status: 503 }); return Response.json(String(url).includes('bsky') ? { trends: sky } : tags); };
-env.AI.run = async (model, { messages }) => { asks++; assert(!messages[1].content.includes('Budget')); return { choices: [{ message: { content: reply } }] }; };
+env.AI.run = async (model, { messages }) => { asks++; assert(!messages[1].content.includes('Budget')); assert(messages[1].content.includes('Cozy Crochet: People show blankets they made.')); return { choices: [{ message: { content: reply } }] }; };
 reply = 'Sorry.'; await trendsDue(env, db, now);
 const team = async () => { const r = await handleAnalytics({ env, waitUntil(p) { p.catch(() => {}); }, request: new Request('https://www.cerevik.com/api/trends?as=owner', { headers: { Cookie: `__Host-cerevik_admin=${'1'.repeat(64)}` } }) }); assert.equal(r.status, 200); return r.json(); };
 let seen = await team(); assert.deepEqual(seen.trends.map(t => t.title), ['#SilentSunday'], 'Nothing is shown before it is judged'); assert.deepEqual(seen.left, { news: 1, waiting: 2 });
 reply = '1 life\n2 art'; await trendsDue(env, db, now + 3700000); seen = await team();
 const order = sql.prepare("SELECT title, kind FROM trend_social ORDER BY title").all().map(t => ({ ...t }));
 assert.deepEqual(order.map(t => t.title), ['#SilentSunday', '#pixelart', 'Budget vote', 'Cozy Crochet']); assert.equal(order.find(t => t.title === 'Budget vote').kind, 'no'); assert(order.every(t => t.kind));
-assert.equal(asks, 2); assert.equal(seen.trends.length, 3); assert(!JSON.stringify(seen).includes('Budget vote')); assert(!JSON.stringify(seen).includes('someone.private')); assert(!('news' in seen) && !('searches' in seen));
+assert.equal(asks, 2); assert.equal(seen.trends.length, 3); assert.equal(seen.trends.find(t => t.title === 'Cozy Crochet').about, 'People show blankets they made.'); assert(!JSON.stringify(seen).includes('Budget vote')); assert(!JSON.stringify(seen).includes('someone.private')); assert(!('news' in seen) && !('searches' in seen));
 await trendsDue(env, db, now + 3700000 * 2 + 10); assert.equal(asks, 2, 'A name is judged only once');
 down = true; await trendsDue(env, db, now + 3700000 * 3 + 20); assert.equal((await team()).trends.length, 3, 'A network that does not answer keeps its last list for a day');
 globalThis.fetch = real;

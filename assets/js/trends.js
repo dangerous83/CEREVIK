@@ -33,6 +33,7 @@
     el('b', { class: 'ops-trend__rank', text: t.rank }),
     el('div', { class: 'ops-trend__what' },
       el('p', {}, out(t.link, { class: 'ops-trend__title', text: t.title }), t.hot && el('span', { class: 'ops-trend__hot', text: 'Hot' })),
+      t.about && el('p', { class: 'ops-trend__about', text: t.about }),
       el('p', { class: 'ops-small', text: [KIND[t.kind], t.started && `started ${ago(t.started)}`, t.people && `${exact.format(t.people)} people`].filter(Boolean).join(', ') })),
     week(t),
     el('p', { class: 'ops-trend__posts', title: `${exact.format(t.posts)} posts` }, el('b', { text: short.format(t.posts) }), t.posts === 1 ? ' post' : ' posts'),
@@ -45,7 +46,7 @@
     let more = 0;
     for (const { part, id, rows } of nets) {
       const fits = rows.filter(t => kind === 'all' || t.kind === kind), shown = wide ? fits : fits.slice(0, FIRST); more += Math.max(0, fits.length - FIRST);
-      const empty = rows.length ? 'Nothing in this subject right now.' : waiting ? `Asking ${NETWORK[id]}…` : `Nothing from ${NETWORK[id]} right now. It is asked again every hour.`;
+      const empty = rows.length ? 'Nothing in this subject right now.' : state.more ? `Asking ${NETWORK[id]}…` : waiting ? `The names from ${NETWORK[id]} are being sorted. They appear here by themselves.` : `Nothing from ${NETWORK[id]} right now. It is asked again every hour.`;
       fill($('ol', part), JSON.stringify([shown, shown.map(t => t.started && ago(t.started)), empty]), () => shown.length ? shown.map(row) : [el('li', { class: 'ops-empty', text: empty })]);
     }
     const all = $('[data-trend-all]'), left = state.left.news; all.hidden = !more; all.textContent = wide ? 'Show less' : `Show ${more} more`;

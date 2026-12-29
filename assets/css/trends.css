@@ -10,6 +10,7 @@
 .ops-trend__rows li:not(.ops-empty) { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 4px 14px; min-height: 62px; padding: 10px 0; border-bottom: 1px solid var(--edge); } .ops-trend__rows li > .ops-link { grid-column: 2 / -1; justify-self: start; min-height: 34px; margin-top: -4px; } .ops-trend__rows .ops-empty { padding: 18px 0; }
 .ops-trend__rank { font: 500 14px var(--mono); color: var(--ink-3); } .ops-trend__rows li:nth-child(-n+3) .ops-trend__rank { color: var(--mint); }
 .ops-trend__what { grid-column: 2; min-width: 0; } .ops-trend__what > p { margin: 0; } .ops-trend__what > .ops-small { margin-top: 3px; }
+.ops-trend__about { max-width: 62ch; margin-top: 2px !important; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
 .ops-trend__title { margin-right: 9px; font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; } a.ops-trend__title:hover { color: var(--mint-pale); text-decoration: underline; text-underline-offset: 3px; }
 .ops-trend__hot { display: inline-block; padding: 1px 8px; border-radius: 9px; font: 500 11.5px/1.6 var(--mono); background: rgba(81, 217, 184, .17); color: var(--mint-pale); }
 .ops-trend__week { grid-column: 3; display: flex; align-items: flex-end; gap: 3px; width: 54px; height: 26px; } .ops-trend__week i { flex: 1; border-radius: 2px 2px 0 0; background: var(--series); opacity: .55; } .ops-trend__week i:last-child { opacity: 1; background: var(--mint); }
