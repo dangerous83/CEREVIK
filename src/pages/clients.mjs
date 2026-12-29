@@ -20,7 +20,7 @@ export const clientWebsites = {
   body: r => `
 ${pageHero({
   r, artwork: 'web-showcase', crumbs: [['', 'Client Websites']], label: 'Client Websites',
-  title: 'Websites we’ve launched.',
+  title: 'Business websites we’ve designed and launched.',
   lead: 'Design-led, fast and friendly websites for brands across industries. Filter by sector, then visit each live site.',
   actions: btn({ href: `${r}contact.html?interest=web-ui-ux-design`, text: 'Plan your website' })
 })}

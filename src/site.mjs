@@ -138,7 +138,7 @@ export const SERVICES = [
     group: 'design',
     icon: 'fingerprint',
     menu: 'Logo, identity & brand systems',
-    h1: 'A brand people<br><em>remember.</em>',
+    h1: 'Brand identity and logo design people remember.',
     intro: 'We shape the idea behind your brand, then turn it into a logo, a visual language and a set of guidelines that make everything you publish feel like one voice.',
     deliverables: [
       ['Logo & symbol', 'A distinctive mark, drawn for every size from favicon to billboard.'],
@@ -169,7 +169,7 @@ export const SERVICES = [
     group: 'design',
     icon: 'monitor',
     menu: 'Web & mobile interfaces',
-    h1: 'Interfaces that feel<br><em>easy to use.</em>',
+    h1: 'Website and UI/UX design that feels easy to use.',
     intro: 'We design websites, web apps and mobile interfaces that look great and are simple to use, so visitors find what they need and take the next step.',
     deliverables: [
       ['Website design', 'Clear, modern pages built around your brand and your goals.'],
@@ -424,7 +424,7 @@ export const SERVICES = [
     group: 'media',
     icon: 'megaphone',
     menu: 'Content & strategy',
-    h1: 'Content that keeps<br><em>you present.</em>',
+    h1: 'Social media content that keeps you present.',
     intro: 'A clear social media strategy and a steady flow of on-brand content, so your audience sees you regularly and remembers why they follow you.',
     deliverables: [
       ['Content strategy', 'A simple plan for what to post, where and how often.'],
@@ -486,7 +486,7 @@ export const SERVICES = [
     group: 'media',
     icon: 'image',
     menu: 'Professional photo shoots',
-    h1: 'Photographs that<br><em>earn a second look.</em>',
+    h1: 'Product, food and wedding photography<br><em>that earns a second look.</em>',
     intro: 'Professional photo shoots for products, people, places and brands, styled and lit with care and retouched so every image feels finished.',
     deliverables: [
       ['Product photography', 'Clean, detailed images for websites, catalogues and marketplaces.'],

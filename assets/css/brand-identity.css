@@ -13,7 +13,7 @@
 .bi__grid { position: relative; z-index: 2; min-height: max(100svh, 700px); display: grid; grid-template-rows: 1fr auto; padding-block: calc(var(--nav-h) + clamp(18px, 4svh, 52px)) clamp(18px, 3.4svh, 38px); pointer-events: none; }
 .bi__grid > * { pointer-events: auto; }
 .bi .craft__copy { align-self: center; max-width: 620px; pointer-events: none; } .bi .craft__copy :is(a, button) { pointer-events: auto; }
-.bi .craft__copy .display { max-width: 8ch; text-shadow: 0 4px 50px color-mix(in srgb, var(--b-stage) 80%, transparent); }
+.bi .craft__copy .display { max-width: 14ch; text-shadow: 0 4px 50px color-mix(in srgb, var(--b-stage) 80%, transparent); }
 .bi .craft__copy .page-hero__lead { max-width: 36ch; color: #fff; opacity: .86; margin-bottom: 22px; } .bi .page-hero__actions { display: none; }
 .bi .craft__copy .label { color: var(--b-accent); } .bi .crumbs { --ink: #fff; --ink-3: rgba(255, 255, 255, .7); }
 
@@ -56,7 +56,7 @@
 @media (max-width: 1100px) { .bi-desk { grid-template-columns: 1fr 1.2fr; } .bi-desk__acts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
 @media (max-width: 900px) {
   .bi-drawn__flood .bp { -webkit-mask: linear-gradient(#000 48%, transparent 62%), radial-gradient(circle at 50% 34%, transparent 30vw, #000 46vw); mask: linear-gradient(#000 48%, transparent 62%) intersect, radial-gradient(circle at 50% 34%, transparent 30vw, #000 46vw); }
-  .bi, .bi__grid { min-height: 0; } .bi__grid { display: block; padding: calc(var(--nav-h) + 14px) var(--gutter) 26px; } .bi .craft__scene { position: absolute; inset: 0 0 auto; height: 100%; } .bi .craft__copy { max-width: none; } .bi .craft__copy .display { max-width: 9ch; }
+  .bi, .bi__grid { min-height: 0; } .bi__grid { display: block; padding: calc(var(--nav-h) + 14px) var(--gutter) 26px; } .bi .craft__scene { position: absolute; inset: 0 0 auto; height: 100%; } .bi .craft__copy { max-width: none; } .bi .craft__copy .display { max-width: 15ch; }
   .bi-desk { margin-top: 82vw; grid-template-columns: 1fr; gap: 16px; padding: 18px; } .bi-pad { height: 132px; } .bi-shade { background: linear-gradient(180deg, var(--b-stage) 26%, color-mix(in srgb, var(--b-stage) 50%, transparent) 33%, transparent 40%, transparent 60%, var(--b-stage) 80%); }
   .bi-drawn__art { width: 100%; height: 58%; top: calc(var(--nav-h) * .8); } .bi-drawn__word { width: 100%; top: 53%; } .bi-drawn__copy { align-items: end; padding-bottom: 88px; } .bi-drawn__text { width: auto; } .bi-drawn .label { display: none; } .bi-drawn .h2 { font-size: clamp(25px, 7vw, 36px); margin-bottom: 8px; } .bi-drawn .k-steps { min-height: 118px; } .bi-drawn .k-steps li { display: none; } .bi-drawn .k-steps li.is-on { display: grid; }
 }
@@ -71,3 +71,8 @@
 .bi:not(.is-named) .bi-desk .k-text input { border-color: var(--b-accent); }
 [dir="rtl"] .bi-desk .k-text input { text-align: right; }
 @media (prefers-reduced-motion: reduce) { .bi:not(.is-named) .bi-hint { animation: none; } }
+
+/* The heading names the service, so it is longer than on the other service pages and its letters are smaller. */
+.page-brand-identity .craft__copy .display { font-size: clamp(34px, min(4.3vw, 8.2svh), 78px); }
+[dir="rtl"] .page-brand-identity .craft__copy .display { font-size: clamp(32px, min(4vw, 7.6svh), 72px); }
+@media (max-width: 900px) { .page-brand-identity .craft__copy .display { font-size: clamp(32px, 9.4vw, 60px); } [dir="rtl"] .page-brand-identity .craft__copy .display { font-size: clamp(30px, 8.6vw, 54px); } }

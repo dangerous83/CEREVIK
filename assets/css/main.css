@@ -1724,7 +1724,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 .page-hero--art .page-hero__content { position: relative; z-index: 1; }
 .page-hero--art .page-hero__inner:not(.page-hero__inner--split) .page-hero__content { max-width: 850px; }
 .page-hero--art .page-hero__lead { color: #C2D8CF; }
-.page-hero--art .display--page { margin-bottom: 34px; }
+.page-hero--art .display--page { margin-bottom: 34px; } html .page-clients .page-hero--art .page-hero__inner .page-hero__content { max-width: 960px; } html[lang=en] .page-clients .display--page { font-size: clamp(38px, 6.6vw, 90px); }
 .page-hero--art .page-hero__frame { border: 1px solid rgba(153,239,214,.18); }
 .page-hero--art .ph--video { --ph-a: #0A241B; --ph-b: #06170F; --ph-glow: rgba(81,217,184,.18); --ph-ink: rgba(153,239,214,.5); }
 .lost { isolation: isolate; background: #010F0B; }
@@ -1822,6 +1822,7 @@ a:hover .ph--filled > img { transform: scale(1.035); }
 @media (max-width: 760px) and (min-height: 521px) {
   :root { --bar-h: 70px; }
   .topbar__inner, .topbar__inner:has(.topfind) { flex-direction: column; justify-content: center; gap: 8px; }
+  .craft__copy { padding-top: 40px; } .contact-hero { padding-top: calc(var(--nav-h) + 54px); } /* two rows here, so the heading needs more room below the logo */
   .topbar__list { height: 20px; }
 }
 .partner { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: #eafff7; overflow: hidden auto; overscroll-behavior: contain; }
