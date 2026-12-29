@@ -22,11 +22,12 @@ export async function ensureEnquiries(db) {
 }
 
 /** The email about one saved enquiry. The rows and their order are the same as in the email a visitor's browser sends (main.js).
-    Questions a client left open get no row. The form has no budget any more; older enquiries still show theirs. */
-const ROWS = ['name', 'email', 'company', 'phone', 'services', 'message', 'links', 'files', 'budget', 'timeline', 'source', 'ref'];
+    Questions a client left open get no row. The form has no budget any more; older enquiries still show theirs.
+    `brief` holds the questions of one page (brief.mjs); each gets its own row. */
+const ROWS = ['name', 'email', 'company', 'phone', 'services', 'brief', 'message', 'links', 'files', 'budget', 'timeline', 'source', 'ref'];
 const written = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Manila' });
 function enquiryMail({ kind, payload, created }) {
-  const data = JSON.parse(payload), fields = Object.fromEntries(ROWS.filter(k => data[k]).map(k => [k, data[k]]));
+  const data = JSON.parse(payload), fields = Object.fromEntries(ROWS.filter(k => data[k]).flatMap(k => k === 'brief' ? Object.entries(data.brief) : [[k, data[k]]]));
   // A late email tells when the client really wrote.
   if (Date.now() - created > 3600000) fields.received = `${written.format(created)}, Philippine time`;
   return { subject: kind === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${String(data.name || 'Website enquiry').slice(0, 80)}`, fields, replyTo: data.email };

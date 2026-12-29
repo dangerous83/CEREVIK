@@ -164,8 +164,8 @@
   "date": "2026-12-29"
  },
  "ar/services.html": {
-  "hash": "14a93a3201e6de3d",
-  "date": "2026-12-25"
+  "hash": "b58f815b3e3ee004",
+  "date": "2026-12-30"
  },
  "ar/services/brand-identity.html": {
   "hash": "b44d84ce9fe23129",
@@ -212,16 +212,16 @@
   "date": "2026-12-29"
  },
  "ar/services/social-media.html": {
-  "hash": "981a450059eccb17",
-  "date": "2026-12-29"
+  "hash": "aea7c1347878c8bb",
+  "date": "2026-12-30"
  },
  "ar/services/videography.html": {
   "hash": "5f1fed0a8ae94091",
   "date": "2026-12-28"
  },
  "ar/services/photography.html": {
-  "hash": "77ccd45e66091522",
-  "date": "2026-12-28"
+  "hash": "154a0a199b00534a",
+  "date": "2026-12-30"
  },
  "ar/services/video-editing.html": {
   "hash": "705b47aa0e51233c",
@@ -390,5 +390,61 @@
  "ar/platform-development.html": {
   "hash": "6b1c02988a9737ee",
   "date": "2026-12-29"
+ },
+ "ai-real-estate-video.html": {
+  "hash": "3fe26dbf24a28cad",
+  "date": "2026-12-30"
+ },
+ "ar/ai-real-estate-video.html": {
+  "hash": "9b67c6be9c81c5ca",
+  "date": "2026-12-30"
+ },
+ "business-partnership.html": {
+  "hash": "9ff5189308032d83",
+  "date": "2026-12-30"
+ },
+ "ar/business-partnership.html": {
+  "hash": "b18cc3fdd171dc8f",
+  "date": "2026-12-30"
+ },
+ "luxury-ai-commercials.html": {
+  "hash": "1cc5aa45cd7f5627",
+  "date": "2026-12-30"
+ },
+ "ar/luxury-ai-commercials.html": {
+  "hash": "33bc83b753e73fba",
+  "date": "2026-12-30"
+ },
+ "food-photography.html": {
+  "hash": "7e7181936746038e",
+  "date": "2026-12-30"
+ },
+ "ar/food-photography.html": {
+  "hash": "da01b59399221e4c",
+  "date": "2026-12-30"
+ },
+ "corporate-ai-films.html": {
+  "hash": "0bc36c981f394608",
+  "date": "2026-12-30"
+ },
+ "ar/corporate-ai-films.html": {
+  "hash": "9251da38ba0ffd56",
+  "date": "2026-12-30"
+ },
+ "white-label-creative-services.html": {
+  "hash": "e2547a78bf60dfa2",
+  "date": "2026-12-30"
+ },
+ "ai-product-advertising.html": {
+  "hash": "ca84b1f773a1c5a5",
+  "date": "2026-12-30"
+ },
+ "ar/white-label-creative-services.html": {
+  "hash": "e3b07f38acec0aad",
+  "date": "2026-12-30"
+ },
+ "ar/ai-product-advertising.html": {
+  "hash": "515d9c39b0b9ebb2",
+  "date": "2026-12-30"
  }
 }

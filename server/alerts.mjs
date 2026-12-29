@@ -5,6 +5,7 @@ import { CATALOGUE, TARGETS } from './catalogue.mjs';
 import { DAY, dayOf, dayReport, dayStart, summary } from './audience.mjs';
 import { retryEnquiries } from './enquiries.mjs';
 import { STUDIO, esc, mailKey, meta, sendMail, setMeta } from './mail.mjs';
+import { PARTNER_SOURCE } from './partners.mjs';
 import { addDevice, devices, pushAll, pushKey, removeDevice } from './push.mjs';
 
 export const ALERTS_SCHEMA = "CREATE TABLE IF NOT EXISTS alerts (id TEXT PRIMARY KEY, created INTEGER NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', devices INTEGER NOT NULL DEFAULT 0, mail TEXT NOT NULL DEFAULT '', tries INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0)";
@@ -34,9 +35,11 @@ async function post(env, db, now, id, mail) {
   return sent;
 }
 
+/** For an application the kind of partnership and the country say more than anything else. */
+const about = data => data.source === PARTNER_SOURCE ? { title: `Partnership application: ${data.company || data.name}`, first: [data.brief?.['Partnership type'], data.brief?.Country], url: '/admin#partnerships' } : { title: `New enquiry: ${data.name}`, first: [data.services, data.budget, data.company], url: '/admin#inbox' };
 export const enquiryAlert = (env, now, id, kind, data) => raise(env, env.ANALYTICS_DB, now, kind === 'newsletter'
   ? { id: `enquiry:${id}`, kind: 'enquiry', title: 'New newsletter signup', body: data.email, url: '/admin#inbox' }
-  : { id: `enquiry:${id}`, kind: 'enquiry', title: `New enquiry: ${data.name}`, body: `${[data.services, data.budget, data.company, /^\d+ files?/.exec(data.files || '')?.[0]].filter(Boolean).join(' · ')}\n${String(data.message || '').slice(0, 180)}`.trim(), url: '/admin#inbox', urgent: true });
+  : { id: `enquiry:${id}`, kind: 'enquiry', title: about(data).title, body: `${[...about(data).first, /^\d+ files?/.exec(data.files || '')?.[0]].filter(Boolean).join(' · ')}\n${String(data.message || '').slice(0, 180)}`.trim(), url: about(data).url, urgent: true });
 
 /** Messages that look like spam: one quiet note a day, so a robot cannot make the phone ring. */
 export const heldAlert = (env, now, flood) => raise(env, env.ANALYTICS_DB, now, flood

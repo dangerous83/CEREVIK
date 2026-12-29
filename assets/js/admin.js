@@ -390,7 +390,7 @@
     if (!rows.size) fill(overview, el('p', { class: 'ops-empty', text: 'Landing-page report is temporarily unavailable.' }));
     else {
       const sum = name => [...rows.values()].reduce((n, r) => n + Number(r[name] || 0), 0);
-      fill(overview, el('p', { class: 'cr-convert__period', text: `Last ${data.range.days} days · all six landing pages` }),
+      fill(overview, el('p', { class: 'cr-convert__period', text: `Last ${data.range.days} days · all ${rows.size} landing pages` }),
         el('dl', { class: 'cr-convert__grid' }, [['Quote requests', sum('requests')], ['Measured page visits', sum('visits')], ['WhatsApp visits', sum('whatsapp')], ['Interested visits', sum('interested')]].map(([name, n]) => el('div', {}, el('dt', { text: name }), el('dd', { text: count(n) })))),
         el('p', { class: 'cr-convert__note', text: 'Requests are saved inbox enquiries. Other totals count measured visits per page; one visit may appear on multiple pages. WhatsApp taps do not prove a message was sent.' }));
     }
@@ -400,7 +400,7 @@
       const from = new Map(); for (const s of r.sources) { const name = source(s.label); from.set(name, (from.get(name) || 0) + s.count); }
       const ways = [...from].sort((a, b) => b[1] - a[1]).slice(0, 3), most = Math.max(1, r.visits || 0, r.viewedStarts || 0, r.whatsapp || 0, r.other || 0), period = `the last ${data.range.days} days`;
       const note = !r.requests ? `None in ${period}` : `Saved in your inbox · ${period}`;
-      fill(result, el('p', { class: 'cr-land__won' }, el('strong', { text: count(r.requests) }), el('span', {}, el('b', { text: r.requests === 1 ? 'request' : 'requests' }), el('i', { text: note })), r.requests > 0 && el('a', { class: 'ops-link', href: '#messages' }, 'Read them', icon('go'))),
+      fill(result, el('p', { class: 'cr-land__won' }, el('strong', { text: count(r.requests) }), el('span', {}, el('b', { text: r.requests === 1 ? 'request' : 'requests' }), el('i', { text: note })), r.requests > 0 && el('a', { class: 'ops-link', href: card.dataset.landing === '/business-partnership' && sheets.may('partnerships') ? '#partnerships' : '#messages' }, 'Read them', icon('go'))),
         el('dl', { class: 'cr-land__way' }, [['Measured page visits', r.visits], ['Started the form', r.viewedStarts], ['Tapped WhatsApp', r.whatsapp], ['Tapped phone or email', r.other]].map(([name, n]) => el('div', { style: `--v:${((n || 0) / most).toFixed(4)}` }, el('dt', { text: name }), el('dd', { text: count(n) })))),
         el('p', { class: 'cr-convert__rate', text: r.visits ? `${percent((r.interested || 0) / r.visits)} showed contact intent · ${count(r.audience)} counted visitors` : 'Not enough measured visits to calculate contact intent.' }),
         el('p', { class: 'cr-land__from', text: ways.length ? `From ${ways.map(([name, n]) => `${name === 'Direct or unknown' ? 'direct links' : name} ${count(n)}`).join(', ')}` : 'Nobody has opened it yet. Put the link into a post.' }));
@@ -563,7 +563,7 @@
       const action = (label, name, mark) => el('button', { type: 'button', class: 'ops-button', onclick: async event => { const b = event.currentTarget; b.disabled = true; try { const sent = name === 'retry' ? await retryMail(item.id) : (await api('enquiry', { id: item.id, action: name }), null); await loadInbox(); $('[data-inbox-status]').textContent = name === 'retry' ? sent === null ? 'Sending the email again. Look here in a moment.' : sent ? 'Email sent.' : 'The mail service refused it again. The details are in the message.' : 'Moved to Trash. You can restore it.'; renderSignals(); } catch (e) { fail(e); b.disabled = false; } } }, mark && icon(mark), label);
       const mailed = el('details', { class: `ops-mail${item.created > seen && inboxView === 'inbox' ? ' is-new' : ''}`, 'data-id': item.id, ...(open.has(item.id) ? { open: '' } : {}) },
         el('summary', {}, el('span', { class: 'ops-mail__who' }, el('b', { text: news ? p.email : p.name || p.email }), el('i', { text: news ? 'Newsletter signup' : p.company || p.email || p.phone || '' })), el('span', { class: 'ops-mail__text', text: news ? 'Wants the monthly note.' : p.message || p.services || '' }), el('span', { class: 'ops-state', 'data-state': tone, text: mail }), el('time', { text: stamp(item.created) })),
-        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: k === 'ad' ? window.CEREVIK.campaigns?.[v] || `A deleted ad (${v})` : v })))),
+        el('div', { class: 'ops-mail__body' }, el('dl', {}, Object.entries(p).flatMap(([k, v]) => k === 'brief' ? Object.entries(v || {}) : [[k, v]]).filter(([k, v]) => v && !['type', 'files'].includes(k)).map(([k, v]) => el('div', { class: k === 'message' ? 'is-wide' : '' }, el('dt', { text: FIELDS[k] || k }), el('dd', { text: k === 'ad' ? window.CEREVIK.campaigns?.[v] || `A deleted ad (${v})` : v })))),
           p.files && filesOf(item),
           item.delivery === 'whatsapp' && window.CEREVIK.whatsappChat?.(item),
           item.delivery_detail && el('p', { class: 'ops-note', text: `${item.delivery_detail}${item.attempts ? ` Tries: ${item.attempts}.` : ''}` }),

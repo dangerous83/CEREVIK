@@ -8,7 +8,8 @@
   const PROPERTY = 'G-6XSGN1K43Z', d = document, base = { send_to: PROPERTY, page_language: d.documentElement.lang === 'ar' ? 'ar' : 'en' };
   // window.gtag exists only on the live site and only for visitors who allow statistics.
   const send = (name, data = {}) => { if (typeof window.gtag === 'function') window.gtag('event', name, { ...base, ...data }); };
-  const chosen = () => d.querySelector('[data-lead-form] #lf-service')?.value || '';
+  // On a landing page the service is the page itself: the short name of its form, for example `estate`.
+  const chosen = () => d.querySelector('[data-lead-form] #lf-service')?.value || d.querySelector('[data-ld-form]')?.dataset.ldForm || '';
 
   d.addEventListener('cerevik:analytics', ({ detail: { event, target = '' } = {} }) => {
     if (event === 'form_submit' && target === 'lead') send('generate_lead', { lead_source: 'project_brief', service_interest: chosen() });

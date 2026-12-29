@@ -2,11 +2,13 @@ import { icon, esc } from '../helpers.mjs';
 import { PRICES, LANDING_PRICES, SITE, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, MARKETS, money, inUsd } from '../site.mjs';
 import { MOTIONS, MOTION_FILMS, chip, motionBack, motionFront } from './landing-motion.mjs';
 import { PLATFORM_TYPES, PLATFORM_PLANS, platformStage, platformCard, platformProof } from './landing-platform.mjs';
+import { WA_SIGN } from '../wa-sign.mjs';
+import { campaigns } from './campaigns/index.mjs';
 import { PLACES_ON_GLASS, SCREEN_PAGES, REAL_SCREENS, kiosk } from './landing-screen.mjs';
 
-/* Six pages for ads and for search results. Nothing on the website leads to them: no menu, no link and no search (tools/build.mjs).
+/* Pages for ads and for search results. The six with a price list stand here, the seven with a tailored quote in campaigns/. Nothing on the website leads to them: no menu, no link and no search (tools/build.mjs).
    They are in the sitemap, so Google reads them, and the panel lists them under "Landing pages".
-   One idea carries all six: the visitor writes the name of the business into the form and sees it at once in the headline, on the
+   One idea carries all of them: the visitor writes the name of the business into the form and sees it at once in the headline, on the
    website, on the logo, in a moving film and on a touch screen. Prices come from PRICES and LANDING_PRICES (src/site.mjs), the
    movement from assets/js/landing.js. The first screens of the last two pages live in landing-motion.mjs and landing-screen.mjs. */
 const pic = (r, file, w, h, { now = false, alt = '', cls = '' } = {}) => `<img${cls ? ` class="${cls}"` : ''} src="${r}assets/img/${file}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${now ? '' : ' loading="lazy"'}>`;
@@ -70,8 +72,7 @@ const logoStage = r => `<div class="ll" data-ld-style="modern" aria-hidden="true
     <div class="ll-place ll-place--${id}${i ? '' : ' is-on'}" data-ld-place="${id}"><img ${i ? 'data-' : ''}src="${r}assets/img/landing/${id}.webp" ${i ? 'data-' : ''}srcset="${r}assets/img/landing/${id}-sm.webp 960w, ${r}assets/img/landing/${id}.webp 1600w" sizes="(max-width: 860px) 100vw, max(100vw, 177vh)" alt="" width="1600" height="900" decoding="async"${i ? '' : ' fetchpriority="high"'}>${marks.map(mark).join('')}</div>`).join('')}
   </div></div>`;
 
-// ── The six pages ──
-const WA_SIGN = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.08.89.83-3-.2-.31a8.2 8.2 0 1 1 6.93 3.74Zm4.5-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.4-.13-.56.12-.16.24-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.3-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.57.68 2.19.74 2.97.62.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.47-.29Z"/></svg>`;
+// ── The six pages with their own look. The seven campaign pages stand in campaigns/. ──
 const NOTHING = ['Do I pay anything when I send the form?', 'No. The form is a question to us. You get a written proposal first, and the payment steps stand in it.'];
 const CHANGES = ['Can I ask for changes?', 'Yes. Two rounds of changes are in the price.'];
 const PLAN = ['Agree on the plan', 'You get a written proposal with the scope, the price and the delivery date.'];
@@ -327,7 +328,7 @@ const last = (r, l) => `<section class="ld-last ld-last--${l.id}" aria-labelledb
   </div>
 </section>`;
 
-export const landings = PAGES.map(l => ({
+export const landings = [...PAGES.map(l => ({
   path: l.path, title: l.panel, crumb: l.panel, description: l.faqs[0][1], nav: '',
   landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), ...(l.quote ? {} : { aed: p.aed }) })), quote: l.quote === true, from: l.quote ? null : money(plansOf(l.plans)[0].aed), countries: MARKETS.map(m => m.name) },
   faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css', ...(l.styles || [])], scripts: ['landing.js', ...(l.scripts || [])],
@@ -337,5 +338,5 @@ ${proof(r, l)}
 ${steps(l)}
 ${questions(l)}
 ${last(r, l)}`
-}));
+})), ...campaigns];
 export const LANDING_WA = WA_SIGN;

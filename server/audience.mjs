@@ -1,6 +1,7 @@
 // Audience reports for the private admin panel. Every query here is read-only except the daily totals.
 import { CATALOGUE } from './catalogue.mjs';
 import { ensureCrawls } from './crawlers.mjs';
+import { NO_PARTNERS } from './partners.mjs';
 
 export const DAY = 86400000;
 // A day runs midnight to midnight in the studio: Philippine time, UTC+8 all year.
@@ -235,13 +236,13 @@ export async function landings(db, now, requested) {
 }
 
 /** The small update the open panel asks for every few seconds. It only touches today's rows. */
-export async function live(db, now, after) {
+export async function live(db, now, after, all = true) {
   const midnight = dayStart(dayOf(now)), since = Math.max(Number(after) || 0, now - DAY);
   const [online, today, feed, inbox, returns] = (await db.batch([
     db.prepare(ONLINE).bind(now - DAY / 4, now - PRESENT),
     db.prepare(`SELECT COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS visits, SUM(event = 'page_view') AS views FROM analytics_people WHERE ts >= ?`).bind(midnight),
     db.prepare(`${FEED} WHERE ts > ? ORDER BY ts DESC LIMIT 40`).bind(since),
-    db.prepare('SELECT COUNT(*) AS fresh FROM enquiries WHERE created > ? AND trashed = 0 AND delivery <> \'held\'').bind(since),
+    db.prepare(`SELECT COUNT(*) AS fresh FROM enquiries WHERE created > ? AND trashed = 0 AND delivery <> 'held'${all ? '' : ` AND ${NO_PARTNERS}`}`).bind(since),
     db.prepare(RETURNS).bind(midnight, now + 1, dayOf(now))
   ])).map(r => r.results);
   return { now, today: dayOf(now), online, totals: { ...numbers(today[0]), ...split(returns[0]) }, feed, enquiries: Number(inbox[0]?.fresh || 0) };

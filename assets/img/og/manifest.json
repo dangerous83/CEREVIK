@@ -335,6 +335,76 @@
     "background": "assets/img/editorial/platform-network.webp"
   },
   {
+    "path": "assets/img/og/ai-real-estate-video.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Real Estate Video — CEREVIK",
+    "title": "AI Real Estate Video Production for Dubai & UAE | CEREVIK",
+    "description": "Cinematic property films from drawings, renders and floor plans. Off-plan visualization, launch films and investor videos in English and Arabic. Custom quote.",
+    "background": "assets/img/campaign/estate-villa-night.webp",
+    "campaign": "Sell the vision before the first brick is laid."
+  },
+  {
+    "path": "assets/img/og/luxury-ai-commercials.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Luxury AI Commercials — CEREVIK",
+    "title": "Luxury AI Commercial Production in Dubai & UAE | CEREVIK",
+    "description": "AI commercials for perfume, jewelry, cars, fashion and hotels. Creative direction, storyboard, film and social formats, in confidence. Custom quote.",
+    "background": "assets/img/campaign/lux-perfume-b.webp",
+    "campaign": "Luxury deserves more than an ordinary advertisement."
+  },
+  {
+    "path": "assets/img/og/food-photography.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Food Photography — CEREVIK",
+    "title": "Restaurant Food Photography in Dubai & UAE | CEREVIK",
+    "description": "Menu photography, Arabic food photography, delivery app pictures and menu design for restaurants, cafés and food brands. See real work and ask for a quote.",
+    "background": "assets/img/campaign/food/dar-03.webp",
+    "campaign": "Make them hungry before they arrive."
+  },
+  {
+    "path": "assets/img/og/corporate-ai-films.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Corporate AI Films — CEREVIK",
+    "title": "Corporate AI Video Production in Dubai & UAE | CEREVIK",
+    "description": "Company profile films, founder stories, vision films and investor presentations made with AI tools and real direction, in English and Arabic. Custom quote.",
+    "background": "assets/img/campaign/share-corporate.webp",
+    "campaign": "Your company has a story worth remembering."
+  },
+  {
+    "path": "assets/img/og/white-label-creative-services.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "White Label Creative Services — CEREVIK",
+    "title": "White Label Creative Services for Agencies | CEREVIK",
+    "description": "White label websites, AI video, design, motion and branding for agencies. Your name on the work, our team behind it. Based in the Philippines, working online.",
+    "background": "assets/img/campaign/share-whitelabel.webp",
+    "campaign": "Your brand in front. Our creative team behind it."
+  },
+  {
+    "path": "assets/img/og/ai-product-advertising.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI Product Advertising — CEREVIK",
+    "title": "AI Product Advertising & Product Photography | CEREVIK",
+    "description": "AI product photos and commercials for online shops, retail and new brands. Your real packaging in new scenes, sized for every channel. Custom quote.",
+    "background": "assets/img/campaign/product-nature.webp",
+    "campaign": "One product. A world of creative possibilities."
+  },
+  {
+    "path": "assets/img/og/business-partnership.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Business Partnerships — CEREVIK",
+    "title": "Business Partnership: AI & Creative Production | CEREVIK",
+    "description": "Partner with CEREVIK: agency, white label, referral, technology and regional partnerships between the Philippines, the UAE and other markets. Apply online.",
+    "background": "assets/img/campaign/share-partner.webp",
+    "campaign": "Let's build something bigger together."
+  },
+  {
     "path": "assets/img/og/platforms.jpg",
     "width": 1200,
     "height": 630,

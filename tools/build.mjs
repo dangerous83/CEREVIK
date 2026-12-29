@@ -11,6 +11,7 @@ import { seoFor, socialImageFor } from '../src/seo.mjs';
 import { SITE, SERVICES, PLATFORMS, MARKETS } from '../src/site.mjs';
 import { arabicPage } from '../src/arabic.mjs';
 import { setLocalizedPaths, pageURL, translations } from '../src/i18n.mjs';
+import { CAMPAIGN_WORDS } from '../src/locales/ar.mjs';
 import { renderPage } from '../src/layout.mjs';
 import home from '../src/pages/home.mjs';
 import about from '../src/pages/about.mjs';
@@ -57,7 +58,12 @@ const NAMES = Object.fromEntries(admin.catalogue.map(p => [p.path === '/' ? 'ind
 // The morning report on the server uses the same page names and target countries as the panel.
 writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n/** Are visits and leads counted for each ad? SITE.adSource in src/site.mjs. */\nexport const AD_SOURCE = ${SITE.adSource === true};\n/** May the WhatsApp agent answer? SITE.whatsappAgent in src/site.mjs. */\nexport const WHATSAPP_AGENT = ${SITE.whatsappAgent === true};\n`);
 // Share the same copy catalog with dynamic UI (form errors, gallery controls, screening status).
-writeFileSync(join(ROOT, 'assets/js/arabic-copy.js'), `window.CEREVIK_AR = ${JSON.stringify(translations).replace(/</g, '\\u003c')};\n`);
+const wordFile = (name, keep) => writeFileSync(join(ROOT, `assets/js/${name}`), `window.CEREVIK_AR = ${JSON.stringify(Object.fromEntries(Object.entries(translations).filter(([english]) => keep(english)))).replace(/</g, '\\u003c')};\n`);
+wordFile('arabic-copy.js', english => !CAMPAIGN_WORDS.has(english));
+// The campaign pages get a small file: only the words that their scripts say themselves or read from the page, and the answers of the server.
+const tailored = landings.filter(p => p.landing.dark), spoken = ['language.js', 'smooth.js', 'main.js', 'cookies.js', 'analytics.js', 'ga-events.js', ...new Set(tailored.flatMap(p => p.scripts))].map(f => readFileSync(join(ROOT, 'assets/js', f), 'utf8')).concat(readFileSync(join(ROOT, 'functions/api/forms.js'), 'utf8')).join('\n').replace(/\\'/g, "'");
+const attributes = new Set(tailored.flatMap(p => [...renderPage(p).matchAll(/\s[a-z-]+="([^"]+)"/g)].map(m => m[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'))));
+wordFile('arabic-campaign.js', english => attributes.has(english) || [`'${english}'`, `"${english}"`, `\`${english}\``].some(x => spoken.includes(x)));
 
 // Browsers keep everything under /assets for a year. So every picture carries a short code of its own content:
 // when a picture changes, its address changes too and visitors see the new one at once.
@@ -114,7 +120,7 @@ for (const page of pages) {
   const hero = html.match(/class="(?:page-hero__backdrop|lost__backdrop)" src="[^"]*?(assets\/img\/editorial\/[^"]+)"/);
   socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : edits[page.path]?.title?.to || seoFor(page).title,
     description: edits[page.path]?.description?.to || seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp'),
-    ...(page.landing && !page.landing.quote ? { landing: { before: page.landing.before, from: page.landing.from } } : {}) });
+    ...(page.landing && !page.landing.quote ? { landing: { before: page.landing.before, from: page.landing.from } } : {}), ...(page.landing?.dark ? { campaign: page.landing.headline } : {}) });
   console.log(`  ✓ ${page.path}`);
 }
 

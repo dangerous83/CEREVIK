@@ -26,7 +26,7 @@ event('old','page_view',page,'',1,-40*86400000); event('old','contact_click',pag
 event('one','page_view','/website-design'); event('one','form_start','/website-design');
 const req = (source, trashed=0, delivery='accepted', kind='project-enquiry') => sql.prepare('INSERT INTO enquiries VALUES (?,?,?,?,?)').run(kind,trashed,delivery,now,JSON.stringify({source}));
 req('Landing page: Digital platforms'); req('Landing page: Digital platforms'); req('Landing page: Digital platforms',1); req('Landing page: Digital platforms',0,'held'); req('Landing page: Digital platforms',0,'accepted','newsletter'); req('Landing page: Website services');
-const rows = await landings(db,now,30); assert.equal(rows.length,6);
+const rows = await landings(db,now,30); assert.equal(rows.length,13);
 const p = rows.find(x=>x.page===page);
 assert.deepEqual([p.visits,p.viewedStarts,p.whatsapp,p.other,p.interested,p.requests,p.audience,p.arabic],[3,1,1,1,2,2,3,1]);
 const w = rows.find(x=>x.page==='/website-design'); assert.deepEqual([w.visits,w.viewedStarts,w.whatsapp,w.interested,w.requests],[1,1,0,1,1]);
@@ -38,4 +38,4 @@ for (const f of ['case-studies.html','ar/case-studies.html']) {
 assert.match(readFileSync('ar/case-studies.html','utf8'), /بوابة رقمية لمشاريع الاستثمار في أبوظبي/);
 assert.match(readFileSync('admin.html','utf8'),/data-landing-overview/);
 assert.match(readFileSync('partnerships.html','utf8'),/case-studies#malath-connect/);
-console.log('PASS: six landing pages; matched, deduplicated intent sessions and distinct saved requests; exclusions, range, bilingual case and dashboard.');
+console.log('PASS: thirteen landing pages; matched, deduplicated intent sessions and distinct saved requests; exclusions, range, bilingual case and dashboard.');

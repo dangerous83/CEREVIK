@@ -4,8 +4,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {CATALOGUE} from '../server/catalogue.mjs';
 import {landings} from '../src/pages/landing.mjs';
 const read=p=>readFileSync(p,'utf8'), slug='platform-development';
-assert.equal(landings.length,6);
-assert.equal(CATALOGUE.filter(p=>p.kind==='landing').length,6);
+assert.equal(landings.length,13);
+assert.equal(CATALOGUE.filter(p=>p.kind==='landing').length,13);
 assert(CATALOGUE.find(p=>p.path==='/'+slug)?.kind==='landing');
 const d=landings.find(p=>p.path===slug+'.html');assert(d.landing.quote);assert(d.landing.plans.every(p=>!('aed' in p)));
 for (const prefix of ['','ar/']) {
@@ -21,4 +21,4 @@ for (const prefix of ['','ar/']) {
 assert(!read('search/en.json').includes(slug));assert(!read('search/ar.json').includes(slug));
 assert(read('admin.html').includes('data-landing="/'+slug+'"'));
 assert(existsSync('assets/img/landing/shot-platform.webp'));assert(existsSync('assets/img/landing/shot-platform-phone.webp'));assert(existsSync('assets/img/og/platform-development.jpg'));
-console.log('PASS: six campaign pages, bilingual custom-quote platform, admin catalogue, SEO, enquiry fields, and public navigation/search isolation.');
+console.log('PASS: thirteen landing pages, bilingual custom-quote platform, admin catalogue, SEO, enquiry fields, and public navigation/search isolation.');

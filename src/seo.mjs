@@ -70,12 +70,20 @@ const PAGE_SEO = {
   'partnerships.html': { title: 'Creative Partnerships & Investment – Dubai & GCC', description: 'Explore agency production partnerships, commercial collaboration and strategic growth conversations with CEREVIK, serving Dubai, the UAE and the GCC.', keywords: ['creative production partner Dubai', 'AI creative agency collaboration UAE', 'strategic partnerships GCC', 'creative technology studio'] },
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
   'pricing.html': { title: 'AI Video, Website and Branding Prices in AED', description: 'Package prices in AED: AI video from 450, social media from 900, websites from 850, logos from 450 and interactive screens from 2,400, by CEREVIK.', keywords: [] },
-  // The six pages for ads (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
+  // The pages for ads with a price list (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
   'ai-video-film.html': { title: 'AI Video Ads for UAE Businesses from AED 450', description: 'A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.', keywords: ['AI video for business', 'AI video price AED', 'AI video ad Dubai', 'AI film UAE'] },
   'website-design.html': { title: 'UAE Business Website Design from AED 850', description: 'One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.', keywords: ['business website Dubai', 'website price AED', 'website with AI chatbot', 'website design UAE'] },
   'logo-design.html': { title: 'Logo Design for UAE Businesses from AED 450', description: 'See your business name as a logo in four styles. A logo costs AED 450, a full brand identity AED 4,700, always with the original Adobe Illustrator file.', keywords: ['logo design Dubai', 'logo price AED', 'logo and branding UAE', 'business logo'] },
   'motion-design-video.html': { title: 'Motion Graphics Video for UAE Businesses from AED 300', description: 'Type your business name and see it move. A motion design video of up to 15 seconds costs AED 300, up to 60 seconds AED 450, up to 2 minutes AED 700.', keywords: ['motion design Dubai', 'motion graphics price AED', 'logo animation UAE', 'explainer video UAE'] },
   'platform-development.html': { title: 'Custom Digital Platform Development for Dubai & UAE', description: 'Build a custom business platform, client portal or AI-powered application with CEREVIK. Explore examples and request a tailored quote for Dubai and the UAE.', keywords: ['digital platform development Dubai', 'custom web app development UAE', 'client portal development', 'AI application development', 'business dashboard'] },
+  // The seven pages with a tailored quote (src/pages/campaigns/). Each one speaks of a buyer the service pages do not name in their titles.
+  'ai-real-estate-video.html': { title: 'AI Real Estate Video Production for Dubai & UAE', description: 'Cinematic property films from drawings, renders and floor plans. Off-plan visualization, launch films and investor videos in English and Arabic. Custom quote.', keywords: ['AI real estate video production Dubai', 'real estate video production UAE', 'off-plan property marketing video', 'architectural AI visualization', 'luxury real estate video Dubai'] },
+  'luxury-ai-commercials.html': { title: 'Luxury AI Commercial Production in Dubai & UAE', description: 'AI commercials for perfume, jewelry, cars, fashion and hotels. Creative direction, storyboard, film and social formats, in confidence. Custom quote.', keywords: ['luxury AI commercial production', 'AI perfume video production', 'luxury brand video production UAE', 'premium AI video commercials', 'AI jewelry advertising'] },
+  'food-photography.html': { title: 'Restaurant Food Photography in Dubai & UAE', description: 'Menu photography, Arabic food photography, delivery app pictures and menu design for restaurants, cafés and food brands. See real work and ask for a quote.', keywords: ['restaurant food photography', 'professional menu photography', 'Arabic food photography', 'restaurant photography Dubai', 'food photography for delivery apps'] },
+  'corporate-ai-films.html': { title: 'Corporate AI Video Production in Dubai & UAE', description: 'Company profile films, founder stories, vision films and investor presentations made with AI tools and real direction, in English and Arabic. Custom quote.', keywords: ['corporate AI video production Dubai', 'corporate film production UAE', 'AI company profile video', 'investor presentation film', 'executive storytelling video'] },
+  'white-label-creative-services.html': { title: 'White Label Creative Services for Agencies', description: 'White label websites, AI video, design, motion and branding for agencies. Your name on the work, our team behind it. Based in the Philippines, working online.', keywords: ['white label creative agency', 'white label design services', 'white label AI video production', 'creative outsourcing Philippines', 'creative production partner for agencies'] },
+  'ai-product-advertising.html': { title: 'AI Product Advertising & Product Photography', description: 'AI product photos and commercials for online shops, retail and new brands. Your real packaging in new scenes, sized for every channel. Custom quote.', keywords: ['AI product advertising', 'AI product commercials', 'AI product photography Dubai', 'e-commerce video production', 'product launch video production'] },
+  'business-partnership.html': { title: 'Business Partnership: AI & Creative Production', description: 'Partner with CEREVIK: agency, white label, referral, technology and regional partnerships between the Philippines, the UAE and other markets. Apply online.', keywords: ['creative agency partnership', 'AI business partnership', 'digital agency collaboration', 'business partnership UAE Philippines', 'international creative production partner'] },
   'interactive-screen-design.html': { title: 'Interactive Kiosk Design for UAE Events from AED 2,400', description: 'Touch a live kiosk with your business name on it. Screen design for kiosks, event booths, televisions and tablets: up to 5 pages cost AED 2,400.', keywords: ['interactive screen Dubai', 'touch screen kiosk design', 'digital kiosk UAE', 'event touch screen'] },
   'case-studies.html': { title: 'UAE AI Video, Website & Digital Platform Case Studies', description: 'Explore CEREVIK projects for SecureVisa, ITSEC and Malath Connect in Dubai and Abu Dhabi: AI films, websites, screens and digital platforms.', keywords: [] },
   'contact.html': {
@@ -145,6 +153,13 @@ const strip = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(
 
 const AR_PAGE_TITLES = {
  'platform-development.html':'تطوير منصات رقمية وتطبيقات أعمال مخصصة لدبي والإمارات',
+ 'ai-real-estate-video.html':'إنتاج فيديو عقاري بالذكاء الاصطناعي في دبي والإمارات',
+ 'luxury-ai-commercials.html':'إنتاج إعلانات فاخرة بالذكاء الاصطناعي في دبي والإمارات',
+ 'food-photography.html':'تصوير الطعام الاحترافي وقوائم المطاعم في دبي والإمارات',
+ 'corporate-ai-films.html':'إنتاج أفلام الشركات بالذكاء الاصطناعي في دبي والإمارات',
+ 'white-label-creative-services.html':'خدمات الإنتاج الإبداعي للوكالات بالعلامة البيضاء',
+ 'ai-product-advertising.html':'إعلانات المنتجات وتصويرها بالذكاء الاصطناعي',
+ 'business-partnership.html':'شراكات تجارية وفرص تعاون في الذكاء الاصطناعي والإبداع',
  'partnerships.html':'الشراكات وفرص التعاون والاستثمار مع CEREVIK في دبي والخليج',
  'services/web-ui-ux-design.html':'تصميم مواقع إلكترونية وتجربة المستخدم لشركات دبي والإمارات',
 
@@ -167,6 +182,13 @@ const AR_PAGE_TITLES = {
 };
 const AR_PAGE_DESCRIPTIONS = {
  'platform-development.html':'طوّر منصة أعمال أو بوابة عملاء أو تطبيقاً بالذكاء الاصطناعي مع CEREVIK. استكشف نماذج المنصات واطلب عرض سعر مخصصاً لدبي والإمارات.',
+ 'ai-real-estate-video.html':'أفلام عقارية سينمائية من المخططات والصور المعمارية: تصور المشاريع على الخارطة وأفلام الإطلاق وعروض المستثمرين، بالعربية والإنجليزية. اطلب عرض سعر مخصصاً.',
+ 'luxury-ai-commercials.html':'إعلانات العطور الفاخرة والمجوهرات والسيارات والأزياء والفنادق بالذكاء الاصطناعي: توجيه إبداعي ولوحات قصة وفيلم ومقاسات التواصل، بسرية تامة. عرض سعر مخصص.',
+ 'food-photography.html':'تصوير قوائم الطعام والأطباق العربية والمنتجات الغذائية وصور تطبيقات التوصيل وتصميم القوائم للمطاعم والمقاهي. شاهد أعمالنا الحقيقية واطلب عرض سعر.',
+ 'corporate-ai-films.html':'إنتاج فيديو تعريفي للشركات وقصص المؤسسين وأفلام الرؤية وعروض المستثمرين بأدوات الذكاء الاصطناعي وإخراج حقيقي، بالعربية والإنجليزية. اطلب عرض سعر مخصصاً.',
+ 'white-label-creative-services.html':'مواقع وفيديو بالذكاء الاصطناعي وتصميم وموشن وهويات للوكالات بالعلامة البيضاء. اسمك على العمل وفريقنا خلفه، من الفلبين وعبر الإنترنت. اطلب عرض سعر.',
+ 'ai-product-advertising.html':'صور وإعلانات للمنتجات بالذكاء الاصطناعي للمتاجر الإلكترونية وتجارة التجزئة. عبوتك الحقيقية في مشاهد جديدة وبمقاس كل قناة. اطلب عرض سعر مخصصاً.',
+ 'business-partnership.html':'كن شريكاً لـ CEREVIK: شراكات الوكالات والعلامة البيضاء والإحالة والتقنية والشراكات الإقليمية بين الفلبين والإمارات وأسواق أخرى. قدّم طلبك عبر الإنترنت.',
  'partnerships.html':'تعرّف على فرص التعاون مع الوكالات والشركاء التجاريين، ومناقشات النمو الاستراتيجي مع CEREVIK لخدمة دبي والإمارات والخليج.',
  'services/web-ui-ux-design.html':'تصميم مواقع إلكترونية متجاوبة وواجهات تجربة المستخدم لشركات دبي والإمارات بالعربية والإنجليزية، مع مسارات واضحة للاستفسار.',
  'services/brand-identity.html':'تصميم الشعارات والهوية البصرية وأدلة العلامات التجارية لشركات دبي والإمارات، وتجهيز مواد العلامة بالعربية والإنجليزية.',
@@ -349,8 +371,8 @@ export function schemaFor(page, seo) {
   if (page.landing) {
     const l = page.landing, say = t => lang === 'ar' ? translate(t) : t;
     graph.push({
-      '@type': 'Service', '@id': `${url}#service`, name: named(l.service, lang), serviceType: named(l.service, lang), description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED,
-      hasOfferCatalog: { '@type': 'OfferCatalog', name: named(l.service, lang), itemListElement: l.plans.map(p => ({ '@type': 'Offer', ...(l.quote ? {} : { price: p.aed, priceCurrency: 'AED' }), url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${named(l.service, lang)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) }
+      '@type': 'Service', '@id': `${url}#service`, name: named(l.service, lang), serviceType: named(l.service, lang), description: seo.description, url, provider: { '@id': ORG }, areaServed: l.dark ? [...AREA_SERVED, { '@type': 'Country', name: 'United Kingdom' }] : AREA_SERVED, // The campaign pages offer the United Kingdom in their list of countries.
+      ...(l.plans.length ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: named(l.service, lang), itemListElement: l.plans.map(p => ({ '@type': 'Offer', ...(l.quote ? {} : { price: p.aed, priceCurrency: 'AED' }), url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${named(l.service, lang)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) } } : {})
     });
     if (lang === 'ar') graph.push(faq(page.faqs.map(([q, a]) => [translate(q), translate(a)])));
     webpage.mainEntity = { '@id': `${url}#service` };

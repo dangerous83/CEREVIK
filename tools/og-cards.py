@@ -29,7 +29,7 @@ def font(name, size):
 
 def wrap(draw, text, face, width):
     lines, current = [], ''
-    for word in text.split():
+    for word in text.split(' '):
         attempt = f'{current} {word}'.strip()
         if current and draw.textlength(attempt, font=face) > width:
             lines.append(current); current = word
@@ -76,11 +76,32 @@ def offer(card, source):
         draw.text((at, 542), text, font=face, fill=colour, anchor='ls'); at += draw.textlength(text, font=face) + 13
     canvas.convert('RGB').save(ROOT / card['path'], 'JPEG', quality=88, optimize=True, progressive=True)
 
+def campaign(card, source):
+    """The pages with a tailored quote are shared with their own first words and their own picture. A tall or square picture stands on the right."""
+    photo = Image.open(source).convert('RGB'); canvas = Image.new('RGB', (1200, 630), (1, 15, 11))
+    if photo.width / photo.height < 1.5: tall = ImageOps.fit(photo, (700, 630), method=Image.Resampling.LANCZOS); canvas.paste(tall, (500, 0)); start, reach = 500, 300
+    else:
+        move = {'product-nature.webp': 230, 'share-whitelabel.webp': 130}.get(source.name, 0)  # these two keep room for the words
+        canvas.paste(ImageOps.fit(photo, (1200, 630), method=Image.Resampling.LANCZOS), (move, 0)); start, reach = 250 + move, 480 - move
+    shade = Image.new('L', (1200, 1)); shade.putdata([round((236 if start == 250 else 255) * (1 - min(1, max(0, (x - start) / reach))) ** 1.15) for x in range(1200)])
+    dark = Image.new('RGBA', (1200, 630), (1, 15, 11, 0)); dark.putalpha(shade.resize((1200, 630)))
+    canvas = Image.alpha_composite(canvas.convert('RGBA'), dark); draw = ImageDraw.Draw(canvas)
+    logo = Image.open(ROOT / 'assets/brand/cerevik-logo-horizontal-dark.png').convert('RGBA'); logo.thumbnail((250, 75), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(logo, (64, 52))
+    for size in (68, 62, 56, 50):
+        face = font('OpenSans-Light.ttf', size); lines = wrap(draw, card['campaign'].replace('. A ', '. A\u00a0'), face, 560)
+        if len(lines) <= 3: break
+    step = round(size * 1.16); y = 560 - step * len(lines)
+    draw.text((66, y - 34), card['alt'].split(' — ')[0], font=font('OpenSans-Semibold.ttf', 24), fill='#99EFD6')
+    for line in lines: draw.text((62, y), line.replace('\u00a0', ' '), font=face, fill='#F3FFF9'); y += step
+    canvas.convert('RGB').save(ROOT / card['path'], 'JPEG', quality=88, optimize=True, progressive=True)
+
 def render(card):
     source = ROOT / card['background']
     if not source.exists():
         raise FileNotFoundError(f'Missing sharing-card background: {source}')
     if card['background'].endswith('film-stills/people.webp'): faces(card, source); return
+    if card.get('campaign'): campaign(card, source); return
     if card.get('landing'): offer(card, source); return
     photo = Image.open(source).convert('RGB')
     # A tall picture keeps its upper part: that is where the face is.

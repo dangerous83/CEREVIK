@@ -17,6 +17,7 @@ import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
 import { handleAgent } from './agent.mjs';
 import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
+import { NO_PARTNERS, isPartner, partners, setState } from './partners.mjs';
 import { handlePeople } from './people.mjs';
 import { forgetTick, mayOpen, tick, ticks } from './rights.mjs';
 import { handleTeamChat } from './team-chat.mjs';
@@ -327,13 +328,15 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
   const db = env.ANALYTICS_DB, now = Date.now();
   /** Nothing when whoever asks may open this page of the panel (rights.mjs), else the answer to send. */
   const shut = async page => !await authenticated(request, db, now) ? json({ error: 'Please sign in.' }, 401) : (await mayOpen(db, await memberOf(request, db, now))).includes(page) ? null : json({ error: page === 'social' ? `Only ${CEO} and the members he has chosen can open this.` : `Only ${CEO} can open this.` }, 403);
+  /** Partnership applications are for the CEO. Everybody else gets every list without them. */
+  const seesPartners = async () => (await mayOpen(db, await memberOf(request, db, now))).includes('partnerships');
   try {
     await ensureEnquiries(db);
     await initialise(db);
@@ -424,16 +427,22 @@ export async function handleAnalytics(context) {
     }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
-      const trash=url.searchParams.get('view')==='trash';
-      const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0 ORDER BY delivery='held',created DESC LIMIT 200`).all();
+      const trash=url.searchParams.get('view')==='trash',mine=await seesPartners()?'':` AND ${NO_PARTNERS}`;
+      const rows=await db.prepare(`SELECT id,created,kind,payload,delivery,delivery_detail,attempts,last_attempt,trashed FROM enquiries WHERE trashed ${trash?'>':'='} 0${mine} ORDER BY delivery='held',created DESC LIMIT 200`).all();
       const files=await filesFor(db,trash);
       const saved=await db.prepare("SELECT value FROM analytics_meta WHERE key='copy:saved'").first();
-      const total=trash?Number((await db.prepare('SELECT COUNT(*) AS n FROM enquiries WHERE trashed > 0').first())?.n||0):0;
+      const total=trash?Number((await db.prepare(`SELECT COUNT(*) AS n FROM enquiries WHERE trashed > 0${mine}`).first())?.n||0):0;
       return json({now,total,saved:Number(saved?.value||0),enquiries:rows.results.map(row=>({...row,payload:JSON.parse(row.payload),files:files[row.id]||[]}))});
     }
     if (route === '/api/admin/backup' && request.method === 'GET') {
       if (!await authenticated(request, db, now)) return json({error:'Please sign in.'},401);
-      return new Response(await everyMessage(db, now), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="cerevik-messages-${dayOf(now)}.csv"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' } });
+      return new Response(await everyMessage(db, now, await seesPartners()), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="cerevik-messages-${dayOf(now)}.csv"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' } });
+    }
+    // The applications of partners (partners.mjs).
+    if (route === '/api/admin/partnerships') {
+      const no = await shut('partnerships'); if (no) return no;
+      if (request.method === 'GET') return json(await partners(db, now));
+      const done = await setState(db, now, await bodyJSON(request)), { status = done.error ? 400 : 200, ...said } = done; return json(said, status);
     }
     // The sales handbook is for the team. Its texts and PDFs leave the server only for somebody who is signed in.
     if (route.startsWith('/api/admin/handbook') && request.method === 'GET') return !await authenticated(request, db, now) ? json({error:'Please sign in.'},401) : route.endsWith('/file') ? handbookFile(env, url) : handbookText(env, url);
@@ -463,11 +472,11 @@ export async function handleAnalytics(context) {
       if(data.action==='forever'||data.action==='empty'){
         const ids=data.action==='forever'?data.ids:null,before=Number(data.before);
         if(ids?!Array.isArray(ids)||!ids.length||ids.length>80||!ids.every(id=>/^[a-f0-9-]{36}$/.test(id)):!(before>0&&before<=now)||data.action==='forever')return json({error:'Invalid action.'},400);
-        return json({ok:true,removed:await removeForever(env,db,{ids,before})});
+        return json({ok:true,removed:await removeForever(env,db,{ids,before,all:await seesPartners()})});
       }
       if(!/^[a-f0-9-]{36}$/.test(data.id||'')||!['trash','restore','retry'].includes(data.action))return json({error:'Invalid action.'},400);
       const exists=await db.prepare('SELECT id,trashed,kind,payload,created FROM enquiries WHERE id=?').bind(data.id).first();
-      if(!exists)return json({error:'Enquiry not found.'},404);
+      if(!exists||!await seesPartners()&&await isPartner(db,data.id))return json({error:'Enquiry not found.'},404);
       if(data.action==='retry'){
         if(exists.trashed)return json({error:'Restore this enquiry before retrying email.'},400);
         if(!await limit(db,'email-retry:'+await digest(cookieValue(request))+':'+Math.floor(now/600000),10,now+600000))return json({error:'Please wait before retrying more emails.'},429);
@@ -477,10 +486,10 @@ export async function handleAnalytics(context) {
       }else await db.prepare('UPDATE enquiries SET trashed=? WHERE id=?').bind(data.action==='trash'?now:0,data.id).run();
       return json({ok:true});
     }
-    if (['/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live'].includes(route) && request.method === 'GET') {
+    if (['/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live'].includes(route) && request.method === 'GET') {
       const expires = await authenticated(request, db, now);
       if (!expires) return json({ error: 'Please sign in.' }, 401);
-      if (route.endsWith('/live')) return json({ ...await live(db, now, url.searchParams.get('after')), may: await mayOpen(db, await memberOf(request, db, now)) });
+      if (route.endsWith('/live')) { const may = await mayOpen(db, await memberOf(request, db, now)); return json({ ...await live(db, now, url.searchParams.get('after'), may.includes('partnerships')), may }); }
       if (route.endsWith('/day')) { const report = await dayReport(db, now, url.searchParams.get('date')); return report ? json(report) : json({ error: 'That day is not available.' }, 400); }
       if (route.endsWith('/visitors')) { const list = await visitors(db, now, url.searchParams.get('date'), url.searchParams.get('most')); return list ? json(list) : json({ error: 'That day is not available.' }, 400); }
       if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);

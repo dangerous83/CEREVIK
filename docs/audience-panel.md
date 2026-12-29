@@ -128,7 +128,15 @@ Five pages that ask for one thing, a message: `/ai-video-film`, `/website-design
 - **Requests** go the way of every other brief. The form writes `Landing page: …` into `source`; the panel counts the messages by it, and the inbox shows it as *Found CEREVIK through*. The name is `panel` in `src/pages/landing.mjs`. If it changes, older requests are no longer counted for the page.
 - **Google was here**: the server notes the time when Googlebot opens one of these pages, English or Arabic, in the table `crawls`. It counts only from Google's own network (AS15169), because anybody can call themselves Googlebot. It says that Google read the page, not that Google shows it.
 - **The pictures** in the panel are photos of the real pages: `assets/img/landing/shot-<id>.webp` (window of 1440 × 900, saved at 960 × 600) and `shot-<id>-phone.webp` (390 × 844, saved at 260 × 563). Take them again when a first screen changes.
-- **A new page**: one more entry in the list of `src/pages/landing.mjs`, its words in `src/locales/ar.mjs`, title and description in `src/seo.mjs`, two photos, and the numbers in `tools/check-locales.mjs`. The panel, the counting and the sitemap follow by themselves.
+- **A new page**: one more entry in the list of `src/pages/landing.mjs`, its words in `src/locales/ar.mjs`, title and description in `src/seo.mjs`, two photos, and the numbers in `tools/check-locales.mjs`, `tools/check-landing-conversion.mjs` and `tools/check-google-tag.mjs`. The panel, the counting and the sitemap follow by themselves.
+
+## The seven pages with a tailored quote
+
+- **Files**: `src/pages/campaigns/`, one file for each page, `parts.mjs` for what they share. Styles `campaign.css` and `campaign-<id>.css`, scripts `campaign.js` and `campaign-<id>.js`. The Arabic is in `src/locales/ar-campaigns.mjs`; the build puts only what the scripts say into `assets/js/arabic-campaign.js`.
+- **Pictures**: the buildings, bottles and other objects are our own 3D scenes, no client work. The food photos come from the portfolio.
+- **Extra questions** of a form travel as `brief` and are saved only when their name stands in `server/brief.mjs`. The inbox, the email and the file with all messages show each as its own row.
+- **Partnerships**: applications from `/business-partnership` have their own sheet in the panel, open only to Alvin (`server/rights.mjs`, `server/partners.mjs`). Other members do not see them in Messages, Trash or the file either.
+- **Check**: `node tools/check-campaigns.mjs`.
 
 ## How people are counted
 

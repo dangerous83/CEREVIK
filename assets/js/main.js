@@ -568,7 +568,7 @@
   const within = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const stop = new AbortController(); setTimeout(() => stop.abort(), ms); return stop.signal; };
   const postJSON = (url, data, ms) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), keepalive: true, signal: within(ms) });
   async function mail(data) {
-    const { requestId, type, consent, website, page, submitted_at, ...fields } = data, r = await postJSON(MAIL, { ...fields, _replyto: data.email, _subject: type === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${data.name}`, _template: 'table', _url: 'https://www.cerevik.com/' }, 25000), result = await r.json().catch(() => ({}));
+    const { requestId, type, consent, website, page, submitted_at, brief, message, ...fields } = data, r = await postJSON(MAIL, { ...fields, ...brief, ...(message ? { message } : {}), _replyto: data.email, _subject: type === 'newsletter' ? 'Newsletter signup — CEREVIK' : `Project brief — ${data.name}`, _template: 'table', _url: 'https://www.cerevik.com/' }, 25000), result = await r.json().catch(() => ({}));
     return { status: r.status, success: result.success, message: result.message || '', ok: r.ok && String(result.success) === 'true' && !/activat|check your email/i.test(result.message || '') };
   }
   /** Sends the email of a saved enquiry and tells our server how it went. If the mail service is busy, the page tries twice more while it stays open. */

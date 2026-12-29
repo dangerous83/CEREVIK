@@ -1,12 +1,12 @@
 /* Which pages of the panel a member may open (the owner's wish, 29 December 2026).
-   · The admin agent, Paid ads and Settings are for the CEO alone.
+   · The admin agent, Paid ads, Settings and Partnerships are for the CEO alone. The applications of partners are hidden from everybody else in Messages too.
    · Social media is for the CEO, and for whoever he ticks under "Who can use Social media" on that page. A tick excludes AI drafting and media analysis.
    · Every other page is open to everybody who can sign in.
    The server decides it with every question, so a tick that is taken away counts at once. The panel only follows (assets/js/admin-pages.js).
    Each tick is a line of its own in analytics_meta, so two quick ones never overwrite each other. */
 import { CEO, memberNames } from './lock.mjs';
 
-export const CLOSED = ['social', 'ads', 'settings', 'agent'];
+export const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships'];
 const line = member => `may:social:${member}`;
 
 /** The closed pages this member may open: all of them for the CEO, ['social'] for whoever has the tick, else none. */

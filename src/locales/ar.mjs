@@ -1,3 +1,4 @@
+import campaigns from './ar-campaigns.mjs';
 import { SITE } from '../site.mjs';
 // Human-authored Arabic copy. Proper names, film titles and portfolio artwork retain their original names.
 export const AR = {
@@ -2170,3 +2171,6 @@ for (const [english,arabic] of Object.entries({
  'Hosting, third-party services, maintenance and support are scoped in the written proposal. We agree on any ongoing costs before work begins.':'نحدد الاستضافة والخدمات الخارجية والصيانة والدعم في العرض المكتوب، ونتفق على أي تكاليف مستمرة قبل بدء العمل.',
  'A proposal tailored to your business.':'عرض مصمم خصيصاً لنشاطك التجاري.'
 })) AR[english] ??= arabic;
+// The seven campaign pages. Their texts stay out of the word file of all other pages (tools/build.mjs).
+export const CAMPAIGN_WORDS = new Set(Object.keys(campaigns).filter(english => !Object.hasOwn(AR, english)));
+for (const english of CAMPAIGN_WORDS) AR[english] = campaigns[english];

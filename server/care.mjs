@@ -5,6 +5,8 @@ import { ensureEnquiries } from './enquiries.mjs';
 import { enquiryAlert, raise } from './alerts.mjs';
 import { dropFiles } from './files.mjs';
 import { dropChats } from './whatsapp.mjs';
+import { briefText } from './brief.mjs';
+import { NO_PARTNERS } from './partners.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, KEEP = 90 * DAY, TRASH = 30 * DAY, WARN = 7 * DAY;
 const SHELF = 'enquiry-copies/', BATCH = 40;
@@ -69,9 +71,10 @@ export async function careForEnquiries(env, db, now) {
 
 /** Delete forever: only what already lies in Trash, either these messages (`ids`) or everything put there up to `before`.
     The second copy goes first, or it would bring the message back within the hour. If a step fails the message stays in Trash. */
-export async function removeForever(env, db, { ids, before }) {
-  const rows = (await (ids ? db.prepare('SELECT id, created FROM enquiries WHERE trashed > 0 AND id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(ids))
-    : db.prepare('SELECT id, created FROM enquiries WHERE trashed > 0 AND trashed <= ? LIMIT 500').bind(before)).all()).results;
+export async function removeForever(env, db, { ids, before, all = true }) {
+  const mine = all ? '' : ` AND ${NO_PARTNERS}`;
+  const rows = (await (ids ? db.prepare(`SELECT id, created FROM enquiries WHERE trashed > 0 AND id IN (SELECT value FROM json_each(?))${mine}`).bind(JSON.stringify(ids))
+    : db.prepare(`SELECT id, created FROM enquiries WHERE trashed > 0 AND trashed <= ?${mine} LIMIT 500`).bind(before)).all()).results;
   if (!rows.length) return 0;
   const gone = JSON.stringify(rows.map(row => row.id));
   if (env.FILM_BUCKET) await env.FILM_BUCKET.delete(rows.map(keyOf));
@@ -85,13 +88,14 @@ export async function removeForever(env, db, { ids, before }) {
 }
 
 // ── One file with every message, for the owner's own computer ──
-const COLUMNS = ['name', 'email', 'company', 'phone', 'services', 'message', 'links', 'files', 'budget', 'timeline', 'source', 'ref'];
+const COLUMNS = ['name', 'email', 'company', 'phone', 'services', 'details', 'message', 'links', 'files', 'budget', 'timeline', 'source', 'ref'];
 const local = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Manila', dateStyle: 'short', timeStyle: 'short' });
 /** A table program would run a text that starts like a formula. The mark in front keeps it a text. */
 const cell = value => { const text = String(value ?? ''); return `"${(/^[\s]*[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`; };
-export async function everyMessage(db, now) {
-  const rows = (await db.prepare('SELECT created, kind, payload, delivery, trashed FROM enquiries ORDER BY created DESC').all()).results;
-  const lines = [['Received (Philippine time)', 'Kind', 'Folder', ...COLUMNS.map(c => c === 'ref' ? 'Reference' : c[0].toUpperCase() + c.slice(1))], ...rows.map(r => { const p = JSON.parse(r.payload); return [local.format(r.created), r.kind === 'newsletter' ? 'Newsletter' : 'Project', r.trashed ? 'Trash' : r.delivery === 'held' ? 'Looks like spam' : 'Inbox', ...COLUMNS.map(c => p[c])]; })];
+/** `all` is false for whoever may not see the partnership applications (partners.mjs). */
+export async function everyMessage(db, now, all = true) {
+  const rows = (await db.prepare(`SELECT created, kind, payload, delivery, trashed FROM enquiries${all ? '' : ` WHERE ${NO_PARTNERS}`} ORDER BY created DESC`).all()).results;
+  const lines = [['Received (Philippine time)', 'Kind', 'Folder', ...COLUMNS.map(c => c === 'ref' ? 'Reference' : c[0].toUpperCase() + c.slice(1))], ...rows.map(r => { const p = JSON.parse(r.payload); return [local.format(r.created), r.kind === 'newsletter' ? 'Newsletter' : 'Project', r.trashed ? 'Trash' : r.delivery === 'held' ? 'Looks like spam' : 'Inbox', ...COLUMNS.map(c => c === 'details' ? briefText(p.brief) : p[c])]; })];
   await db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('copy:saved', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(String(now)).run();
   return `\ufeff${lines.map(line => line.map(cell).join(',')).join('\r\n')}\r\n`;
 }
