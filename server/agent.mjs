@@ -9,6 +9,7 @@
    Nothing of a talk is saved. The browser keeps the last few sentences for the next question and forgets them when the page is closed. */
 import { ALWAYS, PEOPLE, about, clientNames, found, look, panelNow, rightNow } from './agent-knowledge.mjs';
 import { PAGES } from './agent-pages.mjs';
+import { CLOSED } from './rights.mjs';
 import { HELP, Mute, RATE, credits, looksLikeVoice, looksRight, nameOf, speak, voices } from './voice.mjs';
 import { readUpTo } from './files.mjs';
 import { count, limit } from './guard.mjs';
@@ -253,7 +254,7 @@ async function tellIt(pieces, say) {
 }
 const asked = async (db, now) => Number((await db.prepare('SELECT count FROM analytics_limits WHERE key = ?').bind(`agent:${dayOf(now)}`).first())?.count || 0);
 const enough = () => new Refused(`I have answered ${QUESTIONS} questions today, and that is the most for one day. I am back after midnight, Philippine time.`, 429);
-async function answer({ env, waitUntil }, db, now, url, data) {
+async function answer({ env, waitUntil, may }, db, now, url, data) {
   const typed = tidy(data?.question, WORDS), sound = typeof data?.sound === 'string' ? data.sound : '';
   if (!typed && !sound) throw new Refused('Please ask something.');
   // A question that was recorded comes as a WAV file, and its first four letters are always the same.
@@ -262,9 +263,11 @@ async function answer({ env, waitUntil }, db, now, url, data) {
   if (await asked(db, now) >= QUESTIONS || sound && !await limit(db, `agent-ear:${dayOf(now)}`, RECORDINGS, now + 2 * DAY)) throw enough();
   const past = (Array.isArray(data.past) ? data.past : []).slice(-PAST).filter(m => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string').map(m => ({ role: m.role, content: tidy(m.content, 900) })).filter(m => m.content), me = tidy(data.me, 60), page = typeof data.page === 'string' ? known(data.page) : '';
   while (past.length && past[0].role !== 'user') past.shift();
+  // The pages this member cannot open (rights.mjs). Their content is not in the panel text either.
+  const shut = CLOSED.filter(id => !may.includes(id)), closed = shut.length ? ` Whoever asks cannot open ${shut.map(id => PAGES[id]).join(', ')}, and you do not know what stands there. Never lead them there. If they ask about it, say that Alvin decides who can open it.` : '';
   return running(async out => {
     // Everything that can start now starts now: the panel is read while the ear is still listening.
-    const panel = panelNow(env, db, now), moment = rightNow(db, now), own = mineOf(db); panel.catch(() => {}); moment.catch(() => {}); own.catch(() => {});
+    const panel = panelNow(env, db, now, may), moment = rightNow(db, now), own = mineOf(db); panel.catch(() => {}); moment.catch(() => {}); own.catch(() => {});
     let question = typed, language = '';
     if (sound) ({ text: question, language } = await hear(env.AI, sound, ['CEREVIK', ...PEOPLE, ...await clientNames(db)].join(', ').slice(0, 600)));
     if (!question) { await out.tell({ t: 'nothing' }); return; }
@@ -272,7 +275,7 @@ async function answer({ env, waitUntil }, db, now, url, data) {
     await out.tell({ t: 'heard', text: question });
     const say = mouth(db, out, await own, now), saved = await panel, topic = `${past.at(-2)?.content.slice(0, 160) || ''} ${question}`.trim(), [fits, story] = await Promise.all([found(env, url, topic), about(env, db, now, url, topic)]);
     const messages = [{ role: 'system', content: `${RULES}\n\n${ALWAYS}\n\nWHAT IS SAVED IN THE PANEL NOW\n${saved}` }, ...past];
-    const ask = `${await moment}${page ? ` The panel shows the page "${PAGES[page]}".` : ''}${me ? ` The name last chosen on this device is ${short(me)}. Use it only for words like "my tasks", and say whose they are.` : ' Nobody has said who is speaking.'}${fits ? `\n\nThese passages may help:\n${fits}` : ''}${story ? `\n\n${story}` : ''}\n\nTHE QUESTION\n${question}\n\n(Answer out loud, in ${tongue(question, language)}.)`;
+    const ask = `${await moment}${page ? ` The panel shows the page "${PAGES[page]}".` : ''}${me ? ` The name last chosen on this device is ${short(me)}. Use it only for words like "my tasks", and say whose they are.` : ' Nobody has said who is speaking.'}${closed}${fits ? `\n\nThese passages may help:\n${fits}` : ''}${story ? `\n\n${story}` : ''}\n\nTHE QUESTION\n${question}\n\n(Answer out loud, in ${tongue(question, language)}.)`;
     let told = await tellIt(think(env.AI, [...messages, { role: 'user', content: ask }]), say);
     if (told.wish) {
       await out.tell({ t: 'looking' });
@@ -281,7 +284,7 @@ async function answer({ env, waitUntil }, db, now, url, data) {
       if (told.wish) { told = { text: 'I could not find that in the panel.', page: '' }; await say(told.text); }
     }
     if (!told.text) throw new Error('empty');
-    await out.tell({ t: 'end', question, text: told.text, ...(told.page ? { page: told.page, name: PAGES[told.page], open: told.open && TAKE_ME.test(question) } : {}) });
+    await out.tell({ t: 'end', question, text: told.text, ...(told.page && !shut.includes(told.page.split('/')[0]) ? { page: told.page, name: PAGES[told.page], open: told.open && TAKE_ME.test(question) } : {}) });
   }, waitUntil);
 }
 const short = text => tidy(text, 160).replace(/["\n]/g, ' ');
@@ -291,7 +294,7 @@ export async function handleAgent(context, db, now, route) {
   try { return await serve(context, db, now, route); }
   catch (error) { if (error instanceof Refused) return { error: error.message, status: error.status }; throw error; }
 }
-async function serve({ request, env, waitUntil }, db, now, route) {
+async function serve({ request, env, waitUntil, may }, db, now, route) {
   const url = new URL(request.url);
   if (request.method === 'GET') {
     if (route !== '/api/admin/agent') throw new Refused('Not found', 404);
@@ -301,7 +304,7 @@ async function serve({ request, env, waitUntil }, db, now, route) {
     return { ...base, ...list, credits: spent };
   }
   const bytes = await readUpTo(request, route.endsWith('/ask') ? SOUND + 20000 : 2000).catch(() => null); let data; try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Refused('Invalid request'); }
-  if (route === '/api/admin/agent/ask') return answer({ env, waitUntil }, db, now, url, data);
+  if (route === '/api/admin/agent/ask') return answer({ env, waitUntil, may }, db, now, url, data);
   // Whoever sits at an open panel could try keys here one after the other.
   if (data?.action === 'connect') { if (await count(db, `agent:key:${Math.floor(now / 3600000)}`, now + 3600000) > 20) throw new Refused('Too many tries. Please wait an hour.', 429); return connect(db, now, data.key, data.voice, waitUntil); }
   if (data?.action === 'voice') return choose(db, now, data.id, waitUntil);

@@ -9,11 +9,14 @@
   const sheets = new Map($$('[data-sheet]').map(s => [s.dataset.sheet, s])), partsOf = id => id === 'ads' ? ['overview', 'mine', 'boost', 'email', 'connect', 'edit'] : (sheets.get(id).dataset.parts || '').split(' ').filter(Boolean);
   const BEFORE = { overview: 'analytics/visitors', signals: 'analytics/pages', campaigns: 'ads', instagram: 'social/write', alerts: 'settings/alerts', audience: 'analytics/countries', days: 'analytics/days', pages: 'analytics/pages', activity: 'analytics/activity', inbox: 'messages', access: 'settings/security' };
   let at = '', part = '', more = '';
+  /* The closed pages: the server says which of them this member may open (server/rights.mjs), and refuses the others itself. Until it has
+     said so, everything is hidden behind the sign-in anyway, and the address stays as it is. */
+  const CLOSED = ['social', 'ads', 'settings']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
 
   /** 'inbox' → ['messages', '', '']. A name nobody knows leads to the front page. The handbook has pages inside its parts
       (#handbook/services/seo); whatever stands after the part is the third value. */
   function find(address) {
-    const [id, name, ...rest] = (BEFORE[address] || address).split('/'); if (!sheets.has(id)) return ['home', '', ''];
+    const [id, name, ...rest] = (BEFORE[address] || address).split('/'); if (!sheets.has(id) || shut(id)) return ['home', '', ''];
     const parts = partsOf(id), known = parts.includes(name), inside = rest.join('/');
     return [id, known ? name : parts[0] || '', known && sheets.get(id).hasAttribute('data-deep') && /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(inside) ? inside : ''];
   }
@@ -38,6 +41,17 @@
   addEventListener('hashchange', () => route());
   /** Opens a page, by its address or by the name of a section from before. */
   function open(address) { const found = find(address), to = write(...found); if (location.hash !== to && (location.hash || to !== '#home')) history.pushState(null, '', to); clicked = true; show(...found); clicked = false; }
+  /** Takes what the server allows. Gives false when a page was taken away: the panel then starts again, so that nothing of it stays here. */
+  function allow(list) {
+    if (!Array.isArray(list)) return true;
+    if (mine && mine.some(id => !list.includes(id))) { location.reload(); return false; }
+    const added = CLOSED.filter(id => list.includes(id) && !mine?.includes(id)), begun = mine !== null; mine = list;
+    for (const id of CLOSED) $$(`[data-to="${id}"], .cr-want a[href^="#${id}"]`).forEach(a => { (a.closest('.cr-want li') || a).hidden = shut(id); });
+    $$('.cr-group').forEach(g => { g.hidden = $$('[data-to]', g).every(a => a.hidden); });
+    if (shut(at)) { history.replaceState(null, '', '#home'); route(true); }
+    if (begun && added.length) document.dispatchEvent(new CustomEvent('cerevik:may', { detail: added }));
+    return true;
+  }
   /** For the ads, which open their own rooms: writes the address of the room that is open now. */
   function mark(id, name, replace = false) { if (id !== at || name === part) return; part = name; sheets.get(id).dataset.at = name; history[replace ? 'replaceState' : 'pushState'](null, '', write(id, name)); }
 
@@ -52,13 +66,13 @@
   new MutationObserver(() => { dot(); reports(); }).observe(side, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 
   // ── The front page ──
-  const told = new Map(), WAIT = ['site', 'posts', 'ads']; let patient = true;
+  const told = new Map(), WAIT = { site: '', posts: 'social', ads: 'ads' }; let patient = true;
   /** `todo`: { rank, title, text, button, to or on }, the smallest rank first. `now`: { rank, name, value, note, to }. */
   function tell(who, { todo = [], now = [] }) { told.set(who, { todo, now }); front(); }
   const doIt = (t, main) => el(t.on ? 'button' : 'a', { class: `ops-button${main ? ' ops-button--main' : ''}`, ...(t.on ? { type: 'button', onclick: t.on } : { href: `#${t.to}` }) }, t.button);
   let drawn = '';
   function front() {
-    if (patient && !WAIT.every(k => told.has(k))) return;
+    if (patient && !Object.entries(WAIT).every(([k, page]) => told.has(k) || !may(page))) return;
     const all = [...told.values()], todo = all.flatMap(t => t.todo).sort((a, b) => a.rank - b.rank), now = all.flatMap(t => t.now).sort((a, b) => a.rank - b.rank);
     const key = JSON.stringify([todo, now]); if (key === drawn) return; drawn = key;
     const [one, ...rest] = todo;
@@ -68,6 +82,6 @@
   }
   document.addEventListener('cerevik:panel', () => { document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: at, part, more } })); setTimeout(() => { patient = false; front(); }, 5000); });
 
-  (window.CEREVIK = window.CEREVIK || {}).pages = { open, mark, tell, at: () => at };
+  (window.CEREVIK = window.CEREVIK || {}).pages = { open, mark, tell, allow, may, at: () => at };
   route(true);
 })();

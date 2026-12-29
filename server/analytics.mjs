@@ -18,6 +18,7 @@ import { handleDesk } from './desk.mjs';
 import { handleAgent } from './agent.mjs';
 import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
 import { handlePeople } from './people.mjs';
+import { forgetTick, mayOpen, tick, ticks } from './rights.mjs';
 import { handleTeamChat } from './team-chat.mjs';
 import { handleTeamFiles } from './team-files.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
@@ -305,26 +306,32 @@ async function removeMember(request, env, db, now, later) {
   const { refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.member('', data.password.trim()) });
   if (refused) return refused;
   const done = await lock.remove(data.user, data.password.trim()); if (!done) return json({ error: 'This member is not in the list any more.' }, 404);
+  await forgetTick(db, done.name);
   await db.prepare('INSERT INTO admin_access (ts, result, country, device, member) VALUES (?, ?, ?, ?, ?)').bind(now, 'removed', countryOf(request), deviceOf(request), done.name).run();
   return json({ team: done.team });
 }
 
 async function access(db, now, expires, member) {
+  const may = await mayOpen(db, member);
+  // Who signed in, and from where, stands under Settings. It does not leave the server for anybody else.
+  if (!may.includes('settings')) return { log: [], sessions: 0, refused: 0, expires, member, may };
   const [log, counts] = await db.batch([
     db.prepare('SELECT ts, result, country, device, member FROM admin_access ORDER BY ts DESC LIMIT 12'),
     db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result NOT IN ('opened', 'phone', 'removed') AND ts > ?2) AS refused").bind(now, now - DAY)
   ]);
-  return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member };
+  return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member, may };
 }
 
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
   const db = env.ANALYTICS_DB, now = Date.now();
+  /** Nothing when whoever asks may open this page of the panel (rights.mjs), else the answer to send. */
+  const shut = async page => !await authenticated(request, db, now) ? json({ error: 'Please sign in.' }, 401) : (await mayOpen(db, await memberOf(request, db, now))).includes(page) ? null : json({ error: page === 'social' ? `Only ${CEO} and the members he has chosen can open this.` : `Only ${CEO} can open this.` }, 403);
   try {
     await ensureEnquiries(db);
     await initialise(db);
@@ -361,8 +368,15 @@ export async function handleAnalytics(context) {
     }
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires, members: await memberNames(db), door: await hasPass(request, db, now) }); }
-    if (route === '/api/admin/alerts') {
+    // Who may use Social media. Only the CEO sees the list and changes it.
+    if (route === '/api/admin/rights') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      if (await memberOf(request, db, now) !== CEO) return json({ error: `Only ${CEO} can open this.` }, 403);
+      const done = request.method === 'GET' ? await ticks(db) : await tick(db, await bodyJSON(request));
+      return json(done, done.error ? 400 : 200);
+    }
+    if (route === '/api/admin/alerts') {
+      const no = await shut('settings'); if (no) return no;
       if (request.method === 'GET') return json(await alertsState(env, db));
       const done = await alertsAction(env, db, now, await bodyJSON(request));
       return json(done, done.error ? 400 : 200);
@@ -374,18 +388,18 @@ export async function handleAnalytics(context) {
       return sales ? await handleSales({ request, env, url }, db, now, route, tools) : await handleTrends({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route, tools);
     }
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
-      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      const no = await shut('social'); if (no) return no;
       const done = await handleSocial({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route);
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/campaigns') {
-      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      const no = await shut('ads'); if (no) return no;
       const done = await handleCampaigns({ request, env }, db, now); if (done instanceof Response) return done;
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/agent' || route === '/api/admin/agent/ask') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
-      const done = await handleAgent({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route); if (done instanceof Response) return done;
+      const done = await handleAgent({ request, env, waitUntil: promise => context.waitUntil(promise), may: await mayOpen(db, await memberOf(request, db, now)) }, db, now, route); if (done instanceof Response) return done;
       const { status = 200, ...said } = done; return json(said, status);
     }
     // The chat of the team and the files members send each other (team-chat.mjs, team-files.mjs). Both need to know who it is.
@@ -398,6 +412,9 @@ export async function handleAnalytics(context) {
     }
     if (route === '/api/admin/whatsapp') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      // Messages shows the chat behind a message, and everybody may answer there. The agent itself stands under Settings.
+      const chat = request.method === 'GET' ? Boolean(url.searchParams.get('chat')) : ['quiet', 'private'].includes((await request.clone().json().catch(() => null))?.action);
+      if (!chat) { const no = await shut('settings'); if (no) return no; }
       const done = await handleWhatsAppPanel({ request, env }, db, now);
       return json(done, done.error ? 400 : 200);
     }
@@ -459,7 +476,7 @@ export async function handleAnalytics(context) {
     if (['/api/admin/summary', '/api/admin/day', '/api/admin/live'].includes(route) && request.method === 'GET') {
       const expires = await authenticated(request, db, now);
       if (!expires) return json({ error: 'Please sign in.' }, 401);
-      if (route.endsWith('/live')) return json(await live(db, now, url.searchParams.get('after')));
+      if (route.endsWith('/live')) return json({ ...await live(db, now, url.searchParams.get('after')), may: await mayOpen(db, await memberOf(request, db, now)) });
       if (route.endsWith('/day')) { const report = await dayReport(db, now, url.searchParams.get('date')); return report ? json(report) : json({ error: 'That day is not available.' }, 400); }
       if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);
       await rollup(db, now);
