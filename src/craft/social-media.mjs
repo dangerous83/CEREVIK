@@ -5,6 +5,8 @@ import { SAMPLE_PROPOSAL as P, SITE } from '../site.mjs';
 
 /* Social Media: a feed that measures which post holds the visitor's thumb, then a plan made of what worked. */
 export const POSTS = [
+  ['reel-a', 'Reel A', 'Real or AI? Watch the CEREVIK reel.'],
+  ['reel-b', 'Reel B', 'AI video for business storytelling.'],
   ['film', 'Film', 'One idea. Ten seconds.'],
   ['words', 'Big words', 'Say it once. Say it loud.'],
   ['bo', 'Character', 'A face people remember.'],
@@ -15,7 +17,14 @@ export const POSTS = [
   ['product', 'Product', 'Light does the selling.']
 ];
 const symbol = r => `<img src="${r}assets/brand/cerevik-symbol.webp" alt="" width="64" height="64">`;
+const reel = (k, r, small) => {
+  const letter = k.slice(-1), poster = `${r}assets/img/social/ashley-reel-${letter}.webp`;
+  if (small) return `<img src="${poster}" alt="" width="540" height="960" decoding="async">`;
+  return `<video data-sm-video controls playsinline preload="none" poster="${poster}" src="/media/social-ashley-reel-${letter}.mp4" aria-label="${letter === 'a' ? 'Reel A' : 'Reel B'}" width="480" height="854"></video><button type="button" class="sm-reel-play" aria-label="Play video" data-sm-play>${icon('play')}</button>`;
+};
 const art = (k, r, small) => ({
+  'reel-a': reel('reel-a', r, small),
+  'reel-b': reel('reel-b', r, small),
   film: `<img src="${r}assets/img/shots/desert-emerald${small ? '-sm' : ''}.webp" alt="" width="900" height="506" decoding="async"><b class="a-film">Follow<br>the light.</b>`,
   words: '<b class="a-words"><i>Stop</i><i>right</i><i>here.</i></b>',
   bo: '<canvas data-art="bo"></canvas>',
@@ -32,7 +41,7 @@ export function hero(s, group, r) {
   <div class="container sm__grid">
     <div class="sm__side">
       ${serviceCopy(s, group, r, { lead: 'Scroll the phone. It measures how long every post holds your thumb, and the posts that hold you grow.' })}
-      <ol class="sm-list" data-sm-list aria-label="How long each post held you">${POSTS.map(([k, t]) => `<li data-row="${k}"><span>${esc(t)}</span><i></i><output>0.0 s</output></li>`).join('')}</ol>
+      <ol class="sm-list" data-sm-list aria-label="How long each post held you" style="--posts:${POSTS.length}">${POSTS.map(([k, t]) => `<li data-row="${k}"><span>${esc(t)}</span><i></i><output>0.0 s</output></li>`).join('')}</ol>
       <p class="sm-verdict" data-sm-verdict aria-live="polite"></p>
       <div class="sm-acts"><a class="k-act k-act--main" href="${r}contact.html?interest=social-media" data-idea-link>${icon('arrowRight')}<span>Plan my content</span></a><button type="button" class="k-act" data-act="again">${icon('users')}<span>Next thumb</span></button></div>
     </div>

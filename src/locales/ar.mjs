@@ -367,6 +367,7 @@ Object.assign(AR,{
  'Now imagine knowing this about all your followers.':'تخيّل أن تعرف هذا عن كل متابعيك.',
  'Scroll inside the phone. Nothing is saved.':'مرّر داخل الهاتف. لا يُحفظ أي شيء.',
  'Film':'فيلم',
+ 'Play video':'تشغيل الفيديو', 'Reel A':'ريل أ', 'Reel B':'ريل ب', 'Real or AI? Watch the CEREVIK reel.':'حقيقي أم ذكاء اصطناعي؟ شاهد ريل CEREVIK.', 'AI video for business storytelling.':'فيديو بالذكاء الاصطناعي لسرد قصص الأعمال.',
  'One idea. Ten seconds.':'فكرة واحدة. عشر ثوانٍ.',
  'Big words':'كلمات كبيرة',
  'Say it once. Say it loud.':'قلها مرة. وقلها بصوت عالٍ.',
