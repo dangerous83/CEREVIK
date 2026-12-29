@@ -17,7 +17,13 @@ async function github(path, token, method = 'GET', data, raw = false) {
   const headers = { 'User-Agent':'CEREVIK-Website-Editor', Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
   if (token) headers.Authorization = 'Bearer '+token;
   if (data) headers['Content-Type'] = 'application/json';
-  const r = await fetch('https://api.github.com'+path, { method, headers, redirect:'error', body:data && JSON.stringify(data), signal:AbortSignal.timeout(!token && method==='GET' ? 5000 : 18000) });
+  // The Pages compatibility date only supports manual or follow. Reject all redirects below.
+  let r;
+  try {
+    r = await fetch('https://api.github.com'+path, {method,headers,redirect:'manual',body:data && JSON.stringify(data),signal:AbortSignal.timeout(18000)});
+  } catch {
+    throw new SiteError('CEREVIK could not reach GitHub. Please check the connection again.',502);
+  }
   if (!r.ok) {
     if (r.status === 404 && path.endsWith('/installation')) throw new SiteError('Install the GitHub App on dangerous83/CEREVIK first.', 409);
     if ([409,422].includes(r.status) && method === 'PATCH') throw conflict();

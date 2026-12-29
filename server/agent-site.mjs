@@ -65,7 +65,7 @@ function parseChanges(response) {
 async function propose(key, input, cloud) {
   let response;
   if (key) {
-    const r = await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
+    const r = await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(90000),
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({model:MODEL,store:false,reasoning:{effort:'high'},instructions,input,text:{format},max_output_tokens:6500})});
     if (!r.ok) throw new SiteError('OpenAI could not draft this change. Check API access and billing ('+r.status+').',502);
@@ -198,7 +198,7 @@ export async function siteAction(ctx,db,now,route) {
     }
     if (typeof data.key !== 'string' || !/^sk-[a-zA-Z0-9_-]{20,500}$/.test(data.key)) throw new SiteError('Use your OpenAI API project key.');
     const check = await fetch('https://api.openai.com/v1/models/'+MODEL, {
-      headers:{Authorization:'Bearer '+data.key},signal:AbortSignal.timeout(10000),redirect:'error'
+      headers:{Authorization:'Bearer '+data.key},signal:AbortSignal.timeout(10000),redirect:'manual'
     });
     if (!check.ok) throw new SiteError('Could not verify GPT-6.3 Astra access. Check the project key and its model permissions.');
     if (!await ctx.stillOwner()) throw new SiteError('Sign in again.',401);

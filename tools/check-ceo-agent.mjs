@@ -68,6 +68,7 @@ async function test() {
   const publicReads=[];
   const files = {};
   globalThis.fetch=async (url,init) => {
+    assert.equal(init.redirect,'manual','Cloudflare must not follow redirects with app credentials');
     const {pathname,hostname}=new URL(url);
     const data=init.body && JSON.parse(init.body);
     const ok = o=>Response.json(o);
