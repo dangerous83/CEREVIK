@@ -21,7 +21,7 @@ export const AR = {
 
 export const SERVICE_AR = {
 'brand-identity': ['الهوية البصرية','هوية بصرية وشعارات تظل في الذاكرة.','نصمم شعاراً ولغة بصرية ودليل هوية يعكس شخصية علامتك، ويمنح تواصلك حضوراً متسقاً في دبي والإمارات وخارجها.',['الشعار والرمز','الألوان والخطوط','دليل الهوية','الاسم والشعار اللفظي','المطبوعات والقوالب','مواد إطلاق العلامة']],
-'web-ui-ux-design': ['تصميم المواقع وتجربة المستخدم','تصميم مواقع وواجهات سهلة الاستخدام.','نصمم مواقع وتطبيقات وواجهات رقمية واضحة ومتجاوبة تساعد عملاءك على الوصول إلى ما يحتاجونه، مع دعم العربية والإنجليزية عند الطلب.',['تصميم المواقع','واجهات التطبيقات ولوحات التحكم','مسارات المستخدم والمخططات','أنظمة التصميم','نماذج أولية تفاعلية','تسليم ملفات التطوير']],
+'web-ui-ux-design': ['تصميم المواقع وتجربة المستخدم','تصميم واجهات سهلة الاستخدام للمواقع والتطبيقات.','نصمم مواقع وتطبيقات وواجهات رقمية واضحة ومتجاوبة تساعد عملاءك على الوصول إلى ما يحتاجونه، مع دعم العربية والإنجليزية عند الطلب.',['تصميم المواقع','واجهات التطبيقات ولوحات التحكم','مسارات المستخدم والمخططات','أنظمة التصميم','نماذج أولية تفاعلية','تسليم ملفات التطوير']],
 'seo': ['تحسين محركات البحث','كن الإجابة التي يجدها الناس.','نجعل موقعك سهل العثور عليه وسهل القراءة وسريع الفتح، لتفهمه محركات البحث ويصل إليك من يبحث عنك.',['فحص الموقع','البحث عن الكلمات المفتاحية','العناوين والنصوص والبنية','السرعة والإصلاحات التقنية','البحث المحلي','تقارير تفهمها']],
 'graphic-design': ['التصميم الجرافيكي','تصميم يوصل رسالتك.','نبتكر تصاميم للمطبوعات والحملات والتغليف والعروض والمحتوى الرقمي، بهوية واضحة وملفات جاهزة للنشر.',['المواد التسويقية','الحملات والإعلانات','التغليف والملصقات','العروض التقديمية','المحتوى الرقمي','ملفات جاهزة للطباعة']],
 'white-label': ['مواقع بعلامتك التجارية','اختر التصميم. واجعله لعلامتك.','تصفح 97 مرجعاً لتصميم المواقع بحسب القطاع، ثم اختر الأنسب لنخصصه بهويتك ومحتواك وأهدافك. المعاينات مراجع تصميم وليست مواقع عملاء جاهزة للبيع.',['اختيار التصميم','تخصيص الهوية','تنظيم المحتوى','تصميم متجاوب','إعداد نماذج التواصل','تجهيز الإطلاق']],
@@ -2093,8 +2093,8 @@ for (const [english, arabic] of Object.entries({
  'Produce AI commercials, product films and campaign variations for Reels, TikTok, websites and presentations, including English and Arabic versions.':'أنتجوا إعلانات وأفلام منتجات ونسخاً متعددة من الحملات لمنصات Reels وTikTok والمواقع والعروض التقديمية، بما في ذلك النسخ العربية والإنجليزية.',
  'Explore AI commercials':'استكشف إعلانات الذكاء الاصطناعي',
  'Dubai & UAE':'دبي والإمارات',
- 'Website design for Dubai businesses':'تصميم مواقع إلكترونية لشركات دبي',
- 'Arabic and English websites for corporate services, investment, logistics and technology. Our portfolio includes live client websites in the UAE. We work remotely from the Philippines and plan responsive layouts, clear enquiry paths and mobile usability.':'مواقع عربية وإنجليزية لقطاعات خدمات الشركات والاستثمار واللوجستيات والتقنية. يضم معرض أعمالنا مواقع حية لعملاء في الإمارات. نعمل عن بُعد من الفلبين ونخطط لتصاميم متجاوبة ومسارات استفسار واضحة وتجربة استخدام سهلة على الهواتف.',
+ 'Custom websites and web apps for UAE companies':'مواقع وتطبيقات ويب مخصصة لشركات الإمارات',
+ 'For companies that need more than a standard package: Arabic and English websites, client portals and dashboards, planned around your own users. Our portfolio includes live client websites in the UAE. We work remotely from the Philippines.':'للشركات التي تحتاج إلى أكثر من باقة جاهزة: مواقع بالعربية والإنجليزية وبوابات عملاء ولوحات تحكم، نخططها حول مستخدميك. يضم معرض أعمالنا مواقع مباشرة لعملاء في الإمارات. ونعمل عن بُعد من الفلبين.',
  'Brand identity and logo design for the UAE':'تصميم الهوية البصرية والشعارات في الإمارات',
  'We help Dubai and UAE businesses establish a distinctive visual identity, from a logo and typography to brand guidelines and bilingual materials. Explore selected brand presentations and discuss the scope that suits your company.':'نساعد شركات دبي والإمارات على بناء هوية بصرية مميزة، من الشعار والخطوط إلى أدلة العلامة والمواد ثنائية اللغة. استعرضوا نماذج عروض الهوية وناقشوا معنا النطاق المناسب لشركتكم.',
  'Explore logo branding':'استكشف تصميم الشعارات والهوية',
@@ -2203,9 +2203,9 @@ Object.assign(AR, {
 // so no other Arabic page changes with them.
 // The row to the landing pages at the end of a service page (src/landing-links.mjs).
 Object.assign(AR, {
- 'Need something specific?':'هل تبحث عن شيء محدد؟', 'AI video ads for business':'إعلانات فيديو بالذكاء الاصطناعي للشركات', 'AI real estate video':'فيديو عقاري بالذكاء الاصطناعي',
+ 'Need something specific?':'هل تبحث عن شيء محدد؟', 'AI video packages and prices':'باقات وأسعار فيديو الذكاء الاصطناعي', 'AI real estate video':'فيديو عقاري بالذكاء الاصطناعي',
  'Luxury AI commercials':'إعلانات فاخرة بالذكاء الاصطناعي', 'Corporate AI films':'أفلام الشركات بالذكاء الاصطناعي', 'AI product advertising':'إعلانات المنتجات بالذكاء الاصطناعي',
- 'Motion graphics video':'فيديو موشن جرافيك', 'Restaurant food photography':'تصوير الطعام للمطاعم', 'Logo design for your business':'تصميم شعار لشركتك', 'Business website design':'تصميم مواقع الشركات',
+ 'Motion graphics video':'فيديو موشن جرافيك', 'Restaurant food photography':'تصوير الطعام للمطاعم', 'Logo design for your business':'تصميم شعار لشركتك', 'Website packages and prices':'باقات وأسعار المواقع الإلكترونية',
  'Custom digital platforms':'منصات رقمية مخصصة', 'Interactive kiosk design':'تصميم الشاشات التفاعلية', 'White label services for agencies':'خدمات إبداعية للوكالات بعلامتها', 'Business partnership':'شراكة تجارية'
 });
 for (const [english, arabic] of [...Object.entries(texts), ...Object.entries(guides), ...Object.entries(pictures)]) if (!Object.hasOwn(AR, english)) AR[english] = arabic;

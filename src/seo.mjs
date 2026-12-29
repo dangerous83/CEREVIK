@@ -21,7 +21,7 @@ const BRAND_KEYWORDS = ['CEREVIK', 'AI advertising specialist media', 'AI advert
 // Page-specific SEO. `title` is the search-result title (the site name is added for you).
 const SERVICE_SEO = {
   'brand-identity': { title: 'Brand Identity & Logo Design in Dubai and the UAE', description: 'Brand identity, logo design and guidelines for Dubai and UAE businesses. English and Arabic brand materials from a remote creative studio.', keywords: ['brand identity design', 'logo design', 'branding agency', 'brand guidelines', 'rebranding', 'visual identity', 'brand strategy', 'brand naming'] },
-  'web-ui-ux-design': { title: 'Website Design & UI/UX for Dubai Businesses', description: 'Responsive business websites and UI/UX design for Dubai and UAE clients. Arabic and English layouts, web apps and enquiry-focused interfaces.', keywords: ['web UI UX design', 'website design', 'UX design agency', 'mobile app design', 'web design services', 'responsive website design', 'wireframes and prototypes', 'design system'] },
+  'web-ui-ux-design': { title: 'UI/UX Design for Custom Websites & Web Apps', description: 'Custom websites, web apps and dashboards for UAE companies: user flows, wireframes, prototypes and design systems, in Arabic and English.', keywords: ['web UI UX design', 'custom website design', 'UX design agency', 'mobile app design', 'web design services', 'responsive website design', 'wireframes and prototypes', 'design system'] },
   'seo': { title: 'SEO Services: Get Found on Google & AI Search', description: 'SEO services explained simply: website check-up, keyword research, content, speed, technical and local SEO in English and Arabic. See how a search works.', keywords: ['SEO services', 'search engine optimisation', 'SEO agency', 'local SEO', 'technical SEO', 'on-page SEO', 'keyword research', 'Arabic SEO', 'SEO Dubai'] },
   'graphic-design': { title: 'Graphic Design for Print & Digital Marketing', description: 'Graphic design for campaigns, print, packaging, presentations and digital marketing. Clear, distinctive artwork delivered ready to publish.', keywords: ['graphic design services', 'print design', 'packaging design', 'marketing design', 'campaign key visuals', 'brochure design', 'social media graphics', 'presentation design'] },
   'white-label': { title: 'White Label Websites: Browse 97 Design Choices', description: 'Browse 97 white label website design references by industry. Preview a design, choose your favourite and enquire about a website tailored to your brand.', keywords: ['white label websites', 'white label web design', 'rebrandable website templates', 'website reseller', 'agency white label', 'ready-made website', 'website templates for agencies'] },
@@ -73,8 +73,8 @@ const PAGE_SEO = {
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
   'pricing.html': { title: 'AI Video, Website and Branding Prices in AED', description: 'Package prices in AED: AI video from 450, social media from 900, websites from 850, logos from 450 and interactive screens from 2,400, by CEREVIK.', keywords: [] },
   // The pages for ads with a price list (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
-  'ai-video-film.html': { title: 'AI Video Ads for UAE Businesses from AED 450', description: 'A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.', keywords: ['AI video for business', 'AI video price AED', 'AI video ad Dubai', 'AI film UAE'] },
-  'website-design.html': { title: 'UAE Business Website Design from AED 850', description: 'One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.', keywords: ['business website Dubai', 'website price AED', 'website with AI chatbot', 'website design UAE'] },
+  'ai-video-film.html': { title: 'AI Video Prices & Packages from AED 450', description: 'A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.', keywords: ['AI video for business', 'AI video price AED', 'AI video ad Dubai', 'AI film UAE'] },
+  'website-design.html': { title: 'Small Business Website Packages from AED 850', description: 'One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.', keywords: ['business website Dubai', 'website price AED', 'website with AI chatbot', 'website design UAE'] },
   'logo-design.html': { title: 'Logo Design for UAE Businesses from AED 450', description: 'See your business name as a logo in four styles. A logo costs AED 450, a full brand identity AED 4,700, always with the original Adobe Illustrator file.', keywords: ['logo design Dubai', 'logo price AED', 'logo and branding UAE', 'business logo'] },
   'motion-design-video.html': { title: 'Motion Graphics Video in the UAE from AED 300', description: 'Type your business name and see it move. A motion design video of up to 15 seconds costs AED 300, up to 60 seconds AED 450, up to 2 minutes AED 700.', keywords: ['motion design Dubai', 'motion graphics price AED', 'logo animation UAE', 'explainer video UAE'] },
   'platform-development.html': { title: 'Custom Digital Platform Development for Dubai & UAE', description: 'Build a custom business platform, client portal or AI-powered application with CEREVIK. Explore examples and request a tailored quote for Dubai and the UAE.', keywords: ['digital platform development Dubai', 'custom web app development UAE', 'client portal development', 'AI application development', 'business dashboard'] },
@@ -163,7 +163,7 @@ const AR_PAGE_TITLES = {
  'ai-product-advertising.html':'إعلانات المنتجات وتصويرها بالذكاء الاصطناعي',
  'business-partnership.html':'شراكات تجارية وفرص تعاون في الذكاء الاصطناعي والإبداع',
  'partnerships.html':'الشراكات وفرص التعاون والاستثمار في دبي والخليج',
- 'services/web-ui-ux-design.html':'تصميم مواقع إلكترونية وتجربة المستخدم في دبي والإمارات',
+ 'services/web-ui-ux-design.html':'تصميم واجهات UI/UX للمواقع والتطبيقات المخصصة',
 
  // The services say for whom, like their English titles. The studio works remotely, so: for clients in Dubai and the Emirates.
  'services/brand-identity.html':'تصميم الهوية البصرية لعملاء دبي والإمارات', 'services/graphic-design.html':'خدمات التصميم الجرافيكي لعملاء دبي والإمارات', 'services/motion-design.html':'فيديوهات موشن جرافيك لعملاء دبي والإمارات',
@@ -174,12 +174,12 @@ const AR_PAGE_TITLES = {
  'services.html':'خدمات التصميم والفيديو والإنتاج الإعلامي', 'platforms.html':'منصات رقمية وتطبيقات أعمال',
  'client-websites.html':'مواقع إلكترونية صممناها لعملائنا', 'work.html':'أعمالنا: أفلام ذكاء اصطناعي ومواقع وعلامات وتصوير', 'about.html':'من نحن: فريق CEREVIK وطريقة عملنا',
  'where-we-work.html':'أين نعمل: استوديو واحد عن بُعد وعشر دول', 'contact.html':'تواصل معنا وابدأ مشروعك', 'privacy.html':'إشعار الخصوصية', 'terms.html':'شروط الاستخدام',
- 'ai-video-film.html':'إعلانات فيديو بالذكاء الاصطناعي في الإمارات من 450 درهماً', 'website-design.html':'تصميم موقع إلكتروني لشركات الإمارات من 850 درهماً', 'logo-design.html':'تصميم شعار لشركات الإمارات من 450 درهماً',
+ 'ai-video-film.html':'أسعار وباقات فيديو الذكاء الاصطناعي من 450 درهماً', 'website-design.html':'باقات مواقع إلكترونية للشركات الصغيرة من 850 درهماً', 'logo-design.html':'تصميم شعار لشركات الإمارات من 450 درهماً',
  'motion-design-video.html':'تصميم موشن جرافيك لشركات الإمارات من 300 درهم', 'interactive-screen-design.html':'تصميم أكشاك تفاعلية لفعاليات الإمارات من 2,400 درهم',
  'pricing.html':'أسعار الفيديو بالذكاء الاصطناعي والمواقع والهوية', 'case-studies.html':'دراسات حالة للفيديو والمواقع والمنصات في الإمارات', 'logo-branding.html':'تصميم الشعارات وأدلة الهوية', 'interactive-screens.html':'تصميم أكشاك وشاشات تفاعلية لفعاليات الإمارات',
  'platforms/studio.html':'استوديو CEREVIK', 'platforms/creative-lab.html':'مختبر الإبداع بالذكاء الاصطناعي',
  'platforms/brand-hub.html':'مركز أصول العلامة التجارية', 'platforms/insights.html':'تحليلات الحملات الإبداعية',
- 'services/ai-video.html':'شركة إنتاج فيديو وأفلام بالذكاء الاصطناعي', 'services/ai-brand-films.html':'إنتاج أفلام الشركات وقصص المؤسسين بالذكاء الاصطناعي', 'services/ai-commercials.html':'إنتاج إعلانات فيديو بالذكاء الاصطناعي لعلامات دبي والإمارات', 'services/ai-video-dubai.html':'إنتاج فيديو بالذكاء الاصطناعي في دبي والإمارات',
+ 'services/ai-video.html':'شركة إنتاج فيديو وأفلام بالذكاء الاصطناعي', 'services/ai-brand-films.html':'إنتاج أفلام الشركات وقصص المؤسسين بالذكاء الاصطناعي', 'services/ai-commercials.html':'إنتاج إعلانات فيديو بالذكاء الاصطناعي لعلامات دبي والإمارات', 'services/ai-video-dubai.html':'فيديو بالذكاء الاصطناعي في دبي بالعربية والإنجليزية',
  'films.html':'أفلام ذكاء اصطناعي: علامات وإعلانات وأفلام قصيرة', 'films/securevisa-licensing-ads.html':'إعلانات SecureVisa بمقدّم مولّد بالذكاء الاصطناعي', 'films/crypto-platform-ads.html':'إعلانات منصة العملات الرقمية لصالح ITSEC', 'films/alcon-mobile.html':'هاتف Alcon: فيلم منتج بالذكاء الاصطناعي', 'films/two-souls-one-heartbeat.html':'روحان ونبض واحد: فيلم بالذكاء الاصطناعي', 'films/cyber-knuckle.html':'سايبر نَكل: فيلم حركة بالذكاء الاصطناعي'
 };
 const AR_PAGE_DESCRIPTIONS = {
@@ -192,7 +192,7 @@ const AR_PAGE_DESCRIPTIONS = {
  'ai-product-advertising.html':'صور وإعلانات للمنتجات بالذكاء الاصطناعي للمتاجر الإلكترونية وتجارة التجزئة. عبوتك الحقيقية في مشاهد جديدة وبمقاس كل قناة. اطلب عرض سعر مخصصاً.',
  'business-partnership.html':'كن شريكاً لـ CEREVIK: شراكات الوكالات والعلامة البيضاء والإحالة والتقنية والشراكات الإقليمية بين الفلبين والإمارات وأسواق أخرى. قدّم طلبك عبر الإنترنت.',
  'partnerships.html':'تعرّف على فرص التعاون مع الوكالات والشركاء التجاريين، ومناقشات النمو الاستراتيجي مع CEREVIK لخدمة دبي والإمارات والخليج.',
- 'services/web-ui-ux-design.html':'تصميم مواقع إلكترونية متجاوبة وواجهات تجربة المستخدم لشركات دبي والإمارات بالعربية والإنجليزية، مع مسارات واضحة للاستفسار.',
+ 'services/web-ui-ux-design.html':'مواقع وتطبيقات ويب ولوحات تحكم مخصصة لشركات الإمارات: مسارات المستخدم والمخططات والنماذج التفاعلية وأنظمة التصميم، بالعربية والإنجليزية.',
  'services/brand-identity.html':'تصميم الشعارات والهوية البصرية وأدلة العلامات التجارية لشركات دبي والإمارات، وتجهيز مواد العلامة بالعربية والإنجليزية.',
  'services/motion-design.html':'تصميم موشن جرافيك وتحريك الشعارات وفيديوهات توضيحية وإعلانات للشركات في دبي والإمارات بالعربية والإنجليزية.',
  'services/3d-animation.html':'تصوير معماري ثلاثي الأبعاد ورسوم متحركة للمنتجات ومفاهيم جولات عقارية لدعم إطلاق المشاريع في الإمارات.',
@@ -207,7 +207,7 @@ const AR_PAGE_DESCRIPTIONS = {
  'services/ai-video.html':'شركة إنتاج فيديو بالذكاء الاصطناعي لأفلام العلامات والإعلانات وأفلام المنتجات. مشاهد واقعية يخرجها البشر ويمنتجونها. شاهد أفلاماً حقيقية.',
  'services/ai-brand-films.html':'أفلام علامات سينمائية بالذكاء الاصطناعي: قصص الشركات والمؤسسين والإطلاق والفخامة، بإخراج ومونتاج بشري. شاهد أفلاماً مكتملة.',
  'services/ai-commercials.html':'إعلانات وأفلام منتجات بالذكاء الاصطناعي للإطلاق والحملات، بنسخة لكل شاشة. شاهد إعلانات أنجزناها لشركتي SecureVisa Group وITSEC في دبي.',
- 'services/ai-video-dubai.html':'إنتاج إعلانات وأفلام للشركات وفيديوهات إطلاق مشاريع عقارية بالذكاء الاصطناعي لدبي والإمارات، بالعربية والإنجليزية مع رقم تواصل إماراتي.',
+ 'services/ai-video-dubai.html':'أفلام حملات مصممة لجمهور دبي والإمارات: نصوص بالعربية والإنجليزية وأماكن محلية وقواعد الإعلام والمناسبات. شاهد أفلاماً لشركات في دبي.',
  'films.html':'شاهد أفلام CEREVIK بالذكاء الاصطناعي كاملة: إعلانات لشركتي SecureVisa Group وITSEC، وفيلم تجريبي سينمائي، وفيلم حركة قصير.',
  'films/securevisa-licensing-ads.html':'شاهد إعلانين طوليين من 15 ثانية بمقدّم مولّد بالذكاء الاصطناعي لصالح SecureVisa Group في دبي، وكيف يصبح موضوع صعب واضحاً.',
  'films/crypto-platform-ads.html':'شاهد أربعة إعلانات طولية من 15 ثانية لصالح ITSEC وSecureVisa Group: منصة عملات رقمية وإطلاق صاروخ، بالذكاء الاصطناعي.',

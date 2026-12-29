@@ -72,7 +72,7 @@ export const FILM_SERVICES = [
   },
   {
     slug: 'ai-video-dubai', name: 'AI Video Dubai & UAE', type: 'AI video production', film: 'securevisa-licensing-ads', focus: '50% 30%',
-    seo: { title: 'AI Video Production for Dubai & UAE Businesses', description: 'AI commercials, corporate films and real estate launch videos for Dubai and UAE brands. English and Arabic production, with a direct UAE contact line.' },
+    seo: { title: 'AI Video Production Dubai: Arabic & English Films', description: 'Campaign films planned for a Dubai and UAE audience: Arabic and English scripts, local places, media rules and holidays. See films made for Dubai companies.' },
     h1: 'AI video production for Dubai and the UAE.',
     lead: 'We produce AI commercials, corporate brand films and real estate launch videos for Dubai and UAE businesses. Our studio works remotely from the Philippines, four hours ahead of Dubai, with a direct UAE contact line.',
     uses: ['What changes when your audience is here', 'A film for the Gulf is not a film with a skyline in it. These points decide whether it feels right.', [

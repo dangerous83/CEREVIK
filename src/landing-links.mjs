@@ -3,8 +3,8 @@ import { icon } from './helpers.mjs';
 /* The way from the website to the landing pages (src/pages/landing.mjs, src/pages/campaigns): one small row at the end of the service page
    that fits. Google gives little value to a page without a link. The menu, the home page, the foot and the search do not name them. */
 export const LANDING_NAMES = {
-  'ai-video-film': 'AI video ads for business', 'ai-real-estate-video': 'AI real estate video', 'luxury-ai-commercials': 'Luxury AI commercials', 'corporate-ai-films': 'Corporate AI films', 'ai-product-advertising': 'AI product advertising',
-  'motion-design-video': 'Motion graphics video', 'food-photography': 'Restaurant food photography', 'logo-design': 'Logo design for your business', 'website-design': 'Business website design', 'platform-development': 'Custom digital platforms',
+  'ai-video-film': 'AI video packages and prices', 'ai-real-estate-video': 'AI real estate video', 'luxury-ai-commercials': 'Luxury AI commercials', 'corporate-ai-films': 'Corporate AI films', 'ai-product-advertising': 'AI product advertising',
+  'motion-design-video': 'Motion graphics video', 'food-photography': 'Restaurant food photography', 'logo-design': 'Logo design for your business', 'website-design': 'Website packages and prices', 'platform-development': 'Custom digital platforms',
   'interactive-screen-design': 'Interactive kiosk design', 'white-label-creative-services': 'White label services for agencies', 'business-partnership': 'Business partnership'
 };
 export const LANDINGS_OF = {

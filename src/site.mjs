@@ -169,7 +169,7 @@ export const SERVICES = [
     group: 'design',
     icon: 'monitor',
     menu: 'Web & mobile interfaces',
-    h1: 'Website and UI/UX design that feels easy to use.',
+    h1: 'UI/UX design for websites and apps that feel easy to use.',
     intro: 'We design websites, web apps and mobile interfaces that look great and are simple to use, so visitors find what they need and take the next step.',
     deliverables: [
       ['Website design', 'Clear, modern pages built around your brand and your goals.'],
