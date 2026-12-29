@@ -4,10 +4,12 @@
    read the file, only the running website can open it. Change the passwords with tools/seal-admin.mjs. The website takes each new seal
    into its database once; from then on the members live there (MEMBERS), so the CEO can delete one.
    delete-seal.mjs holds a second password in the same way: the one of the CEO, asked before anything of the sales desk is deleted.
-   setup-seal.mjs holds the setup code for the phone of the CEO (phone-code.mjs). */
+   setup-seal.mjs holds the setup code for the phone of the CEO (phone-code.mjs).
+   door-seal.mjs holds the password of the first box: one for the whole team, asked before the sign-in of a member. */
 import { SEAL } from './admin-seal.mjs';
 import { SEAL as DELETE_SEAL } from './delete-seal.mjs';
 import { SEAL as SETUP_SEAL } from './setup-seal.mjs';
+import { SEAL as DOOR_SEAL } from './door-seal.mjs';
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' }, text = new TextEncoder(), HMAC = { name: 'HMAC', hash: 'SHA-256' };
 export const pack = data => btoa(String.fromCharCode(...new Uint8Array(data)));
@@ -39,7 +41,7 @@ async function ownKey(db) {
   return JSON.parse(row.value);
 }
 
-const openedToDelete = new WeakMap();
+const openedToDelete = new WeakMap(), openedDoor = new WeakMap();
 async function openWith(own, seal) {
   if (!own || !seal) return null;
   const privateKey = await crypto.subtle.importKey('jwk', own, CURVE, false, ['deriveBits']);
@@ -124,6 +126,12 @@ export const memberNames = async db => (await read(db, MEMBERS))?.members.map(m 
 export async function setupLock(db) {
   const seal = await open(db, SETUP_SEAL);
   return seal ? { id: SETUP_SEAL.iv, until: seal.until, fits: async code => same(await mark(code, seal.salt), seal.mark) } : null;
+}
+/** The password of the first box: { fits(password) }, or null when the seal cannot be opened; then nobody gets in. */
+export async function doorLock(db) {
+  if (!openedDoor.has(db)) openedDoor.set(db, open(db, DOOR_SEAL).catch(error => { openedDoor.delete(db); throw error; }));
+  const seal = await openedDoor.get(db);
+  return seal ? { fits: async password => same(await mark(password, seal.salt), seal.mark) } : null;
 }
 const openDelete = async db => await open(db, DELETE_SEAL) || await read(db, KEPT_DELETE);
 /** The password of the CEO for deleting: { fits(password) }, or null while there is none. */
