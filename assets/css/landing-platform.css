@@ -30,3 +30,10 @@
 .lp-last-quote{font-size:22px;margin-block:20px;color:#dbfff1}
 @media(max-width:860px){.ld-hero--platform{background:linear-gradient(#064537,#08735c 450px,var(--paper) 680px)}.ld-hero--platform .ld-say{height:auto;padding:78px 20px 54px;gap:9px}.ld-hero--platform .ld-say h1{--size:clamp(40px,10vw,66px)}.lp-stage{min-height:0;aspect-ratio:1.62}.lp-window{border-radius:10px}.lp-window__bar{padding:4px 7px}.lp-window__bar i{height:5px;width:5px}.lp-window__bar span{font-size:8px}.lp-phone{border-width:3px;border-radius:14px}.lp-chip{height:34px;width:34px}.lp-chip .ico{height:18px;width:18px}.ld-hero--platform .ld-picks{margin-bottom:0}.lp-proof__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lp-proof__card{padding:20px 12px}.lp-proof__card h3{font-size:17px}.lp-proof__card p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.lp-scene,.lp-proof__card{transition:none}}
+
+/* Keep the full chart and labels inside the dashboard frame. */
+.lp-brand>span{width:6cqw;height:6cqw}.lp-brand b{font-size:2.6cqw}
+.lp-board{display:grid;grid-template-rows:auto auto minmax(0,1fr) minmax(0,.85fr);gap:2cqh;padding:3cqh 3cqw}
+.lp-board>strong{margin:0;font-size:3.9cqw}.lp-board small{line-height:1.1}
+.lp-metrics{min-height:0}.lp-metrics div{padding:1.2cqw;min-height:0;overflow:hidden}.lp-metrics div>span{width:4.5cqw;height:4.5cqw}.lp-metrics b{font-size:2.1cqw;margin-top:1cqh}.lp-metrics i{margin-top:1cqh}
+.lp-chart{height:auto;min-height:0;margin-top:0;padding:2cqh 2cqw}
