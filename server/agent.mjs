@@ -276,9 +276,21 @@ async function answer(context, db, now, url, data) {
       if (!question) return out.tell({t:'nothing'});
       if (!await limit(db, 'agent:'+dayOf(now), QUESTIONS, now+2*DAY)) throw enough();
       await out.tell({t:'heard',text:question});
-      const draft = await proposeSite(context,db,now,site,question,async messages => {
+      const draft = await proposeSite(context,db,now,site,question,async (messages,schema) => {
+        if (schema) {
+          // A website draft must arrive as one JSON object. Voice chat keeps its own stream.
+          const {model,more} = BRAINS.find(b=>!(resting.get(b.model)>Date.now())) || BRAINS[0];
+          try {
+            const result = await within(run(env.AI,model,{messages,stream:false,temperature:.2,
+              max_completion_tokens:2600,response_format:{type:'json_schema',json_schema:schema},...more}),30000);
+            return result?.choices?.[0]?.message?.content ?? result?.response ?? result;
+          } catch (error) {
+            if (error instanceof Refused) throw error;
+            return null;
+          }
+        }
         let text = '';
-        for await (const piece of think(env.AI,messages,1800)) text += piece;
+        for await (const piece of think(env.AI,messages,2600)) text += piece;
         return text;
       });
       await out.tell({t:'draft',draft});

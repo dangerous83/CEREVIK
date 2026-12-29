@@ -17,13 +17,27 @@ async function github(path, token, method = 'GET', data, raw = false) {
   const headers = { 'User-Agent':'CEREVIK-Website-Editor', Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
   if (token) headers.Authorization = 'Bearer '+token;
   if (data) headers['Content-Type'] = 'application/json';
-  const r = await fetch('https://api.github.com'+path, { method, headers, redirect:'error', body:data && JSON.stringify(data), signal:AbortSignal.timeout(18000) });
+  const r = await fetch('https://api.github.com'+path, { method, headers, redirect:'error', body:data && JSON.stringify(data), signal:AbortSignal.timeout(!token && method==='GET' ? 5000 : 18000) });
   if (!r.ok) {
     if (r.status === 404 && path.endsWith('/installation')) throw new SiteError('Install the GitHub App on dangerous83/CEREVIK first.', 409);
     if ([409,422].includes(r.status) && method === 'PATCH') throw conflict();
     throw new SiteError('GitHub did not accept this request ('+r.status+'). Check the app installation and repository permissions.',502);
   }
   return raw ? r.text() : r.json();
+}
+
+// Read the public site at a single main commit. No admin session, prompt, or GitHub credentials are forwarded.
+export async function publicSource() {
+  const ref = await github(ROOT+'/git/ref/heads/main');
+  const sha = ref?.object?.sha;
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new SiteError('Cannot read the current main branch.',502);
+  return {
+    sha,
+    read(file) {
+      if (!/^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html$/.test(file)) throw new SiteError('Choose a public page.');
+      return github(ROOT+'/contents/'+file+'?ref='+sha,null,'GET',undefined,true);
+    }
+  };
 }
 
 // A separate, one-use registration page keeps the admin's usual form-action policy intact.
@@ -79,6 +93,8 @@ export async function repository(app, write=false) {
   const auth = await jwt(app), site = await github(ROOT+'/installation',auth);
   if (site.account?.login !== OWNER || site.app_id !== app.id || site.repository_selection !== 'selected')
     throw new SiteError('In the GitHub App installation, choose Only select repositories and select CEREVIK.',403);
+  if (site.permissions && site.permissions.contents !== 'write')
+    throw new SiteError('Allow Contents read and write for the CEREVIK GitHub App to publish.',403);
   const {token} = await github('/app/installations/'+site.id+'/access_tokens',auth,'POST',
     {repository_ids:[ID],permissions:{contents:write?'write':'read'}});
   if (!token) throw new SiteError('Check your GitHub installation.',502);

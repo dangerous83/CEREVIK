@@ -2,7 +2,7 @@
 import { CATALOGUE } from './catalogue.mjs';
 import { meta, setMeta } from './mail.mjs';
 import { applyCopy, dateText, inspectCopy, labels, limits, validValue } from './site-copy.mjs';
-import { HOME, SiteError, appOf, connectApp, install, registration, repository } from './agent-repository.mjs';
+import { HOME, SiteError, appOf, connectApp, install, publicSource, registration, repository } from './agent-repository.mjs';
 import { readUpTo } from './files.mjs';
 import { limit } from './guard.mjs';
 
@@ -46,13 +46,22 @@ const instructions = 'You are the CEREVIK website editor. Draft only what Alvin 
   'The only editable fields are title, description, and intro when present. Use natural search phrases in relevant copy, never keyword lists. '+
   'Respect ownership, services, brand and pricing. No invented results, locations or promises. The studio is based in the Philippines and serves Dubai remotely. '+
   'Aim for 60 characters for a search title including CEREVIK and 155 for a description. Keep introductions close to the original length. '+
-  'Use fluent native Arabic for ar and English for en. Return JSON only with a single changes array. Each change is {locale,field,value} with a complete plain text replacement. '+
+  'Use fluent native Arabic for ar and English for en. Return JSON only, exactly like {"changes":[{"locale":"en","field":"title","value":"Complete replacement text"}]}. Only use the fields and languages in the original. '+
   'When revising, include all still wanted changes relative to the original. Return an empty array if no edits are appropriate. You cannot publish or edit code.';
 const format = {type:'json_schema',name:'website_draft',strict:true,schema:{type:'object',additionalProperties:false,required:['changes'],
   properties:{changes:{type:'array',items:{type:'object',additionalProperties:false,required:['locale','field','value'],properties:{
     locale:{type:'string',enum:['en','ar']},field:{type:'string',enum:Object.keys(limits)},value:{type:'string'}
   }}}}}};
 export const apiKey = (env,db) => env.OPENAI_API_KEY || meta(db,'agent:openai');
+function parseChanges(response) {
+  try {
+    const obj = typeof response === 'string'
+      ? JSON.parse(response.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,''))
+      : response;
+    if (Array.isArray(obj?.changes) && obj.changes.length <= 6) return obj.changes;
+  } catch { /* Never use a partial draft. */ }
+  return null;
+}
 async function propose(key, input, cloud) {
   let response;
   if (key) {
@@ -63,13 +72,16 @@ async function propose(key, input, cloud) {
     const reply = await r.json();
     if (reply.status === 'completed') response = reply.output?.flatMap(m=>m.content||[]).find(c=>c.type==='output_text')?.text;
   } else {
-    response = await cloud([{role:'system',content:instructions},{role:'user',content:input}]);
+    const messages = [{role:'system',content:instructions},{role:'user',content:input}];
+    const structured = await cloud(messages,format.schema);
+    const changes = parseChanges(structured);
+    if (changes) return changes;
+    // Some model versions only support text mode. Retry once without the response schema.
+    response = await cloud(messages);
   }
-  try {
-    const {changes} = JSON.parse(response.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,''));
-    if (Array.isArray(changes) && changes.length <= 6) return changes;
-  } catch { /* Treat incomplete output as a failed draft. */ }
-  throw new SiteError('I couldn’t prepare a complete preview. Try a shorter request.');
+  const changes = parseChanges(response);
+  if (changes) return changes;
+  throw new SiteError('The AI returned an incomplete draft. Try one field, such as the search title. No changes were saved.');
 }
 function validate(pages,changes) {
   const result = [], seen = new Set();
@@ -100,8 +112,23 @@ async function draft(db,session,now,repo,path,lang,pages,changes) {
 }
 export async function proposeSite({env,session},db,now,selection,question,cloud) {
   const {path,lang,id} = selection, list = targets(path,lang);
-  const app = await appOf(db), repo = app && await repository(app);
-  const pages = await Promise.all(list.map(target=>readPage(repo,env,target)));
+  const app = await appOf(db);
+  let repo, pages;
+  const readAll = source => Promise.all(list.map(target=>readPage(source,env,target)));
+  if (app) {
+    repo = await repository(app);
+    pages = await readAll(repo);
+  } else {
+    try {
+      repo = await publicSource();
+      pages = await readAll(repo);
+    } catch {
+      // If anonymous requests are rate-limited, all languages use the deployed site.
+      // Dropping the commit ID prevents publishing a fallback preview.
+      repo = null;
+      pages = await readAll(null);
+    }
+  }
   const prior = id && await pending(db,session,now);
   if (id && (prior?.id !== id || prior.path !== path || prior.lang !== lang || prior.base !== (repo?.sha || ''))) throw stale();
   const input = JSON.stringify({page:path,original:pages.map(({copy,locale})=>({locale,...copy})),priorDraft:prior?.changes||[],request:question});
@@ -178,6 +205,7 @@ export async function siteAction(ctx,db,now,route) {
     await setMeta(db,'agent:openai',data.key);
     return {engine:'GPT-6.3 Astra · High'};
   }
+  if (data?.action === 'source' && !app) return {head:(await publicSource()).sha,readOnly:true};
   if (data?.action === 'check' && app) return {head:(await repository(app)).sha};
   if (data?.action === 'connect') return connectApp(db,session,now,data);
   if (data?.action === 'undo' && app) {

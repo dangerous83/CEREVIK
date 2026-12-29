@@ -64,7 +64,8 @@ async function test() {
   const {db,read,env,call,changes,sql}=await fixture();
   const {privateKey} = generateKeyPairSync('rsa',{modulusLength:2048});
   const pem=privateKey.export({type:'pkcs1',format:'pem'});
-  let head='a'.repeat(40), tree, disallow=false, moves=0, astra=0;
+  let head='a'.repeat(40), tree, disallow=false, moves=0, astra=0, publicLimited=false, canWrite=true;
+  const publicReads=[];
   const files = {};
   globalThis.fetch=async (url,init) => {
     const {pathname,hostname}=new URL(url);
@@ -76,7 +77,17 @@ async function test() {
     }
     assert.equal(hostname,'api.github.com');
     if(pathname.includes('app-manifests/')) return ok({id:5,pem,owner:{login:'dangerous83',id:42270277},slug:'editor',permissions:{metadata:'read',contents:'write'}});
-    if(pathname.endsWith('/installation')) return ok({id:6,app_id:5,account:{login:'dangerous83'},repository_selection:'selected'});
+    if (!init.headers.Authorization) {
+      assert.equal(init.method,'GET');
+      assert(!init.body);
+      assert(pathname.startsWith('/repos/dangerous83/CEREVIK/'));
+      publicReads.push(pathname);
+      if (pathname.includes('/contents/')) {
+        assert.equal(new URL(url).searchParams.get('ref'),head);
+        if (publicLimited) return new Response(null,{status:403});
+      }
+    }
+    if(pathname.endsWith('/installation')) return ok({id:6,app_id:5,account:{login:'dangerous83'},repository_selection:'selected',permissions:{contents:canWrite?'write':'read'}});
     if(pathname.endsWith('/access_tokens')) { assert.deepEqual(data.repository_ids,[1493594089]); return ok({token:'mock'}); }
     if(pathname.endsWith('/git/ref/heads/main')) return ok({object:{sha:head}});
     if(pathname.includes('/contents/')) {const f=pathname.split('/contents/')[1];return new Response(files[f]||read(f));}
@@ -96,7 +107,7 @@ async function test() {
   };
   for (const [as,status] of [['Anonymous',401],['Expired',401],['Team',403]]) {
     for (const [route,body] of [['agent'],['agent?voices=1'],['agent',{action:'remove'}],['agent',{action:'connect'}],['agent/ask',{me:'Alvin'}],
-        ['agent/site'],['agent/github',{}],['agent/site',{action:'publish',member:'Alvin',approve:true}],['agent/site',{action:'connect'}]])
+        ['agent/site'],['agent/github',{}],['agent/site',{action:'source'}],['agent/site',{action:'publish',member:'Alvin',approve:true}],['agent/site',{action:'connect'}]])
       assert.equal((await call(as,route,body)).status,status,as+' '+route);
   }
   for (const action of ['watch','suggest']) assert.match((await (await call('Team','social',{action})).json()).error,/Only Alvin/);
@@ -106,8 +117,32 @@ async function test() {
   const ask=async (path='/services/ai-video-dubai',id)=>packets(await call('Alvin','agent/ask',{site:{path,lang:'both',id},past:[{role:'user',content:'private inbox'}],question:'Improve the SEO for Dubai'}));
   const getDraft=async()=>{const replies=await ask(), d=replies.find(e=>e.t==='draft');assert(d,JSON.stringify(replies));return d.draft;};
   const publish=id=>site({action:'publish',approve:true,id});
+  assert.equal(publicReads.length,0);
+  assert.deepEqual(await (await site({action:'source'})).json(),{head,readOnly:true});
+  const originalAI=env.AI.run;
+  let attempts=0;
+  env.AI.run=async (_model,options)=>{
+    attempts++;
+    if (options.stream) return {response:JSON.stringify({changes})};
+    assert.equal(options.response_format.type,'json_schema');
+    assert(!JSON.stringify(options.messages).includes('private inbox'));
+    return {response:{changes}};
+  };
   const detached=await getDraft();
+  assert.equal(attempts,1);
+  assert.equal(detached.base,head);
+  assert.equal(publicReads.filter(p=>p.endsWith('ai-video-dubai.html')).length,2);
   assert.equal((await publish(detached.id)).status,409);
+  publicLimited=true;
+  env.AI.run=async (_model,options)=>{
+    attempts++;
+    return {response:options.stream ? JSON.stringify({changes}) : '{"changes":['};
+  };
+  const fallback=await getDraft();
+  assert.equal(fallback.base,'');
+  assert.equal(attempts,3);
+  assert.equal((await publish(fallback.id)).status,409);
+  publicLimited=false; env.AI.run=originalAI;
   assert.equal((await ask('../../server/lock')).at(-1).t,'error');
   const reg=await call('Alvin','agent/github',{});
   assert.equal(reg.status,200);
@@ -124,6 +159,11 @@ async function test() {
   const connect={action:'connect',state,code:'mockCode123'};
   assert.equal((await site({...connect,state:'other'})).status,403);
   assert.equal((await site(connect)).status,200); assert.equal((await site(connect)).status,403);
+  canWrite=false;
+  assert.equal((await site({action:'check'})).status,403);
+  canWrite=true;
+  assert.deepEqual(await (await site({action:'check'})).json(),{head});
+  assert.equal((await publish(fallback.id)).status,409);
   assert(!(await (await site()).text()).includes('PRIVATE KEY'));
   env.OPENAI_API_KEY='fixture';
   changes[0].value='<script>unsafe</script>';

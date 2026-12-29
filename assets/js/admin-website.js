@@ -11,10 +11,11 @@
   };
   const params = new URLSearchParams(location.search);
   let callback = params.has('state') && params.has('code') ? {action:'connect',state:params.get('state'),code:params.get('code')} : null;
-  const returning = params.has('installation_id') || params.has('installed') || !!callback;
+  const connecting = params.get('connect')==='github';
+  const returning = connecting || params.has('installation_id') || params.has('installed') || !!callback;
   if (returning) history.replaceState(null,'',location.pathname+'#agent');
   const owner = () => panel.dataset.state === 'open' && window.CEREVIK.pages.may('agent');
-  let editing = false, busy = false, thinking = false, info = null, draft = null, generation = 0, ready = false;
+  let editing = false, busy = false, thinking = false, info = null, draft = null, generation = 0, ready = false, head = '';
   const notice = (text='',bad=false) => { $('site-result').textContent = text; $('site-result').classList.toggle('is-bad',bad); };
   const selection = () => editing ? {path:page.value,lang:language.value,id:draft?.id} : null;
   const blocked = () => busy || (editing && (!info || !page.value));
@@ -22,7 +23,7 @@
     const working = busy || thinking;
     page.disabled = language.disabled = working || !!draft;
     for (const el of root.querySelectorAll('.ag-tabs button,.ag-actions button,.ag-source button,.ag-review button')) el.disabled = working;
-    $('approve').disabled = working || !ready || !draft?.base;
+    $('approve').disabled = working || !ready || !draft?.base || draft.base!==head;
     $('revise').disabled = working || !draft;
     $('example').disabled = working || !info || !!draft;
     q.readOnly = working && editing;
@@ -66,6 +67,13 @@
     catch (error) { if (active()) notice(error.message || 'Please try again.',true); }
     finally { if (active()) { busy=false; lock(); } }
   }
+  function reviewTip() {
+    if (!draft) return;
+    $('review-tip').textContent = !draft.base ? 'Preview from the live website. Connect GitHub and request a fresh draft to publish.' :
+      !ready ? 'Read-only preview from GitHub. Finish connecting to publish this draft.' :
+      draft.base!==head ? 'The repository changed. Discard this draft and request an updated preview.' :
+      'Ask for a revision or approve below. This preview expires in 30 minutes.';
+  }
   function preview(item,focus = true) {
     if (!owner()) return;
     draft=item; $('changes').replaceChildren();
@@ -83,8 +91,7 @@
       }
       section.append(title,grid); $('changes').append(section);
     }
-    $('review-tip').textContent = item.base ? 'Ask for a revision or approve below. This preview expires in 30 minutes.' :
-      'Preview only. Connect GitHub, discard this draft and ask again to publish from the latest version.';
+    reviewTip();
     mode(true); notice();
     if (focus) { card.focus({preventScroll:true}); card.scrollIntoView({block:'nearest'}); }
   }
@@ -103,17 +110,28 @@
       list.append(line);
     }
   }
+  async function checkSource(active) {
+    $('repo-status').textContent='Checking GitHub for previews…';
+    try {
+      const source=await request({action:'source'});
+      if (active() && source.readOnly) $('repo-status').textContent='GitHub · read only · main · '+source.head.slice(0,7)+'. Connect to enable publishing.';
+    } catch {
+      if (active()) $('repo-status').textContent='Using the live website for previews. Connect GitHub to publish.';
+    }
+  }
   async function check(active) {
     ready=false; $('repo-status').textContent='Checking repository access…';
     try {
-      const {head}=await request({action:'check'});
+      const result=await request({action:'check'});
       if (active()) {
+        head=result.head;
         ready=true; $('repo-status').textContent='Connected · main · '+head.slice(0,7);
         $('install').hidden=true; notice();
       }
     } catch (e) {
       if (active()) { $('install').hidden=false; $('repo-status').textContent=e.message; }
     }
+    if (active()) reviewTip();
   }
   function load() {
     if (info || !owner()) return;
@@ -134,7 +152,10 @@
       $('connect').hidden=!!data.install; $('check').hidden=!data.install;
       if (data.install) {
         $('install').href=data.install; await check(active);
-      } else $('repo-status').textContent='Preview available. Connect to publish.';
+      } else {
+        checkSource(active);
+        if (connecting) $('connect').scrollIntoView({block:'center'});
+      }
       if (!active()) return;
       if (data.draft) preview(data.draft,false);
       else if (returning) mode(true);
@@ -166,7 +187,7 @@
     if (active()) { preview(null); q.value=''; notice('Draft discarded.'); }
   });
   $('approve').onclick=()=>{
-    if (!draft || !ready || !owner() || busy || thinking) return;
+    if (!draft || !ready || !draft.base || draft.base!==head || !owner() || busy || thinking) return;
     $('summary').textContent=draft.name+' · '+draft.changes.map(c=>c.locale.toUpperCase()+' '+c.label).join(', ');
     confirm.dataset.id=draft.id; confirm.showModal(); $('back').focus();
   };
@@ -177,11 +198,12 @@
     const result=await request({action:'publish',id:draft.id,approve:true});
     if (!active()) return;
     preview(null); historyList(result.history);
-    $('repo-status').textContent='Connected · main · '+result.sha.slice(0,7);
+    head=result.sha;
+    $('repo-status').textContent='Connected · main · '+head.slice(0,7);
     notice('Saved on GitHub. Allow time for deployment. Check publishing history for the commit or to undo.');
   });
   function clear() {
-    generation++; secret.value=''; $('model-status').textContent=''; $('model-box').open=false; busy=thinking=ready=false; info=draft=null; confirm.close(); notice(); mode(false);
+    generation++; head=''; secret.value=''; $('model-status').textContent=''; $('model-box').open=false; busy=thinking=ready=false; info=draft=null; confirm.close(); notice(); mode(false);
     for (const name of ['changes','history','summary','engine','repo-status','site-page']) $(name).replaceChildren();
     $('connect').removeAttribute('action'); $('repo-name').textContent='Website publishing';
     $('install').removeAttribute('href'); $('install').hidden=$('check').hidden=$('connect').hidden=true;
