@@ -112,10 +112,24 @@
     fill($('[data-gate-rows]'), team.map(m => el('tr', {}, el('th', { scope: 'row', text: m.name }), el('td', { text: m.user || 'No user needed' }), el('td', {}, el('code', { text: m.password })), el('td', {}, m.user ? el('button', { type: 'button', class: 'ops-gate__bin', 'aria-label': `Delete ${m.name}`, text: 'Delete', onclick: event => askDelete(m, event.currentTarget.closest('tr'), ticket) }) : null))));
     $('[data-gate-close]').focus(); listTimer = setTimeout(() => look('who'), 180000);
   }
-  $$('[data-member]').forEach(b => b.addEventListener('click', () => look('open', b)));
+  /* The first box: a click on a picture asks for the password of the team, then for the one of the member. It is asked once, until
+     somebody signs out or opens the page again; the server checks it with every sign-in. */
+  const door = $('[data-door]'), doorForm = $('[data-door-form]'), doorSays = $('[data-door-message]'); let doorWord = '', behind = null;
+  $$('[data-member]').forEach(b => b.addEventListener('click', () => {
+    if (doorWord) { look('open', b); return; }
+    behind = b; doorForm.reset(); doorSays.textContent = ''; door.showModal(); doorForm.elements.door.focus();
+  }));
+  $('[data-door-close]').addEventListener('click', () => door.close());
+  doorForm.addEventListener('submit', async event => {
+    event.preventDefault(); const go = $('.ops-gate__go', doorForm), word = doorForm.elements.door.value; go.disabled = true; doorSays.textContent = 'Checking…'; door.classList.remove('is-refused');
+    try { await api('door', { password: word }); doorWord = word; doorForm.reset(); door.close(); look('open', behind); }
+    catch (e) { doorSays.textContent = e.message; door.classList.add('is-refused'); doorForm.elements.door.select(); }
+    finally { go.disabled = false; }
+  });
   $('[data-gate-credentials]').addEventListener('click', () => look('list'));
   $$('[data-gate-back], [data-gate-close]').forEach(b => b.addEventListener('click', () => { look('who'); message.textContent = ''; $('[data-member]').focus(); }));
   function showGate(text = '') {
+    doorWord = '';
     look('who'); setState('gate'); $('[data-gate-note]').textContent = text; $('[data-gate-world]').append(canvas); globe?.data([]); if (!still) world(false); tip.hidden = true; data = null;
   }
   function showRoom() { if (ops.dataset.state === 'open') return; roomWorld.prepend(canvas); setState('open'); scrollTo(0, 0); ops.classList.add('is-booting'); setTimeout(() => ops.classList.remove('is-booting'), 1900); document.dispatchEvent(new CustomEvent('cerevik:panel')); }
@@ -123,8 +137,9 @@
   form.addEventListener('submit', async event => {
     event.preventDefault(); const button = $('.ops-gate__go'); button.disabled = true; gate.classList.remove('is-refused'); gate.classList.add('is-working'); message.textContent = 'Checking…';
     try {
-      const path = gate.dataset.look === 'list' ? 'credentials' : 'login', sent = { password: password.value, ...(user.required ? { user: user.value } : {}) }, got = await api(path, sent);
+      const path = gate.dataset.look === 'list' ? 'credentials' : 'login', sent = { password: password.value, ...(user.required ? { user: user.value } : {}), ...(gate.dataset.look === 'open' ? { door: doorWord } : {}) }, got = await api(path, sent);
       if (got.need) { held = { path, sent }; if (got.need === 'app') await showApp(); else look(got.need); return; }
+      if (got.team) { showList(got.team, got.ticket); return; }
       message.textContent = 'Access granted. Reading your numbers…'; gate.classList.add('is-granted'); first = true; await load(); message.textContent = ''; password.value = '';
     }
     catch (e) { message.textContent = e.message; gate.classList.add('is-refused'); form.elements.password.select(); }

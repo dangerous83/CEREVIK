@@ -106,6 +106,18 @@ export const admin = {
           <ul class="ops-gate__team">${DOOR.map(([photo, name], i) => `<li><button type="button" data-member="${name}"${i ? '' : ' data-ceo'}><img src="assets/img/team/${photo}-480.webp" alt="" width="480" height="480" decoding="async"><span>${name}</span></button></li>`).join('')}</ul>
           <button type="button" class="ops-gate__doc" data-gate-credentials>${icon('lock')}<span><b>Team credentials</b><small>Only Alvin can open this</small></span>${icon('arrowRight')}</button>
         </div>
+        <dialog class="ops-gate__door" data-door aria-labelledby="door-title">
+          <form method="dialog" data-door-form>
+            <p class="ops-tag">${icon('shield')}Warning</p>
+            <h2 id="door-title">Please put the password</h2>
+            <p>Only the CEREVIK team may enter here.</p>
+            <label for="door-password">Admin password</label>
+            <span class="ops-gate__field">${icon('lock')}<input id="door-password" name="door" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"></span>
+            <button class="ops-gate__go" type="submit"><span>Continue</span>${icon('arrowRight')}</button>
+            <p class="ops-gate__message" role="status" aria-live="polite" data-door-message></p>
+            <button type="button" class="ops-link" data-door-close>Cancel</button>
+          </form>
+        </dialog>
         <form data-admin-form hidden>
           <div class="ops-gate__me"><img data-gate-face src="assets/img/team/alvin-jampazar-480.webp" alt="" width="480" height="480"><p><b data-gate-name></b><small data-gate-hint></small></p><button type="button" class="ops-link" data-gate-back>Back</button></div>
           <div data-gate-user>

@@ -5,8 +5,8 @@ import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
 import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
-import { CEO, adminLock, lockStatus, memberNames, renew } from './lock.mjs';
-import { AT_SIGN_IN, begin, checkCode, connected, finish, giveTicket, setupFits, ticketFits } from './phone-code.mjs';
+import { CEO, adminLock, doorLock, lockStatus, memberNames, renew } from './lock.mjs';
+import { AT_LIST, AT_SIGN_IN, begin, checkCode, connected, finish, giveTicket, setupFits, ticketFits } from './phone-code.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
@@ -204,7 +204,7 @@ const wake = async (db, session, now) => Number((await db.prepare('UPDATE analyt
 
 /** One try with a password. Tries are counted for each place and each user, so colleagues in one office do not lock each other out.
     `check` gives what the password opens, or nothing. Answers with { found } or with { refused: the answer to send }. */
-async function tryPassword(request, env, db, now, later, lock, { user, who, check }) {
+async function tryPassword(request, env, db, now, later, lock, { user, who, check, says = user ? 'The user or the password is not right.' : 'Incorrect password.' }) {
   const address = networkOf(request), bucket = Math.floor(now / 900000);
   const key = await digest(`${address}:${bucket}:${lock.salt}:${user}`), dayKey = `login-day:${await digest(`${address}:${dayOf(now)}:${lock.salt}`)}`;
   const log = (result, name = who) => db.prepare('INSERT INTO admin_access (ts, result, country, device, member) VALUES (?, ?, ?, ?, ?)').bind(now, result, countryOf(request), deviceOf(request), name).run();
@@ -217,7 +217,7 @@ async function tryPassword(request, env, db, now, later, lock, { user, who, chec
   if (found) { await db.prepare('DELETE FROM analytics_limits WHERE key = ?').bind(`login:${key}`).run(); return { found, log }; }
   const mine = await count(db, dayKey, now + DAY), all = await count(db, `login-all:${dayOf(now)}`, now + DAY); await log('refused');
   later(guessingAlert(env, db, now, { mine, all, place: dayKey.slice(-12), country: countryOf(request), device: deviceOf(request) }));
-  return { refused: json({ error: user ? 'The user or the password is not right.' : 'Incorrect password.' }, 401) };
+  return { refused: json({ error: says }, 401) };
 }
 /** The second step, after the right password of the CEO. Gives nothing when the code is right, else the answer to send. */
 async function secondStep(request, env, db, now, later, code, log) {
@@ -251,12 +251,20 @@ async function connectPhone(request, env, db, now, later) {
 }
 const typed = value => typeof value === 'string' && value.length <= 256;
 
+/** The first box: one password for the whole team, before anybody signs in. Gives nothing when it is right, else the answer to send. */
+async function firstDoor(request, env, db, now, later, lock, password) {
+  const door = await doorLock(db); if (!door) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
+  if (password === undefined) return json({ error: 'Please open this page again. It asks for one more password now.' }, 403);
+  if (!typed(password)) return json({ error: 'Invalid login' }, 400);
+  return (await tryPassword(request, env, db, now, later, lock, { user: 'first door', who: '', says: 'Incorrect password.', check: () => door.fits(password.trim()) })).refused || null;
+}
 /** Everybody signs in with a user and a password of their own. Without a user it is the CEO. */
 async function login(request, env, db, now, later) {
   const lock = await adminLock(env, db);
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
   const data = await bodyJSON(request), user = data.user === undefined ? '' : typed(data.user) ? data.user.trim().toLowerCase() : null;
   if (!typed(data.password) || user === null || data.user !== undefined && !user) return json({ error: 'Invalid login' }, 400);
+  const stopped = await firstDoor(request, env, db, now, later, lock, data.door); if (stopped) return stopped;
   const { found: member, log, refused } = await tryPassword(request, env, db, now, later, lock, { user, who: user ? '' : CEO, check: () => lock.member(user, data.password.trim()) });
   if (refused) return refused;
   if (member === CEO && AT_SIGN_IN && await connected(db)) { const stop = await secondStep(request, env, db, now, later, data.code, log); if (stop) return stop; }
@@ -269,16 +277,16 @@ async function login(request, env, db, now, later) {
   answer.headers.append('Set-Cookie', ownDevice);
   return answer;
 }
-/** The page with every user and password. The password of the CEO and a code from his phone open it, every time again; being signed in is
-    not enough. Until a phone is connected it stays closed. */
+/** The page with every user and password. The password of the CEO opens it, every time again; being signed in is not enough. With AT_LIST
+    it also asks for a code from his phone, and stays closed until a phone is connected. */
 async function credentials(request, env, db, now, later) {
   const lock = await adminLock(env, db), data = await bodyJSON(request);
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
   if (!typed(data.password)) return json({ error: 'Invalid login' }, 400);
   const { found, log, refused } = await tryPassword(request, env, db, now, later, lock, { user: '', who: CEO, check: () => lock.list(data.password.trim()) });
   if (refused) return refused;
-  if (!await connected(db)) return json({ need: 'app' });
-  return await secondStep(request, env, db, now, later, data.code, log) || json({ team: found, ticket: await giveTicket(db, now) });
+  if (AT_LIST && !await connected(db)) return json({ need: 'app' });
+  return AT_LIST && await secondStep(request, env, db, now, later, data.code, log) || json({ team: found, ticket: await giveTicket(db, now) });
 }
 /** Deletes a member: the login, the password and every open session. Only out of the open list, and only with the password of the CEO. */
 async function removeMember(request, env, db, now, later) {
@@ -304,7 +312,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -339,6 +347,10 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/credentials' && request.method === 'POST') return await credentials(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/phone' && request.method === 'POST') return await connectPhone(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/member' && request.method === 'POST') return await removeMember(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
+    if (route === '/api/admin/door' && request.method === 'POST') {
+      const lock = await adminLock(env, db); if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
+      return await firstDoor(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})), lock, (await bodyJSON(request)).password) || json({ ok: true });
+    }
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
     if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires, members: await memberNames(db) }); }
     if (route === '/api/admin/alerts') {

@@ -1,5 +1,5 @@
-/* The second step of the CEO: a code from an authenticator app (TOTP, RFC 6238), asked after the password. Without it nobody opens the
-   list of passwords, also not somebody who knows the password.
+/* The second step of the CEO: a code from an authenticator app (TOTP, RFC 6238), asked after the password. It is switched
+   off now (AT_SIGN_IN, AT_LIST).
    The first phone is connected right after the password: the page shows the QR code, and the first six digits finish it (the owner's
    wish, 28 December 2026, no setup code to type). From then on the password alone can never connect another phone. When the phone and
    the backup codes are both lost, a setup code is the way back in: node tools/seal-admin.mjs '<text of /api/admin/lock>' setup, then
@@ -7,8 +7,9 @@
 import { meta, setMeta } from './mail.mjs';
 import { pack, setupLock } from './lock.mjs';
 
-/** true: the CEO also signs in with a code. false: only the list asks for one. */
-export const AT_SIGN_IN = true;
+/** Where the code is asked: at the sign-in of the CEO, and for the list of passwords. Both are off since 29 December 2026: the owner found
+    it annoying. A phone that was connected stays saved, so true brings the code back. */
+export const AT_SIGN_IN = false, AT_LIST = false;
 const PHONE = 'code:phone', PENDING = 'code:pending', USED = 'code:setup-used', LAST = 'code:last', TICKET = 'code:ticket';
 const STEP = 30000, BACKUPS = 8, WAIT = 20 * 60000, LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const read = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
