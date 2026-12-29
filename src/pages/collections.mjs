@@ -4,6 +4,7 @@ import { pageHero, ctaBand } from '../components.mjs';
 import * as logoScenes from '../craft/logo-branding.mjs';
 import * as screenScenes from '../craft/interactive-screens.mjs';
 import { shelf, bookAttrs } from '../craft/shelf.mjs';
+import { SCREENS_FAQ, screensText } from '../page-texts.mjs';
 
 export function collectionCards(projects, { headingTag = 'h2', ico = 'fingerprint', action = 'Open presentation' } = {}) {
   return `<div class="live-grid" data-stagger>
@@ -60,9 +61,9 @@ export function brandFilmSection(r, { headingTag = 'h3' } = {}) {
 </section>`;
 }
 
-function collectionPage({ path, title, description, artwork, projects, ico, action, lead, interest = '', scenes = {}, hero, before = () => '', heroActions, projectsHead = { label: 'Selected projects', title: 'Explore the work.', lead: 'Open a project to explore the full experience in a new tab.' } }) {
+function collectionPage({ path, title, description, artwork, projects, ico, action, lead, interest = '', scenes = {}, hero, before = () => '', after = () => '', faqs, heroActions, projectsHead = { label: 'Selected projects', title: 'Explore the work.', lead: 'Open a project to explore the full experience in a new tab.' } }) {
   return {
-    path, title, description, nav: 'work', bodyClass: `page-collection page-${path.replace('.html', '')}`, ...scenes, card: `assets/img/scenes/${path.replace('.html', '')}.webp`,
+    path, title, description, ...(faqs ? { faqs } : {}), nav: 'work', bodyClass: `page-collection page-${path.replace('.html', '')}`, ...scenes, card: `assets/img/scenes/${path.replace('.html', '')}.webp`,
     body: r => `
 ${hero ? hero(r) : pageHero({ r, artwork, crumbs: [[`${r}work.html`, 'Work'], ['', title]], label: title, title, lead, actions: heroActions ? heroActions(r) : btn({ href: `${r}contact.html`, text: 'Start a project' }) })}
 ${before(r)}
@@ -72,6 +73,7 @@ ${projectsHead ? `<section class="section section--flush-top">
     ${collectionCards(projects, { ico, action })}
   </div>
 </section>` : ''}
+${after(r)}
 ${ctaBand(r, { interest })}
 `
   };
@@ -94,6 +96,6 @@ export const interactiveScreens = collectionPage({
   description: 'Explore the ILS Summit, HFGC Expo 2026 and ITSEC & SVG interactive screen projects.',
   artwork: 'touchscreen-kiosk', projects: INTERACTIVE_PROJECTS, ico: 'monitor', action: 'Open interactive experience',
   lead: 'Interactive experiences for events, brands and specialist content. Open each project to explore.',
-  scenes: { styles: ['craft.css', 'interactive-screens.css'], scripts: ['kit.js', 'people.js', 'screen-wall.js'] },
-  hero: r => `${screenScenes.hero(r)}\n\n${screenScenes.hall(r)}`, projectsHead: null
+  scenes: { styles: ['craft.css', 'interactive-screens.css', 'page-text.css'], scripts: ['kit.js', 'people.js', 'screen-wall.js'] },
+  hero: r => `${screenScenes.hero(r)}\n\n${screenScenes.hall(r)}`, projectsHead: null, after: screensText, faqs: SCREENS_FAQ
 });

@@ -2,6 +2,7 @@ import { FILMS, filmOf, filmBody, filmCard, filmStrip, videoData } from '../film
 import { SERVICE_LINKS } from '../film-services.mjs';
 import { icon, btn, sectionHead, label } from '../helpers.mjs';
 import { ctaBand } from '../components.mjs';
+import { FILMS_FAQ, filmsLook, filmsQuestions } from '../page-texts.mjs';
 
 const lead = 'Every film here plays in full. Each one has its own page that says who it was made for, what it had to do and how it was made.';
 const OWN = ['two-souls-one-heartbeat', 'cyber-knuckle', 'alcon-mobile'];
@@ -9,7 +10,7 @@ const OWN = ['two-souls-one-heartbeat', 'cyber-knuckle', 'alcon-mobile'];
 export const films = {
   path: 'films.html', title: 'Films', crumb: 'Films', nav: 'work', bodyClass: 'page-films',
   description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.',
-  styles: ['film-cards.css', 'films.css'], scripts: ['films.js'], card: 'assets/img/films/cyber-knuckle.webp',
+  styles: ['film-cards.css', 'films.css', 'page-text.css'], scripts: ['films.js'], card: 'assets/img/films/cyber-knuckle.webp', faqs: FILMS_FAQ,
   body: r => `
 <section class="fh is-dark">
   <div class="container">
@@ -27,12 +28,16 @@ export const films = {
   ${btn({ href: `${r}services/ai-video.html#private-ai-films`, text: 'Open the screening room', variant: 'ghost', ico: 'film' })}
 </div></section>
 
+${filmsLook(r)}
+
 <section class="section">
   <div class="container">
     ${sectionHead({ label: 'Your film', title: 'Which one is closest to yours?', lead: 'Tell us which film you liked and what you would change. That is already a good start for a brief.' })}
     <p class="fp-links fp-links--big">${Object.entries(SERVICE_LINKS).map(([s, t]) => `<a class="link-arrow" href="${r}services/${s}.html">${t} ${icon('arrowRight')}</a>`).join('')}<a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a></p>
   </div>
 </section>
+
+${filmsQuestions()}
 
 ${ctaBand(r, { title: 'Tell us about your film.', lead: 'A few lines are enough: what it is for, who should see it and when it has to be ready.', interest: 'ai-video', text: 'Discuss your film' })}
 `

@@ -1,5 +1,6 @@
 import campaigns from './ar-campaigns.mjs';
 import pictures from './ar-pictures.mjs';
+import texts from './ar-texts.mjs';
 import { SITE } from '../site.mjs';
 import { BUYER_COPY } from '../buyer-guide-data.mjs';
 // Human-authored Arabic copy. Proper names, film titles and portfolio artwork retain their original names.
@@ -2206,7 +2207,7 @@ Object.assign(AR, {
  'Motion graphics video':'فيديو موشن جرافيك', 'Restaurant food photography':'تصوير الطعام للمطاعم', 'Logo design for your business':'تصميم شعار لشركتك', 'Business website design':'تصميم مواقع الشركات',
  'Custom digital platforms':'منصات رقمية مخصصة', 'Interactive kiosk design':'تصميم الشاشات التفاعلية', 'White label services for agencies':'خدمات إبداعية للوكالات بعلامتها', 'Business partnership':'شراكة تجارية'
 });
-for (const [english, arabic] of Object.entries(pictures)) if (!Object.hasOwn(AR, english)) AR[english] = arabic;
+for (const [english, arabic] of [...Object.entries(texts), ...Object.entries(pictures)]) if (!Object.hasOwn(AR, english)) AR[english] = arabic;
 const added = new Set();
 export const campaignWords = on => {
   if (!on) { for (const english of added) delete AR[english]; added.clear(); return; }

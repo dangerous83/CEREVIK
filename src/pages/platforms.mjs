@@ -2,6 +2,7 @@ import { PLATFORMS, LIVE_PLATFORMS, SITE } from '../site.mjs';
 import { icon, esc, sectionHead, btn, label, plain } from '../helpers.mjs';
 import { pageHero, ctaBand, platformMock } from '../components.mjs';
 import { LAB, hero as labHero, board } from '../craft/creative-lab.mjs';
+import { PLATFORM_TEXTS, platformText, platformQuestions } from '../page-texts.mjs';
 
 const CARE = [
   ['Simple to start', 'Sign in and your projects are already waiting for you.', 'sparkles'],
@@ -81,7 +82,7 @@ export function platformPage(p) {
     title: `${p.title} — ${p.kicker}`,
     description: `${p.title}: ${p.intro}`.slice(0, 158),
     nav: 'platforms',
-    bodyClass: 'page-platform', ...(lab ? LAB : {}),
+    bodyClass: 'page-platform', ...(lab ? LAB : {}), ...(PLATFORM_TEXTS[p.slug] ? { styles: ['page-text.css'], faqs: PLATFORM_TEXTS[p.slug].faqs } : {}),
     body: r => `
 ${lab ? `${labHero(p, r)}\n\n${board(p, r)}` : pageHero({
   r, artwork: ({ studio: 'workspace-review', 'creative-lab': 'image-generation', 'brand-hub': 'asset-library', insights: 'campaign-analytics' })[p.slug], crumbs: [[`${r}platforms.html`, 'Digital Platform'], ['', p.title]], label: `${p.title} · ${p.kicker}`,
@@ -109,6 +110,8 @@ ${lab ? `${labHero(p, r)}\n\n${board(p, r)}` : pageHero({
   </div>
 </section>
 
+${platformText(p, r)}
+
 <section class="section">
   <div class="container">
     ${sectionHead({ label: 'Explore the platform', title: 'Connected tools.' })}
@@ -122,6 +125,8 @@ ${lab ? `${labHero(p, r)}\n\n${board(p, r)}` : pageHero({
     </div>
   </div>
 </section>
+
+${platformQuestions(p)}
 
 ${ctaBand(r, { interest: `platform-${p.slug}`, title: `Get access to ${esc(p.title)}.`, lead: 'Tell us about your team and we will set up a walkthrough.' })}
 `

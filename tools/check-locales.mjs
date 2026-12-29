@@ -29,6 +29,13 @@ for(const file of arabic){
  if(source==='services/ai-video.html')assert.equal((html.match(/data-private-film=/g)||[]).length,16);
  if(source==='services/photography.html')assert.equal((html.match(/data-photo-preview /g)||[]).length,101);
 }
+// The longer texts of src/page-texts.mjs: every sentence has its Arabic, and each of these pages has enough to read in both languages.
+for(const path of ['interactive-screens','platforms/brand-hub','platforms/insights','films'])for(const lang of ['','ar/']){
+ const main=readFileSync(resolve(root,`${lang}${path}.html`),'utf8').match(/<main[\s\S]*<\/main>/)[0].replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g,' ');
+ assert(main.replace(/<[^>]+>/g,' ').split(/\s+/).length>400,`${lang}${path}: fewer than 400 words`);
+ const parts=[...main.matchAll(/<section class="section (?:is-dark )?(?:pt|faq-section is-tinted)">[\s\S]*?<\/section>/g)].map(m=>m[0]);assert(parts.length>=2,`${lang}${path}: the longer texts`);
+ if(lang)for(const [,text] of parts.join('').matchAll(/>([^<>]*[A-Za-z][^<>]*)</g))assert(/[\u0600-\u06ff]/.test(text)||/^(FAQ|[\d\s]+)$/.test(text.trim()),`${path}: no Arabic for "${text.trim()}"`);
+}
 const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,118);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
 assert(readFileSync(resolve(root,'robots.txt'),'utf8').includes('Sitemap: https://www.cerevik.com/sitemap.xml'));
 // Every page in the sitemap: own address, one main title, no link with .html, no page address with a question mark, and no kind of data Google rejects.
