@@ -19,6 +19,11 @@ export function translate(value) {
   ];
   // The Work page: "Play Koll, Website, Regulatory advisory, UAE", "Koll: Website", "Show 26 more".
   const KIND = 'AI film|AI short film|Website|Brand book|Logo & identity|Logo & 3D brand film|Interactive screen|Photography|Arabic Menu|Social media proposal|Social media post|Brand', word = x => AR[x] || (/^\d+ (photographs|posts)$/.test(x) ? x.replace(/^(\d+) photographs$/, '$1 صورة').replace(/^(\d+) posts$/, '$1 منشوراً') : x.includes(' · ') ? x.split(' · ').map(y => AR[y] || y).join(' · ') : x);
+  // The words on pictures: designs to choose from, logo presentations, and the photographs that open large.
+  let picture = text.match(/^(.+) website design reference$/); if (picture) return `تصميم مرجعي لموقع: ${word(picture[1])}`;
+  picture = text.match(/^Preview (.+) website design$/); if (picture) return `معاينة تصميم موقع: ${word(picture[1])}`;
+  picture = text.match(/^(.+) logo and identity presentation$/); if (picture) return `عرض شعار وهوية ${picture[1]}`;
+  picture = text.match(/^Open (.+) photo (\d+): (.+)$/); if (picture && AR[picture[3]]) return `افتح الصورة ${picture[2]} من ${word(picture[1])}: ${AR[picture[3]]}`;
   let piece = text.match(new RegExp(`^(Play|Watch|Page through|Open|See) (.+?), (${KIND})(?:, (.+))?$`));
   if (piece) return `${{ Play: 'شغّل', Watch: 'شاهد', 'Page through': 'تصفّح', Open: 'افتح', See: 'استعرض' }[piece[1]]} ${word(piece[2])}، ${word(piece[3])}${piece[4] ? `، ${word(piece[4])}` : ''}`;
   piece = text.match(new RegExp(`^(.+): (${KIND})$`)) || text.match(new RegExp(`^(${KIND}): (.+)$`));

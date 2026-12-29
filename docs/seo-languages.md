@@ -20,11 +20,22 @@ After deployment, submit `https://www.cerevik.com/sitemap.xml` in the verified G
 
 ## Structured data (schema.org)
 
-Every page carries one block of it, written by `schemaFor` in `src/seo.mjs`. All pages: Organization, WebSite, WebPage (with the date of the last change) and the breadcrumb trail. On top of that: Service and FAQPage (services, landing pages), services with prices (Pricing), Article (guides, case studies), VideoObject (films), Person (About), ItemList (lists of work, films, platforms, websites).
+Every page carries one block of it. Two files write it:
 
-`tools/check-schema.mjs` stops when something is wrong: a missing field, a reference to nothing, a question, answer, price or person that a visitor cannot read on the page, a trail that differs from the visible one. Never add ratings, reviews or an address that do not exist: Google punishes that.
+- `src/seo.mjs` (`schemaFor`): Organization with its founder, WebSite, WebPage (with publisher and the date of the last change) and the breadcrumb trail on all pages. On top of that Service and FAQPage (services, landing pages, partnerships), services with prices (Pricing), Article with its days (guides, case studies), VideoObject (only where the film plays on the page itself), Person (About), ItemList (work, films, services, platforms, websites, logos, screens). `mainEntity` says what a page is mainly about.
+- `src/schema-page.mjs` (`completeSchema`): reads the finished page and adds what a visitor sees there: the photographs with maker and credit, the white label designs, the films to watch, the prices of a service. So these lists can never differ from the page. The same file lists the pictures for `sitemap.xml`.
+
+The Arabic page has the same schema in Arabic. The words on the pictures are in `src/locales/ar-pictures.mjs`.
+
+Films on another player have no `uploadDate`, because nobody knows their first day: they are a CreativeWork, not a VideoObject. The films of NEXO TV appear only with their public title and their owner. Photographs carry no licence.
+
+`tools/check-schema.mjs` stops when something is wrong: a missing field, a reference to nothing, a question, answer, price or person that a visitor cannot read on the page, a trail that differs from the visible one, a list that is longer or shorter than the page, an article without its day, a page that does not say what it is mainly about. Never add ratings, reviews or an address that do not exist: Google punishes that.
 
 ## No GitHub in Google
 
 - Demos on another server are linked as `/go/<name>`. `_redirects` says where they lead, `robots.txt` keeps search engines out of `/go/`, and the check above stops the build of a page with a GitHub address. A new demo needs a line in `_redirects` and `demo('<name>')` in `src/site.mjs`.
 - The website cannot hide pages that Google finds on github.com or github.io itself. That is decided in the settings of each repository: Private, or GitHub Pages switched off.
+
+## Titles
+
+Google cuts a title after about 600 pixels, roughly 60 letters with ` | CEREVIK`. On 30 December 2026 all 118 titles fit. A description may have up to 160 letters.

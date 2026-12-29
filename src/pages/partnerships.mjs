@@ -19,7 +19,7 @@ const proofLink = (r, href, text) => `<a class="link-arrow" href="${r}${href}">$
 export const partnerships = {
   path: 'partnerships.html', title: 'Partnerships & Investment', crumb: 'Partnerships & Investment', nav: 'about', bodyClass: 'page-partnerships',
   description: 'Explore creative production partnerships and strategic growth conversations with CEREVIK, a Philippines-based AI creative studio serving Dubai and the GCC.',
-  styles: ['about-team.css'], card: 'assets/img/editorial/client-investment.webp',
+  partnerModels, styles: ['about-team.css'], card: 'assets/img/editorial/client-investment.webp',
   body: r => `
 ${pageHero({ r, artwork: 'client-investment', crumbs: [[`${r}about.html`, 'About'], ['', 'Partnerships & Investment']], label: 'CEREVIK partnership',
   title: 'Build the next chapter with us.', lead: 'A human-led AI creative studio in the Philippines, working with brands in Dubai, the UAE and beyond. We welcome agency collaborations, commercial partners and conversations about strategic growth.',

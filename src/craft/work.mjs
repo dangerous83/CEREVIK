@@ -64,8 +64,8 @@ export function hero(r) {
         <p class="wk-card__what" data-wk-what></p>
         <p class="wk-card__who" data-wk-who></p>
         <div class="wk-card__go">
-          <a class="btn btn--primary btn--lg" data-wk-link href="#all-work"><span class="btn__text" data-wk-go></span><span class="btn__ico">${icon('arrowUpRight')}</span></a>
-          <button type="button" class="btn btn--primary btn--lg" data-wk-play><span class="btn__text" data-wk-go></span><span class="btn__ico" data-wk-ico="film">${icon('play')}</span><span class="btn__ico" data-wk-ico="book" hidden>${icon('layers')}</span></button>
+          <a class="btn btn--primary btn--lg" data-wk-link href="#all-work"><span class="btn__text" data-wk-go>Open it live</span><span class="btn__ico">${icon('arrowUpRight')}</span></a>
+          <button type="button" class="btn btn--primary btn--lg" data-wk-play><span class="btn__text" data-wk-go>Play the film</span><span class="btn__ico" data-wk-ico="film">${icon('play')}</span><span class="btn__ico" data-wk-ico="book" hidden>${icon('layers')}</span></button>
           <span class="wk-card__turn"><button type="button" class="icon-btn" data-wk-prev aria-label="Previous piece">${icon('arrowRight')}</button><button type="button" class="icon-btn" data-wk-next aria-label="Next piece">${icon('arrowRight')}</button></span>
         </div>
         <button type="button" class="wk-card__back" data-wk-back>${icon('close')}<span>Put it back</span></button>

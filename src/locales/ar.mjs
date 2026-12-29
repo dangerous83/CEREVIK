@@ -1,4 +1,5 @@
 import campaigns from './ar-campaigns.mjs';
+import pictures from './ar-pictures.mjs';
 import { SITE } from '../site.mjs';
 import { BUYER_COPY } from '../buyer-guide-data.mjs';
 // Human-authored Arabic copy. Proper names, film titles and portfolio artwork retain their original names.
@@ -2198,6 +2199,7 @@ Object.assign(AR, {
 
 // The words of the seven campaign pages count only while such a page is made (renderPage, and its word file in tools/build.mjs),
 // so no other Arabic page changes with them.
+for (const [english, arabic] of Object.entries(pictures)) if (!Object.hasOwn(AR, english)) AR[english] = arabic;
 const added = new Set();
 export const campaignWords = on => {
   if (!on) { for (const english of added) delete AR[english]; added.clear(); return; }

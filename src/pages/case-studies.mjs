@@ -10,7 +10,7 @@ const screen = INTERACTIVE_PROJECTS.find(p => p.name === 'ITSEC & SVG');
 
 const CASES = [
   {
-    id: 'securevisa', name: 'SecureVisa', title: 'SecureVisa: making licensing clear in seconds',
+    id: 'securevisa', published: '2026-12-27', name: 'SecureVisa', title: 'SecureVisa: making licensing clear in seconds',
     facts: [['Client', 'SecureVisa Group, Dubai'], ['Field', 'UAE licensing & compliance']],
     need: licensing.story[1],
     made: [
@@ -24,7 +24,7 @@ const CASES = [
     site: 'https://www.securevisanow.com'
   },
   {
-    id: 'itsec', name: 'ITSEC', title: 'ITSEC: giving an unbranded platform a finished look',
+    id: 'itsec', published: '2026-12-27', name: 'ITSEC', title: 'ITSEC: giving an unbranded platform a finished look',
     facts: [['Client', 'ITSEC, Dubai'], ['Field', 'Cybersecurity, Dubai']],
     need: crypto.story[1],
     made: [
@@ -38,7 +38,7 @@ const CASES = [
     site: 'https://www.itsecnow.com'
   },
   {
-    id: 'malath-connect', name: 'Malath Connect', title: 'Malath Connect: a digital gateway to Abu Dhabi investment projects',
+    id: 'malath-connect', published: '2026-12-30', name: 'Malath Connect', title: 'Malath Connect: a digital gateway to Abu Dhabi investment projects',
     facts: [['Client', 'Malath Real Estate Investment'], ['Field', 'Real estate investment, Abu Dhabi']],
     need: 'Present investment projects and corporate information in one public digital experience, with a clear route for visitors to register their interest.',
     made: [

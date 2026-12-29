@@ -14,7 +14,7 @@ export function hero(s, group, r) {
   <div class="container lx__grid">
     <div class="lx__side">
       ${serviceCopy(s, group, r, { lead: 'You are holding the light. Move it, watch the shadows change, then take the picture.' })}
-      <div class="lx-roll" data-lx-roll hidden><ol data-lx-shots aria-label="Your photographs"></ol><a class="k-act" data-lx-save download="cerevik-still-life.jpg">${icon('image')}<span>Save my photo</span></a></div>
+      <div class="lx-roll" data-lx-roll hidden><ol data-lx-shots aria-label="Your photographs"></ol><a class="k-act" data-lx-save href="${r}assets/img/still/lattice-1.webp" download="cerevik-still-life.jpg">${icon('image')}<span>Save my photo</span></a></div>
     </div>
     <form class="k-desk lx-desk" data-lx-desk aria-label="Light and photograph the still life">
       <svg class="lx-plan" data-lx-plan viewBox="0 0 160 118" aria-hidden="true"><path class="lx-plan__beam" data-lx-beam/><circle class="lx-plan__set" cx="80" cy="56" r="13"/><circle class="lx-plan__ring" cx="80" cy="56" r="48"/><path class="lx-plan__cam" d="M71 106h18v10H71zM76 106l4-6 4 6z"/><circle class="lx-plan__lamp" data-lx-lamp r="8.500"/></svg>

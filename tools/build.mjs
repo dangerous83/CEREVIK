@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyCopy, dateText } from '../server/site-copy.mjs';
 import { seoFor, socialImageFor } from '../src/seo.mjs';
+import { completeSchema, picturesOf } from '../src/schema-page.mjs';
 import { SITE, SERVICES, PLATFORMS, MARKETS } from '../src/site.mjs';
 import { arabicPage } from '../src/arabic.mjs';
 import { setLocalizedPaths, pageURL, translations } from '../src/i18n.mjs';
@@ -100,19 +101,20 @@ function dateOf(path, html) {
 }
 
 let bytes = 0;
-const reading = [];
+const reading = [], pictures = new Map();
 const socialCards = [];
 for (const page of pages) {
   const html = renderPage(page);
   const out = join(ROOT, page.path);
   mkdirSync(dirname(out), { recursive: true });
   // The headings get their addresses last, so the dates in the sitemap still follow the texts alone.
-  const original = tidy(stamp(html));
+  const original = completeSchema(tidy(stamp(html)), page);
   const done = edits[page.path] ? applyCopy(original, edits[page.path]) : original, open = !page.noindex && page.path !== '404.html';
   const version = edits[page.path] && !page.minimal ? anchor(done) : done;
   const dated = open ? version.replaceAll('"LAST-CHANGE"', `"${dateOf(page.path, version)}"`) : done;
   const full = page.minimal || edits[page.path] ? dated : anchor(dated);
   writeFileSync(out, full);
+  if (open && page.lang !== 'ar') pictures.set(page.path, picturesOf(full, pageURL(page.path)));
   // The landing pages are for ads and for Google. The search and the assistant of the website never lead there.
   if (!page.noindex && !page.landing && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, full]);
   bytes += html.length;
@@ -138,16 +140,16 @@ writeFileSync(join(ROOT, 'server/facts.mjs'), `// Written by tools/build.mjs fro
 mkdirSync(join(ROOT, 'assets/img/og'), { recursive: true });
 writeFileSync(join(ROOT, 'assets/img/og/manifest.json'), JSON.stringify(socialCards, null, 2) + '\n');
 
-// sitemap.xml, with the films on their own pages
+// sitemap.xml, with the films on their own pages and the pictures of each English page (the Arabic page shows the same ones)
 const xml = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const videoEntry = v => `<video:video><video:thumbnail_loc>${xml(v.thumbnail)}</video:thumbnail_loc><video:title>${xml(v.name)}</video:title><video:description>${xml(v.description)}</video:description><video:content_loc>${xml(v.file)}</video:content_loc><video:duration>${Math.round(v.seconds)}</video:duration><video:publication_date>${v.published}</video:publication_date><video:family_friendly>${v.family === false ? 'no' : 'yes'}</video:family_friendly></video:video>`;
 const urls = pages.filter(p => p.path !== '404.html' && !p.noindex).map(p => {
   const source = p.sourcePath || p.path;
   const loc = pageURL(source,p.lang);
   const alternatives = localized.some(x => x.path === source) ? ['en','ar','x-default'].map(lang => `<xhtml:link rel="alternate" hreflang="${lang}" href="${pageURL(source,lang === 'ar' ? 'ar' : 'en')}"/>`).join('') : '';
-  return `  <url><loc>${loc}</loc><lastmod>${dates[p.path].date}</lastmod>${alternatives}${(p.lang === 'ar' ? [] : p.films || []).map(videoEntry).join('')}</url>`;
+  return `  <url><loc>${loc}</loc><lastmod>${dates[p.path].date}</lastmod>${alternatives}${(p.lang === 'ar' ? [] : p.films || []).map(videoEntry).join('')}${(pictures.get(p.path) || []).map(i => `<image:image><image:loc>${xml(i.src)}</image:loc></image:image>`).join('')}</url>`;
 });
-writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`);
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`);
 for (const path of Object.keys(dates)) if (!pages.some(p => p.path === path)) delete dates[path];
 writeFileSync(DATES, JSON.stringify(dates, null, 1) + '\n');
 // The panel answers with "noindex", and a search engine can only read that if it may open the page. The door itself is the password.
