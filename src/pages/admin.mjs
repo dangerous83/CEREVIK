@@ -255,6 +255,12 @@ export const admin = {
             <p class="ops-notify__say" role="status" aria-live="polite" data-post-say="form"></p>
           </form>
           <figure class="ops-post__look" aria-label="How the post will look"><figcaption class="ops-label">How it will look</figcaption><div class="ops-post__tabs" role="group" aria-label="Look at it on" data-post-tabs hidden></div><div class="ops-post__phone"><p>${symbol}<b data-post-name></b></p><div class="ops-post__stage" data-post-stage></div><div class="ops-post__dots" data-post-dots hidden></div><div class="ops-post__caption" data-post-caption></div></div></figure>
+          <section class="ops-post__wall" aria-labelledby="ops-wall-title" data-wall hidden>
+            <div class="ops-post__wallhead"><h3 class="ops-label" id="ops-wall-title">Your Instagram</h3><button type="button" class="ops-icon ops-icon--sm" data-wall-new aria-label="Read Instagram again">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button></div>
+            <div class="ops-post__profile"><p>${symbol}<span><b data-wall-name></b><small data-wall-sum></small></span></p><ol data-wall-tiles></ol></div>
+            <button type="button" class="ops-button" data-wall-more hidden>Show more</button>
+            <p class="ops-notify__say" role="status" aria-live="polite" data-wall-say></p>
+          </section>
           <div class="ops-post__plan"><div class="ops-post__row"><h3 data-post-month></h3><span class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-post-step="-1" aria-label="Month before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><button type="button" class="ops-icon ops-icon--sm" data-post-step="1" aria-label="Month after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></span></div>
             <p class="ops-post__week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p><ol class="ops-post__days" data-post-days></ol>
             <h3 class="ops-post__next">Your posts</h3><p class="ops-notify__say" role="status" aria-live="polite" data-post-say="list"></p><ol class="ops-post__list" data-post-list></ol></div>

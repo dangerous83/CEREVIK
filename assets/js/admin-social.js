@@ -189,7 +189,7 @@
     const dots = $('[data-post-dots]'); dots.hidden = media.length < 2; dots.replaceChildren(...media.map((x, i) => el('button', { type: 'button', 'aria-label': `Show file ${i + 1}`, 'aria-pressed': String(i === shown), onclick: () => { shown = i; draw(); } })));
     const name = now?.c.name || 'your account'; $('[data-post-name]').textContent = name;
     $('[data-post-caption]').replaceChildren(...(story ? [el('span', { text: 'A story shows no words under it.' })] : text ? NETS[now?.c.service]?.above ? [text] : [el('b', { text: name }), ` ${text}`] : [el('span', { text: 'Your words appear here.' })]));
-    buttons();
+    buttons(); wall();
   }
   /** Moves the cut with a finger or the mouse, or with the arrow keys. */
   const bound = n => Math.min(1, Math.max(0, n));
@@ -345,6 +345,51 @@
   }
   $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, Boolean(b.closest('[data-post-sure]'))))); $('[data-post-sure-no]').addEventListener('click', () => { $('[data-post-sure]').hidden = true; });
   $('[data-post-new]').addEventListener('click', () => { empty(); say(''); });
+
+  // ── The profile on Instagram, as people see it: three in a row, 3:4, the newest first ──
+  let online = null, rows = 4, asking = false, onSocial = false; const lost = new Set(); // Pictures that did not open: not asked for with every letter that is typed.
+  const ig = () => channels().find(c => c.service === 'instagram' && !c.problem) || channels().find(c => c.service === 'instagram'), dayShort = words({ day: 'numeric', month: 'short' });
+  const VIDEO = 'M8 5.5v13l10.5-6.5z', SET = 'M8 4h12v12h-2.5V6.5H8zM4 8h12v12H4z';
+  const sign = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+  /** What is online, what is planned, and the post in the form at the place it will take. */
+  function tiles() {
+    const c = ig(), now = Date.now(), here = new Map(), list = [];
+    for (const p of state.posts) for (const t of p.to) if (t.channel === c.id && t.type !== 'story' && ['scheduled', 'working', 'published'].includes(t.state)) here.set(t.id || p.id, { p, t });
+    const own = ({ p, t }, w) => { const first = p.media[0], out = t.state === 'published'; return { id: w?.id || t.id || p.id, post: p.id, out, held: t.hold, at: out ? p.published || t.due : t.due || p.due, link: t.link || w?.link || '', text: p.hook || p.body, video: first?.type === 'video', many: p.media.length > 1, pics: [w?.pic && `/api/admin/social?pic=${encodeURIComponent(w.id)}`, !out && first?.type === 'image' && address(first), p.thumb].filter(Boolean) }; };
+    for (const w of online?.channel === c.id ? online.posts : []) { const mine = here.get(w.id); here.delete(w.id); if (mine) list.push(own(mine, w)); else if (w.out || !w.ours) list.push({ ...w, out: w.out || w.at < now, pics: w.pic ? [`/api/admin/social?pic=${encodeURIComponent(w.id)}`] : [] }); }
+    for (const mine of here.values()) list.push(own(mine));
+    const type = to?.[c.id], first = media[0];
+    if (first && type && type !== 'story' && !locked.has(c.id)) { const i = list.findIndex(x => x.post && x.post === editing); if (i >= 0) list.splice(i, 1); list.push({ id: 'new', fresh: true, at: Math.max(now, toTime(field('day').value, field('time').value)), text: field('hook').value, video: first.type === 'video', many: media.length > 1, pics: [first.thumb].filter(Boolean), item: first }); }
+    return list.sort((a, b) => Number(Boolean(a.out)) - Number(Boolean(b.out)) || b.at - a.at);
+  }
+  function tile(x) {
+    const text = (x.text || '').split('\n')[0].slice(0, 80), when = x.at ? `${dayShort(x.at)}, ${hour(x.at)}` : '', says = `${x.fresh ? 'The post you are writing' : x.out ? 'Online' : 'Planned'}${when ? `, ${when}` : ''}${text ? `: ${text}` : ''}`, none = () => el('span', { class: 'ops-post__words', text: text || 'No picture here' });
+    const kids = []; let face;
+    if (x.item?.image) { const r = target(); face = el('canvas'); face.width = 360; face.height = Math.round(360 / r); paint(face, x.item); } // The cut of the form, while it is being moved.
+    else { const left = x.pics.filter(src => !lost.has(src)); face = left.length ? el('img', { src: left.shift(), alt: '', loading: 'lazy', onerror: e => { lost.add(e.currentTarget.getAttribute('src')); const n = left.shift(); if (n) e.currentTarget.src = n; else e.currentTarget.replaceWith(none()); } }) : none(); }
+    kids.push(face, (x.many || x.video) && sign(x.many ? SET : VIDEO), !x.out && el('em', { text: x.fresh ? 'New post' : x.held ? 'Needs a repair' : when }));
+    const shell = x.fresh ? el('div', { role: 'img', 'aria-label': says }, kids) : x.out ? x.link ? el('a', { href: x.link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${says}. Opens Instagram`, title: text }, kids) : el('div', { role: 'img', 'aria-label': says }, kids)
+      : x.post ? el('button', { type: 'button', 'aria-label': `${says}. Opens Your posts`, title: text, onclick: () => { window.CEREVIK.pages.open('social/posts'); $(`[data-id="${x.post}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, kids) : el('div', { role: 'img', 'aria-label': says }, kids);
+    return el('li', { 'data-tile': x.fresh ? 'new' : x.out ? 'out' : 'planned' }, shell);
+  }
+  function wall() {
+    const part = $('[data-wall]'), c = state && ig(); part.hidden = !c; if (!c) return;
+    if (onSocial && !asking && online?.channel !== c.id) read();
+    const all = tiles(), most = rows * 3, planned = all.filter(x => !x.out && !x.fresh).length, first = media[0];
+    const key = JSON.stringify([c.name, rows, asking, online?.seen, online?.problem, all.map(({ item, text, ...x }) => [x, x.fresh ? '' : text]), first?.image ? recipe(first) : '']); if (part.dataset.now === key) return; part.dataset.now = key;
+    $('[data-wall-name]').textContent = c.name; $('[data-wall-sum]').textContent = planned ? `${planned} planned` : 'Nothing planned';
+    const at = document.activeElement?.closest?.('[data-wall-tiles] li'), n = at ? [...at.parentNode.children].indexOf(at) : -1;
+    $('[data-wall-tiles]').replaceChildren(...(all.length ? all.slice(0, most).map(tile) : [el('li', { class: 'is-empty', text: asking || !online ? 'Reading your Instagram…' : 'No post to show yet.' })])); if (n >= 0) $$('[data-wall-tiles] li')[n]?.firstElementChild.focus({ preventScroll: true });
+    $('[data-wall-more]').hidden = all.length <= most; $('[data-wall-new]').disabled = asking;
+    const say = $('[data-wall-say]'); say.textContent = asking ? '' : online?.problem ? `${online.problem} ${online.seen ? `This is from ${dayName(online.seen)}, ${hour(online.seen)}.` : 'Only posts from this planner show here.'}` : ''; say.dataset.tone = online?.problem ? 'bad' : '';
+  }
+  async function read(fresh) {
+    if (asking) return; asking = true; const c = ig()?.id || ''; if (fresh) wall();
+    try { online = await ask(null, `?wall=${fresh ? 'new' : '1'}`); } catch (e) { online = { posts: [], seen: 0, ...online, problem: e.message }; }
+    online.channel = c; asking = false; wall(); // Kept under the channel it was asked for, so an answer that failed is not asked for again and again.
+  }
+  $('[data-wall-new]').addEventListener('click', () => read(true)); $('[data-wall-more]').addEventListener('click', () => { rows += 4; wall(); });
+  document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; if (onSocial && state && ig()) read(); });
 
   // ── The planner ──
   const STATES = { draft: 'Draft', scheduled: 'Goes out by itself', working: 'On its way', published: 'Sent', failed: 'Failed' };
