@@ -22,3 +22,6 @@ export function asset(file) {
   }
   known.set(file, address); return address;
 }
+
+/** The text of a small style file, to stand inside a page. `r` leads from the page to the root. */
+export const styleText = (file, r) => readFileSync(new URL(`../${asset(file).split('?')[0]}`, import.meta.url), 'utf8').trim().replace(/url\((['"]?)\.\.\//g, `url($1${r}assets/`).replace(/<\//g, '<\\/');

@@ -12,7 +12,7 @@ import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
 import { handleCampaigns } from './campaigns.mjs';
 import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
-import { AD_SOURCE } from './catalogue.mjs';
+import { AD_SOURCE, CATALOGUE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
 import { handleAgent } from './agent.mjs';
@@ -189,7 +189,9 @@ async function collect({ request, env, waitUntil }, db, now) {
     if (data.human === 1) waitUntil(noticed(env, db, now, { event: data.event, session: data.session, country: countryOf(request), path: data.path, awake }).catch(() => {}));
     return json({ ok: true }, 200, data.human === 1 ? last.header() : {});
   }
-  const target = typeof data.target === 'string' && /^[a-z0-9_./:-]{0,100}$/i.test(data.target) ? data.target : '';
+  const validTarget = typeof data.target === 'string' && /^[a-z0-9_./:-]{0,100}$/i.test(data.target) ? data.target : '';
+  const landing = data.path.replace(/^\/ar\//,'/').replace(/\.html$|\/$/g,'');
+  const target = data.event === 'page_view' ? (CATALOGUE.some(p => p.kind === 'landing' && p.path === landing) && /^campaign:(linkedin|instagram|facebook|tiktok)$/.test(validTarget) ? validTarget : '') : validTarget;
   const referrer = typeof data.referrer === 'string' && /^[a-z0-9.-]{0,150}$/i.test(data.referrer) ? data.referrer.toLowerCase() : '';
   // A page counts once somebody touches it: moves, scrolls, taps or types. Anything else a visitor does is a touch in itself.
   const code = await visitorCode(request, db, now);

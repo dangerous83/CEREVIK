@@ -46,10 +46,20 @@
       }, 800);
     });
   }
+  // Only our fixed social labels can be recorded. Never store arbitrary UTM values or the original URL.
+  const campaign = (() => {
+    try {
+      const u = new URL(location.href), slug = u.pathname.replace(/^\/ar\//, '/').replace(/^\//, '').replace(/\.html$|\/$/g, '');
+      const s = u.searchParams, ch = s.get('utm_source');
+      return ['ai-video-film','website-design','logo-design','motion-design-video','interactive-screen-design','platform-development'].includes(slug) &&
+        ['linkedin','instagram','facebook','tiktok'].includes(ch) && s.get('utm_medium') === 'organic_social' && s.get('utm_campaign') === slug &&
+        s.get('utm_content') === (u.pathname.startsWith('/ar/') ? 'ar' : 'en') ? `campaign:${ch}` : '';
+    } catch { return ''; }
+  })();
   function track(event, target = '') {
     if (optedOut()) return '';
     const id = uuid();
-    send({ id, event, session: session(), path: location.pathname, target, referrer });
+    send({ id, event, session: session(), path: location.pathname, target: event === 'page_view' ? campaign : target, referrer });
     return id;
   }
   window.CEREVIK = window.CEREVIK || {};

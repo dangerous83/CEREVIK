@@ -219,19 +219,21 @@ const INTENT = `WITH visits AS (
     FROM ${LANDED} WHERE page IN (${MARKS}) GROUP BY page, session)
   SELECT page, COUNT(*) AS visits, SUM(started) AS viewedStarts, SUM(whatsapp) AS whatsapp, SUM(other) AS other,
     SUM(interested) AS interested FROM visits WHERE viewed = 1 GROUP BY page`;
+const CAMPAIGNS = `SELECT page, substr(target, 10) AS channel, COUNT(DISTINCT session) AS count FROM ${LANDED}
+  WHERE event = 'page_view' AND target IN ('campaign:linkedin','campaign:instagram','campaign:facebook','campaign:tiktok') AND page IN (${MARKS}) GROUP BY page, channel ORDER BY count DESC, channel`;
 const BROUGHT = `SELECT page, source, COUNT(*) AS visits FROM (SELECT page, MAX(referrer) AS source FROM ${LANDED} WHERE event = 'page_view' AND page IN (${MARKS}) GROUP BY page, session) GROUP BY page, source ORDER BY visits DESC, source`;
 const ASKED = "SELECT json_extract(payload, '$.source') AS source, COUNT(*) AS requests FROM enquiries WHERE kind = 'project-enquiry' AND trashed = 0 AND delivery <> 'held' AND created >= ? AND created < ? GROUP BY source";
 export async function landings(db, now, requested) {
   const days = [7, 30, 90].includes(requested) ? requested : 30, from = dayStart(dayOf(now)) - (days - 1) * DAY, until = now + 1, paths = LANDING.map(p => p.path);
   await ensureCrawls(db);
-  const [arrived, brought, asked, crawls, intent] = (await db.batch([
-    db.prepare(ARRIVED).bind(from, until, ...paths), db.prepare(BROUGHT).bind(from, until, ...paths), db.prepare(ASKED).bind(from, until), db.prepare('SELECT path, last FROM crawls'), db.prepare(INTENT).bind(from, until, ...paths)
+  const [arrived, brought, asked, crawls, intent, campaigns] = (await db.batch([
+    db.prepare(ARRIVED).bind(from, until, ...paths), db.prepare(BROUGHT).bind(from, until, ...paths), db.prepare(ASKED).bind(from, until), db.prepare('SELECT path, last FROM crawls'), db.prepare(INTENT).bind(from, until, ...paths), db.prepare(CAMPAIGNS).bind(from, until, ...paths)
   ])).map(r => r.results);
   const google = path => Number(crawls.find(c => c.path === path)?.last || 0);
   return LANDING.map(({ path, name }) => {
     const { audience, arabic, started, taps } = arrived.find(r => r.page === path) || {};
     const { visits, viewedStarts, whatsapp, other, interested } = intent.find(r => r.page === path) || {};
-    return { page: path, ...numbers({ audience, arabic, started, taps, visits, viewedStarts, whatsapp, other, interested, requests: asked.find(r => r.source === name)?.requests }), sources: brought.filter(r => r.page === path).map(r => ({ label: r.source, count: Number(r.visits) })), google: google(path), googleArabic: google(`/ar${path}`) };
+    return { page: path, ...numbers({ audience, arabic, started, taps, visits, viewedStarts, whatsapp, other, interested, requests: asked.find(r => r.source === name)?.requests }), campaigns: campaigns.filter(r => r.page === path).map(r => ({ channel: r.channel, count: Number(r.count) })), sources: brought.filter(r => r.page === path).map(r => ({ label: r.source, count: Number(r.visits) })), google: google(path), googleArabic: google(`/ar${path}`) };
   });
 }
 

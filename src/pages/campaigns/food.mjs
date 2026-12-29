@@ -12,7 +12,7 @@ const TABLES = [
   ['Food packaging', [['b4', 'Four cans in a row'], ['b9', 'Pink can, orange wedges'], ['b3', 'Cans on a pale table'], ['b7', 'Green can, lime wedge']]]
 ];
 const l = {
-  id: 'food', path: 'food-photography.html', panel: 'Food Photography', what: 'Food photography', service: 'Restaurant and food photography', act: 'Request My Food Photography Quote', ask: 'I would like food photography',
+  id: 'food', font: 'fraunces-latin-wght-normal', path: 'food-photography.html', panel: 'Food Photography', what: 'Food photography', service: 'Restaurant and food photography', act: 'Request My Food Photography Quote', ask: 'I would like food photography',
   headline: 'Make them hungry before they arrive.', formTitle: 'Your food photos', card: 'assets/img/campaign/food/dar-03.webp', scripts: ['campaign-food.js'],
   choice: { brief: 'Photos of', label: 'What should we photograph?', list: TABLES.map(t => t[0]) },
   scopes: [

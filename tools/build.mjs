@@ -11,7 +11,7 @@ import { seoFor, socialImageFor } from '../src/seo.mjs';
 import { SITE, SERVICES, PLATFORMS, MARKETS } from '../src/site.mjs';
 import { arabicPage } from '../src/arabic.mjs';
 import { setLocalizedPaths, pageURL, translations } from '../src/i18n.mjs';
-import { CAMPAIGN_WORDS } from '../src/locales/ar.mjs';
+import { campaignWords } from '../src/locales/ar.mjs';
 import { renderPage } from '../src/layout.mjs';
 import home from '../src/pages/home.mjs';
 import about from '../src/pages/about.mjs';
@@ -23,6 +23,7 @@ import { clientWebsites } from '../src/pages/clients.mjs';
 import { work } from '../src/pages/work.mjs';
 import { films, filmPages } from '../src/pages/films.mjs';
 import { guides } from '../src/pages/guides.mjs';
+import { buyerGuides } from '../src/pages/buyer-guides.mjs';
 import { caseStudies } from '../src/pages/case-studies.mjs';
 import { pricing } from '../src/pages/pricing.mjs';
 import { landings } from '../src/pages/landing.mjs';
@@ -44,12 +45,12 @@ const edits = JSON.parse(readFileSync(join(ROOT, 'src/site-edits.json'), 'utf8')
 const englishPages = [
   home,
   servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
-  films, ...filmPages, ...guides, caseStudies, pricing, ...landings,
+  films, ...filmPages, ...guides, ...buyerGuides, caseStudies, pricing, ...landings,
   platformsOverview, ...PLATFORMS.map(platformPage),
   clientWebsites, work, logoBranding, interactiveScreens, markets, about, partnerships, contact, privacy, terms, admin, trends, sales, notFound
 ];
 
-// Guides stay in English until an Arabic speaker has read a translation.
+// Existing English-only guides retain their original language; buyer guides include separately authored Arabic copy.
 const localized = englishPages.filter(p => !p.noindex && !p.englishOnly && !['404.html', 'admin.html'].includes(p.path));
 setLocalizedPaths(localized.map(p => p.path));
 const pages = [...englishPages, ...localized.map(arabicPage)];
@@ -59,11 +60,11 @@ const NAMES = Object.fromEntries(admin.catalogue.map(p => [p.path === '/' ? 'ind
 writeFileSync(join(ROOT, 'server/catalogue.mjs'), `// Written by tools/build.mjs. Do not edit.\nexport const CATALOGUE = ${JSON.stringify(admin.catalogue)};\nexport const TARGETS = ${JSON.stringify(MARKETS.map(m => ({ code: m.code, name: m.name })))};\n/** Are visits and leads counted for each ad? SITE.adSource in src/site.mjs. */\nexport const AD_SOURCE = ${SITE.adSource === true};\n/** May the WhatsApp agent answer? SITE.whatsappAgent in src/site.mjs. */\nexport const WHATSAPP_AGENT = ${SITE.whatsappAgent === true};\n`);
 // Share the same copy catalog with dynamic UI (form errors, gallery controls, screening status).
 const wordFile = (name, keep) => writeFileSync(join(ROOT, `assets/js/${name}`), `window.CEREVIK_AR = ${JSON.stringify(Object.fromEntries(Object.entries(translations).filter(([english]) => keep(english)))).replace(/</g, '\\u003c')};\n`);
-wordFile('arabic-copy.js', english => !CAMPAIGN_WORDS.has(english));
+wordFile('arabic-copy.js', () => true);
 // The campaign pages get a small file: only the words that their scripts say themselves or read from the page, and the answers of the server.
 const tailored = landings.filter(p => p.landing.dark), spoken = ['language.js', 'smooth.js', 'main.js', 'cookies.js', 'analytics.js', 'ga-events.js', ...new Set(tailored.flatMap(p => p.scripts))].map(f => readFileSync(join(ROOT, 'assets/js', f), 'utf8')).concat(readFileSync(join(ROOT, 'functions/api/forms.js'), 'utf8')).join('\n').replace(/\\'/g, "'");
 const attributes = new Set(tailored.flatMap(p => [...renderPage(p).matchAll(/\s[a-z-]+="([^"]+)"/g)].map(m => m[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'))));
-wordFile('arabic-campaign.js', english => attributes.has(english) || [`'${english}'`, `"${english}"`, `\`${english}\``].some(x => spoken.includes(x)));
+campaignWords(true); wordFile('arabic-campaign.js', english => attributes.has(english) || [`'${english}'`, `"${english}"`, `\`${english}\``].some(x => spoken.includes(x))); campaignWords(false);
 
 // Browsers keep everything under /assets for a year. So every picture carries a short code of its own content:
 // when a picture changes, its address changes too and visitors see the new one at once.

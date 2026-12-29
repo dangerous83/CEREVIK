@@ -40,6 +40,7 @@
   const SOURCES = [[/^mail\.|(^|\.)outlook\./, 'Email'], [/^gemini\.google/, 'Gemini'], [/^copilot\./, 'Copilot'], [/(^|\.)google\./, 'Google'], [/(^|\.)bing\.com$/, 'Bing'], [/duckduckgo/, 'DuckDuckGo'], [/(^|\.)yahoo\./, 'Yahoo'],
     [/(^|\.)facebook\.com$|^fb\.(com|me)$|(^|\.)messenger\.com$/, 'Facebook'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)linkedin\.com$|^lnkd\.in$/, 'LinkedIn'], [/^t\.co$|(^|\.)(twitter|x)\.com$/, 'X'], [/(^|\.)youtube\.com$|^youtu\.be$/, 'YouTube'],
     [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)behance\.net$/, 'Behance'], [/(^|\.)pinterest\./, 'Pinterest'], [/(^|\.)whatsapp\.com$|^wa\.me$/, 'WhatsApp'], [/(^|\.)(chatgpt|openai)\.com$/, 'ChatGPT'], [/(^|\.)perplexity\.ai$/, 'Perplexity'], [/(^|\.)claude\.ai$/, 'Claude']];
+  const CAMPAIGN_CHANNELS = {linkedin:'LinkedIn', instagram:'Instagram', facebook:'Facebook', tiktok:'TikTok'};
   const source = host => !host ? 'Direct or unknown' : SOURCES.find(([pattern]) => pattern.test(host))?.[1] || host.replace(/^www\./, '');
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* Private browsing: nothing is remembered. */ } } };
 
@@ -403,6 +404,7 @@
       fill(result, el('p', { class: 'cr-land__won' }, el('strong', { text: count(r.requests) }), el('span', {}, el('b', { text: r.requests === 1 ? 'request' : 'requests' }), el('i', { text: note })), r.requests > 0 && el('a', { class: 'ops-link', href: card.dataset.landing === '/business-partnership' && sheets.may('partnerships') ? '#partnerships' : '#messages' }, 'Read them', icon('go'))),
         el('dl', { class: 'cr-land__way' }, [['Measured page visits', r.visits], ['Started the form', r.viewedStarts], ['Tapped WhatsApp', r.whatsapp], ['Tapped phone or email', r.other]].map(([name, n]) => el('div', { style: `--v:${((n || 0) / most).toFixed(4)}` }, el('dt', { text: name }), el('dd', { text: count(n) })))),
         el('p', { class: 'cr-convert__rate', text: r.visits ? `${percent((r.interested || 0) / r.visits)} showed contact intent · ${count(r.audience)} counted visitors` : 'Not enough measured visits to calculate contact intent.' }),
+        el('p', { class: 'cr-convert__rate', text: r.campaigns?.length ? `Tagged social visits: ${r.campaigns.map(c => `${CAMPAIGN_CHANNELS[c.channel] || c.channel} ${count(c.count)}`).join(' · ')}` : 'No measured tagged social visits in this period.' }),
         el('p', { class: 'cr-land__from', text: ways.length ? `From ${ways.map(([name, n]) => `${name === 'Direct or unknown' ? 'direct links' : name} ${count(n)}`).join(', ')}` : 'Nobody has opened it yet. Put the link into a post.' }));
       const seen = r.google || r.googleArabic, arabic = !seen ? 'It comes by itself.' : r.google && r.googleArabic ? `Arabic page: ${stamp(r.googleArabic)}` : r.google ? 'Arabic page: not yet' : 'English page: not yet';
       google.classList.toggle('is-seen', seen > 0);
@@ -417,6 +419,26 @@
       let done = true; try { await navigator.clipboard.writeText(b.dataset.landingCopy); } catch { done = false; getSelection().selectAllChildren($('.cr-land__link', b.closest('.cr-land'))); }
       word.textContent = done ? 'Copied' : 'Link marked'; $('[data-landing-say]').textContent = done ? 'The link is copied.' : 'The link is marked. Copy it with the keys or the menu of your device.';
       clearTimeout(timer); timer = setTimeout(() => { word.textContent = usual; }, 2400);
+    });
+  });
+
+  // Build the same URL for every card; the channel and language are selected from fixed values.
+  $$('[data-campaign-link]').forEach(box => {
+    const card = box.closest('[data-landing]'), base = $('[data-landing-copy]', card).dataset.landingCopy;
+    const channel = $('[data-campaign-channel]', box), lang = $('[data-campaign-language]', box), url = $('[data-campaign-url]', box), button = $('[data-campaign-copy]', box), word = $('span', button);
+    const update = () => {
+      const address = new URL(base), slug = address.pathname.replace(/^\//, '');
+      address.pathname = lang.value === 'ar' ? `/ar/${slug}` : `/${slug}`;
+      address.search = new URLSearchParams({utm_source: Object.hasOwn(CAMPAIGN_CHANNELS, channel.value) ? channel.value : 'linkedin', utm_medium: 'organic_social', utm_campaign: slug, utm_content: lang.value === 'ar' ? 'ar' : 'en'}).toString();
+      url.value = address.href;
+    };
+    channel.addEventListener('change', update); lang.addEventListener('change', update); update();
+    let timer;
+    button.addEventListener('click', async () => {
+      let done = true; try { await navigator.clipboard.writeText(url.value); } catch { done = false; url.focus(); url.select(); }
+      word.textContent = done ? 'Copied' : 'Link selected';
+      $('[data-landing-say]').textContent = done ? 'The tracked campaign link is copied.' : 'The tracked link is selected. Copy it using your device.';
+      clearTimeout(timer); timer = setTimeout(() => { word.textContent = 'Copy tracked link'; }, 2400);
     });
   });
 

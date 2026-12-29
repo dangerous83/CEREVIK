@@ -7,7 +7,7 @@ const KINDS = [
   ['perfume', 'Premium perfume', 'The new fragrance', 560, 330], ['jewel', 'Fine jewelry', 'The new collection', 560, 200], ['motor', 'Luxury automotive', 'Made to be driven slowly', 560, 220], ['fashion', 'High-end fashion', 'The evening collection', 560, 240], ['hotel', 'Luxury hospitality', 'Your table is waiting', 560, 230]
 ];
 const l = {
-  id: 'luxury', path: 'luxury-ai-commercials.html', panel: 'Luxury AI Commercials', what: 'Luxury commercial', service: 'Luxury AI commercial production', act: 'Create My Luxury Campaign', ask: 'I would like a luxury campaign',
+  id: 'luxury', font: 'instrument-serif-latin-400-normal', path: 'luxury-ai-commercials.html', panel: 'Luxury AI Commercials', what: 'Luxury commercial', service: 'Luxury AI commercial production', act: 'Create My Luxury Campaign', ask: 'I would like a luxury campaign',
   headline: 'Luxury deserves more than an ordinary advertisement.', formTitle: 'Your campaign', card: 'assets/img/campaign/lux-perfume-b.webp', scripts: ['campaign-luxury.js'],
   choice: { brief: 'Campaign for', label: 'What is the campaign for?', list: KINDS.map(k => k[1]) },
   scopes: [

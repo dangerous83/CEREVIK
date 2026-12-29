@@ -1,9 +1,10 @@
 import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
 import { readFileSync } from 'node:fs';
-import { asset } from './assets.mjs';
+import { asset, styleText } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
 import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, MARKETS } from './site.mjs';
 import { LANDING_WA } from './pages/landing.mjs';
+import { campaignWords } from './locales/ar.mjs';
 import { icon, esc, ph, label, PETALS } from './helpers.mjs';
 
 const CSP = [
@@ -32,7 +33,13 @@ const logo = (r, cls = '') => `<a class="logo${cls ? ' ' + cls : ''}" href="${r}
 </a>`;
 
 // ── <head> ───────────────────────────────────────────────────────────────────
+/* A campaign page is often the first and only page of a visitor on a phone. So its own style files stand in the page itself, and the
+   browser hears about the first pictures (and the serif of the headline) before it has read the styles. */
+const firstPictures = (page, r) => [...page.body(r).matchAll(/<img[^>]* src="([^"]+)"(?: srcset="([^"]+)" sizes="([^"]+)")?[^>]*fetchpriority="high">/g)].slice(0, 2).map(([, src, set, sizes]) => `<link rel="preload" as="image" href="${src}"${set ? ` imagesrcset="${set}" imagesizes="${sizes}"` : ''} fetchpriority="high">\n`).join('')
+  + (page.landing.font && page.lang !== 'ar' ? `<link rel="preload" href="${r}assets/fonts/${page.landing.font}.woff2" as="font" type="font/woff2" crossorigin>\n` : '');
+
 function head(page, r) {
+  const campaign = Boolean(page.landing?.dark);
   const url = pageURL(page.sourcePath || page.path, page.lang);
   const sourcePath = page.sourcePath || page.path;
   const seo = seoFor(page);
@@ -81,11 +88,11 @@ ${hasArabic(page) ? `<meta property="og:locale:alternate" content="${page.lang =
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
 <link rel="manifest" href="${r}${page.manifest || 'site.webmanifest'}">
 <script src="${r}${asset('js/theme-init.js')}"></script>
-<link rel="preload" href="${r}assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${r}${asset('css/main.css')}">
-${page.lang === 'ar' ? `<link rel="stylesheet" href="${r}${asset('css/arabic.css')}">` : ''}
-<link rel="stylesheet" href="${r}${asset('css/language.css')}">
-${(page.styles || []).map(file => `<link rel="stylesheet" href="${r}${asset('css/' + file)}">\n`).join('')}
+<link rel="preload" href="${r}assets/fonts/${campaign && page.lang === 'ar' ? 'noto-sans-arabic-core-wght-normal' : 'open-sans-latin-wght-normal'}.woff2" as="font" type="font/woff2" crossorigin>
+${campaign ? firstPictures(page, r) : ''}<link rel="stylesheet" href="${r}${asset('css/main.css')}">
+${page.lang !== 'ar' ? '' : campaign ? `<style>${styleText('css/arabic.css', r)}${styleText('css/campaign-arabic.css', r)}</style>` : `<link rel="stylesheet" href="${r}${asset('css/arabic.css')}">`}
+${campaign ? `<style>${styleText('css/language.css', r)}</style>` : `<link rel="stylesheet" href="${r}${asset('css/language.css')}">`}
+${(page.styles || []).map(file => campaign ? `<style>${styleText('css/' + file, r)}</style>\n` : `<link rel="stylesheet" href="${r}${asset('css/' + file)}">\n`).join('')}
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 </head>`;
 }
@@ -326,8 +333,8 @@ const topbar = () => `<div class="topbar">
 // "Start a project" carries the service of the page with it, so the form opens with it already chosen.
 function briefLink(page, r) {
   const path = page.sourcePath || page.path, service = path.match(/^services\/([\w-]+)\.html$/)?.[1];
-  const about = /^(films|guides)[./]|^services\/ai-/.test(path) ? 'ai-video' : SERVICES.some(s => s.slug === service) ? service
-    : { 'logo-branding.html': 'brand-identity', 'interactive-screens.html': 'interactive-screens', 'client-websites.html': 'web-ui-ux-design', 'platforms.html': 'platform' }[path];
+  const about = page.guide?.interest || (/^(films|guides)[./]|^services\/ai-/.test(path) ? 'ai-video' : SERVICES.some(s => s.slug === service) ? service
+    : { 'logo-branding.html': 'brand-identity', 'interactive-screens.html': 'interactive-screens', 'client-websites.html': 'web-ui-ux-design', 'platforms.html': 'platform' }[path]);
   return `${r}contact.html${about ? `?interest=${about}` : ''}`;
 }
 
@@ -618,6 +625,9 @@ const landingEnd = (page, r) => `<footer class="ld-end">
 for (const m of MARKETS) if (!landingEnd({ landing: {} }, '').includes(m.name)) throw new Error(`src/layout.mjs: the foot of the landing pages lacks ${m.name}`);
 
 export function renderPage(page) {
+  campaignWords(Boolean(page.landing?.dark)); try { return render(page); } finally { campaignWords(false); }
+}
+function render(page) {
   const depth = page.path.split('/').length - 1;
   // 404 pages are served from any URL depth, so they use root-absolute paths.
   const r = page.root ?? (depth ? '../'.repeat(depth) : '');

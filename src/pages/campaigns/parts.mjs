@@ -100,6 +100,6 @@ export const FACTS = [['clock', 'Answer within one business day'], ['globe', 'Wo
 /** One page for the build: what landing.mjs, the panel, the catalogue and the search texts need to know. */
 export const page = l => ({
   path: l.path, title: l.panel, crumb: l.panel, description: l.faqs[0][1], nav: '',
-  landing: { id: l.id, name: l.panel, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: l.scopes.map(s => ({ name: s.name })), quote: true, dark: true, tag: l.tag ?? 'Custom quote', headline: l.headline, countries: [] },
+  landing: { id: l.id, name: l.panel, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: l.scopes.map(s => ({ name: s.name })), quote: true, dark: true, font: l.font, tag: l.tag ?? 'Custom quote', headline: l.headline, countries: [] },
   faqs: l.faqs, card: l.card, bodyClass: `page-land page-camp page-land--${l.id}`, styles: ['landing.css', 'campaign.css', `campaign-${l.id}.css`], scripts: ['campaign.js', ...(l.scripts || [])], body: l.body
 });

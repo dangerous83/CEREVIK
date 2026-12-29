@@ -137,8 +137,8 @@ export function seoFor(page) {
   m = m || { title: page.title, description: page.description, keywords: [] };
   if (lang === 'ar') {
     const service = SERVICE_AR[slug];
-    const title = AR_PAGE_TITLES[page.path] || service?.[0] || translate(page.title);
-    m = {title: `${title} | CEREVIK`, description: AR_PAGE_DESCRIPTIONS[page.path] || service?.[2] || 'استكشف أعمال وخدمات CEREVIK في التصميم والإنتاج بالذكاء الاصطناعي والمواقع والمنصات الرقمية لعملاء دبي والإمارات والفلبين.', keywords: ['إنتاج فيديو بالذكاء الاصطناعي دبي','تصميم هوية بصرية الإمارات','تصميم مواقع دبي','إنتاج أفلام بالذكاء الاصطناعي','CEREVIK', service?.[0] || title]};
+    const title = page.guide?.seoAr?.title || AR_PAGE_TITLES[page.path] || service?.[0] || translate(page.title);
+    m = {title: `${title} | CEREVIK`, description: page.guide?.seoAr?.description || AR_PAGE_DESCRIPTIONS[page.path] || service?.[2] || 'استكشف أعمال وخدمات CEREVIK في التصميم والإنتاج بالذكاء الاصطناعي والمواقع والمنصات الرقمية لعملاء دبي والإمارات والفلبين.', keywords: ['إنتاج فيديو بالذكاء الاصطناعي دبي','تصميم هوية بصرية الإمارات','تصميم مواقع دبي','إنتاج أفلام بالذكاء الاصطناعي','CEREVIK', service?.[0] || title]};
   }
   const kw = [...new Set([...m.keywords, ...(lang === 'ar' ? ['خدمات إبداعية دبي والإمارات'] : [...BRAND_KEYWORDS, 'creative services Dubai', 'AI production UAE', 'creative agency Singapore', 'creative studio Australia', 'video production Canada', 'AI video agency USA'])])].join(', ');
   const title = lang === 'ar' || page.path === 'index.html' ? m.title : `${m.title} | ${SITE.name}`;
@@ -313,7 +313,8 @@ function crumbs(page, lang = 'en') {
   const short = CRUMB[page.path] || strip((page.crumb || page.title).split(/\s[|—:]\s/)[0]);
   const trail = [[lang === 'ar' ? 'الرئيسية' : 'Home', U('index.html')]];
   if (page.path.startsWith('services/')) trail.push([lang === 'ar' ? 'الخدمات' : 'Services', U('services.html')]);
-  if (page.filmService || page.guide || page.path === 'films.html') trail.push([lang === 'ar' ? 'فيديو بالذكاء الاصطناعي' : 'AI Video', U('services/ai-video.html')]);
+  if (page.guide?.parent) trail.push([lang === 'ar' ? translate(page.guide.parent[0]) : page.guide.parent[0], U(page.guide.parent[1])]);
+  else if (page.filmService || page.guide || page.path === 'films.html') trail.push([lang === 'ar' ? 'فيديو بالذكاء الاصطناعي' : 'AI Video', U('services/ai-video.html')]);
   if (page.film) trail.push([lang === 'ar' ? 'الأفلام' : 'Films', U('films.html')]);
   if (page.path.startsWith('platforms/')) trail.push([lang === 'ar' ? 'المنصات الرقمية' : 'Digital Platform', U('platforms.html')]);
   if (PARENT[page.path]) trail.push([lang === 'ar' ? translate(PARENT[page.path][0]) : PARENT[page.path][0], U(PARENT[page.path][1])]);
@@ -394,8 +395,8 @@ export function schemaFor(page, seo) {
   if (page.path === 'films.html') graph.push(itemList(lang === 'ar' ? 'أفلام CEREVIK' : 'Films by CEREVIK', FILMS.map(f => ({ '@type': 'WebPage', '@id': `${U(`films/${f.slug}.html`)}#webpage`, name: lang === 'ar' ? translate(f.title) : f.title, url: U(`films/${f.slug}.html`) }))));
   if (page.guide) {
     graph.push({
-      '@type': 'Article', '@id': `${url}#article`, headline: page.guide.headline, description: seo.description, url, inLanguage: 'en', datePublished: page.guide.published, dateModified: 'LAST-CHANGE',
-      image: `${SITE.url}/${socialImageFor(page).path}`, author: { '@id': ORG }, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: ['AI video production', 'Film production briefs']
+      '@type': 'Article', '@id': `${url}#article`, headline: lang === 'ar' ? translate(page.guide.headline) : page.guide.headline, description: seo.description, url, inLanguage: lang, datePublished: page.guide.published, dateModified: 'LAST-CHANGE',
+      image: `${SITE.url}/${socialImageFor(page).path}`, author: { '@id': ORG }, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: page.guide.topics ? (lang === 'ar' ? page.guide.topics.map(translate) : page.guide.topics) : ['AI video production', 'Film production briefs']
     });
     webpage.mainEntity = { '@id': `${url}#article` };
   }

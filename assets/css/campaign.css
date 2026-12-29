@@ -3,6 +3,8 @@
    Dark evergreen, mint light and large quiet type. landing.css gives the frame (bar, form fields, buttons, questions, foot); this file
    turns it dark and adds the shared parts. The first screen of each page has a file of its own (campaign-<id>.css).
    ========================================================================== */
+/* The empty signs and lines are not slanted words: without this the browser fetches a slanted font for them. */
+.page-land :is(i, em) { font-style: normal; }
 .page-camp {
   --paper: #03110D; --paper-2: #061A14; --ink: #F1FFFA; --ink-2: #B2CFC5; --ink-3: #93B5A9; --line: rgba(153, 239, 214, .17); --deep: #99EFD6; --bad: #FFB1A6;
   --mint: #99EFD6; --glow: #51D9B8; --focus: rgba(153, 239, 214, .2); --green: #03110D; --void: #010906; --glass: rgba(4, 28, 21, .62);
