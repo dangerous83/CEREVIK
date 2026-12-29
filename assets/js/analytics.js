@@ -24,13 +24,27 @@
   const root = document.documentElement.dataset.root || '';
   let referrer = '';
   try { const ref = new URL(document.referrer); if (ref.hostname !== location.hostname) referrer = ref.hostname; } catch { /* direct visit */ }
-  function send(payload, leaving = false) {
+  function send(payload, leaving = false, attempt = 0) {
     const body = JSON.stringify({ ...payload, agreed: agreed() ? 1 : 0 });
+    const opening = payload.event === 'page_view';
     // A beacon still arrives when the page is already closing.
     if (leaving && navigator.sendBeacon?.(`${root}api/collect`, new Blob([body], { type: 'application/json' }))) return;
-    fetch(`${root}api/collect`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true, body }).then(answer => payload.event === 'page_view' && !agreed() ? answer.json() : null)
+    fetch(`${root}api/collect`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', keepalive: true, body }).then(async answer => {
+      if (answer.status >= 500) throw new Error('Temporary collector failure');
+      if (!answer.ok || !opening || optedOut() || payload.id !== view) return;
       // Without a number in the browser the server knows from its code of the day which visit this page belongs to.
-      .then(answer => { if (answer?.session && !agreed()) { fallbackSession = answer.session; if (payload.id === view) visit = answer.session; } }).catch(() => {});
+      const result = !agreed() ? await answer.json() : null;
+      if (optedOut() || payload.id !== view) return;
+      if (result?.session && !agreed()) fallbackSession = visit = result.session;
+      viewReady = true;
+      // A fast tap may have happened while the first request was still in flight. Count it only after the row exists.
+      if (touched) { told = ''; checkIn(!shown); }
+    }).catch(() => {
+      // Retry a transient page-view failure once with the same id (the server inserts each id once). Never retry a declined visit.
+      if (opening && !attempt && shown && !optedOut() && payload.id === view) setTimeout(() => {
+        if (shown && !optedOut() && payload.id === view) send(payload, false, 1);
+      }, 800);
+    });
   }
   function track(event, target = '') {
     if (optedOut()) return '';
@@ -44,7 +58,7 @@
   /* How long people really look at a page, and how far down they go. Time only counts while the page
      is in view and somebody is using it; it stops after a minute without any movement. */
   const IDLE = 60000, EVERY = 45000;
-  let view = '', visit = '', seconds = 0, depth = 0, reached = 0, measured = 0, touched = false, moves = 0, ticked = 0, active = 0, checked = 0, told = '', shown = !document.hidden;
+  let view = '', visit = '', viewReady = false, seconds = 0, depth = 0, reached = 0, measured = 0, touched = false, moves = 0, ticked = 0, active = 0, checked = 0, told = '', shown = !document.hidden;
   // How many parts of the page came into view. A part counts once, however long its scene is.
   const parts = [...document.querySelectorAll('main > *')];
   const measure = () => {
@@ -58,7 +72,7 @@
     ticked = now;
   };
   function checkIn(leaving = false) {
-    if (!view || optedOut()) return;
+    if (!view || optedOut() || (!viewReady && !leaving)) return;
     tick(); measure();
     const state = `${leaving}:${Math.round(seconds)}:${depth}:${touched}`;
     if (state === told) return;
@@ -66,6 +80,7 @@
     send({ id: view, event: leaving ? 'page_leave' : 'page_ping', session: visit, path: location.pathname, seconds: Math.round(seconds), depth, parts: reached, human: touched ? 1 : 0 }, leaving);
   }
   function begin() {
+    viewReady = false;
     view = track('page_view'); visit = view ? session() : '';
     seconds = 0; depth = 0; reached = 0; told = ''; ticked = active = checked = Date.now();
   }
@@ -92,7 +107,7 @@
   addEventListener('pageshow', event => { if (event.persisted) { shown = true; begin(); } });
   document.addEventListener('cerevik:cookies', event => {
     choice = event.detail;
-    if (optedOut()) { forget(); view = ''; return; }
+    if (optedOut()) { forget(); view = ''; viewReady = false; return; }
     if (view) { session(); told = ''; checkIn(); } else begin(); // The server answers a yes with the cookie.
   });
   begin();

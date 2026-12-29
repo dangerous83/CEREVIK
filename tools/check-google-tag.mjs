@@ -19,6 +19,7 @@ for(const options of [{answer:''},{answer:`no ${day}`},{answer:'yes 2020-01-01'}
 assert.equal(boot({host:'preview.cerevik.pages.dev'}).tags.length,0);
 const asked=boot({answer:''});asked.say('yes');assert.equal(asked.tags.length,1);assert.equal(asked.context.window.dataLayer[1][2].analytics_storage,'granted');
 const signalled=boot({gpc:true});signalled.say('yes');assert.equal(signalled.tags.length,0);
+active.say('yes');assert.equal(active.tags.length,1);assert.equal(typeof active.context.window.gtag,'function');assert.equal(queue.at(-1)[2].analytics_storage,'granted');
 active.say('no');assert.equal(queue.at(-1)[1],'update');assert.equal(queue.at(-1)[2].analytics_storage,'denied');assert.equal(active.context.window.gtag,undefined);assert.equal(active.off(),true);assert(active.gone.includes('_ga'));
 active.say('yes');assert.equal(active.tags.length,1);assert.equal(queue.at(-1)[2].analytics_storage,'granted');assert.equal(active.off(),false);assert.equal(typeof active.context.window.gtag,'function');
 const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()&&!['.git','assets','src','tools','server','functions','private','node_modules'].includes(e.name)?files(`${dir}/${e.name}`):e.isFile()&&e.name.endsWith('.html')?[`${dir}/${e.name}`]:[]);

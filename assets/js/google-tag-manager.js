@@ -17,6 +17,7 @@
     started = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    tagged = window.gtag; // Keep the original tag for repeated Accept and a later change of mind.
     // Everything starts denied. The visitor's yes opens analytics; advertising and user-provided-data features stay closed.
     window.gtag('consent', 'default', DENIED);
     window.gtag('consent', 'update', {analytics_storage:'granted'});
@@ -44,7 +45,7 @@
     allowed = yes && !signal;
     window[OFF] = !allowed; // Google's own switch: while it is on, a tag that is already loaded sends nothing and sets nothing.
     if (allowed) {
-      if (!started) start(); else { window.gtag = tagged; window.gtag('consent', 'update', {analytics_storage:'granted'}); }
+      if (!started) start(); else { window.gtag = window.gtag || tagged; window.gtag('consent', 'update', {analytics_storage:'granted'}); }
       return true;
     }
     if (started && window.gtag) { window.gtag('consent', 'update', DENIED); tagged = window.gtag; window.gtag = undefined; }

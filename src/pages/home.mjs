@@ -78,6 +78,10 @@ function studioHero(r) {
     <button type="button" class="studio__hear" data-hear aria-pressed="false" hidden>
       <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-hear-label>Click the light</span>
     </button>
+    <div class="studio__first">
+      <p>AI video, branding &amp; web design studio</p>
+      <a class="btn btn--primary" href="${r}contact.html">Start a project</a>
+    </div>
     <div class="studio__lines" data-lines>
       <p>An idea <span>takes shape.</span></p>
       <p>Three strands <span>intertwine.</span></p>

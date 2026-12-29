@@ -9,6 +9,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio: 718/1000)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'focusin'], START = 3, END = 11, MELT = .75; // the recording shows seconds 3 to 11 and melts back at its beginning
   let called = false, first = null, press = null;
+  const limited = () => net?.saveData || ['slow-2g', '2g', '3g'].includes(net?.effectiveType);
 
   function call() {
     if (called) return; called = true;
@@ -38,10 +39,10 @@
   SIGNS.forEach(type => addEventListener(type, sign, { capture: true, passive: true })); addEventListener('click', early, true); addEventListener('cerevik:theme', call); d.addEventListener('cerevik:theme', call);
   const rest = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 200);
   const play = () => rest(() => {
-    if (called || net?.saveData) return;
+    if (called || limited()) return; // Keep the seed image and don't prefetch the loop on a slow connection.
     video.src = `/media/wait-${tall ? 'phone' : 'wide'}.mp4?v=1`; video.addEventListener('playing', () => { if (!root.classList.contains('studio-ready')) hero.classList.add('is-looping'); }, { once: true });
     // Where a browser cannot play the recording, the still light waits instead. The heavy scene comes with the visitor, never by itself.
-    video.play().catch(() => {}).then(() => rest(() => { if (!called) files.forEach(href => { const l = d.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = href; d.head.append(l); }); }));
+    video.play().catch(() => {}).then(() => rest(() => { if (!called && !limited()) files.forEach(href => { const l = d.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = href; d.head.append(l); }); }));
   });
   if (d.readyState === 'complete') play(); else addEventListener('load', play, { once: true });
 })();
