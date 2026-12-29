@@ -17,7 +17,7 @@
 .cr-menu .cr-fold__top.cr-shine, .cr-menu .cr-fold__top.cr-shine:hover { margin-block: 0; color: #EFFFF9; }
 .cr-fold__body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .28s var(--ease-out), visibility 0s .28s; } .cr-fold.is-open .cr-fold__body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .28s var(--ease-out); }
 .cr-fold__body > div { display: grid; gap: 2px; min-height: 0; margin-inline-start: 21px; padding-inline-start: 11px; overflow: hidden; border-inline-start: 1px solid var(--edge-2); } .cr-menu .cr-fold__body a { min-height: 40px; font-size: 14.5px; } .cr-menu .cr-fold__body .cr-shine { margin-block: 3px 2px; }
-@media (max-width: 1099px) { .cr-menu .cr-fold__body a { min-height: 44px; } .cr-menu { gap: 4px; padding-top: 12px; } .cr-menu .cr-brand { padding-bottom: 10px; } .cr-group { gap: 2px; margin-bottom: 8px; } }
+@media (max-width: 1099px) { .cr-menu .cr-fold__body a { min-height: 44px; } .cr-menu { gap: 4px; padding-block: 12px 14px; } .cr-menu .cr-brand { padding-bottom: 10px; } .cr-group { gap: 2px; margin-bottom: 8px; } }
 @media (prefers-reduced-motion: reduce) { .cr-fold__body, .cr-fold.is-open .cr-fold__body, .cr-fold__top .ico:last-child { transition: none; } }
 .cr-menu__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--edge); } .cr-menu .cr-menu__foot > :is(a, button) { min-height: 42px; font-size: 14px; } .cr-menu__foot .ops-clock { display: flex; padding: 6px 12px; font-size: 13px; color: var(--ink-2); } .cr-menu__foot .ops-clock i { display: inline; }
 /* On a small laptop all of the menu fits without scrolling. */
