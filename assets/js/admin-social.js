@@ -416,6 +416,7 @@
     box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a; $('[data-post-owner]').hidden = !a?.owner; $('[data-post-owner]').textContent = a?.owner ? `Posts go through this Buffer account: ${a.owner}` : '';
     const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `${a.channels.filter(c => !c.problem).length} connected` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
     $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Buffer is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
+    $('[data-post-think]').hidden = !window.CEREVIK.pages.may('agent');
     $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $$('[data-post-suggest], [data-post-again], .ops-post__lang').forEach(b => { b.hidden = !state.ai; });
     if (all) { planner(); listed(); front(); }
   }

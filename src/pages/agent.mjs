@@ -28,9 +28,9 @@ const talker = `<div class="ag" data-agent data-state="idle" data-ear="${asset('
       </div>`;
 
 /** The green button at the corner, and the card it opens. */
-export const agentDock = `<button type="button" class="ag-open" data-agent-open aria-haspopup="dialog" aria-expanded="false" aria-controls="ag-dock" aria-label="Ask the AI agent">${BARS}<span>Ask the agent</span></button>
+export const agentDock = `<button type="button" class="ag-open" data-agent-open hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="ag-dock" aria-label="Ask the AI agent">${BARS}<span>Ask the agent</span></button>
     <aside class="ag-dock" id="ag-dock" data-agent-dock role="dialog" aria-label="AI agent" tabindex="-1" hidden>
-      <header><h2>AI agent</h2><a href="#agent">Voice and settings</a><button type="button" class="ops-icon ops-icon--sm" data-agent-close aria-label="Close the agent">${icon('close')}</button></header>
+      <header><h2>AI agent</h2><a href="#agent">Website & voice</a><button type="button" class="ops-icon ops-icon--sm" data-agent-close aria-label="Close the agent">${icon('close')}</button></header>
       <div data-agent-dock-seat>${talker}</div>
     </aside>`;
 
@@ -39,8 +39,60 @@ const KEY_PAGE = 'https://elevenlabs.io/app/developers/api-keys';
 const FIRST_VOICE = 'pFZP5JQG7iQjIQuC4Bku';
 /** Its own page: the agent in the middle, and beside it its voice and what it knows. `sign` holds the icons of the menu. */
 export const agentPage = sign => `<div class="ag-page">
-      <section class="ag-seat" aria-label="Talk to the agent" data-agent-seat></section>
+      <div class="ag-work">
+        <div class="ag-tabs" role="group" aria-label="Agent mode">
+          <button type="button" data-mode="talk" aria-pressed="true">Ask the agent</button>
+          <button type="button" data-mode="edit" aria-pressed="false">Edit website</button>
+        </div>
+        <section class="ag-seat" aria-label="Talk to the agent">
+          <div class="ag-target" data-target hidden>
+            <label>Page<select data-site-page></select></label>
+            <label>Language<select data-site-lang><option value="both">English + Arabic</option><option value="en">English</option><option value="ar">العربية</option></select></label>
+          </div>
+          <div data-agent-seat></div>
+        </section>
+        <section class="ag-card ag-review" data-review hidden tabindex="-1" aria-labelledby="ag-review-title">
+          <div class="ag-status"><small>Draft · only you can see this</small><span data-count></span></div>
+          <h2 id="ag-review-title"></h2>
+          <div data-changes></div>
+          <p data-review-tip></p>
+          <div class="ag-actions"><button class="ops-button ops-button--main" data-approve type="button">Review &amp; publish</button>
+          <button class="ops-button" data-revise type="button">Revise</button>
+          <button class="ops-link" data-discard type="button">Discard</button></div>
+          <dialog class="dk-sure ag-box" data-approval aria-labelledby="ag-confirm">
+            <h2 id="ag-confirm">Publish these changes?</h2><p data-summary></p>
+            <p>This updates CEREVIK and starts a website deployment.</p>
+            <div class="ag-actions"><button class="ops-button ops-button--main" data-publish type="button">Publish now</button><button class="ops-button" data-back type="button">Go back</button></div>
+          </dialog>
+        </section>
+        <p role="status" class="ag-result" data-site-result aria-live="polite"></p>
+      </div>
       <div class="ag-side">
+        <section class="ag-card ag-source">
+          <div class="ag-status"><small>CEO · Alvin</small><span data-engine></span></div>
+          <h2>Website editor</h2>
+          <p class="ag-lead">Choose a page and ask for a new search title, description or introduction. Review each language before publishing.</p>
+          <button type="button" class="ops-link" data-example>Try a Dubai AI video brief ↗</button>
+          <div class="ag-repo">
+            <b data-repo-name>Website publishing</b><p data-repo-status>Checking connection…</p>
+            <form method="post" data-connect hidden><button class="ops-button" type="submit">Connect repository</button></form>
+            <a data-install class="ops-link" hidden>Install on CEREVIK ↗</a>
+            <button type="button" class="ops-link" data-check hidden>Check connection</button>
+          </div>
+          <details class="ag-log" data-model-box hidden>
+            <summary>Website AI settings</summary>
+            <p>Cloudflare AI is included in the current setup. To use GPT-6.3 Astra on High for website drafts, connect an OpenAI project key. API usage is billed separately. Only the request and selected public copy go to OpenAI.</p>
+            <form data-model-form autocomplete="off">
+              <label for="ag-project">OpenAI API key</label>
+              <input id="ag-project" type="password" maxlength="510" spellcheck="false" autocomplete="off" required>
+              <p>The key stays in your private server database.</p>
+              <button type="submit" class="ops-button">Connect Astra</button>
+            </form>
+            <button type="button" class="ops-link" data-model-remove hidden>Remove key and use Cloudflare AI</button>
+            <p role="status" data-model-status></p>
+          </details>
+          <details class="ag-log"><summary>Publishing history</summary><div data-history></div></details>
+        </section>
         <section class="ag-card" aria-labelledby="ag-voice" data-agent-voice data-voice="checking">
           <h2 id="ag-voice">Its voice</h2>
           <p class="ag-lead" data-agent-voice-lead>Checking the voice</p>
@@ -69,7 +121,7 @@ export const agentPage = sign => `<div class="ag-page">
         </section>
         <section class="ag-card ag-knows" aria-labelledby="ag-knows"><h2 id="ag-knows">What it knows</h2>
           <ul>${[['tasks', 'Tasks and sales reports', 'Who does what, what is late, who has not paid.'], ['mail', 'Your messages', 'Who wrote through the website, and what they want.'], ['chart', 'Visitors, posts, ads and trends', 'What works, and what needs you.'], ['book', 'Services, prices and the handbook', 'Everything a seller should know about CEREVIK.']].map(([mark, title, text]) => `<li>${sign[mark]}<span><b>${title}</b>${text}</span></li>`).join('')}</ul>
-          <p>It can look, think and talk. It can never change, send or delete anything.</p>
+          <p>Conversations are read-only. Switch to Edit website to prepare a draft for your approval.</p>
           <p data-agent-left></p>
         </section>
       </div>
