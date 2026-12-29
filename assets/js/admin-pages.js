@@ -30,6 +30,7 @@
     $$('[data-leaf]', sheet).forEach(l => { l.hidden = l.dataset.leaf !== name; });
     $$('[data-part]', sheet).forEach(a => { if (a.dataset.part === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $$('[data-to]').forEach(a => { if (a.dataset.to === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (turned) { unfold(foldOf(id)); sums(); }
     $('[data-title]').textContent = sheet.dataset.name; $('[data-period]').hidden = !['analytics', 'landing'].includes(id); document.title = `${sheet.dataset.name} · Cerevik admin`;
     if (moved) { scrollTo(0, 0); if (turned && !quiet) $('[data-title]').focus({ preventScroll: true }); document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: id, part: name, more } })); if (back) scrollTo(0, spots.get(here()) || 0); }
   }
@@ -47,7 +48,7 @@
     if (mine && mine.some(id => !list.includes(id))) { ops.dataset.state = 'checking'; location.reload(); return false; }
     const added = CLOSED.filter(id => list.includes(id) && !mine?.includes(id)), begun = mine !== null; mine = list;
     for (const id of CLOSED) $$(`[data-to="${id}"], .cr-want a[href^="#${id}"]`).forEach(a => { (a.closest('.cr-want li') || a).hidden = shut(id); });
-    $$('.cr-group').forEach(g => { g.hidden = $$('[data-to]', g).every(a => a.hidden); });
+    folds.forEach(f => { f.hidden = $$('[data-to]', f).every(a => a.hidden); }); sums();
     ops.toggleAttribute('data-owner-agent', may('agent'));
     if (shut(at)) { history.replaceState(null, '', '#home'); route(true); }
     if (begun && added.length) document.dispatchEvent(new CustomEvent('cerevik:may', { detail: added }));
@@ -56,15 +57,31 @@
   /** For the ads, which open their own rooms: writes the address of the room that is open now. */
   function mark(id, name, replace = false) { if (id !== at || name === part) return; part = name; sheets.get(id).dataset.at = name; history[replace ? 'replaceState' : 'pushState'](null, '', write(id, name)); }
 
+  // ── The groups of the menu: one is open at a time, at first the one that holds the page you are on ──
+  const folds = $$('[data-fold]'), topOf = f => $('.cr-fold__top', f), foldOf = id => folds.find(f => $(`[data-to="${id}"]`, f)), shines = new Set(folds.filter(f => topOf(f).classList.contains('cr-shine')));
+  function turn(f, on) { f.classList.toggle('is-open', on); topOf(f).setAttribute('aria-expanded', String(on)); if (shines.has(f)) topOf(f).classList.toggle('cr-shine', !on); }
+  /** Opens one group and closes the others. A page that stands alone leaves them as they are, so that nothing moves under the pointer. */
+  function unfold(f) { if (f) folds.forEach(x => turn(x, x === f)); }
+  folds.forEach(f => topOf(f).addEventListener('click', () => { if (f.classList.contains('is-open')) turn(f, false); else unfold(f); sums(); }));
+  /** A closed group shows how much waits inside it. */
+  function sums() {
+    for (const f of folds) {
+      const on = $$('[data-to]:not([hidden]) b:not([hidden])', f), n = on.reduce((sum, b) => sum + (parseInt(b.textContent, 10) || 0), 0), sum = $('[data-fold-sum]', f);
+      const text = n > 99 ? '99+' : String(n), hide = !n || f.classList.contains('is-open');
+      if (sum.hidden !== hide) sum.hidden = hide; if (sum.textContent !== text) sum.textContent = text;
+      sum.classList.toggle('is-calm', on.every(b => b.matches('[data-tasks-badge], [data-report-badge]')));
+    }
+  }
+
   // ── The menu on a phone ──
   const side = $('[data-menu]'), shade = $('[data-menu-close]'), button = $('[data-menu-open]');
-  function menu(on) { if (ops.classList.contains('has-menu') === on) return; ops.classList.toggle('has-menu', on); shade.hidden = !on; button.setAttribute('aria-expanded', String(on)); if (on) ($('[aria-current]', side) || $('a', side)).focus({ preventScroll: true }); else if (side.contains(document.activeElement)) button.focus({ preventScroll: true }); }
+  function menu(on) { if (ops.classList.contains('has-menu') === on) return; if (on) { unfold(foldOf(at)); sums(); } ops.classList.toggle('has-menu', on); shade.hidden = !on; button.setAttribute('aria-expanded', String(on)); if (on) ($('[aria-current]', side) || $('a', side)).focus({ preventScroll: true }); else if (side.contains(document.activeElement)) button.focus({ preventScroll: true }); }
   button.addEventListener('click', () => menu(true)); shade.addEventListener('click', () => menu(false));
   side.addEventListener('click', event => { if (event.target.closest('a')) menu(false); }); addEventListener('keydown', event => { if (event.key === 'Escape') menu(false); });
   // On the phone the menu is closed, so its button carries a dot while something in it is new. Open tasks and reports are only counted, they are not news.
   const marks = $$('b', side).filter(b => b.closest('[data-to]') && !b.matches('[data-tasks-badge], [data-report-badge]')), dot = () => { $('[data-menu-dot]').hidden = marks.every(b => b.hidden); };
   const news = $('[data-trends-badge]'), reports = () => { const n = news.hidden ? 0 : Number(news.textContent) || 0; tell('trends', { todo: n ? [{ rank: 40, title: n === 1 ? 'Your team sent you a trend' : `Your team sent you ${n} trends`, text: 'Have a look and mark the good ones.', button: 'See what they sent', to: 'trends/team' }] : [] }); };
-  new MutationObserver(() => { dot(); reports(); }).observe(side, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { dot(); reports(); sums(); }).observe(side, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 
   // ── The front page ──
   const told = new Map(), WAIT = { site: '', posts: 'social', ads: 'ads' }; let patient = true;

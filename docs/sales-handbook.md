@@ -24,7 +24,7 @@ What a new colleague in sales needs to know: every service in plain words, how t
 
 ## Three signs that move
 
-Each moves in its own way, all in green, never two alike (the owner's wish, 28 December 2026): waves leave *Basahin sa Tagalog*, a blade of light glides over *Sales handbook* in the menu, northern lights and sparks drift behind the hint. They stand still for people who ask their device for less motion.
+Each moves in its own way, all in green, never two alike (the owner's wish, 28 December 2026): waves leave *Basahin sa Tagalog*, a blade of light glides over *Sales handbook* in the menu (over *Sales* while that group is closed), northern lights and sparks drift behind the hint. They stand still for people who ask their device for less motion.
 
 ## Changing something
 

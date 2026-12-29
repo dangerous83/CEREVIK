@@ -24,7 +24,7 @@ A private panel that shows who is on the website, how many people came on each d
 | AI agent: button, card, page, microphone | `src/pages/agent.mjs`, `assets/js/admin-agent.js`, `assets/js/agent-mic.js`, `assets/css/admin-agent.css` |
 | Sales handbook (its own notes: `docs/sales-handbook.md`) | `src/handbook/`, `server/handbook.mjs`, `assets/js/admin-handbook.js`, `assets/css/admin-handbook.css` |
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
-| The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `GROUPS`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
+| The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `MENU`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
 | Team chat (*Team chat*, live, who is online) | `server/team-chat.mjs`, `assets/js/admin-chat.js`, `assets/css/admin-chat.css` |
 | Files of the team, one storage for every part of the panel | `server/team-files.mjs`, `assets/js/team-files.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
@@ -95,6 +95,7 @@ One room for everybody who can sign in (the owner's wish, 28 December 2026). The
 
 - **Live** without a paid service: each open panel keeps one question waiting at the server for up to 24 seconds (`HELD`), which looks every two seconds whether something is new. That is about 150 questions an hour for each open panel. All questions of the website share Cloudflare's free 100,000 a day, so do not make it ask more often.
 - **Online** means: the panel is open and the member is signed in. It ends at once with *Sign out*, and about a minute after the panel is closed (`ONLINE`). It is no record of working hours.
+- **The menu folds** (the owner's wish, 30 December 2026): Home, Messages, Partnerships, Analytics, AI agent and Settings stand alone, the rest is in Team, Sales and Marketing (`MENU`). One group is open at a time, the one with the page you are on. A closed group shows the sum of the numbers inside it. A new page belongs in a group, so that the menu keeps fitting a laptop without scrolling.
 - **New messages** show as a number in the menu, on Home, and as a note on every other page. A device where alerts are on also shows a pop-up while the panel is open in the background. With the panel closed nothing arrives, because devices for pop-ups are not tied to a member.
 - **Deleting** is for the CEO alone and for good, files included. The talk then says that a message was deleted. Nothing leaves by time.
 - **The AI agent does not read the chat.** Keep it that way: its questions go to an AI model.
