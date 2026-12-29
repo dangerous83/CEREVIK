@@ -389,7 +389,7 @@ export async function handleAnalytics(context) {
     }
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
       const no = await shut('social'); if (no) return no;
-      const done = await handleSocial({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route);
+      const done = await handleSocial({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route); if (done instanceof Response) return done;
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/campaigns') {

@@ -4,7 +4,7 @@
    The word "ads" is not in any address, because ad blockers would hide the page from its owner. */
 import { mailKey, meta, setMeta } from './mail.mjs';
 import { ask, flaws, parts } from './words.mjs';
-import { ideasLeft, postsOut, useIdea } from './social.mjs';
+import { ideasLeft, postsOut, smallPicture, useIdea } from './social.mjs';
 import { AD_SOURCE } from './catalogue.mjs';
 import { BOOST, COUNTRIES, FIRST, FORMATS, MEDIA, SERVICES } from './campaigns-data.mjs';
 
@@ -118,15 +118,8 @@ async function tick(db, d) {
 }
 async function sender(db, d) { await setMeta(db, 'campaigns:sender', JSON.stringify({ postal: line(d.postal, 200) })); return { ok: true, postal: line(d.postal, 200) }; }
 
-/** The small picture of a post. Buffer keeps it, and the page may only load pictures from this website, so it comes through here. */
-async function picture(db, id) {
-  const { posts } = await postsOut(db, Date.now(), { gap: Infinity }), src = posts.find(p => p.id === id)?.pic; let url; try { url = new URL(src); } catch { return null; }
-  if (url.protocol !== 'https:' || !(url.hostname === 'images.buffer.com' || /^buffer-[a-z0-9-]+\.s3\.amazonaws\.com$/.test(url.hostname))) return null;
-  const r = await fetch(url, { signal: AbortSignal.timeout(12000) }).catch(() => null), type = (r?.headers.get('Content-Type') || '').split(';')[0];
-  if (!r?.ok || !/^image\/(?:jpeg|png|webp)$/.test(type)) return null;
-  const data = await r.arrayBuffer(); if (data.byteLength > 4e6) return null;
-  return new Response(data, { headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'" } });
-}
+/** The small picture of a post that is out. */
+const picture = async (db, id) => smallPicture((await postsOut(db, Date.now(), { gap: Infinity })).posts.find(p => p.id === id)?.pic);
 
 async function save(db, now, d) {
   const data = JSON.stringify(tidy(d.campaign));
