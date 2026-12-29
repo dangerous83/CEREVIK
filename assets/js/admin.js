@@ -580,6 +580,7 @@
     errorBox.hidden = true; ops.classList.add('is-loading');
     try {
       const [summary, mail] = await Promise.all([api(`summary?days=${days}`), api(`enquiries?view=${inboxView}`)]);
+      if (!sheets.allow(summary.access.may)) return;
       data = summary; takeMail(mail); offset = data.now - Date.now(); newest = data.feed[0]?.ts || data.now; loadedAt = Date.now(); known = new Set(data.feed.map(e => e.tag)); if (!day || day > data.today) day = data.today;
       showRoom(); renderHeadline(); renderCountries(); renderPlacesTable(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderLanding(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
@@ -598,7 +599,7 @@
   async function poll() {
     if (busy || !data || document.hidden || ops.dataset.state !== 'open') return; busy = true;
     try {
-      const r = await api(`live?after=${newest}`); if (!data) return;
+      const r = await api(`live?after=${newest}`); if (!data || !sheets.allow(r.may)) return;
       if (r.today !== data.today || Date.now() - loadedAt > 600000) { cache.clear(); if (day === data.today) day = r.today; await load(); return; }
       offset = r.now - Date.now(); data.online = r.online; const t = data.headline.today, grown = (r.totals.audience || 0) - (t.audience || 0), met = (r.totals.fresh || 0) - (t.fresh || 0);
       if (grown > 0) { data.headline.total.audience += grown; } if (met > 0) data.headline.total.fresh += met; Object.assign(t, r.totals); renderHeadline();

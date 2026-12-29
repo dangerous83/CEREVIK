@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="assets/css/admin-campaigns.min.css?v=9a38c3642b7c">
 <link rel="stylesheet" href="assets/css/admin-centre.min.css?v=c03d7be2b9b0">
 <link rel="stylesheet" href="assets/css/trends.min.css?v=0ea2feb6b4db">
-<link rel="stylesheet" href="assets/css/admin-pages.min.css?v=39a010fa6fa2">
+<link rel="stylesheet" href="assets/css/admin-pages.min.css?v=0c8a66cb4432">
 <link rel="stylesheet" href="assets/css/admin-whatsapp.min.css?v=ad57be8e08a2">
 <link rel="stylesheet" href="assets/css/admin-handbook.min.css?v=a2cb8539d444">
 <link rel="stylesheet" href="assets/css/admin-desk.min.css?v=508a822aaa3a">
@@ -272,6 +272,16 @@
     <div class="cr-sheet" data-sheet="social" data-name="Social media" data-parts="write posts" hidden>
       <p class="cr-lead">Write a post, choose where and when, and it goes out by itself.</p>
       <nav class="cr-parts" aria-label="Parts of Social media"><a href="#social/write" data-part="write">Write a post</a><a href="#social/posts" data-part="posts">Your posts</a></nav>
+      <div class="cr-rights" data-rights hidden>
+        <button type="button" class="ops-button" data-rights-open aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19.5c.4-3.4 2.8-5.2 6-5.2s5.6 1.8 6 5.2M15.8 5.4a3.2 3.2 0 0 1 0 5.8M17.6 14.6c2 .7 3.2 2.4 3.4 4.9"/></svg><span>Who can use Social media</span></button><p data-rights-now></p>
+        <dialog class="cr-rights__box" aria-labelledby="cr-rights-title">
+          <h2 id="cr-rights-title">Who can use Social media</h2>
+          <p>Tick a member. They then see Social media in their menu and on their Home page, and can use all of it. You always can.</p>
+          <ul data-rights-list></ul>
+          <p class="ops-notify__say" role="status" aria-live="polite" data-rights-say></p>
+          <button type="button" class="ops-button ops-button--main" data-rights-close>Done</button>
+        </dialog>
+      </div>
       <section class="ops-panel ops-post" id="instagram" aria-labelledby="instagram-title">
       <header class="ops-panel__head"><h2 id="instagram-title">Post planner</h2><div class="ops-panel__tools"><span class="ops-post__account" data-post-account>Checking</span></div></header>
       <div data-post data-contact="📩 info@cerevik.com&#10;📞 PH: +63 967 879 8809&#10;📞 UAE: +971 56 164 3886&#10;🌐 www.cerevik.com">
@@ -562,15 +572,15 @@
 </main>
 
 <script src="assets/js/qr-code.min.js?v=fc0fdaff2d15" defer></script>
-<script src="assets/js/admin-pages.min.js?v=d35a2350ec56" defer></script>
+<script src="assets/js/admin-pages.min.js?v=482d7bb4994f" defer></script>
 <script src="assets/js/admin-map.min.js?v=8aa4e400a239" defer></script>
 <script src="assets/js/admin-globe.min.js?v=314851625e72" defer></script>
 <script src="assets/js/admin-signals.min.js?v=0e38c0d02d4f" defer></script>
-<script src="assets/js/admin.min.js?v=e78c0916aaed" defer></script>
-<script src="assets/js/admin-alerts.min.js?v=6474ab3046ae" defer></script>
-<script src="assets/js/admin-social.min.js?v=d48418cfbabf" defer></script>
+<script src="assets/js/admin.min.js?v=c1644942c233" defer></script>
+<script src="assets/js/admin-alerts.min.js?v=02a7da22041f" defer></script>
+<script src="assets/js/admin-social.min.js?v=995c08dbf961" defer></script>
 <script src="assets/js/admin-centre.min.js?v=20e17e573689" defer></script>
-<script src="assets/js/admin-campaigns.min.js?v=ef98af39e3fd" defer></script>
+<script src="assets/js/admin-campaigns.min.js?v=034a6ed12729" defer></script>
 <script src="assets/js/trends.min.js?v=593702162e78" defer></script>
 <script src="assets/js/admin-whatsapp.min.js?v=f14bb98e026e" defer></script>
 <script src="assets/js/admin-handbook.min.js?v=46be56931404" defer></script>
@@ -578,6 +588,7 @@
 <script src="assets/js/admin-hours.min.js?v=1a7bcbd26857" defer></script>
 <script src="assets/js/team-files.min.js?v=5bacaca5e2d6" defer></script>
 <script src="assets/js/admin-people.min.js?v=428be32069db" defer></script>
+<script src="assets/js/admin-rights.min.js?v=207df2128d9c" defer></script>
 <script src="assets/js/admin-agent.min.js?v=fc08353ff14f" defer></script>
 <script src="assets/js/admin-chat.min.js?v=bb42d4ea403d" defer></script>
 <!--/email_off--></body>

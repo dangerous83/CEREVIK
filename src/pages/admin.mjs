@@ -33,7 +33,7 @@ const panel = ({ id = '', cls = '', title, note = '', tools = '', body }) => `<s
 /* The bell of the panel. */
 const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2zM10 21h4"/></svg>';
 
-/* The pages of the panel. One page is one job, with an address of its own (/admin#social). The second name is one part of a page
+/* The pages of the panel. Social media, Paid ads and Settings are closed for members (server/rights.mjs). One page is one job, with an address of its own (/admin#social). The second name is one part of a page
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
 const GROUPS = [['', ['home', 'chat', 'team', 'agent', 'messages', 'hours']], ['Sales team', ['handbook', 'tasks', 'report']], ['Get seen', ['social', 'trends', 'ads', 'landing']], ['Results', ['analytics']], ['', ['settings']]];
 const SHEETS = {
@@ -81,7 +81,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-people.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'team-files.js', 'admin-people.js', 'admin-agent.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-people.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'team-files.js', 'admin-people.js', 'admin-rights.js', 'admin-agent.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -219,7 +219,17 @@ export const admin = {
 
     ${sheet('report', '<div class="dk" data-desk="report"><p class="cr-wait"><span></span>Opening the report</p></div>')}
 
-    ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
+    ${sheet('social', `<div class="cr-rights" data-rights hidden>
+        <button type="button" class="ops-button" data-rights-open aria-haspopup="dialog">${SIGN.people}<span>Who can use Social media</span></button><p data-rights-now></p>
+        <dialog class="cr-rights__box" aria-labelledby="cr-rights-title">
+          <h2 id="cr-rights-title">Who can use Social media</h2>
+          <p>Tick a member. They then see Social media in their menu and on their Home page, and can use all of it. You always can.</p>
+          <ul data-rights-list></ul>
+          <p class="ops-notify__say" role="status" aria-live="polite" data-rights-say></p>
+          <button type="button" class="ops-button ops-button--main" data-rights-close>Done</button>
+        </dialog>
+      </div>
+      ${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
           <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
             <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>

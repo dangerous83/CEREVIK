@@ -390,6 +390,6 @@
     sheets.tell('ads', { todo: first ? [{ rank: 30, title: first[0], text: first[1], button: first[2] || 'Open Paid ads', on: async () => { sheets.open('ads'); if (open) await leave(); if (!open) first[3]?.(); } }] : [], now: [{ rank: 5, name: 'Ads prepared', value: num(made), note: run ? `${num(run)} noted as running` : 'None is running', to: 'ads/mine' }] });
   }
   async function load() { try { const now = await ask(); if (open || dirty) { S.left = now.left; return; } S = now; window.CEREVIK.campaigns = Object.fromEntries(S.campaigns.map(c => [c.code, c.name])); document.dispatchEvent(new CustomEvent('cerevik:campaigns')); [...new Set(S.campaigns.map(c => c.page))].forEach(readPage); list(); } catch (e) { $('[data-camp-room]').replaceChildren(el('p', { class: 'ops-empty', text: e.message })); sheets.tell('ads', {}); } }
-  let opened = false; document.addEventListener('cerevik:panel', () => { if (opened && !S) opened = false; if (opened) return; opened = true; load(); });
+  let opened = false; document.addEventListener('cerevik:panel', () => { if (!sheets.may('ads')) return; if (opened && !S) opened = false; if (opened) return; opened = true; load(); });
   setInterval(() => { if (S?.counting && !document.hidden && !open) load(); }, 120000);
 })();

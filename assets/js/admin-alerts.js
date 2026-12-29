@@ -52,5 +52,5 @@
   $('[data-notify-unlink]').addEventListener('click', async () => { try { await ask({ action: 'mail-remove' }); say('Resend is disconnected.'); await load(); } catch (e) { say(e.message, 'bad'); } });
   $('[data-notify-test]', document).addEventListener('click', async event => { const b = event.currentTarget; b.disabled = true; say('Sending a test…'); try { const r = await ask({ action: 'test', mail: state?.mail.service === 'resend' }); say(`${r.reached ? `Pop-up sent to ${r.reached} ${r.reached === 1 ? 'device' : 'devices'}.` : 'No device has alerts switched on yet.'}${r.mail ? r.mail.status === 'accepted' ? ` Email sent to ${state.mail.to}.` : ` Email: ${r.mail.detail}` : ''}`, r.reached ? 'good' : 'bad'); } catch (e) { say(e.message, 'bad'); } finally { b.disabled = false; } });
   navigator.serviceWorker?.addEventListener('message', event => { if (/^#[a-z]+$/.test(event.data?.go || '')) window.CEREVIK.pages.open(event.data.go.slice(1)); });
-  let opened = false; document.addEventListener('cerevik:panel', () => { if (!opened) { opened = true; load(); setInterval(() => { if (!document.hidden) load(); }, 120000); } });
+  let opened = false; document.addEventListener('cerevik:panel', () => { if (!opened && window.CEREVIK.pages.may('settings')) { opened = true; load(); setInterval(() => { if (!document.hidden) load(); }, 120000); } });
 })();

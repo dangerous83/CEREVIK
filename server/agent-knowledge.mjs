@@ -106,7 +106,8 @@ async function audience(db, now) {
 }
 
 const STATE = { draft: 'Draft', scheduled: 'Planned', working: 'On its way', published: 'Out', failed: 'Did not go out' };
-async function outside(db, env, now) {
+/** `may` holds the closed pages this member may open (rights.mjs). What stands on the others is left out, so nobody hears it by asking. */
+async function outside(db, env, now, may) {
   const [posts, buffer, ads, people, searches, news, team, alerts, access, devices, mailKey, settings, whatsapp] = await Promise.all([
     rows(db, "SELECT hook, body, state, due, published, error, container FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 60"), meta(db, 'social:account').then(v => json(v, null), () => null),
     rows(db, 'SELECT state, data FROM campaigns ORDER BY updated DESC LIMIT 30'), rows(db, "SELECT COUNT(*) AS n FROM campaign_people WHERE state = 'in'"),
@@ -117,22 +118,26 @@ async function outside(db, env, now) {
   const channel = new Map((buffer?.channels || []).map(c => [c.id, c])), where = p => { const to = Object.keys(json(p.container, {})?.to || {}).map(id => channel.get(id)?.service).filter(Boolean); return to.length ? ` on ${[...new Set(to)].join(', ')}` : ''; };
   const post = p => line(`${STATE[p.state] || p.state}${p.state === 'published' ? ` since ${moment(p.published)}` : p.due ? ` for ${moment(p.due)}` : ''}${where(p)}: ${said(p.hook || p.body, 110) || 'without words'}`, p.error && p.state === 'failed' && `Reason: ${short(p.error, 140)}`), some = state => posts.filter(p => p.state === state);
   const planned = [...some('scheduled'), ...some('working')].reverse(), markets = [...new Set(searches.map(s => s.geo))], refused = access.filter(a => !['opened', 'phone', 'removed'].includes(a.result)).length, opened = access.filter(a => a.result === 'opened');
-  return [
+  const social = [
     `SOCIAL MEDIA: ${many(planned.length, 'post')} planned, ${many(some('draft').length, 'draft')}, ${some('failed').length} did not go out, ${some('published').length} out lately. ${buffer?.organization ? `Buffer is connected with ${(buffer.channels || []).map(c => `${c.service} (${short(c.name, 40)})${c.problem ? `, which has a problem: ${short(c.problem, 90)}` : ''}`).join(', ')}.` : 'Buffer is not connected yet, so posts can be written but do not go out.'}`,
-    ...[...some('failed'), ...planned].slice(0, 12).map(post), ...some('draft').slice(0, 5).map(post), ...some('published').slice(0, 5).map(post),
-    '', `PAID ADS: ${ads.length ? `${many(ads.length, 'ad')} prepared here. Nothing is sent to a platform from the panel, and what an ad really cost or brought stands in the account at the platform.` : 'none yet.'} ${many(people[0]?.n, 'person', 'people')} on the list for marketing emails.`,
-    ...ads.slice(0, 12).map(a => { const d = json(a.data, {}); return line(`${said(d.name, 80)}: ${a.state}, for ${FORMATS[d.format]?.name || d.format}`, `Countries: ${(d.countries || []).map(land).join(', ') || 'none chosen'}`, d.budget ? `Planned budget ${d.currency} ${d.budget}` : 'No budget yet', d.start && `From ${date(d.start)}${d.end ? ` to ${date(d.end)}` : ''}`); }),
-    '', searches.length ? 'TRENDS, what people search for on Google now:' : 'TRENDS: no searches saved right now.', ...markets.map(geo => line(`${land(geo)}: ${searches.filter(s => s.geo === geo).slice(0, 5).map(s => short(s.title, 50)).join(', ')}`)),
-    ...list('Headlines:', news.map(n => line(`${said(n.title, 130)} (${short(n.source, 40)}, ${dayOnly(n.published)})`))), ...list('Sent by the team:', team.map(r => line(`${short(r.name, 60)}, ${dayOnly(r.created)}: ${said(r.title, 120)}`, r.note && said(r.note, 140), r.state === 'good' ? 'Marked as good' : r.state === 'new' ? 'Not looked at yet' : ''))),
-    '', ...list('LAST ALERTS:', alerts.map(a => line(`${moment(a.created)}: ${short(a.title, 120)}`, short(a.body, 140)))),
+    ...[...some('failed'), ...planned].slice(0, 12).map(post), ...some('draft').slice(0, 5).map(post), ...some('published').slice(0, 5).map(post), ''
+  ], paid = [
+    `PAID ADS: ${ads.length ? `${many(ads.length, 'ad')} prepared here. Nothing is sent to a platform from the panel, and what an ad really cost or brought stands in the account at the platform.` : 'none yet.'} ${many(people[0]?.n, 'person', 'people')} on the list for marketing emails.`,
+    ...ads.slice(0, 12).map(a => { const d = json(a.data, {}); return line(`${said(d.name, 80)}: ${a.state}, for ${FORMATS[d.format]?.name || d.format}`, `Countries: ${(d.countries || []).map(land).join(', ') || 'none chosen'}`, d.budget ? `Planned budget ${d.currency} ${d.budget}` : 'No budget yet', d.start && `From ${date(d.start)}${d.end ? ` to ${date(d.end)}` : ''}`); }), ''
+  ], trends = [
+    searches.length ? 'TRENDS, what people search for on Google now:' : 'TRENDS: no searches saved right now.', ...markets.map(geo => line(`${land(geo)}: ${searches.filter(s => s.geo === geo).slice(0, 5).map(s => short(s.title, 50)).join(', ')}`)),
+    ...list('Headlines:', news.map(n => line(`${said(n.title, 130)} (${short(n.source, 40)}, ${dayOnly(n.published)})`))), ...list('Sent by the team:', team.map(r => line(`${short(r.name, 60)}, ${dayOnly(r.created)}: ${said(r.title, 120)}`, r.note && said(r.note, 140), r.state === 'good' ? 'Marked as good' : r.state === 'new' ? 'Not looked at yet' : ''))), ''
+  ], inside = [
+    ...list('LAST ALERTS:', alerts.map(a => line(`${moment(a.created)}: ${short(a.title, 120)}`, short(a.body, 140)))),
     `SIGN-INS to the panel in the last 7 days: ${opened.length}, and ${many(refused, 'refused try', 'refused tries')}.${opened.length ? ` Latest: ${opened.slice(0, 4).map(a => `${a.member ? `${a.member}, ` : ''}${moment(a.ts)} from ${land(a.country)} (${a.device.toLowerCase() || 'unknown device'})`).join('; ')}.` : ''} Everybody signs in with a user and a password of their own. You do not know any password; only Alvin can open the list of them, below the pictures on the sign-in page.`,
     `SETTINGS: the report about visitors comes ${settings.report === 'off' ? 'never, it is switched off' : settings.report === 'weekly' ? 'every Monday' : 'every morning'}; alerts are on for ${many(devices[0]?.n, 'device')}; email goes through ${mailKey || env.RESEND_API_KEY ? 'Resend' : 'FormSubmit, Resend is not connected'}; the WhatsApp agent is ${whatsapp ? whatsapp.on ? 'connected and answering' : 'connected but switched off' : 'not connected'}.`
   ];
+  return [...(may.includes('social') ? social : []), ...(may.includes('ads') ? paid : []), ...trends, ...(may.includes('settings') ? inside : [])];
 }
 
-/** Everything that is saved now. */
-export async function panelNow(env, db, now) {
-  const [d, ...rest] = await Promise.all([desk(db, dayOf(now)), mail(db, now), audience(db, now), outside(db, env, now)]);
+/** Everything that is saved now, as far as this member may see it. */
+export async function panelNow(env, db, now, may) {
+  const [d, ...rest] = await Promise.all([desk(db, dayOf(now)), mail(db, now), audience(db, now), outside(db, env, now, may)]);
   return [...d, ...rest].map(part => part.filter(x => typeof x === 'string').join('\n')).join('\n\n');
 }
 /** The clients of the team, the newest first. They help the ear to understand a spoken name. */

@@ -45,17 +45,28 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
 | Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`), Trash (`/trash`) |
 | Sales report | `#report` | Everything open, Pending work (`/work`), Discount requests (`/discount`), Not paid (`/unpaid`), Invoices and quotations (`/papers`), Settled (`/closed`) |
-| Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list) |
+| Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list). Only Alvin and the members he has ticked |
 | Trends | `#trends` | Trending now, News (`/news`), From your team (`/team`, with the password of the team) |
-| Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`) |
+| Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`). Only Alvin |
 | Landing pages | `#landing` | One card for each landing page: its link, requests, people, and when Google was there |
 | Analytics | `#analytics` | Visitors, Day by day (`/days`), Countries (`/countries`), Your pages (`/pages`), Live activity (`/activity`) |
-| Settings | `#settings` | Alerts and email, Sign-ins (`/security`) |
+| Settings | `#settings` | Alerts and email, WhatsApp agent (`/whatsapp`), Sign-ins (`/security`). Only Alvin |
 
 - The addresses from before (`#inbox`, `#campaigns`, `#instagram`, `#alerts`, `#access` …) stand in alerts that were already sent and in `server/`. `BEFORE` in `admin-pages.js` leads them to their new place. Keep it.
 - `CEREVIK.pages.open('messages')` opens a page, `mark` writes the address of a room of the ads, and the event `cerevik:page` says that a page was opened. A chart has no width on a closed page, so it is drawn again on that event.
 - **Home** shows only what the other scripts report with `CEREVIK.pages.tell`: `todo` (the smallest `rank` comes first) and `now`. Nothing on it is counted or made up there.
 - Every page is in the document all the time and only hidden, so words that are half written stay when another page is opened.
+
+## Pages that are closed for members
+
+The owner's wish, 29 December 2026. `server/rights.mjs`, `allow` in `assets/js/admin-pages.js`, `assets/js/admin-rights.js`.
+
+- **Paid ads** and **Settings** are for Alvin alone. **Social media** is for him and for the members he ticks under *Who can use Social media*, a button on that page that only he sees. A tick gives the whole page.
+- **The server decides** with every question, by the member of the sign-in, and answers 403 to everybody else. The menu, Home and the addresses only follow. A tick reaches an open panel within about 15 seconds; when one is taken away, that panel starts again, so nothing of the page stays in it.
+- **What goes with Settings:** the list of sign-ins, alerts of a device, the email service, and the WhatsApp agent. A member still answers a WhatsApp chat in Messages (`quiet` and `private` stay open), and signs out with *Sign out*. A device of a member where alerts were on before keeps getting them, until Alvin removes it under *Alerts*.
+- **The AI agent** gets nothing from a page that whoever asks cannot open (`outside` in `server/agent-knowledge.mjs`), and does not lead there.
+- A new closed page needs its name in `CLOSED` in both `server/rights.mjs` and `admin-pages.js`, and the check `shut` at its address in `server/analytics.mjs`.
+- Older copies of the website at Cloudflare (addresses of their own) do not know this rule.
 
 ## Dashboards and pages of the members
 
@@ -272,7 +283,7 @@ The owner's wish, 28 December 2026: when each member logs in and out, how long t
 
 The panel always stays behind its sign-in (`server/lock.mjs`). Do not remove it.
 
-**Everybody signs in with their own user and password** (the owner's wish, 28 December 2026). `/admin` opens with a picture of each member (`DOOR` in `src/pages/admin.mjs`). Alvin types only a password, the others a user and a password. Home and the own page differ for each member; the other pages are the same for everybody. *Settings, Sign-ins* shows who it was. *Sign out on every device* signs out the devices of that person, and everybody when Alvin presses it.
+**Everybody signs in with their own user and password** (the owner's wish, 28 December 2026). `/admin` opens with a picture of each member (`DOOR` in `src/pages/admin.mjs`). Alvin types only a password, the others a user and a password. Home and the own page differ for each member; Social media, Paid ads and Settings are closed for members (see above); the other pages are the same for everybody. *Settings, Sign-ins* shows who it was. *Sign out on every device* signs out the devices of that person, and everybody when Alvin presses it.
 
 **Team credentials**, below the pictures, is the list of all users and passwords. Only Alvin's password opens it, each time again (`/api/admin/credentials`), and it is checked on the server. The list is locked twice: with the key of the website and with that password.
 

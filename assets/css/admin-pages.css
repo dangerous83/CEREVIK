@@ -101,3 +101,9 @@
 @media (max-width: 720px) { .cr-sheet > .ops-panel, .cr-sheet > [data-leaf] > .ops-panel:only-child { padding: 0; } }
 @media (max-width: 460px) { .cr-top:has([data-period]:not([hidden])) .cr-open { padding: 0 11px; } .cr-top:has([data-period]:not([hidden])) .cr-open span { display: none; } }
 .cr-menu .ops-live { flex: none; }
+/* Who may use Social media: a button only Alvin sees, and the list with the ticks (assets/js/admin-rights.js). */
+.cr-rights { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 22px; } .cr-rights > .ops-button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; } .cr-rights > .ops-button .ico { width: 20px; height: 20px; color: var(--mint); } .cr-rights > p { font-size: 13.5px; color: var(--ink-2); }
+.cr-rights__box { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 22px; border: 1px solid var(--edge-2); border-radius: 20px; background: #0A2119; color: var(--ink); overflow: auto; } .cr-rights__box::backdrop { background: rgba(1, 15, 11, .82); }
+.cr-rights__box h2 { font-size: 20px; font-weight: 600; } .cr-rights__box > p { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); } .cr-rights__box ul { margin: 14px 0 0; padding: 0; list-style: none; } .cr-rights__box li + li { border-top: 1px solid var(--edge); }
+.cr-rights__box label { display: flex; align-items: center; gap: 14px; min-height: 64px; cursor: pointer; } .cr-rights__box label > span { flex: 1; min-width: 0; } .cr-rights__box b { display: block; font-size: 15.5px; font-weight: 600; } .cr-rights__box small { font-size: 13px; color: var(--ink-2); } .cr-rights__box input { flex: none; width: 24px; height: 24px; accent-color: var(--mint); cursor: pointer; }
+.cr-rights__box > .ops-button { justify-content: center; text-align: center; width: 100%; min-height: 48px; margin-top: 12px; }
