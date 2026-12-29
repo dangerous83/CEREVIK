@@ -346,7 +346,20 @@
   $$('[data-post-as]').forEach(b => b.addEventListener('click', () => save(b.dataset.postAs, Boolean(b.closest('[data-post-sure]'))))); $('[data-post-sure-no]').addEventListener('click', () => { $('[data-post-sure]').hidden = true; });
   $('[data-post-new]').addEventListener('click', () => { empty(); say(''); });
 
-  // ── The profile on Instagram, as people see it: three in a row, 3:4, the newest first ──
+  // ── The profile on Instagram ──
+  /* "Live now" is Instagram's own window (its Embed function), so it is always what Instagram shows. It holds the six newest posts.
+     "Planned" is drawn here, three in a row, 3:4, the newest first: what Buffer knows, what is planned and the post in the form. */
+  let showing = 'live'; const pane = $('[data-wall-live]');
+  function live(again) {
+    if (!onSocial || showing !== 'live' || pane.firstChild && !again) return;
+    pane.replaceChildren(el('iframe', { src: pane.dataset.wallLive, title: 'The live Instagram profile of Cerevik', scrolling: 'no', sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox' }));
+  }
+  /** The window of Instagram tells how tall it is. */
+  addEventListener('message', e => {
+    if (e.origin !== 'https://www.instagram.com' || !pane.firstChild || e.source !== pane.firstChild.contentWindow) return;
+    let said; try { said = JSON.parse(e.data); } catch { return; } const tall = said?.type === 'MEASURE' ? Number(said.details?.height) : 0; if (tall > 100 && tall < 2000) pane.style.height = `${Math.ceil(tall) + 2}px`;
+  });
+  for (const b of $$('[data-wall-view]')) b.addEventListener('click', () => { showing = b.dataset.wallView; $$('[data-wall-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); wall(); });
   let online = null, rows = 4, asking = false, onSocial = false; const lost = new Set(); // Pictures that did not open: not asked for with every letter that is typed.
   const ig = () => channels().find(c => c.service === 'instagram' && !c.problem) || channels().find(c => c.service === 'instagram'), dayShort = words({ day: 'numeric', month: 'short' });
   const VIDEO = 'M8 5.5v13l10.5-6.5z', SET = 'M8 4h12v12h-2.5V6.5H8zM4 8h12v12H4z';
@@ -373,7 +386,9 @@
     return el('li', { 'data-tile': x.fresh ? 'new' : x.out ? 'out' : 'planned' }, shell);
   }
   function wall() {
-    const part = $('[data-wall]'), c = state && ig(); part.hidden = !c; if (!c) return;
+    const part = $('[data-wall]'), c = state && ig(), plan = showing === 'plan'; part.hidden = false; pane.hidden = plan; live();
+    $('[data-wall-tip]').textContent = !plan ? 'The six newest posts, straight from Instagram.' : c ? 'Planned posts come first. Older posts are read through Buffer, so some may be missing here.' : 'Connect your Instagram in Buffer to see planned posts here.';
+    $('[data-wall-plan]').hidden = !plan || !c; if (!plan || !c) { $('[data-wall-more]').hidden = true; $('[data-wall-say]').textContent = ''; $('[data-wall-new]').disabled = false; part.dataset.now = ''; return; }
     if (onSocial && !asking && online?.channel !== c.id) read();
     const all = tiles(), most = rows * 3, planned = all.filter(x => !x.out && !x.fresh).length, first = media[0];
     const key = JSON.stringify([c.name, rows, asking, online?.seen, online?.problem, all.map(({ item, text, ...x }) => [x, x.fresh ? '' : text]), first?.image ? recipe(first) : '']); if (part.dataset.now === key) return; part.dataset.now = key;
@@ -388,8 +403,8 @@
     try { online = await ask(null, `?wall=${fresh ? 'new' : '1'}`); } catch (e) { online = { posts: [], seen: 0, ...online, problem: e.message }; }
     online.channel = c; asking = false; wall(); // Kept under the channel it was asked for, so an answer that failed is not asked for again and again.
   }
-  $('[data-wall-new]').addEventListener('click', () => read(true)); $('[data-wall-more]').addEventListener('click', () => { rows += 4; wall(); });
-  document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; if (onSocial && state && ig()) read(); });
+  $('[data-wall-new]').addEventListener('click', () => { if (showing === 'live') live(true); else read(true); }); $('[data-wall-more]').addEventListener('click', () => { rows += 4; wall(); });
+  document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; if (!onSocial) return; if (showing === 'plan' && state && ig()) read(); else wall(); });
 
   // ── The planner ──
   const STATES = { draft: 'Draft', scheduled: 'Goes out by itself', working: 'On its way', published: 'Sent', failed: 'Failed' };

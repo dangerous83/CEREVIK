@@ -20,12 +20,14 @@ const SAFETY = {
 };
 /* The AI agent of the panel listens to a spoken question, so the panel alone may ask for the microphone. The browser still asks the person. */
 const PANEL = /^\/admin(?:\.html)?\/?$/, LISTENS = SAFETY['Permissions-Policy'].replace('microphone=()', 'microphone=(self)');
+/* The panel alone shows the live profile of Instagram, in Instagram's own window. */
+const SHOWS = SAFETY['Content-Security-Policy'].replace('frame-src ', 'frame-src https://www.instagram.com ');
 function guard(response, panel = false) {
   const missing = Object.keys(SAFETY).filter(name => !response.headers.has(name));
   if (!missing.length && !panel) return response;
   const out = new Response(response.body, response);
   for (const name of missing) out.headers.set(name, SAFETY[name]);
-  if (panel) out.headers.set('Permissions-Policy', LISTENS);
+  if (panel) { out.headers.set('Permissions-Policy', LISTENS); out.headers.set('Content-Security-Policy', SHOWS); }
   return out;
 }
 /* Tricks such as %73rc or //src must not reach the workshop files either. */
