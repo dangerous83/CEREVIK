@@ -13,7 +13,7 @@ for(const prefix of ['','ar/']) {
  for(const x of [about,markets,cases]) assert(/href="(?:\.\.\/ar\/)?partnerships"/.test(x));
  assert(!read(`${prefix}index.html`).includes('studio__first'),'Preserve the original cinematic opening');
  // Campaign pages remain separate and discoverable through their sitemap entries, not new site links.
- for(const path of ['ai-video-film','website-design','logo-design','motion-design-video','interactive-screen-design']) {
+ for(const path of ['ai-video-film','website-design','logo-design','motion-design-video','interactive-screen-design','platform-development']) {
    assert(![p,about,markets,cases].some(x=>new RegExp('href="(?:\\.\\.\\/ar\\/)?'+path+'"').test(x)),`Campaign link ${path}`);
  }
 }

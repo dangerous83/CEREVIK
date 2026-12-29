@@ -109,7 +109,7 @@ for (const page of pages) {
   const hero = html.match(/class="(?:page-hero__backdrop|lost__backdrop)" src="[^"]*?(assets\/img\/editorial\/[^"]+)"/);
   socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : seoFor(page).title,
     description: seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp'),
-    ...(page.landing ? { landing: { before: page.landing.before, from: page.landing.from } } : {}) });
+    ...(page.landing && !page.landing.quote ? { landing: { before: page.landing.before, from: page.landing.from } } : {}) });
   console.log(`  ✓ ${page.path}`);
 }
 

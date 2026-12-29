@@ -53,7 +53,7 @@ const SHEETS = {
   social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
-  landing: { name: 'Landing pages', icon: 'window', lead: 'Five pages that ask visitors for one thing: to write to you. Your website does not show them. Your links and Google do.' },
+  landing: { name: 'Landing pages', icon: 'window', lead: 'Six pages that ask visitors for one thing: to write to you. Your website does not show them. Your links and Google do.' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
   settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };

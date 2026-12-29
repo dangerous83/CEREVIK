@@ -70,11 +70,12 @@ const PAGE_SEO = {
   'partnerships.html': { title: 'Creative Partnerships & Investment – Dubai & GCC', description: 'Explore agency production partnerships, commercial collaboration and strategic growth conversations with CEREVIK, serving Dubai, the UAE and the GCC.', keywords: ['creative production partner Dubai', 'AI creative agency collaboration UAE', 'strategic partnerships GCC', 'creative technology studio'] },
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },
   'pricing.html': { title: 'AI Video, Website and Branding Prices in AED', description: 'Package prices in AED: AI video from 450, social media from 900, websites from 850, logos from 450 and interactive screens from 2,400, by CEREVIK.', keywords: [] },
-  // The five pages for ads (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
+  // The six pages for ads (src/pages/landing.mjs). Their titles speak of one price, so they do not stand in the way of the service pages.
   'ai-video-film.html': { title: 'AI Video Ads for UAE Businesses from AED 450', description: 'A 15-second AI film with picture, voice-over and music costs AED 450. Pick a length, send the form and CEREVIK answers within one business day.', keywords: ['AI video for business', 'AI video price AED', 'AI video ad Dubai', 'AI film UAE'] },
   'website-design.html': { title: 'UAE Business Website Design from AED 850', description: 'One page costs AED 850, up to 10 pages AED 2,400. Every website has a WhatsApp widget, an AI chatbot, a lead form and one month of support.', keywords: ['business website Dubai', 'website price AED', 'website with AI chatbot', 'website design UAE'] },
   'logo-design.html': { title: 'Logo Design for UAE Businesses from AED 450', description: 'See your business name as a logo in four styles. A logo costs AED 450, a full brand identity AED 4,700, always with the original Adobe Illustrator file.', keywords: ['logo design Dubai', 'logo price AED', 'logo and branding UAE', 'business logo'] },
   'motion-design-video.html': { title: 'Motion Graphics Video for UAE Businesses from AED 300', description: 'Type your business name and see it move. A motion design video of up to 15 seconds costs AED 300, up to 60 seconds AED 450, up to 2 minutes AED 700.', keywords: ['motion design Dubai', 'motion graphics price AED', 'logo animation UAE', 'explainer video UAE'] },
+  'platform-development.html': { title: 'Custom Digital Platform Development for Dubai & UAE', description: 'Build a custom business platform, client portal or AI-powered application with CEREVIK. Explore examples and request a tailored quote for Dubai and the UAE.', keywords: ['digital platform development Dubai', 'custom web app development UAE', 'client portal development', 'AI application development', 'business dashboard'] },
   'interactive-screen-design.html': { title: 'Interactive Kiosk Design for UAE Events from AED 2,400', description: 'Touch a live kiosk with your business name on it. Screen design for kiosks, event booths, televisions and tablets: up to 5 pages cost AED 2,400.', keywords: ['interactive screen Dubai', 'touch screen kiosk design', 'digital kiosk UAE', 'event touch screen'] },
   'case-studies.html': { title: 'Dubai AI Video & Website Case Studies: SecureVisa and ITSEC', description: 'Explore Dubai client case studies from CEREVIK: AI licensing ads, technology product films, websites and interactive screen work for SecureVisa and ITSEC.', keywords: [] },
   'contact.html': {
@@ -143,6 +144,7 @@ const WEB = `${SITE.url}/#website`;
 const strip = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 const AR_PAGE_TITLES = {
+ 'platform-development.html':'تطوير منصات رقمية وتطبيقات أعمال مخصصة لدبي والإمارات',
  'partnerships.html':'الشراكات وفرص التعاون والاستثمار مع CEREVIK في دبي والخليج',
  'services/web-ui-ux-design.html':'تصميم مواقع إلكترونية وتجربة المستخدم لشركات دبي والإمارات',
 
@@ -164,6 +166,7 @@ const AR_PAGE_TITLES = {
  'films.html':'أفلام ذكاء اصطناعي: علامات وإعلانات وأفلام قصيرة', 'films/securevisa-licensing-ads.html':'إعلانات SecureVisa بمقدّم مولّد بالذكاء الاصطناعي', 'films/crypto-platform-ads.html':'إعلانات منصة العملات الرقمية لصالح ITSEC', 'films/alcon-mobile.html':'هاتف Alcon: فيلم منتج بالذكاء الاصطناعي', 'films/two-souls-one-heartbeat.html':'روحان ونبض واحد: فيلم بالذكاء الاصطناعي', 'films/cyber-knuckle.html':'سايبر نَكل: فيلم حركة بالذكاء الاصطناعي'
 };
 const AR_PAGE_DESCRIPTIONS = {
+ 'platform-development.html':'طوّر منصة أعمال أو بوابة عملاء أو تطبيقاً بالذكاء الاصطناعي مع CEREVIK. استكشف نماذج المنصات واطلب عرض سعر مخصصاً لدبي والإمارات.',
  'partnerships.html':'تعرّف على فرص التعاون مع الوكالات والشركاء التجاريين، ومناقشات النمو الاستراتيجي مع CEREVIK لخدمة دبي والإمارات والخليج.',
  'services/web-ui-ux-design.html':'تصميم مواقع إلكترونية متجاوبة وواجهات تجربة المستخدم لشركات دبي والإمارات بالعربية والإنجليزية، مع مسارات واضحة للاستفسار.',
  'services/brand-identity.html':'تصميم الشعارات والهوية البصرية وأدلة العلامات التجارية لشركات دبي والإمارات، وتجهيز مواد العلامة بالعربية والإنجليزية.',
@@ -347,7 +350,7 @@ export function schemaFor(page, seo) {
     const l = page.landing, say = t => lang === 'ar' ? translate(t) : t;
     graph.push({
       '@type': 'Service', '@id': `${url}#service`, name: named(l.service, lang), serviceType: named(l.service, lang), description: seo.description, url, provider: { '@id': ORG }, areaServed: AREA_SERVED,
-      hasOfferCatalog: { '@type': 'OfferCatalog', name: named(l.service, lang), itemListElement: l.plans.map(p => ({ '@type': 'Offer', price: p.aed, priceCurrency: 'AED', url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${named(l.service, lang)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) }
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: named(l.service, lang), itemListElement: l.plans.map(p => ({ '@type': 'Offer', ...(l.quote ? {} : { price: p.aed, priceCurrency: 'AED' }), url: `${url}#packages`, itemOffered: { '@type': 'Service', name: `${named(l.service, lang)}: ${p.name.split(', ').map(say).join(lang === 'ar' ? '، ' : ', ')}` } })) }
     });
     if (lang === 'ar') graph.push(faq(page.faqs.map(([q, a]) => [translate(q), translate(a)])));
     webpage.mainEntity = { '@id': `${url}#service` };

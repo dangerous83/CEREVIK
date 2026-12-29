@@ -57,7 +57,7 @@
   function type() {
     typed = clean(typing.value, 60).replace(/\s+/g, ' ');
     $('[data-ld-hint]').style.opacity = typed ? 0 : '';
-    const p = picks[at].dataset; headline(typed || say(p.word), false); brand(typed || (kind === 'logo' ? say(p.brand) : '')); fit(); tell(true);
+    const p = picks[at].dataset; headline(typed || say(p.word), false); brand(typed || (['logo','platform'].includes(kind) ? say(p.brand) : '')); fit(); tell(true);
   }
   /** The stage of a page with its own film hears which name is on it. */
   const tell = typing => hero.dispatchEvent(new CustomEvent('ld:name', { detail: { name: typed || say(picks[at].dataset.brand || ''), own: !!typed, typing } }));
@@ -86,7 +86,7 @@
     scenes.forEach((s, k) => { if (k % COUNT === i) load(s); s.classList.toggle('is-on', k % COUNT === i); });
     if (stage) stage.dataset.ldStyle = p.style;
     if (p.place) put(p.place);
-    if (!typed) { headline(say(p.word), i !== before); if (kind === 'logo') brand(say(p.brand)); }
+    if (!typed) { headline(say(p.word), i !== before); if (['logo','platform'].includes(kind)) brand(say(p.brand)); }
     swap(line, say(p.line || '')); swap(chat, say(p.chat || ''));
     if (lead) { const card = lead.closest('.lw-lead'); clearTimeout(notice); card.classList.remove('is-on'); notice = setTimeout(() => { lead.textContent = say(p.lead); card.classList.add('is-on'); }, 900); }
     const row = picks[i].parentElement, R = row.getBoundingClientRect(), b = picks[i].getBoundingClientRect(); if (row.scrollWidth > row.clientWidth + 2) row.scrollBy({ left: b.left - R.left - (R.width - b.width) / 2, behavior: calm ? 'auto' : 'smooth' });
@@ -97,7 +97,7 @@
   /** The thin line on the chosen button is the clock. When it is full, the next picture comes. */
   function time() { picks.forEach(b => b.classList.remove('is-timed')); if (stopped || chosen && kind !== 'logo') return; void picks[at].offsetWidth; picks[at].classList.add('is-timed'); }
   picks.forEach((b, i) => {
-    b.addEventListener('click', () => { chosen = true; liked = b.dataset.en; stopped = kind === 'logo' ? stopped : false; show(i); });
+    b.addEventListener('click', () => { if (kind === 'platform') { radios[i].checked = true; price(false); } chosen = true; liked = b.dataset.en; stopped = kind === 'logo' ? stopped : false; show(i); });
     b.addEventListener('animationend', e => { if (e.animationName !== 'ldTime') return; if (chosen) { put(places[(places.findIndex(s => s.dataset.ldPlace === place) + 1) % places.length].dataset.ldPlace); time(); } else show((at + 1) % COUNT); });
   });
   const holding = () => { hold.setAttribute('aria-pressed', String(stopped)); hold.setAttribute('aria-label', say(stopped ? 'Move the pictures' : 'Pause the pictures')); hero.style.setProperty('--ld-run', stopped || away ? 'paused' : 'running'); };
@@ -112,15 +112,15 @@
   const radios = $$('input[name="package"]', form), cards = $$('[data-ld-card]'), was = $('[data-ld-was]'), aed = $('[data-ld-aed]'), money = n => Number(n).toLocaleString('en-US');
   const plan = () => radios.find(r => r.checked) || radios[0];
   function price(roll) {
-    const p = plan().dataset; was.hidden = !p.was; $('[data-ld-was-n]').textContent = p.was ? money(p.was) : ''; aed.textContent = money(p.aed); $$('[data-ld-bar-price]').forEach(el => { el.textContent = money(p.aed); });
-    if (roll && !calm) aed.parentElement.animate([{ opacity: 0, translate: '0 .35em' }, { opacity: 1, translate: '0 0' }], { duration: 480, easing: EASE });
+    const p = plan().dataset; if (was && aed) { was.hidden = !p.was; $('[data-ld-was-n]').textContent = p.was ? money(p.was) : ''; aed.textContent = money(p.aed); $$('[data-ld-bar-price]').forEach(el => { el.textContent = money(p.aed); }); }
+    if (aed && roll && !calm) aed.parentElement.animate([{ opacity: 0, translate: '0 .35em' }, { opacity: 1, translate: '0 0' }], { duration: 480, easing: EASE });
     cards.forEach(c => c.classList.toggle('is-on', c.dataset.ldCard === plan().value));
   }
-  radios.forEach(r => r.addEventListener('change', () => price(true)));
+  radios.forEach((r, i) => r.addEventListener('change', () => { price(true); if (kind === 'platform') { chosen = true; liked = picks[i].dataset.en; show(i); } }));
   // "Choose" fills the form. The glide to it is the one of every link inside a page (smooth.js).
   d.addEventListener('click', e => {
     const link = e.target.closest('[data-ld-choose], [data-ld-go]'); if (!link) return;
-    if (link.dataset.ldChoose) { radios[link.dataset.ldChoose].checked = true; price(true); }
+    if (link.dataset.ldChoose) { radios[link.dataset.ldChoose].checked = true; price(true); if (kind === 'platform') { chosen = true; liked = picks[link.dataset.ldChoose].dataset.en; show(Number(link.dataset.ldChoose)); } }
     wanted = !phone.matches;
   });
   let wanted = false;
@@ -133,6 +133,7 @@
   function hello() {
     const p = plan().dataset, pack = p.en.split(', ').map(say).join(arabic ? '، ' : ', '), name = typed && `\u2068${typed}\u2069`;
     if (sent) return arabic ? `مرحباً CEREVIK، أرسلت النموذج قبل قليل. رقمي ${sent.ref}. ${sent.name}` : `Hello CEREVIK, I have just sent the form. My number is ${sent.ref}. ${sent.name}`;
+    if (kind === 'platform') return arabic ? `مرحباً CEREVIK، ${say(form.dataset.ask)}${name ? ` لـ ${name}` : ''}. نوع المشروع: ${pack}.` : `Hi CEREVIK, ${form.dataset.ask}${name ? ` for ${typed}` : ''}. Project type: ${pack}. Please send a tailored quote.`;
     return arabic ? `مرحباً CEREVIK، ${say(form.dataset.ask)}${name ? ` لـ ${name}` : ''}. الباقة: ${pack}، ${money(p.aed)} درهم.` : `Hi CEREVIK, ${form.dataset.ask}${name ? ` for ${typed}` : ''}. Package: ${pack}, AED ${money(p.aed)}.`;
   }
   $$('[data-ld-wa]').forEach(a => { a.href = `https://wa.me/${number}`; a.addEventListener('click', e => { e.preventDefault(); window.open(`https://wa.me/${number}?text=${encodeURIComponent(hello())}`, '_blank', 'noopener'); }); });
@@ -196,7 +197,7 @@
     busy(true); err.textContent = '';
     const of = (n, max) => clean(form.elements.namedItem(n).value, max), p = plan().dataset, stamp = new Date(), trap = form.elements.namedItem('website').value;
     // The studio gets the request in English, on the Arabic page too. A picture the visitor pressed says a little about the business or the taste.
-    const data = { name: of('name', 80), email: of('email', 120), phone: of('phone', 24), company: of('company', 100), services: `${form.dataset.what}: ${p.en}${liked ? ` · ${liked}` : ''}`, budget: `AED ${money(p.aed)}`, source: form.dataset.source };
+    const data = { name: of('name', 80), email: of('email', 120), phone: of('phone', 24), company: of('company', 100), services: `${form.dataset.what}: ${p.en}${liked ? ` · ${liked}` : ''}`, budget: p.aed ? `AED ${money(p.aed)}` : '', ...(kind === 'platform' ? { message: of('message', 180) } : {}), source: form.dataset.source };
     data.requestId = form.dataset.requestId ||= C.uuid(); data.page = location.pathname; data.submitted_at = stamp.toISOString(); data.ref = reference(stamp);
     try {
       await C.deliver(endpoint, { ...Object.fromEntries(Object.entries(data).filter(([, v]) => v)), ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: true });

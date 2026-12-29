@@ -1,17 +1,18 @@
 import { icon, esc } from '../helpers.mjs';
 import { PRICES, LANDING_PRICES, SITE, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, MARKETS, money, inUsd } from '../site.mjs';
 import { MOTIONS, MOTION_FILMS, chip, motionBack, motionFront } from './landing-motion.mjs';
+import { PLATFORM_TYPES, PLATFORM_PLANS, platformStage, platformCard, platformProof } from './landing-platform.mjs';
 import { PLACES_ON_GLASS, SCREEN_PAGES, REAL_SCREENS, kiosk } from './landing-screen.mjs';
 
-/* Five pages for ads and for search results. Nothing on the website leads to them: no menu, no link and no search (tools/build.mjs).
+/* Six pages for ads and for search results. Nothing on the website leads to them: no menu, no link and no search (tools/build.mjs).
    They are in the sitemap, so Google reads them, and the panel lists them under "Landing pages".
-   One idea carries all five: the visitor writes the name of the business into the form and sees it at once in the headline, on the
+   One idea carries all six: the visitor writes the name of the business into the form and sees it at once in the headline, on the
    website, on the logo, in a moving film and on a touch screen. Prices come from PRICES and LANDING_PRICES (src/site.mjs), the
    movement from assets/js/landing.js. The first screens of the last two pages live in landing-motion.mjs and landing-screen.mjs. */
 const pic = (r, file, w, h, { now = false, alt = '', cls = '' } = {}) => `<img${cls ? ` class="${cls}"` : ''} src="${r}assets/img/${file}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async"${now ? '' : ' loading="lazy"'}>`;
 const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const two = n => String(n).padStart(2, '0');
-const plansOf = id => [...PRICES, ...LANDING_PRICES].find(g => g.id === id).plans;
+const plansOf = id => id === 'platform' ? PLATFORM_PLANS : [...PRICES, ...LANDING_PRICES].find(g => g.id === id).plans;
 
 /** The words that show the name of the business. Until somebody writes one, assets/js/landing.js changes them with the pictures. */
 const NAME = '<span class="ld-name" data-ld-name data-no-translate><span dir="auto">your business</span></span>';
@@ -69,7 +70,7 @@ const logoStage = r => `<div class="ll" data-ld-style="modern" aria-hidden="true
     <div class="ll-place ll-place--${id}${i ? '' : ' is-on'}" data-ld-place="${id}"><img ${i ? 'data-' : ''}src="${r}assets/img/landing/${id}.webp" ${i ? 'data-' : ''}srcset="${r}assets/img/landing/${id}-sm.webp 960w, ${r}assets/img/landing/${id}.webp 1600w" sizes="(max-width: 860px) 100vw, max(100vw, 177vh)" alt="" width="1600" height="900" decoding="async"${i ? '' : ' fetchpriority="high"'}>${marks.map(mark).join('')}</div>`).join('')}
   </div></div>`;
 
-// ── The five pages ──
+// ── The six pages ──
 const WA_SIGN = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.08.89.83-3-.2-.31a8.2 8.2 0 1 1 6.93 3.74Zm4.5-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.4-.13-.56.12-.16.24-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.3-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.57.68 2.19.74 2.97.62.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.47-.29Z"/></svg>`;
 const NOTHING = ['Do I pay anything when I send the form?', 'No. The form is a question to us. You get a written proposal first, and the payment steps stand in it.'];
 const CHANGES = ['Can I ask for changes?', 'Yes. Two rounds of changes are in the price.'];
@@ -190,6 +191,27 @@ const PAGES = [
       CHANGES, NOTHING
     ],
     card: 'assets/img/landing/card-screen.webp'
+  },
+  {
+    id: 'platform', path: 'platform-development.html', panel: 'Digital platforms', plans: 'platform', quote: true, what: 'Digital platform', service: 'Custom digital platform development',
+    before: 'A digital platform for', act: 'Request a quote', ask: 'I would like a digital platform', inside: platformStage, hint: 'and see it in the preview', last: 'platform-network',
+    styles: ['landing-platform.css'],
+    picks: { name: 'Platform examples', note: 'Illustrative previews. Your platform is designed for you.', list: PLATFORM_TYPES.map(p => ({ label: p.name, word: p.word, brand: p.brand, chip: `<em class="lp-chip">${icon(p.icon)}</em>` })) },
+    size: p => [p.name], formTitle: 'Build your platform',
+    packs: ['What would you like to build?', 'Choose a direction. We scope and quote each project individually.'],
+    visual: platformCard,
+    always: ['Planned around your needs', [['layers', 'Custom web application'], ['phone', 'Responsive interface'], ['shield', 'Access and permissions'], ['globe', 'English and Arabic options']]],
+    proof: true,
+    steps: [['Send the form', 'Tell us what you want to build and how to reach you. We answer within one business day.'], PLAN, ['Design and build', 'Review the prototype and agree on the features before development.']],
+    faqs: [
+      ['How much does a custom platform cost?', 'Pricing depends on the features, integrations, users and scope. Request a tailored proposal before development begins.'],
+      ['What kinds of platforms do you build?', 'Business dashboards, client portals, AI-powered applications and custom web tools for companies and teams.'],
+      ['Can I have it in Arabic and English?', 'Yes. The Arabic pages read from right to left, as they should. A second language is quoted separately.'],
+      ['Can you connect it to our existing systems?', 'Tell us which systems your team uses. We assess the available integrations and include them in the proposal.'],
+      ['What about hosting and ongoing support?', 'Hosting, third-party services, maintenance and support are scoped in the written proposal. We agree on any ongoing costs before work begins.'],
+      NOTHING
+    ],
+    card: 'assets/img/editorial/platform-network.webp'
   }
 ];
 
@@ -199,11 +221,11 @@ const form = (r, l) => {
   const plans = plansOf(l.plans), p = plans[0], numbers = SITE.phones.map(x => x.href.replace('+', '')).sort((a, b) => b - a);
   return `<form class="ld-form" id="start" tabindex="-1" aria-labelledby="ld-form-title" data-lead-form data-ld-form="${l.id}" data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" data-wa="${numbers.join(' ')}" data-source="Landing page: ${esc(l.panel)}" data-what="${esc(l.what)}" data-ask="${esc(l.ask)}" method="post" action="mailto:${esc(SITE.email)}" enctype="text/plain" novalidate>
       <div class="ld-form__in" data-ld-open>
-        <div class="ld-form__head"><h2 id="ld-form-title">${l.formTitle}</h2><p class="ld-form__price" aria-live="polite"><span data-ld-was${p.was ? '' : ' hidden'}><span class="sr-only">Before</span> <s><i>AED</i> <b data-ld-was-n>${p.was ? money(p.was[0]) : ''}</b></s></span><strong><i>AED</i> <b data-ld-aed>${money(p.aed)}</b></strong></p></div>
-        <fieldset class="ld-size"><legend class="sr-only">Package</legend>${plans.map((q, i) => { const [a, b] = l.size(q); return `<label><input type="radio" name="package" value="${i}"${i ? '' : ' checked'} data-aed="${q.aed}" data-was="${q.was ? q.was[0] : ''}" data-en="${esc([q.name, q.size].filter(Boolean).join(', '))}"><span><b>${esc(a)}</b>${b ? `<i>${esc(b)}</i>` : ''}</span></label>`; }).join('')}</fieldset>
+        <div class="ld-form__head"><h2 id="ld-form-title">${l.formTitle}</h2>${l.quote ? '<p class="lp-quote">Custom quote</p>' : `<p class="ld-form__price" aria-live="polite"><span data-ld-was${p.was ? '' : ' hidden'}><span class="sr-only">Before</span> <s><i>AED</i> <b data-ld-was-n>${p.was ? money(p.was[0]) : ''}</b></s></span><strong><i>AED</i> <b data-ld-aed>${money(p.aed)}</b></strong></p>`}</div>
+        <fieldset class="ld-size"><legend class="sr-only">Package</legend>${plans.map((q, i) => { const [a, b] = l.size(q); return `<label><input type="radio" name="package" value="${i}"${i ? '' : ' checked'} data-aed="${q.aed ?? ''}" data-was="${q.was ? q.was[0] : ''}" data-en="${esc([q.name, q.size].filter(Boolean).join(', '))}"><span><b>${esc(a)}</b>${b ? `<i>${esc(b)}</i>` : ''}</span></label>`; }).join('')}</fieldset>
         ${field('company', 'company', 'Business name', 'autocomplete="organization" maxlength="60" data-ld-type', `<em data-ld-hint>${l.hint}</em>`)}
         <div class="ld-two">${field('name', 'name', 'Your name', 'autocomplete="name" maxlength="80" required')}${field('phone', 'phone', 'WhatsApp number', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="24" dir="ltr"')}</div>
-        ${field('email', 'email', 'Email', 'type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr" required')}
+        ${field('email', 'email', 'Email', 'type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr" required')}${l.quote ? `\n        ${field('message', 'message', 'Project idea (optional)', 'maxlength="180"')}` : ''}
         <label class="ld-ok" data-ld-field><input type="checkbox" name="consent" required aria-describedby="ld-ok-say"><i aria-hidden="true">${icon('check')}</i><span><span>You may contact me about this request.</span> <a href="${r}privacy.html" target="_blank" rel="noopener">Privacy notice</a></span></label>
         <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <p class="ld-form__err" id="ld-ok-say" role="alert" data-form-error></p>
@@ -231,7 +253,7 @@ const hero = (r, l) => `<section class="ld-hero ld-hero--${l.id}" data-ld-hero a
       ${l.id === 'motion' ? l.inside(r) : ''}
       <h1 id="ld-title"><span>${l.before}</span> ${NAME}</h1>
       ${l.id === 'film' ? `<p class="ld-voice">${VOICE}<span data-ld-line data-no-translate>${SCENES[0].line}</span></p>` : ''}
-      ${l.id === 'site' ? l.inside(r) : ''}
+      ${['site','platform'].includes(l.id) ? l.inside(r) : ''}
       ${picks(r, l)}
       ${l.picks.note ? `<p class="ld-say__note">${l.picks.note}</p>` : ''}
     </div>
@@ -248,8 +270,8 @@ const card = (r, l, p, i) => {
         <div class="ld-card__text">
           <h3>${esc(a)}${b ? ` <span>${esc(b)}</span>` : ''}</h3>
           <p class="ld-card__was">${p.was ? `<s><i>AED</i> ${money(p.was[0])}</s> <span>${esc(p.was[1])}</span>` : ''}</p>
-          <div class="ld-card__row"><p class="ld-card__now"><i>AED</i> <b>${money(p.aed)}</b></p><a class="ld-choose" href="#start" data-ld-choose="${i}"><span class="ld-choose__do">Choose</span><span class="ld-choose__on">${icon('check')}<span>Chosen</span></span> <span class="sr-only">${esc(a)}</span></a></div>
-          <p class="ld-card__usd"><span>about USD</span> ${inUsd(p.aed)}</p>
+          <div class="ld-card__row">${l.quote ? '<p class="lp-quote">Custom quote</p>' : `<p class="ld-card__now"><i>AED</i> <b>${money(p.aed)}</b></p>`}<a class="ld-choose" href="#start" data-ld-choose="${i}"><span class="ld-choose__do">Choose</span><span class="ld-choose__on">${icon('check')}<span>Chosen</span></span> <span class="sr-only">${esc(a)}</span></a></div>
+          ${l.quote ? '' : `<p class="ld-card__usd"><span>about USD</span> ${inUsd(p.aed)}</p>`}
           ${own.length ? `<ul${own.length > 4 ? ' class="is-many"' : ''}>${own.map(([sign, g]) => `<li${sign === 'minus' ? ' class="is-not"' : ''}>${icon(sign)}<span>${esc(g)}</span></li>`).join('')}</ul>` : ''}
         </div>
       </li>`;
@@ -268,6 +290,7 @@ const packages = (r, l) => `<section class="ld-packs" id="packages" aria-labelle
 const REAL_SITES = ['ils', 'arcane', 'uhud', 'kangen', 'creaiva', 'fph'], REAL_LOGOS = ['bakepoint', 'salam', 'almasar', 'artistic-imagery', 'habit-mahshi', 'dsps'];
 const proof = (r, l) => {
   if (!l.proof) return '';
+  if (l.id === 'platform') return platformProof(r);
   const row = (picture, name, what) => `<span class="ld-show__pic">${picture}</span><span class="ld-show__text"><b>${esc(name)}</b> <span>${esc(what)}</span></span>`;
   const rows = l.id === 'site'
     ? REAL_SITES.map(k => CLIENT_SITES.find(c => c.shot === k)).map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${row(`<img src="${r}assets/img/sites/${c.shot}-sm.webp" srcset="${r}assets/img/sites/${c.shot}-sm.webp 640w, ${r}assets/img/sites/${c.shot}.webp 1372w" sizes="(max-width: 860px) 92vw, 860px" alt="${esc(`Website for ${c.name}`)}" width="1372" height="857" loading="lazy" decoding="async">`, c.name, c.tags[0])}${icon('arrowUpRight')}</a>`)
@@ -296,17 +319,17 @@ const questions = l => `<section class="ld-faq" aria-labelledby="ld-faq-title">
 </section>`;
 
 const last = (r, l) => `<section class="ld-last ld-last--${l.id}" aria-labelledby="ld-last-title">
-  ${(n => `<img src="${r}assets/img/landing/${n}.webp" srcset="${r}assets/img/landing/${n}-sm.webp 960w, ${r}assets/img/landing/${n}.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async">`)(l.last)}
+  ${l.quote ? `<img src="${r}assets/img/editorial/platform-network.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">` : (n => `<img src="${r}assets/img/landing/${n}.webp" srcset="${r}assets/img/landing/${n}-sm.webp 960w, ${r}assets/img/landing/${n}.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async">`)(l.last)}
   <div class="ld-wrap" data-reveal>
     <h2 id="ld-last-title"><span>${l.before}</span> ${NAME}</h2>
-    <p class="ld-last__from"><span>From</span> <i>AED</i> <b>${money(plansOf(l.plans)[0].aed)}</b></p>
+    ${l.quote ? '<p class="lp-last-quote">A proposal tailored to your business.</p>' : `<p class="ld-last__from"><span>From</span> <i>AED</i> <b>${money(plansOf(l.plans)[0].aed)}</b></p>`}
     <a class="ld-btn ld-btn--light" href="#start" data-ld-go><span>${l.act}</span>${icon('arrowUp')}</a>
   </div>
 </section>`;
 
 export const landings = PAGES.map(l => ({
   path: l.path, title: l.panel, crumb: l.panel, description: l.faqs[0][1], nav: '',
-  landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), aed: p.aed })), from: money(plansOf(l.plans)[0].aed), countries: MARKETS.map(m => m.name) },
+  landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), ...(l.quote ? {} : { aed: p.aed }) })), quote: l.quote === true, from: l.quote ? null : money(plansOf(l.plans)[0].aed), countries: MARKETS.map(m => m.name) },
   faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css', ...(l.styles || [])], scripts: ['landing.js', ...(l.scripts || [])],
   body: r => `${hero(r, l)}
 ${packages(r, l)}
