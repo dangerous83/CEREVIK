@@ -17,6 +17,8 @@
 .pr-top h1 { margin: 0; font-size: clamp(36px, 3.9vw, 56px); font-weight: 300; line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
 .pr-top__lead { margin: 10px 0 0; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: var(--ink-2); }
 
+.pr-top__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-block-start: 10px; } .pr-top__row .pr-top__lead { margin: 0; }
+
 /* ---------- The five services ---------- */
 .pr-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-block-start: clamp(22px, 1.9vw, 30px); }
 .pr-tab { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 9px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow .2s, background-color .2s; }
@@ -36,7 +38,7 @@
 
 /* Three packages. Names, prices and buttons stand on the same lines in all three. */
 .pr-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: 24px; }
-.pr-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; padding: 30px; border: 1px solid var(--line-2); border-radius: 24px; background: var(--surface); }
+.pr-card { display: grid; grid-row: span 6; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; align-content: start; padding: 30px; border: 1px solid var(--line-2); border-radius: 24px; background: var(--surface); }
 .pr-card > * { margin: 0; }
 .pr-card__name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
 .pr-card__size { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
@@ -44,7 +46,7 @@
 .pr-card__why { flex: 1 0 100%; } .is-short .pr-card__why { flex: none; }
 .pr-card s { position: relative; font-size: 21px; font-weight: 500; line-height: 1.3; text-decoration: none; } .pr-card s i { font-size: 14px; } .pr-card s::after { content: ''; position: absolute; inset: 52% -3px auto; height: 2px; border-radius: 2px; background: var(--strike); }
 .pr-card__save { display: inline-flex; gap: .3em; padding: 4px 11px; border-radius: 99px; background: var(--sale-2); color: var(--sale); font-size: 14px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
-.pr-card__now { display: flex; align-items: baseline; gap: 10px; padding-block-start: 2px; line-height: 1.1; color: #fff; } .pr-card__now i { font-size: 18px; font-weight: 600; } .pr-card__now b { font-size: clamp(46px, 4.1vw, 58px); font-weight: 600; letter-spacing: -.045em; } .pr-card__per { font-size: 17px; color: var(--ink-2); }
+.pr-card__now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding-block-start: 2px; line-height: 1.1; color: #fff; } .pr-card__now i { font-size: 18px; font-weight: 600; } .pr-card__now b { font-size: clamp(46px, 4.1vw, 58px); font-weight: 600; letter-spacing: -.045em; } .pr-card__per { font-size: 17px; color: var(--ink-2); }
 .pr-card__usd { font-size: 15px; color: var(--ink-3); }
 .pr-card .pr-go { width: 100%; margin-block: 20px 24px; }
 .pr-card__list { display: grid; align-content: start; gap: 11px; padding: 0; list-style: none; font-size: 16px; line-height: 1.45; color: var(--ink); } .pr-card__list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 11px; }

@@ -109,10 +109,10 @@
   new IntersectionObserver(([e]) => { away = !e.isIntersecting; holding(); const v = kind === 'film' && $('video', scenes[at]); if (v) { if (away || stopped) v.pause(); else v.play().catch(() => {}); } }).observe(hero);
 
   /* ---------- The price ---------- */
-  const radios = $$('input[name="package"]', form), cards = $$('[data-ld-card]'), was = $('[data-ld-was]'), aed = $('[data-ld-aed]'), money = n => Number(n).toLocaleString('en-US');
+  const radios = $$('input[name="package"]', form), cards = $$('[data-ld-card]'), was = $('[data-ld-was]'), aed = $('[data-ld-aed]');
   const plan = () => radios.find(r => r.checked) || radios[0];
   function price(roll) {
-    const p = plan().dataset; was.hidden = !p.was; $('[data-ld-was-n]').textContent = p.was ? money(p.was) : ''; aed.textContent = money(p.aed); $$('[data-ld-bar-price]').forEach(el => { el.textContent = money(p.aed); });
+    const p = plan().dataset; was.hidden = !p.was; $('s', was).dataset.sum = p.was || 0; [aed, ...$$('[data-ld-bar-price]')].forEach(el => { el.parentElement.dataset.sum = p.aed; }); C.currency.paint();
     if (roll && !calm) aed.parentElement.animate([{ opacity: 0, translate: '0 .35em' }, { opacity: 1, translate: '0 0' }], { duration: 480, easing: EASE });
     cards.forEach(c => c.classList.toggle('is-on', c.dataset.ldCard === plan().value));
   }
@@ -133,7 +133,7 @@
   function hello() {
     const p = plan().dataset, pack = p.en.split(', ').map(say).join(arabic ? '، ' : ', '), name = typed && `\u2068${typed}\u2069`;
     if (sent) return arabic ? `مرحباً CEREVIK، أرسلت النموذج قبل قليل. رقمي ${sent.ref}. ${sent.name}` : `Hello CEREVIK, I have just sent the form. My number is ${sent.ref}. ${sent.name}`;
-    return arabic ? `مرحباً CEREVIK، ${say(form.dataset.ask)}${name ? ` لـ ${name}` : ''}. الباقة: ${pack}، ${money(p.aed)} درهم.` : `Hi CEREVIK, ${form.dataset.ask}${name ? ` for ${typed}` : ''}. Package: ${pack}, AED ${money(p.aed)}.`;
+    return arabic ? `مرحباً CEREVIK، ${say(form.dataset.ask)}${name ? ` لـ ${name}` : ''}. الباقة: ${pack}، ${C.currency.words(p.aed)}.` : `Hi CEREVIK, ${form.dataset.ask}${name ? ` for ${typed}` : ''}. Package: ${pack}, ${C.currency.words(p.aed)}.`;
   }
   $$('[data-ld-wa]').forEach(a => { a.href = `https://wa.me/${number}`; a.addEventListener('click', e => { e.preventDefault(); window.open(`https://wa.me/${number}?text=${encodeURIComponent(hello())}`, '_blank', 'noopener'); }); });
 
@@ -196,7 +196,7 @@
     busy(true); err.textContent = '';
     const of = (n, max) => clean(form.elements.namedItem(n).value, max), p = plan().dataset, stamp = new Date(), trap = form.elements.namedItem('website').value;
     // The studio gets the request in English, on the Arabic page too. A picture the visitor pressed says a little about the business or the taste.
-    const data = { name: of('name', 80), email: of('email', 120), phone: of('phone', 24), company: of('company', 100), services: `${form.dataset.what}: ${p.en}${liked ? ` · ${liked}` : ''}`, budget: `AED ${money(p.aed)}`, source: form.dataset.source };
+    const data = { name: of('name', 80), email: of('email', 120), phone: of('phone', 24), company: of('company', 100), services: `${form.dataset.what}: ${p.en}${liked ? ` · ${liked}` : ''}`, budget: C.currency.words(p.aed, false), source: form.dataset.source };
     data.requestId = form.dataset.requestId ||= C.uuid(); data.page = location.pathname; data.submitted_at = stamp.toISOString(); data.ref = reference(stamp);
     try {
       await C.deliver(endpoint, { ...Object.fromEntries(Object.entries(data).filter(([, v]) => v)), ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: true });

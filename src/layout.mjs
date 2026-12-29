@@ -4,6 +4,7 @@ import { asset } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
 import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, MARKETS } from './site.mjs';
 import { LANDING_WA } from './pages/landing.mjs';
+import { sum } from './currency.mjs';
 import { icon, esc, ph, label, PETALS } from './helpers.mjs';
 
 const CSP = [
@@ -595,7 +596,7 @@ const landingEnd = (page, r) => `<footer class="ld-end">
     <p class="ld-end__small"><span>© <span data-year>${SITE.year}</span> CEREVIK</span> <a href="${r}privacy.html">Privacy</a> <a href="${r}terms.html">Terms</a> <button type="button" data-cookies-open>Cookie settings</button></p>
   </div>
 </footer>
-<div class="ld-bar" data-ld-bar><a class="ld-bar__go" href="#start" data-ld-go><span>${page.landing.act}</span><b><i>AED</i> <span data-ld-bar-price>${page.landing.from}</span></b></a><a class="ld-wa" href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer" data-ld-wa aria-label="Ask on WhatsApp">${LANDING_WA}</a></div>`;
+<div class="ld-bar" data-ld-bar><a class="ld-bar__go" href="#start" data-ld-go><span>${page.landing.act}</span>${sum(page.landing.aed, { tag: 'b', numAttrs: 'data-ld-bar-price' })}</a><a class="ld-wa" href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer" data-ld-wa aria-label="Ask on WhatsApp">${LANDING_WA}</a></div>`;
 for (const m of MARKETS) if (!landingEnd({ landing: {} }, '').includes(m.name)) throw new Error(`src/layout.mjs: the foot of the landing pages lacks ${m.name}`);
 
 export function renderPage(page) {
