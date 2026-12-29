@@ -21,7 +21,7 @@ export const GUIDE = `Every page of the panel, with its address for the PAGE lin
 - social (Social media): write a post, add pictures or a video, let the AI suggest the words, choose where and when, press Schedule. social/posts shows the calendar. Posts go out through Buffer. Only Alvin and the members he has ticked under "Who can use Social media" on that page can open it.
 - trends (Trends): what people search for in our markets now. trends/news has headlines about social media, design and AI, trends/team what the team sent, and the password for the page of the team.
 - ads (Paid ads): only Alvin can open it. It prepares ads for Google, Instagram, Facebook, LinkedIn, TikTok and email. Nothing is published or paid there; paying happens in the account at each platform.
-- landing (Landing pages): five pages for ads and links, each with "Copy link", and what each of them brought.
+- landing (Landing pages): six pages for ads and links, each with "Copy link", and what each of them brought.
 - analytics (Analytics): visitors, analytics/days, analytics/countries, analytics/pages (which pages are strong and which need work), analytics/activity (what people do right now).
 - settings (Settings): only Alvin can open it. Alerts on a phone or computer, the morning report, the email service. settings/whatsapp is the WhatsApp agent, settings/security shows who signed in.
 - agent (AI agent): talking with you, and the ElevenLabs voice you speak with. To connect that voice somebody needs a key: sign in at ElevenLabs, press MCP and API in the menu on the left, then API Keys, then Create Key. Allow Text to Speech: Access and Voices: Read. Copy the key at once, because it is shown only once, paste it on this page and press Connect.`;
