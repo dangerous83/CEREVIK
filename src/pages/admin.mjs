@@ -108,14 +108,14 @@ export const admin = {
         </div>
         <dialog class="ops-gate__door" data-door aria-labelledby="door-title">
           <form method="dialog" data-door-form>
-            <p class="ops-tag">${icon('shield')}Warning</p>
-            <h2 id="door-title">Please put the password</h2>
-            <p>Only the CEREVIK team may enter here.</p>
-            <label for="door-password">Admin password</label>
+            <p class="ops-tag">${icon('shield')}Private access</p>
+            <h2 id="door-title">For CEREVIK members only</h2>
+            <p>Please contact the administration for your login.</p>
+            <label for="door-password">Team password</label>
             <span class="ops-gate__field">${icon('lock')}<input id="door-password" name="door" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="256"></span>
             <button class="ops-gate__go" type="submit"><span>Continue</span>${icon('arrowRight')}</button>
             <p class="ops-gate__message" role="status" aria-live="polite" data-door-message></p>
-            <button type="button" class="ops-link" data-door-close>Cancel</button>
+            <a class="ops-link" href="./">Back to the website</a>
           </form>
         </dialog>
         <form data-admin-form hidden>

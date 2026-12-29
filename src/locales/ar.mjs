@@ -681,6 +681,7 @@ Object.assign(AR,{
  'Would you like to talk with our CEO?':'هل تود التحدث مع رئيسنا التنفيذي؟',
  'Tell us what you have in mind. The conversation starts on WhatsApp.':'أخبرنا بما يدور في ذهنك. تبدأ المحادثة على واتساب.',
  'Yes, open WhatsApp':'نعم، افتح واتساب',
+ 'For CEREVIK members only':'لأعضاء فريق CEREVIK فقط','Please contact the administration for your login.':'يُرجى التواصل مع الإدارة للحصول على بيانات الدخول.','Team password':'كلمة مرور الفريق','This is not the team password. Your own password comes in the next step.':'هذه ليست كلمة مرور الفريق. كلمة مرورك الخاصة تأتي في الخطوة التالية.','Too many attempts. Please wait 15 minutes.':'محاولات كثيرة. يُرجى الانتظار 15 دقيقة.','This does not work right now. Please try again.':'تعذّر ذلك الآن. يُرجى المحاولة مرة أخرى.',
  'Maybe later':'لاحقاً',
  'Alvin Jampazar':'Alvin Jampazar',
 });

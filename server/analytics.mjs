@@ -24,7 +24,7 @@ import { handleTeamFiles } from './team-files.mjs';
 const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', ...(AD_SOURCE ? ['ad_visit'] : [])]);
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
-const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own'; // OWN stays on a device that has opened the panel: its visits never count.
+const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own', PASS = '__Host-cerevik_pass'; // OWN stays on a device that has opened the panel: its visits never count.
 /* New or returning: this cookie holds the day of the last visit and nothing else. No number, no name, so nobody can be followed with it.
    It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
    message); everybody else is "cannot tell", and a cookie from before is taken away. */
@@ -254,9 +254,17 @@ const typed = value => typeof value === 'string' && value.length <= 256;
 /** The first box: one password for the whole team, before anybody signs in. Gives nothing when it is right, else the answer to send. */
 async function firstDoor(request, env, db, now, later, lock, password) {
   const door = await doorLock(db); if (!door) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
-  if (password === undefined) return json({ error: 'Please open this page again. It asks for one more password now.' }, 403);
   if (!typed(password)) return json({ error: 'Invalid login' }, 400);
-  return (await tryPassword(request, env, db, now, later, lock, { user: 'first door', who: '', says: 'Incorrect password.', check: () => door.fits(password.trim()) })).refused || null;
+  return (await tryPassword(request, env, db, now, later, lock, { user: 'first door', who: '', says: 'This is not the team password. Your own password comes in the next step.', check: () => door.fits(password.trim()) })).refused || null;
+}
+/** The right password of the team gives this browser a pass for 8 hours, so the box comes once and not on every picture. */
+async function givePass(db, now) {
+  const token = random(), hours = 8; await count(db, `pass:${await digest(token)}`, now + hours * 3600000);
+  return json({ ok: true }, 200, { 'Set-Cookie': `${PASS}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${hours * 3600}` });
+}
+async function hasPass(request, db, now) {
+  const token = cookieValue(request, PASS);
+  return !!token && !!await db.prepare('SELECT 1 AS yes FROM analytics_limits WHERE key = ? AND expires > ?').bind(`pass:${await digest(token)}`, now).first();
 }
 /** Everybody signs in with a user and a password of their own. Without a user it is the CEO. */
 async function login(request, env, db, now, later) {
@@ -264,7 +272,7 @@ async function login(request, env, db, now, later) {
   if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
   const data = await bodyJSON(request), user = data.user === undefined ? '' : typed(data.user) ? data.user.trim().toLowerCase() : null;
   if (!typed(data.password) || user === null || data.user !== undefined && !user) return json({ error: 'Invalid login' }, 400);
-  const stopped = await firstDoor(request, env, db, now, later, lock, data.door); if (stopped) return stopped;
+  if (!await hasPass(request, db, now)) return json({ error: 'Please type the team password first.' }, 403);
   const { found: member, log, refused } = await tryPassword(request, env, db, now, later, lock, { user, who: user ? '' : CEO, check: () => lock.member(user, data.password.trim()) });
   if (refused) return refused;
   if (member === CEO && AT_SIGN_IN && await connected(db)) { const stop = await secondStep(request, env, db, now, later, data.code, log); if (stop) return stop; }
@@ -349,10 +357,10 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/member' && request.method === 'POST') return await removeMember(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/door' && request.method === 'POST') {
       const lock = await adminLock(env, db); if (!lock) return json({ error: 'Admin login is awaiting secure configuration.' }, 503);
-      return await firstDoor(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})), lock, (await bodyJSON(request)).password) || json({ ok: true });
+      return await firstDoor(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})), lock, (await bodyJSON(request)).password) || await givePass(db, now);
     }
     if (route === '/api/admin/lock' && request.method === 'GET') return json(await lockStatus(env, db));
-    if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires, members: await memberNames(db) }); }
+    if (route === '/api/admin/session' && request.method === 'GET') { const expires = await authenticated(request, db, now); return json({ authenticated: expires > 0, expires, members: await memberNames(db), door: await hasPass(request, db, now) }); }
     if (route === '/api/admin/alerts') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       if (request.method === 'GET') return json(await alertsState(env, db));
