@@ -291,6 +291,24 @@ function partnerWindow(page, r) {
 </dialog>`;
 }
 
+/** The box before the admin panel: one password for the whole team. The server checks it, and /admin asks for it again without a pass. */
+const adminWindow = () => `<dialog class="adminbox" data-adminbox data-nosnippet aria-labelledby="adminbox-title">
+  <form class="adminbox__form" method="dialog" novalidate>
+    <button class="icon-btn adminbox__close" type="button" data-adminbox-close aria-label="Close">${icon('close')}</button>
+    <span class="adminbox__ico">${icon('lock')}</span>
+    <h2 class="adminbox__title" id="adminbox-title">For CEREVIK members only</h2>
+    <p class="adminbox__line">Please contact the administration for your login.</p>
+    <label class="adminbox__label" for="adminbox-word">Team password</label>
+    <input class="adminbox__word" id="adminbox-word" type="password" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="256" aria-describedby="adminbox-says">
+    <div class="adminbox__says" id="adminbox-says" role="status" aria-live="polite">
+      <p data-says="bad" hidden>This is not the team password. Your own password comes in the next step.</p>
+      <p data-says="wait" hidden>Too many attempts. Please wait 15 minutes.</p>
+      <p data-says="off" hidden>This does not work right now. Please try again.</p>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit"><span class="btn__text">Continue</span><span class="btn__ico">${icon('arrowRight')}</span></button>
+  </form>
+</dialog>`;
+
 const topbar = () => `<div class="topbar">
     <div class="container topbar__inner">
       <div class="topbar__start">
@@ -349,7 +367,7 @@ ${cookies(r)}
       <div class="nav__actions">
         <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website">${icon('search')}</button>
 ${languageSwitch(page, r)}
-        <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" data-admin-open aria-haspopup="dialog" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="btn btn--primary btn--sm nav__cta" href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
         <button class="icon-btn nav__burger" type="button" data-drawer-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
           <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -360,6 +378,7 @@ ${languageSwitch(page, r)}
 </header>
 ${searchWindow(r)}
 ${partnerWindow(page, r)}
+${adminWindow()}
 <div class="mega-backdrop" data-mega-backdrop aria-hidden="true"></div>
 ${drawer(page, r)}`;
 }
@@ -385,7 +404,7 @@ function drawer(page, r) {
     <div class="drawer__foot">
       ${partnerButton('partner-btn partner-btn--block')}
       <div class="drawer__row">
-        <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" data-admin-open aria-haspopup="dialog" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="drawer__mail" href="mailto:${SITE.email}">${icon('mail')}${esc(SITE.email)}</a>
       </div>
       ${socialLinks('social')}
@@ -454,7 +473,7 @@ function footer(r) {
   <div class="container footer__bottom">
     <p>© <span data-year>${SITE.year}</span> CEREVIK. All rights reserved.</p>
     <p class="footer__sig">Intelligent Brand Experiences</p>
-    <p class="footer__legal"><a href="${r}privacy.html">Privacy</a><a href="${r}terms.html">Terms</a><button type="button" data-cookies-open>Cookie settings</button><a href="${r}admin.html">Admin</a></p>
+    <p class="footer__legal"><a href="${r}privacy.html">Privacy</a><a href="${r}terms.html">Terms</a><button type="button" data-cookies-open>Cookie settings</button><a href="${r}admin.html" rel="nofollow" data-admin-open>Admin</a></p>
   </div>
 </footer>`;
 }

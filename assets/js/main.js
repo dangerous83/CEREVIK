@@ -670,4 +670,29 @@
       if (event.target === partner || event.target.closest('[data-partner-close], [data-partner-go]')) partner.close();
     });
   }
+
+  /* ---------- The box before the admin panel ---------------------------- */
+  const adminBox = $('[data-adminbox]');
+  if (adminBox && adminBox.showModal) {
+    const form = $('form', adminBox), word = $('input', form), go = $('[type="submit"]', form), says = $$('[data-says]', form); let to = '';
+    const say = name => { says.forEach(p => { p.hidden = p.dataset.says !== name; }); adminBox.classList.toggle('is-bad', !!name); };
+    d.addEventListener('click', event => {
+      const link = event.target.closest('[data-admin-open]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault(); to = link.href;
+      const burger = $('[data-drawer-toggle]');
+      if (burger && burger.getAttribute('aria-expanded') === 'true') burger.click();
+      word.value = ''; say(''); adminBox.showModal(); word.focus();
+    });
+    adminBox.addEventListener('click', event => { if (event.target === adminBox || event.target.closest('[data-adminbox-close]')) adminBox.close(); });
+    form.addEventListener('submit', async event => {
+      event.preventDefault(); if (!word.value) { word.focus(); return; }
+      go.disabled = true; say('');
+      try {
+        const answer = await fetch(`${ROOT}api/admin/door`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: word.value }) });
+        if (answer.ok) { word.value = ''; location.href = to; return; }
+        say(answer.status === 401 ? 'bad' : answer.status === 429 ? 'wait' : 'off'); word.select();
+      } catch { say('off'); } finally { go.disabled = false; }
+    });
+  }
 })();

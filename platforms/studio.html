@@ -43,7 +43,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../assets/js/theme-init.min.js?v=88870215e751"></script>
 <link rel="preload" href="../assets/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/main.min.css?v=854341f36614">
+<link rel="stylesheet" href="../assets/css/main.min.css?v=51a431a9fced">
 
 <link rel="stylesheet" href="../assets/css/language.min.css?v=e057f4b60746">
 
@@ -343,7 +343,7 @@
       <div class="nav__actions">
         <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
 <a class="language-switch" data-language-switch href="../ar/platforms/studio" hreflang="ar" lang="ar" aria-label="التبديل إلى العربية">العربية</a>
-        <a class="icon-btn admin-dots" href="../admin" rel="nofollow" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="icon-btn admin-dots" href="../admin" rel="nofollow" data-admin-open aria-haspopup="dialog" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="btn btn--primary btn--sm nav__cta" href="../contact"><span class="btn__text">Start a project</span><span class="btn__ico"><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>
         <button class="icon-btn nav__burger" type="button" data-drawer-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
           <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -375,6 +375,22 @@
     </div>
   </div>
 </dialog>
+<dialog class="adminbox" data-adminbox data-nosnippet aria-labelledby="adminbox-title">
+  <form class="adminbox__form" method="dialog" novalidate>
+    <button class="icon-btn adminbox__close" type="button" data-adminbox-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="adminbox__ico"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></svg></span>
+    <h2 class="adminbox__title" id="adminbox-title">For CEREVIK members only</h2>
+    <p class="adminbox__line">Please contact the administration for your login.</p>
+    <label class="adminbox__label" for="adminbox-word">Team password</label>
+    <input class="adminbox__word" id="adminbox-word" type="password" dir="ltr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="256" aria-describedby="adminbox-says">
+    <div class="adminbox__says" id="adminbox-says" role="status" aria-live="polite">
+      <p data-says="bad" hidden>This is not the team password. Your own password comes in the next step.</p>
+      <p data-says="wait" hidden>Too many attempts. Please wait 15 minutes.</p>
+      <p data-says="off" hidden>This does not work right now. Please try again.</p>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit"><span class="btn__text">Continue</span><span class="btn__ico"><svg class="ico ico--fwd" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></button>
+  </form>
+</dialog>
 <div class="mega-backdrop" data-mega-backdrop aria-hidden="true"></div>
 <div class="drawer" id="drawer" data-nosnippet data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
@@ -402,7 +418,7 @@
     <div class="drawer__foot">
       <button class="partner-btn partner-btn--block" type="button" data-partner-open aria-haspopup="dialog">Become our partner</button>
       <div class="drawer__row">
-        <a class="icon-btn admin-dots" href="../admin" rel="nofollow" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="icon-btn admin-dots" href="../admin" rel="nofollow" data-admin-open aria-haspopup="dialog" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="drawer__mail" href="mailto:info@cerevik.com"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>info@cerevik.com</a>
       </div>
       <ul class="social">
@@ -610,7 +626,7 @@
   <div class="container footer__bottom">
     <p>© <span data-year>2026</span> CEREVIK. All rights reserved.</p>
     <p class="footer__sig">Intelligent Brand Experiences</p>
-    <p class="footer__legal"><a href="../privacy">Privacy</a><a href="../terms">Terms</a><button type="button" data-cookies-open>Cookie settings</button><a href="../admin">Admin</a></p>
+    <p class="footer__legal"><a href="../privacy">Privacy</a><a href="../terms">Terms</a><button type="button" data-cookies-open>Cookie settings</button><a href="../admin" rel="nofollow" data-admin-open>Admin</a></p>
   </div>
 </footer>
 <section class="song" data-song="../assets/audio/cerevik-theme.mp3?v=f423066d8436" aria-label="CEREVIK theme song">
@@ -691,7 +707,7 @@
 </dialog>
 <script src="../assets/js/language.min.js?v=7a68228cd9ff" defer></script>
 <script src="../assets/js/smooth.min.js?v=d88fc33c1b02" defer></script>
-<script src="../assets/js/main.min.js?v=e36550ef71a6" defer></script>
+<script src="../assets/js/main.min.js?v=90a6730da3b6" defer></script>
 <script src="../assets/js/search.min.js?v=a2a867f8e96a" defer></script>
 <script src="../assets/js/cursor.min.js?v=e2e43d36e850" defer></script>
 <script src="../assets/js/silk.min.js?v=5f41eadf5089" defer></script>
