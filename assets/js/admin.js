@@ -386,14 +386,23 @@
   // ── Landing pages: what each one brings, and when Google was there ──
   function renderLanding() {
     const rows = new Map((data.landing || []).map(r => [r.page, r]));
+    const overview = $('[data-landing-overview]');
+    if (!rows.size) fill(overview, el('p', { class: 'ops-empty', text: 'Landing-page report is temporarily unavailable.' }));
+    else {
+      const sum = name => [...rows.values()].reduce((n, r) => n + Number(r[name] || 0), 0);
+      fill(overview, el('p', { class: 'cr-convert__period', text: `Last ${data.range.days} days · all six landing pages` }),
+        el('dl', { class: 'cr-convert__grid' }, [['Quote requests', sum('requests')], ['Measured page visits', sum('visits')], ['WhatsApp visits', sum('whatsapp')], ['Interested visits', sum('interested')]].map(([name, n]) => el('div', {}, el('dt', { text: name }), el('dd', { text: count(n) })))),
+        el('p', { class: 'cr-convert__note', text: 'Requests are saved inbox enquiries. Other totals count measured visits per page; one visit may appear on multiple pages. WhatsApp taps do not prove a message was sent.' }));
+    }
     $$('[data-landing]').forEach(card => {
       const r = rows.get(card.dataset.landing), result = $('[data-landing-result]', card), google = $('[data-landing-google]', card), link = $('[data-landing-copy]', card).dataset.landingCopy;
       if (!r) { fill(result, el('p', { class: 'ops-empty', text: 'The numbers cannot be read right now. The page itself is not affected.' })); google.replaceChildren(); return; }
       const from = new Map(); for (const s of r.sources) { const name = source(s.label); from.set(name, (from.get(name) || 0) + s.count); }
-      const ways = [...from].sort((a, b) => b[1] - a[1]).slice(0, 3), most = Math.max(1, r.audience, r.started, r.taps), period = `the last ${data.range.days} days`;
-      const note = !r.requests ? `None in ${period}` : r.audience > r.requests ? `${percent(r.requests / r.audience)} of all who came` : `In ${period}`;
+      const ways = [...from].sort((a, b) => b[1] - a[1]).slice(0, 3), most = Math.max(1, r.visits || 0, r.viewedStarts || 0, r.whatsapp || 0, r.other || 0), period = `the last ${data.range.days} days`;
+      const note = !r.requests ? `None in ${period}` : `Saved in your inbox · ${period}`;
       fill(result, el('p', { class: 'cr-land__won' }, el('strong', { text: count(r.requests) }), el('span', {}, el('b', { text: r.requests === 1 ? 'request' : 'requests' }), el('i', { text: note })), r.requests > 0 && el('a', { class: 'ops-link', href: '#messages' }, 'Read them', icon('go'))),
-        el('dl', { class: 'cr-land__way' }, [['People who came', r.audience], ['Started the form', r.started], ['Tapped WhatsApp or phone', r.taps]].map(([name, n]) => el('div', { style: `--v:${(n / most).toFixed(4)}` }, el('dt', { text: name }), el('dd', { text: count(n) })))),
+        el('dl', { class: 'cr-land__way' }, [['Measured page visits', r.visits], ['Started the form', r.viewedStarts], ['Tapped WhatsApp', r.whatsapp], ['Tapped phone or email', r.other]].map(([name, n]) => el('div', { style: `--v:${((n || 0) / most).toFixed(4)}` }, el('dt', { text: name }), el('dd', { text: count(n) })))),
+        el('p', { class: 'cr-convert__rate', text: r.visits ? `${percent((r.interested || 0) / r.visits)} showed contact intent · ${count(r.audience)} counted visitors` : 'Not enough measured visits to calculate contact intent.' }),
         el('p', { class: 'cr-land__from', text: ways.length ? `From ${ways.map(([name, n]) => `${name === 'Direct or unknown' ? 'direct links' : name} ${count(n)}`).join(', ')}` : 'Nobody has opened it yet. Put the link into a post.' }));
       const seen = r.google || r.googleArabic, arabic = !seen ? 'It comes by itself.' : r.google && r.googleArabic ? `Arabic page: ${stamp(r.googleArabic)}` : r.google ? 'Arabic page: not yet' : 'English page: not yet';
       google.classList.toggle('is-seen', seen > 0);

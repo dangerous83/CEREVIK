@@ -12,7 +12,7 @@ const partnerModels = [
 const proof = [
   ['SecureVisa Group', 'AI presenter commercials and a corporate website for a Dubai licensing and business advisory client.', 'securevisa', 'case-studies.html#securevisa'],
   ['ITSEC', 'Product films, a website and interactive screen work for a Dubai technology client.', 'itsec', 'case-studies.html#itsec'],
-  ['Malath Connect', 'A public digital platform for investment projects in Abu Dhabi, shown in our client website portfolio.', 'malath-connect', 'client-websites.html']
+  ['Malath Connect', 'A public digital platform for investment projects in Abu Dhabi, shown in our client website portfolio.', 'malath-connect', 'case-studies.html#malath-connect']
 ];
 const proofLink = (r, href, text) => `<a class="link-arrow" href="${r}${href}">${esc(text)} ${icon('arrowRight')}</a>`;
 

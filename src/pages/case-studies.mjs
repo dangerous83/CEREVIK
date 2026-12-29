@@ -3,7 +3,7 @@ import { ctaBand } from '../components.mjs';
 import { filmOf, filmStrip } from '../films.mjs';
 import { INTERACTIVE_PROJECTS } from '../site.mjs';
 
-/* Two client stories. Every line says what the film pages, the Work page or the client websites page already say.
+/* Three client stories. Every line says what the film pages, the Work page or the client websites page already say.
    No results and no quotes: add them only with figures and words the client has approved. */
 const licensing = filmOf('securevisa-licensing-ads'), crypto = filmOf('crypto-platform-ads');
 const screen = INTERACTIVE_PROJECTS.find(p => p.name === 'ITSEC & SVG');
@@ -36,6 +36,24 @@ const CASES = [
     films: [crypto],
     links: r => [[`${r}films/${crypto.slug}.html`, 'Watch the crypto ads'], [screen.url, 'Open the interactive screen']],
     site: 'https://www.itsecnow.com'
+  },
+  {
+    id: 'malath-connect', name: 'Malath Connect', title: 'Malath Connect: a digital gateway to Abu Dhabi investment projects',
+    facts: [['Client', 'Malath Real Estate Investment'], ['Field', 'Real estate investment, Abu Dhabi']],
+    need: 'Present investment projects and corporate information in one public digital experience, with a clear route for visitors to register their interest.',
+    made: [
+      'A bilingual digital platform for exploring Malath real estate investment projects.',
+      'A public corporate profile and project information.',
+      'A way for interested visitors to register directly through the platform.'
+    ],
+    craft: [
+      ['One clear destination', 'Project discovery, company information and interest registration are brought together in one experience.'],
+      ['Arabic and English', 'Visitors can access the experience in both languages.']
+    ],
+    films: [],
+    picture: 'malath-connect',
+    links: r => [[`${r}client-websites.html`, 'Explore our client websites'], [`${r}platforms.html`, 'Explore our digital platforms']],
+    site: 'https://connect.malathinvestment.com/'
   }
 ];
 
@@ -45,7 +63,7 @@ const link = (href, text) => `<a class="link-arrow" href="${href}"${outside(href
 export const caseStudies = {
   cases: CASES,
   path: 'case-studies.html', title: 'Case Studies', crumb: 'Case studies', nav: 'work', bodyClass: 'page-guide page-cases',
-  description: 'Two CEREVIK client stories from Dubai: what SecureVisa and ITSEC needed, what we made and how we made it.',
+  description: 'Three CEREVIK client stories in the UAE: AI films, websites, interactive experiences and a digital investment platform.',
   styles: ['film-cards.css', 'films.css'], scripts: ['films.js'], card: `assets/img/films/${crypto.videos[0].file}.webp`,
   body: r => `
 <article class="guide">
@@ -53,7 +71,7 @@ export const caseStudies = {
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}work.html">Work</a></li><li><span aria-current="page">Case studies</span></li></ol></nav>
     ${label('Case studies')}
     <h1 class="display guide__title">What our clients needed, and what we made.</h1>
-    <p class="page-hero__lead">AI video production, websites and interactive work for Dubai clients. Everything described here can be watched or opened.</p>
+    <p class="page-hero__lead">AI video production, websites and digital platforms for clients in Dubai and Abu Dhabi. Explore the actual work.</p>
   </div></header>
   <div class="container guide__grid">
     <nav class="guide__toc" aria-label="On this page"><p>On this page</p><ol>${CASES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ol></nav>
@@ -68,7 +86,7 @@ export const caseStudies = {
         <h3>How we made it clear</h3>
         <ul class="guide__check">${c.craft.map(([t, d]) => `<li>${icon('check')}<span><strong>${esc(t)}</strong><br>${esc(d)}</span></li>`).join('')}</ul>
         <p class="fp-links">${[...c.links(r), [c.site, 'Visit the website']].map(([h, t]) => link(h, t)).join('')}</p>
-        ${c.films.map(f => filmStrip(f, r)).join('')}
+        ${c.films.map(f => filmStrip(f, r)).join('')}${c.picture ? `<figure class="case-platform"><a href="${c.site}" target="_blank" rel="noopener noreferrer"><img src="${r}assets/img/sites/${c.picture}.webp" srcset="${r}assets/img/sites/${c.picture}-sm.webp 640w, ${r}assets/img/sites/${c.picture}.webp 1372w" sizes="(max-width: 760px) 90vw, 720px" width="1372" height="857" loading="lazy" decoding="async" alt="Malath Connect public website preview"></a><figcaption>Malath Connect public website preview</figcaption></figure>` : ''}
       </section>`).join('\n      ')}
     </div>
   </div>
