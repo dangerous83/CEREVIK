@@ -46,6 +46,11 @@ ${pageHero({
   </div>
 </section>
 
+<section class="section section--tight"><div class="container">
+  ${sectionHead({label:'Partnerships & Investment',title:'Explore collaboration in the Gulf.',lead:'We welcome agency and commercial partners in Dubai, the UAE and wider GCC, as well as strategic growth conversations.'})}
+  ${btn({href:`${r}partnerships.html`,text:'Explore partnerships'})}
+</div></section>
+
 ${ctaBand(r)}
 `
 };

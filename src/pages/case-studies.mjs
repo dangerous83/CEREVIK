@@ -53,7 +53,7 @@ export const caseStudies = {
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}work.html">Work</a></li><li><span aria-current="page">Case studies</span></li></ol></nav>
     ${label('Case studies')}
     <h1 class="display guide__title">What our clients needed, and what we made.</h1>
-    <p class="page-hero__lead">Two companies in Dubai. Everything described here can be watched or opened.</p>
+    <p class="page-hero__lead">AI video production, websites and interactive work for Dubai clients. Everything described here can be watched or opened.</p>
   </div></header>
   <div class="container guide__grid">
     <nav class="guide__toc" aria-label="On this page"><p>On this page</p><ol>${CASES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('')}</ol></nav>
@@ -74,6 +74,11 @@ export const caseStudies = {
   </div>
 </article>
 
+<section class="section section--tight"><div class="container">
+  <h2 class="h2">Work with us in Dubai and the UAE.</h2>
+  <p class="lead">Explore AI video for Dubai businesses, or discuss a creative production partnership.</p>
+  <p class="fp-links">${link(`${r}services/ai-video-dubai.html`,'AI video in Dubai and the UAE')} ${link(`${r}partnerships.html`,'Explore partnerships')}</p>
+</div></section>
 ${ctaBand(r)}
 `
 };

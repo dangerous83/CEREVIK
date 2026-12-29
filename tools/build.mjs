@@ -13,6 +13,7 @@ import { setLocalizedPaths, pageURL, translations } from '../src/i18n.mjs';
 import { renderPage } from '../src/layout.mjs';
 import home from '../src/pages/home.mjs';
 import about from '../src/pages/about.mjs';
+import { partnerships } from '../src/pages/partnerships.mjs';
 import contact from '../src/pages/contact.mjs';
 import { servicesOverview, servicePage } from '../src/pages/services.mjs';
 import { platformsOverview, platformPage } from '../src/pages/platforms.mjs';
@@ -41,7 +42,7 @@ const englishPages = [
   servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
   films, ...filmPages, ...guides, caseStudies, pricing, ...landings,
   platformsOverview, ...PLATFORMS.map(platformPage),
-  clientWebsites, work, logoBranding, interactiveScreens, markets, about, contact, privacy, terms, admin, trends, sales, notFound
+  clientWebsites, work, logoBranding, interactiveScreens, markets, about, partnerships, contact, privacy, terms, admin, trends, sales, notFound
 ];
 
 // Guides stay in English until an Arabic speaker has read a translation.
