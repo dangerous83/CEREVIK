@@ -2199,6 +2199,13 @@ Object.assign(AR, {
 
 // The words of the seven campaign pages count only while such a page is made (renderPage, and its word file in tools/build.mjs),
 // so no other Arabic page changes with them.
+// The row to the landing pages at the end of a service page (src/landing-links.mjs).
+Object.assign(AR, {
+ 'Need something specific?':'هل تبحث عن شيء محدد؟', 'AI video ads for business':'إعلانات فيديو بالذكاء الاصطناعي للشركات', 'AI real estate video':'فيديو عقاري بالذكاء الاصطناعي',
+ 'Luxury AI commercials':'إعلانات فاخرة بالذكاء الاصطناعي', 'Corporate AI films':'أفلام الشركات بالذكاء الاصطناعي', 'AI product advertising':'إعلانات المنتجات بالذكاء الاصطناعي',
+ 'Motion graphics video':'فيديو موشن جرافيك', 'Restaurant food photography':'تصوير الطعام للمطاعم', 'Logo design for your business':'تصميم شعار لشركتك', 'Business website design':'تصميم مواقع الشركات',
+ 'Custom digital platforms':'منصات رقمية مخصصة', 'Interactive kiosk design':'تصميم الشاشات التفاعلية', 'White label services for agencies':'خدمات إبداعية للوكالات بعلامتها', 'Business partnership':'شراكة تجارية'
+});
 for (const [english, arabic] of Object.entries(pictures)) if (!Object.hasOwn(AR, english)) AR[english] = arabic;
 const added = new Set();
 export const campaignWords = on => {

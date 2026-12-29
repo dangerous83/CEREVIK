@@ -12,7 +12,7 @@ for(const prefix of ['','ar/']) {
  const about=read(`${prefix}about.html`), markets=read(`${prefix}where-we-work.html`), cases=read(`${prefix}case-studies.html`);
  for(const x of [about,markets,cases]) assert(/href="(?:\.\.\/ar\/)?partnerships"/.test(x));
  assert(!read(`${prefix}index.html`).includes('studio__first'),'Preserve the original cinematic opening');
- // Campaign pages remain separate and discoverable through their sitemap entries, not new site links.
+ // Campaign pages remain separate: only the service pages lead to them (src/landing-links.mjs), never these pages.
  for(const path of ['ai-video-film','website-design','logo-design','motion-design-video','interactive-screen-design','platform-development']) {
    assert(![p,about,markets,cases].some(x=>new RegExp('href="(?:\\.\\.\\/ar\\/)?'+path+'"').test(x)),`Campaign link ${path}`);
  }

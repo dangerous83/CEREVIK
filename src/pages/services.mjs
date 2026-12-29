@@ -1,4 +1,5 @@
 import { castHero, screeningRoom, filmWall, filmDoors, developing } from '../ai-video.mjs';
+import { landingLinks } from '../landing-links.mjs';
 import { qualitySection } from '../film-services.mjs';
 import { explodedHero, playground, siteWall, smallMoments } from '../web-design.mjs';
 import { CRAFT } from '../craft/index.mjs';
@@ -171,6 +172,7 @@ ${!special && !['white-label', 'photography'].includes(s.slug) ? `<section class
   </div>
 </section>
 
+${landingLinks(s.slug, r)}
 ${s.slug === 'web-ui-ux-design' ? `<section class="section section--tight"><div class="container"><h2 class="h3">Plan before you build</h2><p><a class="link-arrow" href="${r}guides/corporate-website-design-dubai.html">Corporate website design in Dubai ${icon('arrowRight')}</a></p></div></section>` : ''}
 ${s.slug === 'ai-video' ? `<section class="section section--tight fnext"><div class="container"><h2 class="h3">Before you ask for a quote</h2><p class="fp-links"><a class="link-arrow" href="${r}pricing.html">Prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-video-production-cost.html">What an AI video costs ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-film-brief.html">How to brief an AI film ${icon('arrowRight')}</a><a class="link-arrow" href="${r}guides/ai-advertising-for-uae-businesses.html">AI advertising for UAE businesses ${icon('arrowRight')}</a></p></div></section>
 

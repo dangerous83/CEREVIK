@@ -39,3 +39,7 @@ Films on another player have no `uploadDate`, because nobody knows their first d
 ## Titles
 
 Google cuts a title after about 600 pixels, roughly 60 letters with ` | CEREVIK`. On 30 December 2026 all 118 titles fit. A description may have up to 160 letters.
+
+## Links to the landing pages
+
+The thirteen landing pages are linked from one place only: a small row at the end of the service pages that fit (`src/landing-links.mjs`, at most four links, always in the language of the page). The menu, the home page, the foot, the search and the assistant do not name them. `tools/check-platform-landing.mjs` stops when a landing page has no link, or when another page names one.

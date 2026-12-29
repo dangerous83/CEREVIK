@@ -117,7 +117,7 @@ for (const page of pages) {
   const full = page.minimal || edits[page.path] ? dated : anchor(dated);
   writeFileSync(out, full);
   if (open && page.lang !== 'ar') pictures.set(page.path, picturesOf(full, pageURL(page.path)));
-  // The landing pages are for ads and for Google. The search and the assistant of the website never lead there.
+  // The landing pages are for ads and for Google. Only a small row on the service pages leads there (src/landing-links.mjs), never the search or the assistant.
   if (!page.noindex && !page.landing && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, full]);
   bytes += html.length;
   if (page.lang === 'ar') continue;

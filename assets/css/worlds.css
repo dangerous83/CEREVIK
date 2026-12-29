@@ -15,3 +15,6 @@
   .ws-page { min-height: 0; } .ws-page__head { grid-template-columns: 1fr; } .ws-page .display { font-size: clamp(42px, 12.4vw, 80px); }
 }
 @media (prefers-reduced-motion: reduce) { .ws-w, .ws-w img, .ws-w b, .ws-h { transition: none !important; } .ws-pair .ws-w:hover img { scale: none; } }
+
+/* The row to the landing pages at the end of a service page, as in film-cards.css. */
+.fp-links { display: flex; flex-wrap: wrap; gap: 4px 30px; padding-top: 26px; } .fp-links .link-arrow { min-height: 32px; }

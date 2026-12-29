@@ -1,5 +1,6 @@
 import { icon, esc, btn, sectionHead, faqList } from './helpers.mjs';
 import { ctaBand } from './components.mjs';
+import { landingLinks } from './landing-links.mjs';
 import { filmCard, filmOf, lampHero } from './films.mjs';
 
 /* Pages below AI Video, one search intention each: brand films, commercials, and the UAE.
@@ -195,6 +196,8 @@ ${fitSection()}
     ${faqList(s.faqs)}
   </div>
 </section>
+
+${landingLinks(s.slug, r)}
 
 <section class="section section--tight fnext"><div class="container">
   <h2 class="h3">Keep reading</h2>
