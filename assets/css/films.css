@@ -123,3 +123,8 @@ html:not(.js) .fp-screen { aspect-ratio: auto; max-height: none; } html:not(.js)
 .page-cases .guide__body h3 { margin: 34px 0 8px; }
 .page-cases .guide__check { margin-top: 16px; } .page-cases .guide__check + p { margin-top: 18px; }
 .page-cases .guide__body .fs { max-width: 480px; margin-top: 28px; }
+
+.case-platform { margin: 28px 0 0; max-width: 100%; }
+.case-platform a { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.case-platform img { display: block; width: 100%; height: auto; }
+.case-platform figcaption { margin-top: 9px; font-size: 13px; color: var(--ink-2); }

@@ -117,3 +117,14 @@
 .cr-rights__box h2 { font-size: 20px; font-weight: 600; } .cr-rights__box > p { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); } .cr-rights__box ul { margin: 14px 0 0; padding: 0; list-style: none; } .cr-rights__box li + li { border-top: 1px solid var(--edge); }
 .cr-rights__box label { display: flex; align-items: center; gap: 14px; min-height: 64px; cursor: pointer; } .cr-rights__box label > span { flex: 1; min-width: 0; } .cr-rights__box b { display: block; font-size: 15.5px; font-weight: 600; } .cr-rights__box small { font-size: 13px; color: var(--ink-2); } .cr-rights__box input { flex: none; width: 24px; height: 24px; accent-color: var(--mint); cursor: pointer; }
 .cr-rights__box > .ops-button { justify-content: center; text-align: center; width: 100%; min-height: 48px; margin-top: 12px; }
+
+/* Landing conversion summary. Keeps the existing six cards and works at narrow widths. */
+.cr-convert { margin: 0 0 20px; padding: clamp(14px, 2vw, 22px); border: 1px solid var(--edge); border-radius: 20px; background: var(--panel-2); }
+.cr-convert__period { font-size: 13px; color: var(--ink-3); margin-bottom: 12px; }
+.cr-convert__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cr-convert__grid > div { min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--panel); }
+.cr-convert__grid dt { color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+.cr-convert__grid dd { color: var(--mint-pale); font-size: clamp(25px, 3vw, 40px); font-weight: 500; margin: 3px 0 0; font-variant-numeric: tabular-nums; }
+.ops .cr-convert__note, .ops .cr-convert__rate { color: var(--ink-3); font-size: 12.5px; line-height: 1.5; margin-top: 10px; }
+.ops .cr-convert__rate { color: var(--mint-pale); }
+@media (max-width: 760px) { .cr-convert__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

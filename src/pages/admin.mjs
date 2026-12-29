@@ -278,14 +278,14 @@ export const admin = {
         <div data-camp-room><p class="ops-empty">Opening your ads</p></div>
       </div>` })}`)}
 
-    ${sheet('landing', `<div class="cr-lands">
+    ${sheet('landing', `<section class="cr-convert" aria-label="Landing page performance" data-landing-overview></section><div class="cr-lands">
       ${landings.map(landingCard).join('\n      ')}
       </div>
       <p class="sr-only" role="status" aria-live="polite" data-landing-say></p>
       <details class="cr-how cr-ask" data-landing-ask><summary>${icon('search')}How to bring people to these pages</summary><div>
         <section><h3>Ask Google to come sooner</h3><ol><li>Press <b>Copy link</b> on the page above.</li><li>Open <a class="ops-link" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Search Console${icon('arrowUpRight')}</a></li><li>Put the link into the field at the top and press Enter.</li><li>Press <b>Request indexing</b>. Do the same for the Arabic page.</li></ol><p>Google also finds the pages by itself, through the sitemap of your website. It decides when it comes and where it shows them.</p></section>
         <section><h3>Send people there yourself</h3><p>Put the link into your ads, your posts, your Instagram and TikTok profile, your WhatsApp messages and your emails. An ad works best when it says the same as the page it opens.</p></section>
-        <section><h3>What the numbers mean</h3><p>Requests are messages in your inbox that were sent from the form of that page, without Trash and spam. Everything else counts people who touch the page: no robots, and never your own devices. Visitors who press Decline on the cookie question are not counted, but their requests are.</p></section>
+        <section><h3>What the numbers mean</h3><p>Quote requests are saved form enquiries in your inbox, excluding Trash and spam. Measured visits exclude robots, your own devices and opt-outs. Contact intent is a measured visit with a form start, form submission or contact tap. WhatsApp taps are not sent messages. Requests can also come from unmeasured visitors, so they are reported separately rather than divided by the measured audience.</p></section>
       </div></details>`)}
 
     ${sheet('analytics', `${leaf('visitors', `<section class="ops-hero" id="overview" aria-label="Overview">
