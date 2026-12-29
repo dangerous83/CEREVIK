@@ -110,7 +110,17 @@ async function test() {
   assert.equal((await publish(detached.id)).status,409);
   assert.equal((await ask('../../server/lock')).at(-1).t,'error');
   const reg=await call('Alvin','agent/github',{});
-  const state=(await reg.text()).match(/new\?state=([a-f0-9-]+)/)[1];
+  assert.equal(reg.status,200);
+  const form=await reg.text();
+  const state=form.match(/action="https:\/\/github\.com\/settings\/apps\/new\?state=([a-f0-9-]+)"/)[1];
+  const manifest=JSON.parse(form.match(/name="manifest" value="([^"]+)"/)[1].replaceAll('&quot;','"'));
+  assert.equal(manifest.url,'https://www.cerevik.com');
+  assert.deepEqual(manifest.hook_attributes,{url:HOME+'/api/github/webhook',active:false});
+  assert.equal(manifest.redirect_url,HOME+'/admin');
+  assert.equal(manifest.setup_url,HOME+'/admin?installed=1');
+  assert.equal(manifest.public,false);
+  assert.deepEqual(manifest.default_permissions,{contents:'write'});
+  assert.deepEqual(manifest.default_events,[]);
   const connect={action:'connect',state,code:'mockCode123'};
   assert.equal((await site({...connect,state:'other'})).status,403);
   assert.equal((await site(connect)).status,200); assert.equal((await site(connect)).status,403);

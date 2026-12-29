@@ -33,10 +33,13 @@ export async function registration(db, session, now) {
   await setMeta(db,key(session),JSON.stringify({state,expires:now+600000}));
   const manifest = { name:'Cerevik Editor '+state.slice(0,6), url:HOME, public:false,
     redirect_url:HOME+'/admin', setup_url:HOME+'/admin?installed=1',
-    hook_attributes:{active:false}, default_permissions:{contents:'write'}, default_events:[] };
+    // GitHub validates the webhook URL even when delivery is off. No events are consumed.
+    hook_attributes:{url:HOME+'/api/github/webhook',active:false},
+    default_permissions:{contents:'write'}, default_events:[] };
   return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect GitHub · CEREVIK</title>'+
     '<style>body{background:#010f0b;color:#effff9;font:17px/1.6 system-ui;margin:12vh auto;max-width:32rem;padding:24px}b,a{color:#99efd6}button{border:0;background:#51d9b8;color:#010f0b;padding:14px 22px;border-radius:30px;font:inherit;cursor:pointer}</style>'+
-    '<b>CEREVIK · Alvin</b><h1>Connect GitHub</h1><p>Sign in as dangerous83. Create the private app, then choose <strong>Only select repositories</strong> and select <strong>CEREVIK</strong> alone.</p>'+
+    '<b>CEREVIK · Alvin</b><h1>Connect GitHub</h1><p>Sign in to GitHub as <strong>dangerous83</strong> before continuing. Create the private app named <strong>'+manifest.name+'</strong>. GitHub will return you to CEREVIK automatically.</p>'+
+    '<p>When GitHub asks where to install it, choose <strong>Only select repositories</strong> and select <strong>CEREVIK</strong> alone.</p>'+
     '<p>GitHub will grant access to read and write repository contents. The app key stays in your private server database. Only your approved drafts can be published through the panel.</p>'+
     '<form method="post" action="https://github.com/settings/apps/new?state='+state+'"><input type="hidden" name="manifest" value="'+JSON.stringify(manifest).replaceAll('"','&quot;')+'"><button>Continue to GitHub ↗</button></form><p><a href="/admin#agent">Cancel</a></p></html>',
     {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer',
