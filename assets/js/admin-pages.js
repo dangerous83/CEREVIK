@@ -11,7 +11,7 @@
   let at = '', part = '', more = '';
   /* The closed pages: the server says which of them this member may open (server/rights.mjs), and refuses the others itself. Until it has
      said so, everything is hidden behind the sign-in anyway, and the address stays as it is. */
-  const CLOSED = ['social', 'ads', 'settings']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
+  const CLOSED = ['social', 'ads', 'settings', 'agent']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
 
   /** 'inbox' → ['messages', '', '']. A name nobody knows leads to the front page. The handbook has pages inside its parts
       (#handbook/services/seo); whatever stands after the part is the third value. */
@@ -44,10 +44,11 @@
   /** Takes what the server allows. Gives false when a page was taken away: the panel then starts again, so that nothing of it stays here. */
   function allow(list) {
     if (!Array.isArray(list)) return true;
-    if (mine && mine.some(id => !list.includes(id))) { location.reload(); return false; }
+    if (mine && mine.some(id => !list.includes(id))) { ops.dataset.state = 'checking'; location.reload(); return false; }
     const added = CLOSED.filter(id => list.includes(id) && !mine?.includes(id)), begun = mine !== null; mine = list;
     for (const id of CLOSED) $$(`[data-to="${id}"], .cr-want a[href^="#${id}"]`).forEach(a => { (a.closest('.cr-want li') || a).hidden = shut(id); });
     $$('.cr-group').forEach(g => { g.hidden = $$('[data-to]', g).every(a => a.hidden); });
+    ops.toggleAttribute('data-owner-agent', may('agent'));
     if (shut(at)) { history.replaceState(null, '', '#home'); route(true); }
     if (begun && added.length) document.dispatchEvent(new CustomEvent('cerevik:may', { detail: added }));
     return true;

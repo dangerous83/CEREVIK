@@ -506,18 +506,20 @@ async function body(request, most) {
   return data;
 }
 /** Called only for somebody who is signed in to the panel (see analytics.mjs). */
-export async function handleSocial({ request, env, waitUntil }, db, now, route) {
+export async function handleSocial({ request, env, waitUntil, owner }, db, now, route) {
   if (route === '/api/admin/social/file') return request.method === 'POST' ? upload(request, env, db, now, new URL(request.url).searchParams) : { error: 'Invalid request' };
   if (request.method === 'GET') {
     const q = new URL(request.url).searchParams;
     if (q.has('wall')) return wall(db, now, q.get('wall') === 'new' ? 2 * MINUTE : 3 * HOUR);
     if (q.has('pic')) return await smallPicture((await saved(db, 'social:wall'))?.posts?.find(p => p.id === q.get('pic'))?.pic) || { error: 'No picture.' };
-    return state(env, db, now, q.has('fresh'));
+    const data = await state(env, db, now, new URL(request.url).searchParams.has('fresh'));
+    return owner ? data : { ...data, ai: false, left: 0 };
   }
   const data = await body(request, SHOTS * SHOT + SOUND + 60000);
   if (data.action === 'key') return connect(db, now, data.key);
   // Posts that are planned stay in Buffer and go out from there.
   if (data.action === 'disconnect') { await forget(db, 'social:account'); return { ok: true }; }
+  if (!owner && ['watch', 'suggest'].includes(data.action)) return { error: 'Only Alvin can use AI tools.' };
   if (data.action === 'watch') return look(env, db, now, data);
   if (data.action === 'suggest') return suggest(env, db, now, data);
   if (data.action === 'remove') return remove(env, db, now, data.id);

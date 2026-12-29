@@ -18,7 +18,9 @@
 .ag-open svg { width: 30px; height: 30px; } .ag-open path { transform-box: fill-box; transform-origin: center; } .page-admin .ops .ag-open:hover { background: var(--mint-pale); transform: translateY(-2px); } .ag-open:is(:hover, :focus-visible) path { animation: ag-bar .9s ease-in-out infinite; animation-delay: calc(var(--n) * -.17s); } @keyframes ag-bar { 50% { transform: scaleY(.42); } } .page-admin .ops .ag-open:focus-visible { border-radius: 29px; }
 .ag-dock { position: fixed; z-index: 54; right: clamp(16px, 1.8vw, 32px); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 14px 20px 22px; border: 1px solid var(--edge-2); border-radius: 26px; background: linear-gradient(170deg, #0F3A2D, #0A2119 58%); box-shadow: 0 40px 90px -20px #000; outline: none; animation: ag-up .36s var(--ease-out) both; } @keyframes ag-up { from { opacity: 0; transform: translateY(26px) scale(.97); } }
 .ag-dock header { display: flex; align-items: center; gap: 14px; } .ag-dock .ag { margin-top: 8px; } .ag-dock h2 { flex: 1; font-size: 16px; font-weight: 600; } .ag-dock header a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13.5px; color: var(--ink-2); text-decoration: none; } .ag-dock header a:hover { color: var(--mint-pale); }
-.cr-main { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } .has-agent .ag-open { visibility: hidden; } .ops-toasts { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } .has-agent .ops-toasts { top: 86px; bottom: auto; }
+.ops:not([data-owner-agent]) :is(.ag-open,.ag-dock,[data-sheet="agent"],[data-to="agent"],[data-post-think],[data-post-again]),
+.ops:not([data-owner-agent]) .cr-want li:has(a[href="#agent"]) { display:none !important; }
+.ops[data-owner-agent] .cr-main { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } .has-agent .ag-open { visibility: hidden; } .ops-toasts { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } .has-agent .ops-toasts { top: 86px; bottom: auto; }
 
 /* ---------- Its own page ---------- */
 .ag-page { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: clamp(18px, 2vw, 32px); align-items: start; } .ag-seat { display: grid; align-content: center; min-height: min(640px, calc(100dvh - 190px)); padding: clamp(24px, 3vw, 48px) clamp(16px, 2vw, 32px); border-radius: 26px; background: linear-gradient(165deg, #0F3F30, #08251B 62%); } .ag-seat .ag { --size: clamp(170px, 17vw, 250px); --more: 132px; gap: 18px; } .page-admin .ops .ag-seat .ag-say { font-size: clamp(22px, 1.9vw, 28px); }
@@ -47,3 +49,42 @@
 }
 /* Without movement the bars stand still in a shape of their own for every state (admin-agent.js), and the words under them tell the rest. */
 @media (prefers-reduced-motion: reduce) { .ag-dock, .ag-open path { animation: none !important; } .page-admin .ops .ag-open:hover { transform: none; } }
+
+/* Alvin's editing workspace */
+.ag-work { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.ag-tabs,.ag-actions,.ag-status { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.ag-tabs { background:#041a12; padding:5px; border:1px solid var(--edge); border-radius:30px; gap:4px; }
+.page-admin .ops .ag-tabs button { text-align:center; flex:1; min-height:42px; border-radius:24px; color:var(--ink-2); font-size:15px; font-weight:600; }
+.page-admin .ops .ag-tabs [aria-pressed=true] { color:#041a12; background:var(--mint); }
+.ag-work .ag-seat { grid-template-columns:minmax(0,1fr); min-height:500px; }
+.ag-page.is-editing .ag-seat { min-height:0; align-content:start; padding-block:24px; }
+.ag-page.is-editing .ag { --size:102px; --more:0px; gap:10px; }
+.ag-page.is-editing :is(.ag-try,.ag-more:has(> [hidden]:first-child):not(:has(> p:not([hidden])))) { display:none; }
+.ag-target { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,.64fr); gap:14px; margin-bottom:12px; }
+.ag-page #ag-project { width:100%; margin-top:8px; color:var(--ink); font:inherit; background:#041610; border:1px solid var(--edge-2); padding:10px; border-radius:10px; }
+.ag-target label,.ag-status small,.ag-pair small { font-size:12px; color:var(--mint-pale); text-transform:uppercase; font-weight:600; letter-spacing:.08em; }
+.page-admin .ops .ag-target select { display:block; margin-top:6px; padding:0 12px; width:100%; height:46px; font-size:15px; color:var(--ink); background:#061f17; border:1px solid var(--edge-2); border-radius:12px; }
+.ag-status { justify-content:space-between; margin-bottom:16px; }
+.ag-status span { font-size:13px; border:1px solid var(--edge-2); border-radius:24px; padding:5px 10px; color:var(--mint-pale); }
+.ag-source .ops-link,.ag-log .ops-link { font-size:14px; text-align:left; }
+.ag-repo,.ag-log,.ag-review section,.ag-log section { margin-top:16px; border-top:1px solid var(--edge); padding-top:16px; }
+.ag-repo b { font-size:15px; font-weight:600; }
+.ag-page .ag-repo p,.ag-page .ag-log p,.ag-page [data-review-tip],.ag-result,.ag-page .ag-box p { color:var(--ink-2); font-size:14px; line-height:1.55; margin:8px 0 14px; }
+.ag-log summary { cursor:pointer; color:var(--mint-pale); }
+.ag-page .ag-review h3 { font-size:15px; font-weight:600; margin-bottom:10px; }
+.ag-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.ag-pair div { padding:16px; border-radius:14px; background:#041610; }
+.ag-pair div+div { background:#0d392d; box-shadow:inset 0 0 0 1px #28624d; }
+.ag-pair p { margin-top:8px; line-height:1.6; font-size:15px; overflow-wrap:anywhere; color:var(--ink); }
+.ag-pair div:first-child :is(p,small) { color:var(--ink-2); }
+.ag-review:focus { outline:1px solid var(--mint); outline-offset:3px; }
+.ag-review .ag-actions { margin-top:16px; }
+.ag-page button:disabled { opacity:.52; cursor:wait; }
+.ag-result:empty { display:none; }
+.ag-result { color:var(--mint-pale); }
+.ag-result.is-bad { color:#ffb5a7; }
+@media(max-width:660px) {
+  .ag-target,.ag-pair { grid-template-columns:minmax(0,1fr); }
+  .ag-work .ag-seat { min-height:unset; }
+  .page-admin .ops .ag-tabs button { font-size:14px; }
+}

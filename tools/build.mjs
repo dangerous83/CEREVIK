@@ -6,6 +6,7 @@ import { writeFileSync, mkdirSync, readFileSync, readdirSync, existsSync } from 
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyCopy, dateText } from '../server/site-copy.mjs';
 import { seoFor, socialImageFor } from '../src/seo.mjs';
 import { SITE, SERVICES, PLATFORMS, MARKETS } from '../src/site.mjs';
 import { arabicPage } from '../src/arabic.mjs';
@@ -36,6 +37,8 @@ import { logoBranding, interactiveScreens } from '../src/pages/collections.mjs';
 import { handbook } from '../src/handbook.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const edits = JSON.parse(readFileSync(join(ROOT, 'src/site-edits.json'), 'utf8'));
 
 const englishPages = [
   home,
@@ -83,7 +86,7 @@ const tidy = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|(<a\b[^>]*?
 const DATES = join(ROOT, 'src/lastmod.json'), dates = existsSync(DATES) ? JSON.parse(readFileSync(DATES, 'utf8')) : {};
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 function dateOf(path, html) {
-  const text = [/<title>[\s\S]*?<\/title>/, /<meta name="description"[^>]*>/, /<main\b[\s\S]*<\/main>/].map(r => html.match(r)?.[0] || '').join('').replace(/\?v=[0-9a-f]+/g, '').replace(/\s+/g, ' ');
+  const text = dateText(html);
   const hash = createHash('sha256').update(text).digest('hex').slice(0, 16);
   if (dates[path]?.hash !== hash) dates[path] = { hash, date: today };
   return dates[path].date;
@@ -97,9 +100,11 @@ for (const page of pages) {
   const out = join(ROOT, page.path);
   mkdirSync(dirname(out), { recursive: true });
   // The headings get their addresses last, so the dates in the sitemap still follow the texts alone.
-  const done = tidy(stamp(html)), open = !page.noindex && page.path !== '404.html';
-  const dated = open ? done.replaceAll('"LAST-CHANGE"', `"${dateOf(page.path, done)}"`) : done;
-  const full = page.minimal ? dated : anchor(dated);
+  const original = tidy(stamp(html));
+  const done = edits[page.path] ? applyCopy(original, edits[page.path]) : original, open = !page.noindex && page.path !== '404.html';
+  const version = edits[page.path] && !page.minimal ? anchor(done) : done;
+  const dated = open ? version.replaceAll('"LAST-CHANGE"', `"${dateOf(page.path, version)}"`) : done;
+  const full = page.minimal || edits[page.path] ? dated : anchor(dated);
   writeFileSync(out, full);
   // The landing pages are for ads and for Google. The search and the assistant of the website never lead there.
   if (!page.noindex && !page.landing && !['404.html', 'admin.html'].includes(page.path)) reading.push([page.path, full]);
@@ -107,8 +112,8 @@ for (const page of pages) {
   if (page.lang === 'ar') continue;
   const social = socialImageFor(page);
   const hero = html.match(/class="(?:page-hero__backdrop|lost__backdrop)" src="[^"]*?(assets\/img\/editorial\/[^"]+)"/);
-  socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : seoFor(page).title,
-    description: seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp'),
+  socialCards.push({ ...social, title: page.path === 'index.html' ? SITE.tagline : edits[page.path]?.title?.to || seoFor(page).title,
+    description: edits[page.path]?.description?.to || seoFor(page).description, background: page.card || (hero ? hero[1] : 'assets/img/editorial/brand.webp'),
     ...(page.landing && !page.landing.quote ? { landing: { before: page.landing.before, from: page.landing.from } } : {}) });
   console.log(`  ✓ ${page.path}`);
 }
