@@ -9,7 +9,7 @@ export const SERVICE_LINKS = { 'ai-video': 'AI video production', 'ai-brand-film
 export const FILM_SERVICES = [
   {
     slug: 'ai-brand-films', name: 'AI Brand Films', type: 'AI brand film production', film: 'two-souls-one-heartbeat', focus: '60% 55%',
-    seo: { title: 'AI Brand Film Production: Cinematic Brand Films', description: 'Cinematic brand films made with AI: brand stories, founder films, launches and luxury films. Directed and edited by people. Watch finished films in full.' },
+    seo: { title: 'Corporate AI Brand Films & Founder Stories', description: 'Human-directed AI brand films for corporate communications, investor meetings and launches in Dubai, the UAE and beyond. See completed films.' },
     h1: 'AI brand films with the weight of cinema.',
     lead: 'A brand film leaves people with one feeling about you. We write it, direct it and produce it with generative AI, so the story can go where a camera crew cannot.',
     uses: ['Where a brand film earns its place', 'One film can open a website, a sales meeting, an exhibition or an investor evening.', [
@@ -40,7 +40,7 @@ export const FILM_SERVICES = [
   },
   {
     slug: 'ai-commercials', name: 'AI Commercials', type: 'AI commercial production', film: 'alcon-mobile', focus: '50% 45%',
-    seo: { title: 'AI Commercial Production: Ads & Product Films', description: 'AI commercials, video ads and product films for launches and campaigns, cut for every screen. Watch ads we made for SecureVisa Group and ITSEC in Dubai.' },
+    seo: { title: 'AI Commercial Production & Video Ads for UAE Brands', description: 'AI video ads and product films for Dubai and UAE brands, with English and Arabic versions. Watch campaigns made for SecureVisa Group and ITSEC.' },
     h1: 'AI commercials people stop for.',
     lead: 'A commercial has seconds to make its point. We build each one around a single idea, produce it with generative AI and cut it for every screen it has to live on.',
     uses: ['What we make', 'From a fifteen-second story to a full launch film.', [
@@ -71,9 +71,9 @@ export const FILM_SERVICES = [
   },
   {
     slug: 'ai-video-dubai', name: 'AI Video Dubai & UAE', type: 'AI video production', film: 'securevisa-licensing-ads', focus: '50% 30%',
-    seo: { title: 'AI Video Production in Dubai & the UAE', description: 'AI video production for companies in Dubai and across the UAE, for English and Arabic audiences. See ads made for SecureVisa Group and ITSEC. UAE phone line.' },
+    seo: { title: 'AI Video Production for Dubai & UAE Businesses', description: 'AI commercials, corporate films and real estate launch videos for Dubai and UAE brands. English and Arabic production, with a direct UAE contact line.' },
     h1: 'AI video production for Dubai and the UAE.',
-    lead: 'Much of our film work is made for companies in the UAE. We produce it remotely, four hours ahead of Dubai, and you reach us on a UAE number.',
+    lead: 'We produce AI commercials, corporate brand films and real estate launch videos for Dubai and UAE businesses. Our studio works remotely from the Philippines, four hours ahead of Dubai, with a direct UAE contact line.',
     uses: ['What changes when your audience is here', 'A film for the Gulf is not a film with a skyline in it. These points decide whether it feels right.', [
       ['Arabic is planned, not added', 'Arabic reads from right to left, needs its own line breaks and changes the rhythm of a voice-over. We plan both versions in the storyboard, so neither looks like a translation.'],
       ['Places people know', 'Your audience knows every tower. We check buildings, roads and signs against references before a shot goes into the edit.'],
@@ -170,6 +170,16 @@ ${lampHero({ r, film: s.film, focus: s.focus, crumbs: [['services.html', 'Servic
 ${uses(s)}
 
 ${proof(s, r)}
+
+${s.slug === 'ai-video-dubai' ? `<section class="section" id="dubai-industries"><div class="container">
+  ${sectionHead({label:'Dubai industries',title:'AI films for your next UAE campaign.',lead:'Choose the brief that fits the business you are growing. Each film is scoped to your audience, language and approved brand assets.'})}
+  <div class="deliv-grid" data-stagger>
+    ${[
+      ['Real estate and property launches','Show the vision of a property before it is built, using approved architectural references. Create launch teasers, property walkthrough concepts and short social advertisements.','services/3d-animation.html','See 3D visualisation'],
+      ['Corporate and professional services','Explain a company, a complex service or a new offer with a directed film. For licensing and technology examples, see our delivered work for SecureVisa and ITSEC.','case-studies.html','See Dubai client work'],
+      ['Advertising agencies and marketing teams','Produce AI commercials, product films and campaign variations for Reels, TikTok, websites and presentations, including English and Arabic versions.','services/ai-commercials.html','Explore AI commercials']
+    ].map(([title,lead,href,text],i)=>`<article class="deliv" data-reveal><span class="deliv__num">0${i+1}</span><h3 class="h3">${esc(title)}</h3><p>${esc(lead)}</p><a class="link-arrow" href="${r}${href}">${esc(text)} ${icon('arrowRight')}</a></article>`).join('')}
+  </div></div></section>` : ''}
 
 ${rules(s)}
 

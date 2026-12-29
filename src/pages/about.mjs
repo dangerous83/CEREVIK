@@ -80,6 +80,11 @@ ${profile(r)}
 
 ${people(r)}
 
+<section class="section section--tight is-tinted" id="partnerships"><div class="container">
+  ${sectionHead({label: "Partnerships & Investment", title: "Grow with CEREVIK.", lead: "For agencies, commercial partners and potential investors interested in our UAE work, creative technology and growth direction."})}
+  ${btn({href:`${r}partnerships.html`,text:"Explore partnerships"})}
+</div></section>
+
 <section class="section name-story" id="name">
   <div class="container">
     <div data-reveal>${label('The name, the reason', '03')}</div>
