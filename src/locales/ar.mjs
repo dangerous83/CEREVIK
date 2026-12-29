@@ -1,4 +1,5 @@
 import { SITE } from '../site.mjs';
+import { BUYER_COPY } from '../buyer-guide-data.mjs';
 // Human-authored Arabic copy. Proper names, film titles and portfolio artwork retain their original names.
 export const AR = {
 'Home':'الرئيسية','Services':'الخدمات','Design':'التصميم','Video & Animation':'الفيديو والرسوم المتحركة','Media & Production':'الإنتاج الإعلامي','Digital Platform':'المنصات الرقمية','Client Websites':'مواقع العملاء','Client websites':'مواقع العملاء','Work':'أعمالنا','About':'من نحن','Contact':'تواصل معنا','Start a project':'ابدأ مشروعك','Start this project':'ابدأ هذا المشروع','See the work':'شاهد أعمالنا','All services':'جميع الخدمات','All services →':'جميع الخدمات ←','All platforms':'جميع المنصات','All client websites':'جميع مواقع العملاء','All client websites →':'جميع مواقع العملاء ←','View all client websites':'تصفح مواقع العملاء','Digital Platform overview':'نظرة على المنصات الرقمية','Platform overview →':'نظرة على المنصات ←','About CEREVIK':'عن CEREVIK','Our approach':'منهجنا','The symbol':'الرمز','Careers':'الوظائف','Company':'الشركة','Privacy':'الخصوصية','Terms':'الشروط والأحكام','Admin':'الإدارة','Admin panel':'لوحة الإدارة','Newsletter':'النشرة البريدية','Email address':'البريد الإلكتروني','Subscribe':'اشترك','Show less':'عرض أقل','New':'جديد','Skip to content':'انتقل إلى المحتوى','Primary':'التنقل الرئيسي','Mobile':'الجوال','Menu':'القائمة','Open menu':'افتح القائمة','Close menu':'أغلق القائمة','Back to top':'العودة للأعلى','Breadcrumb':'مسار التصفح','English':'English','العربية':'العربية',
@@ -2170,3 +2171,27 @@ for (const [english,arabic] of Object.entries({
  'Hosting, third-party services, maintenance and support are scoped in the written proposal. We agree on any ongoing costs before work begins.':'نحدد الاستضافة والخدمات الخارجية والصيانة والدعم في العرض المكتوب، ونتفق على أي تكاليف مستمرة قبل بدء العمل.',
  'A proposal tailored to your business.':'عرض مصمم خصيصاً لنشاطك التجاري.'
 })) AR[english] ??= arabic;
+
+// Bilingual buyer guide copy.
+Object.assign(AR, BUYER_COPY);
+
+Object.assign(AR, {
+  'Plan before you build':'خطط قبل أن تبدأ التطوير',
+  'Company profile':'الملف التعريفي للشركة',
+  'A creative technology studio with real projects.':'استوديو للتقنيات الإبداعية بمشاريع حقيقية.',
+  'CEREVIK combines creative production and digital product development from the Philippines, serving businesses in the UAE and other international markets.':'يجمع CEREVIK بين الإنتاج الإبداعي وتطوير المنتجات الرقمية من الفلبين، لخدمة الشركات في الإمارات والأسواق الدولية الأخرى.',
+  'Creative production':'الإنتاج الإبداعي',
+  'Human-directed AI brand films, commercials, visual identity and multilingual content.':'أفلام العلامات والإعلانات بالذكاء الاصطناعي بإشراف بشري، وهويات بصرية ومحتوى متعدد اللغات.',
+  'See the film portfolio':'شاهد مجموعة الأفلام',
+  'Product development':'تطوير المنتجات',
+  'Our published platform portfolio includes UIForge for interface design, BuildFlow for website and app creation, and ForgeSuite for online office work.':'تضم مجموعة منصاتنا المنشورة UIForge لتصميم الواجهات وBuildFlow لإنشاء المواقع والتطبيقات وForgeSuite للأعمال المكتبية عبر الإنترنت.',
+  'View platform capabilities':'شاهد إمكانات المنصات',
+  'UAE project delivery':'تنفيذ المشاريع في الإمارات',
+  'Explore delivered work for SecureVisa Group, ITSEC and Malath Connect, including AI advertising, corporate websites and a public investment-project platform.':'استكشف أعمالنا المنفذة لصالح SecureVisa Group وITSEC وMalath Connect، بما فيها إعلانات الذكاء الاصطناعي ومواقع الشركات ومنصة عامة للمشاريع الاستثمارية.',
+  'For agency partners and prospective investors.':'لشركائنا من الوكالات والمستثمرين المحتملين.',
+  'Review our actual work and ask for a private company discussion. We can walk through our creative services, product portfolio and possible collaboration models. Any commercial or investment terms are discussed separately.':'اطّلع على أعمالنا الفعلية واطلب محادثة خاصة حول الشركة. يمكننا استعراض خدماتنا الإبداعية ومنتجاتنا ونماذج التعاون الممكنة. تُناقش الشروط التجارية أو الاستثمارية بشكل منفصل.'
+});
+
+Object.assign(AR, {
+ 'When you open one of our named social campaign links, we may record only its fixed channel label (LinkedIn, Instagram, Facebook or TikTok) with the counted page visit. We do not record the original query string or any personal information from that link.':'عند فتح أحد روابط حملاتنا المحددة على وسائل التواصل الاجتماعي، قد نسجل اسم القناة الثابت فقط (LinkedIn أو Instagram أو Facebook أو TikTok) مع زيارة الصفحة المحتسبة. لا نسجل سلسلة الاستعلام الأصلية أو أي معلومات شخصية من ذلك الرابط.'
+});

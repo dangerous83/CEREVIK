@@ -44,6 +44,15 @@ ${pageHero({ r, artwork: 'client-investment', crumbs: [[`${r}about.html`, 'About
     <article class="deliv" data-reveal><h3 class="h3">Digital platforms</h3><p>Explore the tools and platforms we have designed and built, and discuss where we can collaborate.</p>${proofLink(r,'platforms.html','Explore our digital platforms')}</article>
   </div>
 </div></section>
+<section class="section" id="company-profile"><div class="container">
+  ${sectionHead({index:'05',label:'Company profile',title:'A creative technology studio with real projects.',lead:'CEREVIK combines creative production and digital product development from the Philippines, serving businesses in the UAE and other international markets.'})}
+  <div class="deliv-grid" data-stagger>
+    <article class="deliv" data-reveal><h3 class="h3">Creative production</h3><p>Human-directed AI brand films, commercials, visual identity and multilingual content.</p>${proofLink(r,'films.html','See the film portfolio')}</article>
+    <article class="deliv" data-reveal><h3 class="h3">Product development</h3><p>Our published platform portfolio includes UIForge for interface design, BuildFlow for website and app creation, and ForgeSuite for online office work.</p>${proofLink(r,'platforms.html#live','View platform capabilities')}</article>
+    <article class="deliv" data-reveal><h3 class="h3">UAE project delivery</h3><p>Explore delivered work for SecureVisa Group, ITSEC and Malath Connect, including AI advertising, corporate websites and a public investment-project platform.</p>${proofLink(r,'case-studies.html','Explore UAE case studies')}</article>
+  </div>
+  <div class="section--tight"><h3 class="h3">For agency partners and prospective investors.</h3><p class="lead">Review our actual work and ask for a private company discussion. We can walk through our creative services, product portfolio and possible collaboration models. Any commercial or investment terms are discussed separately.</p></div>
+</div></section>
 <section class="section cta-band" id="contact-partnership"><div class="container"><div class="cta-band__box is-dark" data-reveal><div class="cta-band__text"><h2 class="h2">Let's discuss a partnership.</h2><p class="lead">Tell us about your organisation, your market and the kind of collaboration you are exploring. We can share relevant work and arrange a private conversation with the CEO.</p><p class="fine">This page invites business discussions. It is not a public offer of securities or a promise of financial returns.</p></div><div class="cta-band__actions">${btn({href:email,text:'Request a partnership brief',cls:'btn--lg'})}<a class="cta-band__mail" href="https://wa.me/971561643886" target="_blank" rel="noopener noreferrer">${icon('phone')}<span>WhatsApp UAE · +971 56 164 3886</span></a></div></div></div></section>
 `
 };

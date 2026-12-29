@@ -326,8 +326,8 @@ const topbar = () => `<div class="topbar">
 // "Start a project" carries the service of the page with it, so the form opens with it already chosen.
 function briefLink(page, r) {
   const path = page.sourcePath || page.path, service = path.match(/^services\/([\w-]+)\.html$/)?.[1];
-  const about = /^(films|guides)[./]|^services\/ai-/.test(path) ? 'ai-video' : SERVICES.some(s => s.slug === service) ? service
-    : { 'logo-branding.html': 'brand-identity', 'interactive-screens.html': 'interactive-screens', 'client-websites.html': 'web-ui-ux-design', 'platforms.html': 'platform' }[path];
+  const about = page.guide?.interest || (/^(films|guides)[./]|^services\/ai-/.test(path) ? 'ai-video' : SERVICES.some(s => s.slug === service) ? service
+    : { 'logo-branding.html': 'brand-identity', 'interactive-screens.html': 'interactive-screens', 'client-websites.html': 'web-ui-ux-design', 'platforms.html': 'platform' }[path]);
   return `${r}contact.html${about ? `?interest=${about}` : ''}`;
 }
 

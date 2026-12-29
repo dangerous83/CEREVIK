@@ -16,9 +16,15 @@ for (const prefix of ['','ar/']) {
  assert(!p.includes('data-ld-aed'));assert(!p.includes('data-ld-bar-price'));
  assert(graph.find(n=>n['@type']==='Service').hasOfferCatalog.itemListElement.every(o=>!('price' in o)));
  assert(read('sitemap.xml').includes('<loc>https://www.cerevik.com/'+prefix+slug+'</loc>'));
- assert(!read(prefix+'index.html').includes(slug));assert(!read(prefix+'platforms.html').includes(slug));
+ for(const main of ['index.html','platforms.html']) for(const [,href] of read(prefix+main).matchAll(/<a\b[^>]*?href="([^"]+)"/g)) {
+  const path = new URL(href,`https://www.cerevik.com/${prefix}${main}`).pathname.replace(/\.html$/,'');
+  assert(!['/'+slug,'/ar/'+slug].includes(path),`Campaign link on ${prefix+main}`);
+ }
 }
-assert(!read('search/en.json').includes(slug));assert(!read('search/ar.json').includes(slug));
+for(const lang of ['en','ar']) for(const row of JSON.parse(read(`search/${lang}.json`)).rows) {
+ const path = new URL(row[4], 'https://www.cerevik.com/').pathname.replace(/\.html$/,'');
+ assert(!['/'+slug,'/ar/'+slug].includes(path),`Campaign result in ${lang} search`);
+}
 assert(read('admin.html').includes('data-landing="/'+slug+'"'));
 assert(existsSync('assets/img/landing/shot-platform.webp'));assert(existsSync('assets/img/landing/shot-platform-phone.webp'));assert(existsSync('assets/img/og/platform-development.jpg'));
 console.log('PASS: six campaign pages, bilingual custom-quote platform, admin catalogue, SEO, enquiry fields, and public navigation/search isolation.');

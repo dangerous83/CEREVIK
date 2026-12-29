@@ -68,6 +68,7 @@ ${pageHero({
   </div>
 </section>
 
+<section class="section section--tight"><div class="container"><h2 class="h3">Plan before you build</h2><p><a class="link-arrow" href="${r}guides/platform-development-cost-uae.html">Platform development costs in the UAE ${icon('arrowRight')}</a></p></div></section>
 ${ctaBand(r, { interest: 'platform', title: 'See the platform in action.', lead: 'Book a short walkthrough of CEREVIK Studio, Creative Lab, Brand Hub and Campaign Intelligence.' })}
 `
 };

@@ -12,8 +12,8 @@
   "date": "2026-12-29"
  },
  "services/web-ui-ux-design.html": {
-  "hash": "38558208d775fd73",
-  "date": "2026-12-29"
+  "hash": "710f6ccbda4f1125",
+  "date": "2026-12-30"
  },
  "services/graphic-design.html": {
   "hash": "a9302ee709b53e77",
@@ -36,20 +36,20 @@
   "date": "2026-12-29"
  },
  "services/ai-video.html": {
-  "hash": "5dc66bf1b70d7c8b",
-  "date": "2026-12-27"
+  "hash": "b2d0031cc134b984",
+  "date": "2026-12-30"
  },
  "services/ai-brand-films.html": {
-  "hash": "866098ac98cf3616",
-  "date": "2026-12-29"
+  "hash": "166ebfe193b0d96f",
+  "date": "2026-12-30"
  },
  "services/ai-commercials.html": {
-  "hash": "8d7b0e13a3714d37",
-  "date": "2026-12-29"
+  "hash": "31606656a3d3c9c4",
+  "date": "2026-12-30"
  },
  "services/ai-video-dubai.html": {
-  "hash": "4c98a8495e893f93",
-  "date": "2026-12-29"
+  "hash": "347dbf3818de5aa9",
+  "date": "2026-12-30"
  },
  "services/social-media.html": {
   "hash": "ae80dbeba645bc54",
@@ -104,8 +104,8 @@
   "date": "2026-12-27"
  },
  "platforms.html": {
-  "hash": "759841588e7d4a40",
-  "date": "2026-12-28"
+  "hash": "06bc11e028f7741f",
+  "date": "2026-12-30"
  },
  "platforms/studio.html": {
   "hash": "0a59c98188e942dd",
@@ -152,7 +152,7 @@
   "date": "2026-12-27"
  },
  "privacy.html": {
-  "hash": "1cd948a5b90c463d",
+  "hash": "96d567bdb12e5ec5",
   "date": "2026-12-30"
  },
  "terms.html": {
@@ -172,8 +172,8 @@
   "date": "2026-12-29"
  },
  "ar/services/web-ui-ux-design.html": {
-  "hash": "0f2f4a9d87e553c6",
-  "date": "2026-12-29"
+  "hash": "7cc3ce048ab0979d",
+  "date": "2026-12-30"
  },
  "ar/services/graphic-design.html": {
   "hash": "cfebb99564edd69f",
@@ -196,20 +196,20 @@
   "date": "2026-12-29"
  },
  "ar/services/ai-video.html": {
-  "hash": "b736426edc76f96c",
-  "date": "2026-12-27"
+  "hash": "faec7277ee2a05b8",
+  "date": "2026-12-30"
  },
  "ar/services/ai-brand-films.html": {
-  "hash": "b12ca9adc6c5de4b",
-  "date": "2026-12-29"
+  "hash": "c61cf76703bb5194",
+  "date": "2026-12-30"
  },
  "ar/services/ai-commercials.html": {
-  "hash": "ebd1f2d7f2908568",
-  "date": "2026-12-29"
+  "hash": "dcfccb49abd159b4",
+  "date": "2026-12-30"
  },
  "ar/services/ai-video-dubai.html": {
-  "hash": "250dcbb080d5d013",
-  "date": "2026-12-29"
+  "hash": "d67bb6bbea1d8b63",
+  "date": "2026-12-30"
  },
  "ar/services/social-media.html": {
   "hash": "981a450059eccb17",
@@ -256,8 +256,8 @@
   "date": "2026-12-25"
  },
  "ar/platforms.html": {
-  "hash": "37a74478260df7db",
-  "date": "2026-12-28"
+  "hash": "29f1d75e551bf1f2",
+  "date": "2026-12-30"
  },
  "ar/platforms/studio.html": {
   "hash": "c373c8cc7e7189f6",
@@ -296,15 +296,15 @@
   "date": "2026-12-29"
  },
  "ar/about.html": {
-  "hash": "5023cc7321d40523",
-  "date": "2026-12-29"
+  "hash": "22dc7f119b6145c5",
+  "date": "2026-12-30"
  },
  "ar/contact.html": {
   "hash": "c78c68dfda507db7",
   "date": "2026-12-27"
  },
  "ar/privacy.html": {
-  "hash": "ceaf1a5f1ec3e5fa",
+  "hash": "e3876c7bc2ae0e0a",
   "date": "2026-12-30"
  },
  "ar/terms.html": {
@@ -332,8 +332,8 @@
   "date": "2026-12-27"
  },
  "ar/pricing.html": {
-  "hash": "3020dd9a12416a77",
-  "date": "2026-12-27"
+  "hash": "5a69781822bdc365",
+  "date": "2026-12-30"
  },
  "ai-video-film.html": {
   "hash": "22df44f4bb7b691b",
@@ -356,8 +356,8 @@
   "date": "2026-12-29"
  },
  "ar/logo-design.html": {
-  "hash": "76095fa415f1f567",
-  "date": "2026-12-29"
+  "hash": "6302ddba2b764c81",
+  "date": "2026-12-30"
  },
  "motion-design-video.html": {
   "hash": "c48fa7a537df3afc",
@@ -376,11 +376,11 @@
   "date": "2026-12-29"
  },
  "partnerships.html": {
-  "hash": "ceed8604c5440763",
+  "hash": "134111344fd80c66",
   "date": "2026-12-30"
  },
  "ar/partnerships.html": {
-  "hash": "4ac85f7e0b4e4561",
+  "hash": "debeb2702108c63e",
   "date": "2026-12-30"
  },
  "platform-development.html": {
@@ -390,5 +390,29 @@
  "ar/platform-development.html": {
   "hash": "6b1c02988a9737ee",
   "date": "2026-12-29"
+ },
+ "guides/platform-development-cost-uae.html": {
+  "hash": "22960aa227df68bb",
+  "date": "2026-12-30"
+ },
+ "guides/corporate-website-design-dubai.html": {
+  "hash": "380a9ae1fbd6184a",
+  "date": "2026-12-30"
+ },
+ "guides/ai-advertising-for-uae-businesses.html": {
+  "hash": "134ed3ed16c9c142",
+  "date": "2026-12-30"
+ },
+ "ar/guides/platform-development-cost-uae.html": {
+  "hash": "2adb8a0f32c0befe",
+  "date": "2026-12-30"
+ },
+ "ar/guides/corporate-website-design-dubai.html": {
+  "hash": "e08be2cc830c4597",
+  "date": "2026-12-30"
+ },
+ "ar/guides/ai-advertising-for-uae-businesses.html": {
+  "hash": "e880b96b1fb74c20",
+  "date": "2026-12-30"
  }
 }

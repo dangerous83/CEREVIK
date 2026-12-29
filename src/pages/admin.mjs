@@ -75,6 +75,15 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
         <h2 id="cr-land-${l.id}">${l.name}</h2>
         <p class="cr-land__link">${link.replace('https://', '')}</p>
         <div class="cr-land__acts"><button type="button" class="ops-button ops-button--main" data-landing-copy="${link}">${icon('copy')}<span>Copy link</span></button><a class="ops-button" href="${path}" target="_blank" rel="noopener">Open</a><a class="ops-button" href="ar/${path}" target="_blank" rel="noopener">In Arabic</a></div>
+        <details class="cr-land__campaign" data-campaign-link>
+          <summary>Copy social campaign link</summary>
+          <div class="cr-land__campaign-fields">
+            <label>Channel<select data-campaign-channel><option value="linkedin">LinkedIn</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option></select></label>
+            <label>Language<select data-campaign-language><option value="en">English</option><option value="ar">Arabic</option></select></label>
+          </div>
+          <label class="sr-only" for="campaign-url-${l.id}">Campaign link for ${l.name}</label><input id="campaign-url-${l.id}" data-campaign-url readonly dir="ltr" type="url">
+          <button type="button" class="ops-button" data-campaign-copy>${icon('copy')}<span>Copy tracked link</span></button>
+        </details>
         <div class="cr-land__result" data-landing-result></div>
         <div class="cr-land__google" data-landing-google></div>
       </article>`; };
@@ -284,7 +293,7 @@ export const admin = {
       <p class="sr-only" role="status" aria-live="polite" data-landing-say></p>
       <details class="cr-how cr-ask" data-landing-ask><summary>${icon('search')}How to bring people to these pages</summary><div>
         <section><h3>Ask Google to come sooner</h3><ol><li>Press <b>Copy link</b> on the page above.</li><li>Open <a class="ops-link" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">Search Console${icon('arrowUpRight')}</a></li><li>Put the link into the field at the top and press Enter.</li><li>Press <b>Request indexing</b>. Do the same for the Arabic page.</li></ol><p>Google also finds the pages by itself, through the sitemap of your website. It decides when it comes and where it shows them.</p></section>
-        <section><h3>Send people there yourself</h3><p>Put the link into your ads, your posts, your Instagram and TikTok profile, your WhatsApp messages and your emails. An ad works best when it says the same as the page it opens.</p></section>
+        <section><h3>Send people there yourself</h3><p>For organic social posts, open Copy social campaign link on a card, choose the channel and language, then copy the URL. Tagged visits appear on the card once measured; consenting visits can also appear in Google Analytics Traffic acquisition. Use the ordinary Copy link for other sharing. An ad works best when it says the same as the page it opens.</p></section>
         <section><h3>What the numbers mean</h3><p>Quote requests are saved form enquiries in your inbox, excluding Trash and spam. Measured visits exclude robots, your own devices and opt-outs. Contact intent is a measured visit with a form start, form submission or contact tap. WhatsApp taps are not sent messages. Requests can also come from unmeasured visitors, so they are reported separately rather than divided by the measured audience.</p></section>
       </div></details>`)}
 

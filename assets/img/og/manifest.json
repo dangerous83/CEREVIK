@@ -243,6 +243,33 @@
     "background": "assets/img/films/two-souls.webp"
   },
   {
+    "path": "assets/img/og/guides-platform-development-cost-uae.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Platform development costs in the UAE — CEREVIK",
+    "title": "Custom Platform Development Cost for Dubai & UAE Businesses | CEREVIK",
+    "description": "Plan a custom business platform, dashboard or customer portal in Dubai or the UAE. Learn what affects cost, what an MVP needs and how to compare quotes.",
+    "background": "assets/img/editorial/platform-network.webp"
+  },
+  {
+    "path": "assets/img/og/guides-corporate-website-design-dubai.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Corporate website design in Dubai — CEREVIK",
+    "title": "Corporate Website Design Dubai: Buyer Planning Guide | CEREVIK",
+    "description": "A practical guide for Dubai and UAE companies planning a corporate website, English and Arabic pages, project content, enquiries and technical handover.",
+    "background": "assets/img/scenes/web-ui-ux-design.webp"
+  },
+  {
+    "path": "assets/img/og/guides-ai-advertising-for-uae-businesses.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "AI advertising for UAE businesses — CEREVIK",
+    "title": "AI Video Advertising for Dubai & UAE Businesses: Campaign Guide | CEREVIK",
+    "description": "Plan AI commercials for UAE companies: audience, Arabic and English scripts, product references, social formats, approvals and measurement.",
+    "background": "assets/img/scenes/ai-video.webp"
+  },
+  {
     "path": "assets/img/og/case-studies.jpg",
     "width": 1200,
     "height": 630,

@@ -6,7 +6,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(resolve(dir,e.name)):e.name.endsWith('.html')?[resolve(dir,e.name)]:[]);
-const arabic=files(resolve(root,'ar'));assert.equal(arabic.length,48);
+const arabic=files(resolve(root,'ar'));assert.equal(arabic.length,51);
 // Our links have no .html. This finds the file that answers for such an address.
 const page=target=>[target,`${target}.html`,resolve(target,'index.html')].some(f=>existsSync(f)&&!readable(f));
 const readable=f=>{try{readdirSync(f);return true;}catch{return false;}};
@@ -29,7 +29,7 @@ for(const file of arabic){
  if(source==='services/ai-video.html')assert.equal((html.match(/data-private-film=/g)||[]).length,16);
  if(source==='services/photography.html')assert.equal((html.match(/data-photo-preview /g)||[]).length,101);
 }
-const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,98);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
+const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,104);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
 assert(readFileSync(resolve(root,'robots.txt'),'utf8').includes('Sitemap: https://www.cerevik.com/sitemap.xml'));
 // Every page in the sitemap: own address, one main title, no link with .html, no page address with a question mark, and no kind of data Google rejects.
 const everyone=files(root).filter(f=>!/\/(\.git|assets|src|tools|server|functions|private|node_modules)\//.test(f)&&!/\/(404|admin|trends|sales)\.html$/.test(f));const titles=new Set(),texts=new Set();let films=0;
@@ -40,7 +40,7 @@ for(const file of everyone){
  for(const [,href]of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g))if(!/^(https?:|mailto:|tel:)/.test(href)){if(/(^|\/)assets\//.test(href))continue;assert(!/\.html|\?/.test(href),`${path}: ${href}`);if(!href.startsWith('#')&&!href.startsWith('/media/'))assert(page(resolve(dirname(file),decodeURIComponent(href.split('#')[0]))),`${path}: ${href}`);}
  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];assert(!JSON.stringify(graph).includes('SoftwareApplication'),path);
  for(const v of graph.filter(x=>x['@type']==='VideoObject')){films++;for(const k of ['name','description','thumbnailUrl','uploadDate','duration','contentUrl'])assert(v[k],`${path}: video ${k}`);assert(existsSync(resolve(root,v.thumbnailUrl.replace('https://www.cerevik.com/',''))),v.thumbnailUrl);assert(html.includes(`src="${v.contentUrl.replace('https://www.cerevik.com','')}"`),`${path}: the video is not on the page`);assert(path.startsWith('ar/')||sitemap.includes(`<video:content_loc>${v.contentUrl}</video:content_loc>`),v.contentUrl);}
- if(path.startsWith('guides/'))assert(!html.includes('hreflang="ar"'),path);
+ if(['guides/ai-video-production-cost.html','guides/ai-film-brief.html'].includes(path))assert(!html.includes('hreflang="ar"'),path);
 }
-assert.equal(everyone.length,98);assert.equal(films,26);
+assert.equal(everyone.length,104);assert.equal(films,26);
 console.log(`PASS: ${arabic.length} language pairs, canonical/hreflang reciprocity, contact schema, local links, media counts and sitemap.`);
