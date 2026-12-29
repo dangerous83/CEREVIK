@@ -34,9 +34,8 @@
 
   // The choice travels to the contact form in this tab.
   for (const a of $$('[data-pr-pick]', page)) a.addEventListener('click', () => {
-    const card = a.closest('.pr-card'), of = s => $(s, card)?.textContent.replace(/\s+/g, ' ').trim(), size = of('[data-pr-size]'), sum = [of('.pr-card__now i'), of('.pr-card__now b')];
-    if (K.arabic) sum.reverse(); // 2,400 درهم
-    const what = `${$('h2', a.closest('[data-pr-panel]')).textContent}: ${of('[data-pr-name]')}${size ? ` (${size})` : ''}${K.arabic ? '،' : ','} ${[...sum, of('.pr-card__per')].filter(Boolean).join(' ')}.`;
+    const card = a.closest('.pr-card'), of = s => $(s, card)?.textContent.replace(/\s+/g, ' ').trim(), size = of('[data-pr-size]');
+    const what = `${$('h2', a.closest('[data-pr-panel]')).textContent}: ${of('[data-pr-name]')}${size ? ` (${size})` : ''}${K.arabic ? '،' : ','} ${[window.CEREVIK.currency.words(a.dataset.prPick), of('.pr-card__per')].filter(Boolean).join(' ')}.`;
     K.idea(K.arabic ? `اخترت من صفحة الأسعار:\n${what}\n` : `I chose this on your Pricing page:\n${what}\n`);
   });
 })();

@@ -78,6 +78,7 @@ This needs Node.js 18 or newer, and no `npm install`.
 | File | What it controls |
 |---|---|
 | `src/site.mjs` | **Start here.** Contact details, domain, social links, form endpoint, every service, platform, client website and work item |
+| `src/currency.mjs`, `assets/js/currency.js` | Prices in dirham, dollar or peso on the Pricing page and the landing pages. The dirham prices (`PRICES`) and the fixed exchange rates (`CURRENCIES`) are in `src/site.mjs`; the peso rate does not update by itself |
 | `src/seo.mjs` | Page titles, descriptions, keywords and structured data (schema.org) |
 | `src/layout.mjs` | Header, mega menus, mobile drawer, footer, widgets and `<head>` (SEO and CSP) |
 | `src/pages/*.mjs` | Page content: home, services, platforms, clients and work, about, contact, legal |

@@ -818,4 +818,7 @@ export const LANDING_PRICES = [
   ] }
 ];
 export const money = n => n.toLocaleString('en-US');
-export const inUsd = aed => money(Math.round(aed / 3.6725));
+/** One dirham in each currency, and the step an amount is rounded to. The dollar is fixed to the dirham (3.6725); the peso moves, so look at its
+    rate now and then: change it here and build again. 29 December 2026: xe.com 17.534, wise.com 17.537. */
+export const CURRENCIES = { AED: { name: 'Dirham', rate: 1, step: 1 }, USD: { name: 'Dollar', rate: 1 / 3.6725, step: 1 }, PHP: { name: 'Peso', rate: 17.54, step: 10 } };
+export const inCurrency = (aed, code) => { const { rate, step } = CURRENCIES[code]; return money(Math.round(aed * rate / step) * step); };

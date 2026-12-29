@@ -2,7 +2,8 @@ import { icon, esc, btn } from '../helpers.mjs';
 import { imagePath } from '../media.mjs';
 import { watchCard, PICKS } from '../films.mjs';
 import { playerDialog } from '../ai-projects.mjs';
-import { PRICES, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, money, inUsd } from '../site.mjs';
+import { PRICES, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, money } from '../site.mjs';
+import { sum, others, currencySwitch } from '../currency.mjs';
 
 /* The price list, dark like the whole website and in plain order: choose a service, see its three packages side by side, everything open.
    The page scrolls like any other page (nativeScroll); nothing sticks, slides over something else or opens by itself. That is
@@ -11,16 +12,16 @@ const img = (r, file, w, h, sizes = '') => `<img src="${r}assets/img/${file}" al
 
 // ── The five services ──
 const NAME = { 'ai-video': 'AI videos', social: 'Social media', websites: 'Websites', branding: 'Branding', screens: 'Interactive screens' };
-const tab = r => g => `<a class="pr-tab" href="#${g.id}" data-pr-tab="${g.id}"><img src="${r}assets/img/pricing/tab-${g.id}.webp" alt="" width="160" height="160" decoding="async"><span class="pr-tab__text"><b>${esc(NAME[g.id])}</b> <span class="pr-tab__from"><span>from</span> <span class="pr-sum"><i>AED</i> ${money(Math.min(...g.plans.map(p => p.aed)))}</span></span></span></a>`;
+const tab = r => g => `<a class="pr-tab" href="#${g.id}" data-pr-tab="${g.id}"><img src="${r}assets/img/pricing/tab-${g.id}.webp" alt="" width="160" height="160" decoding="async"><span class="pr-tab__text"><b>${esc(NAME[g.id])}</b> <span class="pr-tab__from"><span>from</span> ${sum(Math.min(...g.plans.map(p => p.aed)), { cls: 'pr-sum' })}</span></span></a>`;
 
 // ── A package. A lower price says how much it saves in per cent, a bigger package says it in money. ──
-const saves = ({ aed, was: [old, why] }) => `<span>You save</span> ${['Before', 'Month by month'].includes(why) ? `<span dir="ltr">${Math.round(100 - aed / old * 100)}%</span>` : `<span class="pr-sum"><i>AED</i> ${money(old - aed)}</span>`}`;
+const saves = ({ aed, was: [old, why] }) => `<span>You save</span> ${['Before', 'Month by month'].includes(why) ? `<span dir="ltr">${Math.round(100 - aed / old * 100)}%</span>` : sum(old, { cls: 'pr-sum', less: aed })}`;
 const card = (g, r) => p => `<article class="pr-card">
         <h3 class="pr-card__name"><span data-pr-name>${esc(p.name)}</span>${p.size ? ` <span class="pr-card__size" data-pr-size>${esc(p.size)}</span>` : ''}</h3>
-        <p class="pr-card__was${p.was?.[1] === 'Before' ? ' is-short' : ''}">${p.was ? `<span class="pr-card__why">${esc(p.was[1])}</span> <s class="pr-sum"><i>AED</i> ${money(p.was[0])}</s> <span class="pr-card__save">${saves(p)}</span>` : '<span class="pr-card__why">Regular price</span>'}</p>
-        <p class="pr-card__now"><span class="pr-sum"><i>AED</i> <b>${money(p.aed)}</b></span>${p.per ? ` <span class="pr-card__per">${esc(p.per)}</span>` : ''}</p>
-        <p class="pr-card__usd"><span>about USD</span> ${inUsd(p.aed)}</p>
-        ${btn({ href: `${r}contact.html#interest=${g.interest}`, text: 'Choose this package', cls: 'pr-go', attrs: 'data-pr-pick' })}
+        <p class="pr-card__was${p.was?.[1] === 'Before' ? ' is-short' : ''}">${p.was ? `<span class="pr-card__why">${esc(p.was[1])}</span> ${sum(p.was[0], { tag: 's', cls: 'pr-sum' })} <span class="pr-card__save">${saves(p)}</span>` : '<span class="pr-card__why">Regular price</span>'}</p>
+        <p class="pr-card__now">${sum(p.aed, { cls: 'pr-sum', num: 'b' })}${p.per ? ` <span class="pr-card__per">${esc(p.per)}</span>` : ''}</p>
+        ${others(p.aed, 'pr-card__usd')}
+        ${btn({ href: `${r}contact.html#interest=${g.interest}`, text: 'Choose this package', cls: 'pr-go', attrs: `data-pr-pick="${p.aed}"` })}
         <ul class="pr-card__list">${p.gives.map(t => `<li>${icon('check')}<span>${esc(t)}</span></li>`).join('')}${(p.not || []).map(t => `<li class="is-not">${icon('minus')}<span>${esc(t)}</span></li>`).join('')}</ul>
       </article>`;
 
@@ -51,7 +52,7 @@ const service = r => g => {
     <div class="pr-cards">
       ${g.plans.map(card(g, r)).join('\n      ')}
     </div>
-    <p class="pr-note">Answer within one business day. You pay nothing now.</p>
+    <p class="pr-note"><span>Answer within one business day. You pay nothing now.</span> <span>Prices are set in UAE dirham. Dollar and peso amounts are converted and rounded.</span></p>
     <div class="pr-work pr-work--${g.id}">${g.id === 'ai-video' ? '<!-- late styles -->' : ''}
       <div class="pr-work__head"><h3>${esc(title)}</h3><a class="link-arrow" href="${href}">${esc(more)} ${icon('arrowRight')}</a></div>
       <ul>${items.join('')}</ul>
@@ -63,15 +64,15 @@ const ALWAYS = [['mail', 'A written proposal with scope and price.'], ['pen', 'T
 
 export const pricing = {
   path: 'pricing.html', title: 'Pricing', crumb: 'Pricing', nav: 'pricing', bodyClass: 'page-pricing', nativeScroll: true,
-  description: 'Package prices for AI video, social media management, websites, branding and interactive screens by CEREVIK, in AED and USD.',
-  styles: ['pricing.css'], lateStyles: ['film-cards.css', 'ai-projects.css'], scripts: ['kit.js', 'pricing.js', 'films.js', 'ai-projects.js'], card: 'assets/img/editorial/brand.webp',
+  description: 'Package prices for AI video, social media management, websites, branding and interactive screens by CEREVIK, in AED, USD and PHP.',
+  styles: ['currency.css', 'pricing.css'], lateStyles: ['film-cards.css', 'ai-projects.css'], scripts: ['kit.js', 'currency.js', 'pricing.js', 'films.js', 'ai-projects.js'], card: 'assets/img/editorial/brand.webp',
   body: r => `
 <div class="container pr" data-pr>
   <div class="pr-top">
     <img class="pr-art" src="${imagePath('client-interior', r)}" alt="" width="1680" height="945" fetchpriority="high" decoding="async">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}services.html">Services</a></li><li><span aria-current="page">Pricing</span></li></ol></nav>
     <h1>Know the price before we start.</h1>
-    <p class="pr-top__lead">Choose a service to see its packages and prices.</p>
+    <div class="pr-top__row"><p class="pr-top__lead">Choose a service to see its packages and prices.</p>${currencySwitch()}</div>
   </div>
   <nav aria-label="Choose a service"><div class="pr-tabs" data-pr-tabs>
     ${PRICES.map(tab(r)).join('\n    ')}

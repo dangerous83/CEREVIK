@@ -1,5 +1,6 @@
 import { icon, esc } from '../helpers.mjs';
-import { PRICES, LANDING_PRICES, SITE, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, MARKETS, money, inUsd } from '../site.mjs';
+import { PRICES, LANDING_PRICES, SITE, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PROJECTS, MARKETS, money } from '../site.mjs';
+import { sum, others, currencySwitch, currencyPick } from '../currency.mjs';
 import { MOTIONS, MOTION_FILMS, chip, motionBack, motionFront } from './landing-motion.mjs';
 import { PLACES_ON_GLASS, SCREEN_PAGES, REAL_SCREENS, kiosk } from './landing-screen.mjs';
 
@@ -199,7 +200,7 @@ const form = (r, l) => {
   const plans = plansOf(l.plans), p = plans[0], numbers = SITE.phones.map(x => x.href.replace('+', '')).sort((a, b) => b - a);
   return `<form class="ld-form" id="start" tabindex="-1" aria-labelledby="ld-form-title" data-lead-form data-ld-form="${l.id}" data-endpoint="${esc(SITE.formEndpoint)}" data-email="${esc(SITE.email)}" data-wa="${numbers.join(' ')}" data-source="Landing page: ${esc(l.panel)}" data-what="${esc(l.what)}" data-ask="${esc(l.ask)}" method="post" action="mailto:${esc(SITE.email)}" enctype="text/plain" novalidate>
       <div class="ld-form__in" data-ld-open>
-        <div class="ld-form__head"><h2 id="ld-form-title">${l.formTitle}</h2><p class="ld-form__price" aria-live="polite"><span data-ld-was${p.was ? '' : ' hidden'}><span class="sr-only">Before</span> <s><i>AED</i> <b data-ld-was-n>${p.was ? money(p.was[0]) : ''}</b></s></span><strong><i>AED</i> <b data-ld-aed>${money(p.aed)}</b></strong></p></div>
+        <div class="ld-form__head"><h2 id="ld-form-title">${l.formTitle}</h2><p class="ld-form__price" aria-live="polite"><span data-ld-was${p.was ? '' : ' hidden'}><span class="sr-only">Before</span> ${sum(p.was ? p.was[0] : 0, { tag: 's', num: 'b' })}</span>${sum(p.aed, { tag: 'strong', num: 'b', numAttrs: 'data-ld-aed', label: currencyPick() })}</p></div>
         <fieldset class="ld-size"><legend class="sr-only">Package</legend>${plans.map((q, i) => { const [a, b] = l.size(q); return `<label><input type="radio" name="package" value="${i}"${i ? '' : ' checked'} data-aed="${q.aed}" data-was="${q.was ? q.was[0] : ''}" data-en="${esc([q.name, q.size].filter(Boolean).join(', '))}"><span><b>${esc(a)}</b>${b ? `<i>${esc(b)}</i>` : ''}</span></label>`; }).join('')}</fieldset>
         ${field('company', 'company', 'Business name', 'autocomplete="organization" maxlength="60" data-ld-type', `<em data-ld-hint>${l.hint}</em>`)}
         <div class="ld-two">${field('name', 'name', 'Your name', 'autocomplete="name" maxlength="80" required')}${field('phone', 'phone', 'WhatsApp number', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="24" dir="ltr"')}</div>
@@ -247,9 +248,9 @@ const card = (r, l, p, i) => {
         <div class="ld-card__pic">${l.visual(r, i)}</div>
         <div class="ld-card__text">
           <h3>${esc(a)}${b ? ` <span>${esc(b)}</span>` : ''}</h3>
-          <p class="ld-card__was">${p.was ? `<s><i>AED</i> ${money(p.was[0])}</s> <span>${esc(p.was[1])}</span>` : ''}</p>
-          <div class="ld-card__row"><p class="ld-card__now"><i>AED</i> <b>${money(p.aed)}</b></p><a class="ld-choose" href="#start" data-ld-choose="${i}"><span class="ld-choose__do">Choose</span><span class="ld-choose__on">${icon('check')}<span>Chosen</span></span> <span class="sr-only">${esc(a)}</span></a></div>
-          <p class="ld-card__usd"><span>about USD</span> ${inUsd(p.aed)}</p>
+          <p class="ld-card__was">${p.was ? `${sum(p.was[0], { tag: 's', num: 'b' })} <span>${esc(p.was[1])}</span>` : ''}</p>
+          <div class="ld-card__row">${sum(p.aed, { tag: 'p', cls: 'ld-card__now', num: 'b' })}<a class="ld-choose" href="#start" data-ld-choose="${i}"><span class="ld-choose__do">Choose</span><span class="ld-choose__on">${icon('check')}<span>Chosen</span></span> <span class="sr-only">${esc(a)}</span></a></div>
+          ${others(p.aed, 'ld-card__usd')}
           ${own.length ? `<ul${own.length > 4 ? ' class="is-many"' : ''}>${own.map(([sign, g]) => `<li${sign === 'minus' ? ' class="is-not"' : ''}>${icon(sign)}<span>${esc(g)}</span></li>`).join('')}</ul>` : ''}
         </div>
       </li>`;
@@ -257,7 +258,7 @@ const card = (r, l, p, i) => {
 const packages = (r, l) => `<section class="ld-packs" id="packages" aria-labelledby="ld-packs-title">
   <div class="ld-wrap">
     <div class="ld-packs__top" data-reveal>
-      <header class="ld-head"><h2 id="ld-packs-title">${l.packs[0]}</h2><p>${l.packs[1]}</p></header>
+      <header class="ld-head"><h2 id="ld-packs-title">${l.packs[0]}</h2><p>${l.packs[1]}</p>${currencySwitch()}</header>
       <div class="ld-always"><h3>${l.always[0]}</h3><ul>${l.always[1].map(([sign, t]) => `<li>${icon(sign)}<span>${t}</span></li>`).join('')}</ul></div>
     </div>
     <ul class="ld-cards ld-cards--${l.id}" data-reveal>${plansOf(l.plans).map((p, i) => card(r, l, p, i)).join('')}</ul>
@@ -299,15 +300,15 @@ const last = (r, l) => `<section class="ld-last ld-last--${l.id}" aria-labelledb
   ${(n => `<img src="${r}assets/img/landing/${n}.webp" srcset="${r}assets/img/landing/${n}-sm.webp 960w, ${r}assets/img/landing/${n}.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" decoding="async">`)(l.last)}
   <div class="ld-wrap" data-reveal>
     <h2 id="ld-last-title"><span>${l.before}</span> ${NAME}</h2>
-    <p class="ld-last__from"><span>From</span> <i>AED</i> <b>${money(plansOf(l.plans)[0].aed)}</b></p>
+    <p class="ld-last__from"><span>From</span> ${sum(plansOf(l.plans)[0].aed, { num: 'b', cls: 'ld-last__sum' })}</p>
     <a class="ld-btn ld-btn--light" href="#start" data-ld-go><span>${l.act}</span>${icon('arrowUp')}</a>
   </div>
 </section>`;
 
 export const landings = PAGES.map(l => ({
   path: l.path, title: l.panel, crumb: l.panel, description: l.faqs[0][1], nav: '',
-  landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), aed: p.aed })), from: money(plansOf(l.plans)[0].aed), countries: MARKETS.map(m => m.name) },
-  faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css', ...(l.styles || [])], scripts: ['landing.js', ...(l.scripts || [])],
+  landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), aed: p.aed })), from: money(plansOf(l.plans)[0].aed), aed: plansOf(l.plans)[0].aed, countries: MARKETS.map(m => m.name) },
+  faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['currency.css', 'landing.css', ...(l.styles || [])], scripts: ['currency.js', 'landing.js', ...(l.scripts || [])],
   body: r => `${hero(r, l)}
 ${packages(r, l)}
 ${proof(r, l)}

@@ -1,0 +1,12 @@
+/* The choice of currency on the Pricing page and the landing pages (src/currency.mjs, assets/js/currency.js) */
+.cur { --cur-bg: var(--surface); --cur-line: var(--line-2); --cur-ink: var(--ink-2); --cur-on: var(--mint); --cur-on-ink: #04271E; display: none; align-items: center; gap: 4px; width: fit-content; min-width: 0; margin: 0; padding: 4px; border: 0; border-radius: 99px; background: var(--cur-bg); box-shadow: inset 0 0 0 1px var(--cur-line); }
+[data-cur] .cur { display: flex; } .cur legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cur label { position: relative; cursor: pointer; } .cur input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cur span { display: grid; place-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--cur-ink); transition: background-color .2s, color .2s; }
+.cur label:hover span { color: var(--ink); } .cur input:checked + span { background: var(--cur-on); color: var(--cur-on-ink); } .cur input:focus-visible + span { outline: 3px solid var(--cur-on); outline-offset: 3px; }
+.cur-sum { display: inline-flex; gap: .3em; white-space: nowrap; font-variant-numeric: tabular-nums; } .cur-sum i { font-style: normal; } [dir="rtl"] .cur-sum i { order: 1; }
+/* The currency beside a price, as a list to open */
+.cur-pick { position: relative; display: inline-flex; align-items: center; gap: 4px; } .cur-pick :is(svg, select) { display: none; } [data-cur] .cur-pick :is(svg, select) { display: block; }
+.cur-pick svg { width: 9px; height: 6px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cur-pick select { position: absolute; inset: -14px -8px; width: calc(100% + 16px); height: calc(100% + 28px); border: 0; font-size: 16px; opacity: 0; cursor: pointer; } .cur-pick:has(select:focus-visible) { border-radius: 4px; outline: 2px solid #05916F; outline-offset: 4px; }
+@media print { [data-cur] .cur { display: none; } }
