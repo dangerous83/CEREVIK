@@ -7,6 +7,7 @@ const PUBLISHED = '2026-12-23';
 const COST = {
   slug: 'ai-video-production-cost', title: 'What an AI video costs', headline: 'What an AI video costs, and what moves the price',
   seo: { title: 'AI Video Production Cost: What Moves the Price', description: 'Nine things that make an AI video cheaper or more expensive, three example briefs, and the questions to ask before you compare two quotes.' },
+  seoAr: { title: 'كم يكلف إنتاج فيديو بالذكاء الاصطناعي؟', description: 'تسعة عوامل ترفع تكلفة فيديو الذكاء الاصطناعي أو تخفضها، ومقارنة بين ثلاثة أفلام، والأسئلة التي تطرحها قبل المقارنة بين عرضي سعر.' },
   lead: 'Two AI videos of the same length can differ widely in price. Length is only one of nine things that decide it. This guide explains all nine, so you can read a quote and know what you are paying for.',
   toc: [['short', 'The short answer'], ['nine', 'Nine things that move the price'], ['examples', 'Three briefs compared'], ['quotes', 'How to compare two quotes'], ['save', 'Where you can save without hurting the film']]
 };
@@ -31,6 +32,7 @@ const ASK = ['How many finished seconds and how many scenes are included?', 'Do 
 const BRIEF = {
   slug: 'ai-film-brief', title: 'How to brief an AI film', headline: 'How to write a brief for an AI commercial or brand film',
   seo: { title: 'How to Brief an AI Commercial or Brand Film', description: 'A one-page brief for AI films: ten questions, a template to copy, an example, and the mistakes that cost the most time.' },
+  seoAr: { title: 'كيف تكتب موجز إعلان أو فيلم بالذكاء الاصطناعي', description: 'موجز من صفحة واحدة لأفلام الذكاء الاصطناعي: عشرة أسئلة، ونموذج جاهز للنسخ، ومثال، والأخطاء التي تضيّع أكثر الوقت.' },
   lead: 'A good brief fits on one page. It does not describe camera moves or prompts. It says what should be different after somebody has watched the film.',
   toc: [['ten', 'Ten questions, one page'], ['template', 'The template'], ['example', 'An example'], ['material', 'What to send with it'], ['mistakes', 'Five mistakes that cost time']]
 };
@@ -58,7 +60,7 @@ const page = (g, r, body) => `
     ${label('Guide')}
     <h1 class="display guide__title">${esc(g.headline)}</h1>
     <p class="page-hero__lead">${esc(g.lead)}</p>
-    <p class="guide__by">By CEREVIK · <time datetime="${PUBLISHED}">23 December 2026</time></p>
+    <p class="guide__by"><span>By CEREVIK</span> · <time dir="auto" datetime="${PUBLISHED}">23 December 2026</time></p>
   </div></header>
   <div class="container guide__grid">
     <nav class="guide__toc" aria-label="In this guide"><p>In this guide</p><ol>${g.toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}</ol></nav>
@@ -69,13 +71,13 @@ const page = (g, r, body) => `
 ${ctaBand(r, { title: 'Tell us about your film.', lead: 'A few lines are enough: what it is for, who should see it and when it has to be ready.', interest: 'ai-video', text: 'Discuss your film' })}
 `;
 const more = (r, other) => `<p class="fp-links">${other}<a class="link-arrow" href="${r}pricing.html">Prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}services/ai-brand-films.html">${SERVICE_LINKS['ai-brand-films']} ${icon('arrowRight')}</a><a class="link-arrow" href="${r}services/ai-commercials.html">${SERVICE_LINKS['ai-commercials']} ${icon('arrowRight')}</a><a class="link-arrow" href="${r}films.html">Watch our films ${icon('arrowRight')}</a></p>`;
-const base = g => ({ path: `guides/${g.slug}.html`, title: g.title, crumb: g.title, nav: 'services', description: g.seo.description, bodyClass: 'page-guide', styles: ['film-cards.css', 'films.css'], scripts: ['films.js'], guide: { ...g, published: PUBLISHED }, englishOnly: true });
+const base = g => ({ path: `guides/${g.slug}.html`, title: g.title, crumb: g.title, nav: 'services', description: g.seo.description, bodyClass: 'page-guide', styles: ['film-cards.css', 'films.css'], scripts: ['films.js'], guide: { ...g, published: PUBLISHED } });
 
 export const guides = [
   { ...base(COST), card: 'assets/img/films/alcon-mobile.webp', body: r => page(COST, r, `
     <section id="short"><h2>The short answer</h2>
       <p>There is no honest price per minute. A calm thirty-second film with one place, no people and one language can cost a fraction of a thirty-second film with talking characters, a product in close-up and versions for five channels.</p>
-      <p>So ask for a price for <em>your</em> film, and make sure the offer says what it includes. The nine points below are what a studio looks at when it calculates. We look at the same ones.</p></section>
+      <p>So ask for a price for <em>your film</em>, and make sure the offer says what it includes. The nine points below are what a studio looks at when it calculates. We look at the same ones.</p></section>
     <section id="nine"><h2>Nine things that move the price</h2>
       <ol class="guide__nine">${NINE.map(([t, d, low, high], i) => `<li><span class="guide__no">${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p><p class="guide__scale"><span><i>Costs less</i>${esc(low)}</span><span><i>Costs more</i>${esc(high)}</span></p></div></li>`).join('')}</ol></section>
     <section id="examples"><h2>Three briefs compared</h2>

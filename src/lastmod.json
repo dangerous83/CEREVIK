@@ -96,12 +96,12 @@
   "date": "2026-12-23"
  },
  "guides/ai-video-production-cost.html": {
-  "hash": "423b1617b17e3dce",
-  "date": "2026-12-27"
+  "hash": "fd31b85e2a712ba9",
+  "date": "2026-12-30"
  },
  "guides/ai-film-brief.html": {
-  "hash": "186c133f436acf6b",
-  "date": "2026-12-27"
+  "hash": "a49d8a090c7fbc53",
+  "date": "2026-12-30"
  },
  "platforms.html": {
   "hash": "06bc11e028f7741f",
@@ -196,19 +196,19 @@
   "date": "2026-12-30"
  },
  "ar/services/ai-video.html": {
-  "hash": "7c750423b2acc3a8",
+  "hash": "154b848dd040122d",
   "date": "2026-12-30"
  },
  "ar/services/ai-brand-films.html": {
-  "hash": "44acb2da04677742",
+  "hash": "ea5ea2e62c7365c0",
   "date": "2026-12-30"
  },
  "ar/services/ai-commercials.html": {
-  "hash": "17f61e2292183919",
+  "hash": "5f65ffce2d2cf4e8",
   "date": "2026-12-30"
  },
  "ar/services/ai-video-dubai.html": {
-  "hash": "717bc935e230df52",
+  "hash": "72b3cd9f5cb7f464",
   "date": "2026-12-30"
  },
  "ar/services/social-media.html": {
@@ -232,28 +232,28 @@
   "date": "2026-12-28"
  },
  "ar/films.html": {
-  "hash": "79c8c20022272d58",
+  "hash": "d70b434864b3d2a4",
   "date": "2026-12-30"
  },
  "ar/films/securevisa-licensing-ads.html": {
-  "hash": "aef5b220165ef6d0",
-  "date": "2026-12-25"
+  "hash": "72ed2932c058d1e3",
+  "date": "2026-12-30"
  },
  "ar/films/crypto-platform-ads.html": {
-  "hash": "7a6e27513357f1b6",
-  "date": "2026-12-25"
+  "hash": "1ed67e4aa68d333c",
+  "date": "2026-12-30"
  },
  "ar/films/alcon-mobile.html": {
-  "hash": "188fa33d1a291cde",
-  "date": "2026-12-25"
+  "hash": "a676baea7a1f0077",
+  "date": "2026-12-30"
  },
  "ar/films/two-souls-one-heartbeat.html": {
-  "hash": "900cde003de302f2",
-  "date": "2026-12-25"
+  "hash": "d949dc23eb54cdae",
+  "date": "2026-12-30"
  },
  "ar/films/cyber-knuckle.html": {
-  "hash": "96746b1345362a74",
-  "date": "2026-12-25"
+  "hash": "f45272dc5cdbff9a",
+  "date": "2026-12-30"
  },
  "ar/platforms.html": {
   "hash": "29f1d75e551bf1f2",
@@ -469,6 +469,14 @@
  },
  "ar/ai-product-advertising.html": {
   "hash": "515d9c39b0b9ebb2",
+  "date": "2026-12-30"
+ },
+ "ar/guides/ai-video-production-cost.html": {
+  "hash": "71cc89a487adbbb9",
+  "date": "2026-12-30"
+ },
+ "ar/guides/ai-film-brief.html": {
+  "hash": "c87799a2b911f8ca",
   "date": "2026-12-30"
  }
 }

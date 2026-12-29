@@ -172,7 +172,7 @@
       const wrap = document.createElement('div'); wrap.className = 'msg__actions';
       links.forEach(([t, h]) => {
         const a = document.createElement('a');
-        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + (isArabic && !h.startsWith('guides/') ? 'ar/' : '') + h.replace('.html', '').replace('?interest=', '#interest='); a.textContent = tr(t);
+        a.href = /^(mailto:|tel:|https?:|#)/.test(h) ? h : R + (isArabic ? 'ar/' : '') + h.replace('.html', '').replace('?interest=', '#interest='); a.textContent = tr(t);
         a.insertAdjacentHTML('beforeend', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>');
         wrap.appendChild(a);
       });

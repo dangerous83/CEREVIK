@@ -52,7 +52,7 @@ const englishPages = [
   clientWebsites, work, logoBranding, interactiveScreens, markets, about, partnerships, contact, privacy, terms, admin, trends, sales, notFound
 ];
 
-// Existing English-only guides retain their original language; buyer guides include separately authored Arabic copy.
+// Every public page has its Arabic twin. A page with englishOnly would stay in English.
 const localized = englishPages.filter(p => !p.noindex && !p.englishOnly && !['404.html', 'admin.html'].includes(p.path));
 setLocalizedPaths(localized.map(p => p.path));
 const pages = [...englishPages, ...localized.map(arabicPage)];

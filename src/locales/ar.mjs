@@ -1,6 +1,7 @@
 import campaigns from './ar-campaigns.mjs';
 import pictures from './ar-pictures.mjs';
 import texts from './ar-texts.mjs';
+import guides from './ar-guides.mjs';
 import { SITE } from '../site.mjs';
 import { BUYER_COPY } from '../buyer-guide-data.mjs';
 // Human-authored Arabic copy. Proper names, film titles and portfolio artwork retain their original names.
@@ -1054,8 +1055,8 @@ Object.assign(AR,{
  'Your film':'فيلمك',
  'Which one is closest to yours?':'أيها أقرب إلى فيلمك؟',
  'Tell us which film you liked and what you would change. That is already a good start for a brief.':'أخبرنا أي فيلم أعجبك وماذا كنت ستغيّر فيه. هذه وحدها بداية جيدة للموجز.',
- 'How to brief an AI film':'كيف تكتب موجز فيلم بالذكاء الاصطناعي (بالإنجليزية)',
- 'What an AI video costs':'كم يكلف فيديو الذكاء الاصطناعي (بالإنجليزية)',
+
+
  'Tell us about your film.':'حدثنا عن فيلمك.',
  'A few lines are enough: what it is for, who should see it and when it has to be ready.':'تكفي بضعة أسطر: ما الغرض منه، ومن سيشاهده، ومتى يجب أن يكون جاهزاً.',
  'Discuss your film':'ناقش فيلمك معنا',
@@ -2207,7 +2208,7 @@ Object.assign(AR, {
  'Motion graphics video':'فيديو موشن جرافيك', 'Restaurant food photography':'تصوير الطعام للمطاعم', 'Logo design for your business':'تصميم شعار لشركتك', 'Business website design':'تصميم مواقع الشركات',
  'Custom digital platforms':'منصات رقمية مخصصة', 'Interactive kiosk design':'تصميم الشاشات التفاعلية', 'White label services for agencies':'خدمات إبداعية للوكالات بعلامتها', 'Business partnership':'شراكة تجارية'
 });
-for (const [english, arabic] of [...Object.entries(texts), ...Object.entries(pictures)]) if (!Object.hasOwn(AR, english)) AR[english] = arabic;
+for (const [english, arabic] of [...Object.entries(texts), ...Object.entries(guides), ...Object.entries(pictures)]) if (!Object.hasOwn(AR, english)) AR[english] = arabic;
 const added = new Set();
 export const campaignWords = on => {
   if (!on) { for (const english of added) delete AR[english]; added.clear(); return; }

@@ -407,7 +407,7 @@ export function schemaFor(page, seo) {
   if (page.guide) {
     graph.push({
       '@type': 'Article', '@id': `${url}#article`, headline: lang === 'ar' ? translate(page.guide.headline) : page.guide.headline, description: seo.description, url, inLanguage: lang, datePublished: page.guide.published, dateModified: 'LAST-CHANGE',
-      image: picture, author: maker, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: page.guide.topics ? (lang === 'ar' ? page.guide.topics.map(translate) : page.guide.topics) : ['AI video production', 'Film production briefs']
+      image: picture, author: maker, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: (page.guide.topics || ['AI video production', 'Film production briefs']).map(x => lang === 'ar' ? translate(x) : x)
     });
     webpage.mainEntity = { '@id': `${url}#article` };
   }
