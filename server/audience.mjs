@@ -36,7 +36,10 @@ const TOTALS = `COUNT(DISTINCT ${WHO}) AS audience, COUNT(DISTINCT session) AS v
   COUNT(DISTINCT CASE WHEN event = 'form_start' THEN session END) AS formStarts,
   COUNT(DISTINCT CASE WHEN event = 'form_submit' THEN session END) AS sent,
   SUM(event = 'form_submit') AS submissions, SUM(event = 'newsletter_submit') AS newsletter, SUM(event = 'form_error') AS formErrors,
-  SUM(event = 'contact_click') AS contactClicks, SUM(event = 'lead_click') AS leadClicks`;
+  SUM(event = 'contact_click') AS contactClicks, SUM(event = 'lead_click') AS leadClicks,
+  COUNT(DISTINCT CASE WHEN event = 'widget_open' AND target = 'assistant' THEN ${WHO} END) AS agentOpened,
+  COUNT(DISTINCT CASE WHEN event = 'widget_open' AND target = 'whatsapp' THEN ${WHO} END) AS whatsappOpened,
+  COUNT(DISTINCT CASE WHEN event = 'contact_click' AND target = 'whatsapp' THEN ${WHO} END) AS whatsappSent`;
 
 const PAGES = `WITH e AS (
     SELECT ${PAGE} AS page, path, event, ${WHO} AS who, seconds, parts, ts, MAX(ts) OVER (PARTITION BY session) AS final
@@ -167,6 +170,36 @@ export async function dayReport(db, now, date) {
     hours: line(1), hoursBefore: line(0),
     pages: pages.map(r => ({ page: r.page, audience: Number(r.audience), views: Number(r.views) })), countries: countries.slice(0, 6), sources: sources.slice(0, 6)
   };
+}
+
+/* One day, visitor by visitor: from which country, which pages in which order and for how many seconds, where they left, and whether they
+   opened the AI agent or the WhatsApp window. A line is one person of one day, the same as in every total, so the lines add up to the number
+   above them. The code of the person stays here: the panel only gets the lines. */
+const NEWEST = `SELECT ${WHO} AS who, MAX(MAX(ts, seen)) AS last FROM analytics_people WHERE ts >= ?1 AND ts < ?2 GROUP BY 1 ORDER BY last DESC, who LIMIT ?3`;
+const STEPS = `SELECT newest.who AS who, newest.last AS last, e.session, e.ts, e.event, e.target, ${PAGE} AS page, e.referrer, e.country, e.device, e.seconds, e.seen, e.prior
+  FROM (${NEWEST}) AS newest JOIN analytics_people AS e ON CASE WHEN e.visitor = '' THEN e.session ELSE e.visitor END = newest.who
+  WHERE e.ts >= ?1 AND e.ts < ?2 AND e.event IN ('page_view', 'widget_open', 'contact_click', 'form_start', 'form_submit') ORDER BY newest.last DESC, newest.who, e.ts LIMIT 6000`;
+const WIDGETS_SINCE = "SELECT value FROM analytics_meta WHERE key = 'widgets_since'";
+export async function visitors(db, now, date, wanted) {
+  const today = dayOf(now), day = date || today;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)) || day > today || dayStart(day) < now - 91 * DAY) return null;
+  const from = dayStart(day), until = Math.min(from + DAY, now + 1), most = Math.max(1, Math.min(300, Math.floor(Number(wanted)) || 25));
+  const [totals, steps, since, installed] = (await db.batch([
+    db.prepare(`SELECT ${TOTALS} FROM analytics_people WHERE ts >= ?1 AND ts < ?2`).bind(from, until), db.prepare(STEPS).bind(from, until, most), db.prepare(WIDGETS_SINCE), db.prepare(INSTALLED)
+  ])).map(r => r.results);
+  const people = new Map();
+  for (const s of steps) {
+    if (!people.has(s.who)) people.set(s.who, { country: '', device: s.device, source: '', from: s.ts, visits: new Set(), seconds: 0, pages: [], here: false, back: false, agent: 0, whatsapp: 0, wrote: 0, contact: [], form: '' });
+    const p = people.get(s.who); p.visits.add(s.session); p.country ||= s.country === 'XX' ? '' : s.country; p.source ||= s.referrer;
+    if (s.event === 'page_view') {
+      p.pages.push({ page: s.page, ts: s.ts, seconds: Number(s.seconds) }); p.seconds += Number(s.seconds);
+      p.here ||= day === today && Number(s.seen) > now - PRESENT; p.back ||= /^\d/.test(s.prior);
+    } else if (s.event === 'widget_open') { if (s.target === 'assistant') p.agent++; else if (s.target === 'whatsapp') p.whatsapp++; }
+    else if (s.event === 'contact_click') { if (s.target === 'whatsapp') p.wrote++; else if (!p.contact.includes(s.target)) p.contact.push(s.target); }
+    else p.form = s.event === 'form_submit' || p.form === 'sent' ? 'sent' : 'started';
+  }
+  const start = Number(since[0]?.value) || 0;
+  return { now, day, today, measured: from + DAY > installedAt(installed, now), widgetsSince: start || null, totals: numbers(totals[0]), visitors: [...people.values()].map(p => ({ ...p, visits: p.visits.size })) };
 }
 
 /* The landing pages (kind "landing" in the catalogue). People, started forms and taps come from the counted visits. Requests come from the

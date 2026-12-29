@@ -46,10 +46,10 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`), Trash (`/trash`) |
 | Sales report | `#report` | Everything open, Pending work (`/work`), Discount requests (`/discount`), Not paid (`/unpaid`), Invoices and quotations (`/papers`), Settled (`/closed`) |
 | Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list). Only Alvin and the members he has ticked |
-| Trends | `#trends` | Trending now, News (`/news`), From your team (`/team`, with the password of the team) |
+| Trends | `#trends` | Trending now, From your team (`/team`, with the password of the team) |
 | Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`). Only Alvin |
 | Landing pages | `#landing` | One card for each landing page: its link, requests, people, and when Google was there |
-| Analytics | `#analytics` | Visitors, Day by day (`/days`), Countries (`/countries`), Your pages (`/pages`), Live activity (`/activity`) |
+| Analytics | `#analytics` | Visitors (every visitor of one day at the top, then the globe), Day by day (`/days`), Countries (`/countries`), Your pages (`/pages`), Live activity (`/activity`) |
 | Settings | `#settings` | Alerts and email, WhatsApp agent (`/whatsapp`), Sign-ins (`/security`). Only Alvin |
 
 - The addresses from before (`#inbox`, `#campaigns`, `#instagram`, `#alerts`, `#access` …) stand in alerts that were already sent and in `server/`. `BEFORE` in `admin-pages.js` leads them to their new place. Keep it.
@@ -141,6 +141,8 @@ Five pages that ask for one thing, a message: `/ai-video-film`, `/website-design
   - Do Not Track and Global Privacy Control count as a no, and the question does not appear.
   - On the home page the card waits for the opening: 7.6 s after the light is touched, or once the scroll scene is over, or after 12 s without a touch. On a small screen the landed name fills the place, so there the card comes when the visitor moves on. It only reads the classes and the label of the hero; `studio.js` knows nothing of it.
 - **Visits** are browser sessions with a 30-minute limit. **On the site now** are visitors whose page checked in during the last 80 seconds.
+- **The visitors of one day** stand at the top of Analytics, one line each, the newest first: country, time, pages in order with the seconds on each, the page where they left (or "Still here"), and whether they opened the AI agent or the WhatsApp window. `visitors` in `server/audience.mjs` makes the list, `/api/admin/visitors?date=…&most=…` sends it (25 lines, at most 300). A line is one person of one day, exactly as in the totals, so the lines add up to the number above them. The code of the person never leaves the server. `node tools/check-visitors.mjs` checks this.
+- **The chat windows:** opening one sends `widget_open` with `assistant` or `whatsapp` (`assets/js/analytics.js` listens to `cerevik:corner`). Nothing that is written there is recorded. A tap that leads on to WhatsApp stays `contact_click`. `widgets_since` in `analytics_meta` is the start; the days before show "–" instead of "No".
 - Detailed events are deleted after 90 days. `analytics_daily` keeps the anonymous daily totals, so "Total audience" stays correct for ever.
 - Visits from a browser that is signed in to the panel, and from bots, are not counted. Do Not Track, Global Privacy Control and a Decline are respected.
 
@@ -237,15 +239,14 @@ One place for the paid ads of Cerevik, and only of Cerevik: Google Search, YouTu
 
 ## Trends (`/trends`)
 
-Headlines about social media, design and AI creative work, and a form with which the team reports a trend to the owner.
+What people post about on social networks now, and a form with which the team reports a trend to the owner. No news, no searches and no events: the owner decided this on 29 December 2026.
 
 - **Two doors.** The team signs in at `/trends` with its own password. That sign-in has its own cookie and its own table and works for `/api/trends` only; every address under `/api/admin` asks for the sign-in of the panel. The owner sets the password in the panel (Trends, *Page for your team*). Only a salted hash (PBKDF2) is kept in the database. A new password, or *Close the page*, signs everybody out.
-- **Trending now:** the public feed of Google Trends for each market (`MARKETS`), asked every hour: search, number of searches, picture and one headline. Only what the feed names now is kept.
-- **Pictures:** the preview picture of the feed or of the article (`og:image`). Only its address is kept. `/api/trends/picture` fetches it for a signed-in viewer and passes on nothing but pictures the lists name.
-- **Order of the news:** a story that several websites carry comes first and says on how many. *Most talked about this week* counts headlines of the last seven days for each name in `NAMES` (`assets/js/trends.js`).
-- **Sources:** `SOURCES` in `server/trends.mjs`. Each allows showing its headlines with its name and a link: TechCrunch and Digital Information World by their RSS terms, the GDELT Project for any use when it is named and linked. GDELT often refuses Cloudflare's shared addresses, so it is an extra: the page is complete without it. Only headline, source, link and a summary where allowed are kept, for 60 days. Never add a source without reading its terms.
-- **One story** opens in a box on the same page (`read` in `assets/js/trends.js`): picture, headline, source, date and summary. Only its source link leaves the page. TechCrunch alone gives a summary (one sentence in its feed, shown unchanged). The feed of Digital Information World holds whole articles that may not be changed, and GDELT and Google Trends give headlines, so those stories show no summary. Never load a news site in a frame or copy an article.
-- **Refresh:** each source at most every two hours, started by somebody opening Trends or by `/api/pulse`. No AI is used, so nothing is taken from the free amount of the assistant.
+- **Networks** (`SOURCES` in `server/trends.mjs`): Bluesky (`app.bsky.unspecced.getTrends`) and Mastodon (`/api/v1/trends/tags` of mastodon.social). Both give their list to everybody without a key. Bluesky counts the posts since a trend began, Mastodon those of today and yesterday, so each network keeps a ranking of its own. Bluesky calls its address "unspecced": it may change without notice. Then the list stays empty and `trend_sources.note` says why.
+- **TikTok, YouTube and Pinterest** show their trends on their own website and have no open list. The page links to them. Never read those pages with a program; their terms forbid it. Instagram, Facebook and X show no public trends at all.
+- **No news and no events:** `judge` leaves out the news groups of Bluesky and names that are news beyond doubt. The AI service (`env.AI`) sorts what is left into the subjects of `KINDS` or into "no". Each name is judged once and remembered in `trend_social.kind`. Until then, and whenever the AI is unsure, nobody sees it: rather one trend less than one piece of news. When a kind of news still gets through, add its word to `NEWS`.
+- **What is kept:** the name of a trend, its numbers and the address of its page, for 14 days. No post, no picture and nobody's name. The tables `trend_news`, `trend_searches`, `trend_pictures` and `trend_summaries` from before are no longer read or filled.
+- **Refresh:** each network at most once an hour, started by somebody opening Trends or by `/api/pulse`. The AI is asked at most twelve times a day with up to 30 names, a small part of the free amount that the assistant uses too. `node tools/check-visitors.mjs` checks all of this without asking a network.
 - **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.
 
 ## Audience by country

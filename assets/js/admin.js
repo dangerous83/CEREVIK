@@ -32,7 +32,7 @@
   const zoned = (options, zone = HOME) => { const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, ...options }); return ts => f.format(new Date(ts)); };
   const clockFull = zoned({ hour: '2-digit', minute: '2-digit', second: '2-digit' }), clockShort = zoned({ hour: '2-digit', minute: '2-digit' });
   const dateLong = zoned({ weekday: 'long', day: 'numeric', month: 'long' }), dateShort = zoned({ day: 'numeric', month: 'short' }), dateWeek = zoned({ weekday: 'short', day: 'numeric', month: 'short' }), dateYear = zoned({ day: 'numeric', month: 'short', year: 'numeric' }), stamp = zoned({ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const noon = day => Date.parse(`${day}T04:00:00Z`), shift = (day, by) => new Date(Date.parse(`${day}T00:00:00Z`) + by * DAY).toISOString().slice(0, 10);
+  const noon = day => Date.parse(`${day}T04:00:00Z`), dayName = ts => new Date(ts + 8 * 3600000).toISOString().slice(0, 10), shift = (day, by) => new Date(Date.parse(`${day}T00:00:00Z`) + by * DAY).toISOString().slice(0, 10);
   const regions = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
   const country = code => { if (!/^[A-Z]{2}$/.test(code || '') || code === 'XX') return 'Unknown'; try { return regions?.of(code) || code; } catch { return code; } };
   const pageName = path => pageNames.get(path) || path;
@@ -347,13 +347,14 @@
   $$('[data-sort]').forEach(b => b.addEventListener('click', () => { sort = b.dataset.sort; renderPages(); }));
   $('[data-pages-all]').addEventListener('click', () => { allPages = !allPages; openPage = ''; renderPages(); if (!allPages) jump('pages'); });
 
-  const DETAIL = { email: 'the email address', phone: 'the phone number', whatsapp: 'WhatsApp' };
+  const DETAIL = { email: 'the email address', phone: 'the phone number', whatsapp: 'WhatsApp', assistant: 'AI agent' };
   function sentence(e) {
     const on = pageName(e.page);
     switch (e.event) {
       case 'page_view': return ['opened ', on];
       case 'lead_click': return ['went to Contact from ', on];
       case 'contact_click': return [`tapped ${DETAIL[e.target] || 'a contact link'} on `, on];
+      case 'widget_open': return [`opened ${e.target === 'assistant' ? 'the AI agent' : 'the WhatsApp window'} on `, on];
       case 'form_start': return ['started the project form on ', on];
       case 'form_step': return ['moved on in the project form on ', on];
       case 'form_submit': return ['sent an enquiry from ', on];
@@ -364,7 +365,7 @@
       default: return [`${e.event} on `, on];
     }
   }
-  const GOOD = new Set(['form_submit', 'newsletter_submit', 'contact_click', 'lead_click', 'form_start', 'design_select']), BAD = new Set(['form_error', 'newsletter_error']);
+  const GOOD = new Set(['form_submit', 'newsletter_submit', 'contact_click', 'lead_click', 'form_start', 'design_select', 'widget_open']), BAD = new Set(['form_error', 'newsletter_error']);
   const feedLine = (e, fresh) => { const [verb, page] = sentence(e); return el('li', { class: `${fresh ? 'is-fresh ' : ''}${GOOD.has(e.event) ? 'is-good' : BAD.has(e.event) ? 'is-bad' : ''}` }, el('time', { text: clockFull(e.ts), title: stamp(e.ts) }), el('b', { class: 'ops-code', text: e.country || '··', title: country(e.country) }), el('span', {}, verb, el('em', { text: page })), el('i', { text: `${e.device} ${e.tag || ''}` })); };
   function renderFeed() {
     const box = $('[data-feed]'); if (!data.feed.length) { fill(box, el('li', { class: 'ops-empty', text: 'Waiting for the first visitor. New activity appears here by itself.' })); return; }
@@ -375,7 +376,7 @@
     const t = data.totals, steps = [['Visits', t.visits, 'came to the website'], ['Interested', t.interested, 'opened Contact or tapped a contact link'], ['Started the form', t.formStarts, 'began to write to you'], ['Sent an enquiry', t.sent, 'reached your inbox']];
     fill($('[data-funnel]'), steps.map(([name, value, note], i) => el('li', {}, el('span', { class: 'ops-funnel__bar', style: `--v:${(t.visits ? value / t.visits : 0).toFixed(4)}` }), el('b', { text: count(value) }), el('div', {}, el('strong', { text: name }), el('span', { text: note })), i ? el('i', { text: t.visits ? percent(value / t.visits) : '–' }) : el('i'))));
   }
-  const ACTIONS = { lead_click: 'Went to Contact', form_start: 'Started the form', form_step: 'Next step in the form', form_submit: 'Sent an enquiry', form_error: 'Form failed', newsletter_submit: 'Joined the newsletter', newsletter_error: 'Newsletter failed', design_select: 'Chose a White Label design', contact_click: 'Tapped a contact link', ad_visit: 'Came from an ad' };
+  const ACTIONS = { lead_click: 'Went to Contact', form_start: 'Started the form', form_step: 'Next step in the form', form_submit: 'Sent an enquiry', form_error: 'Form failed', newsletter_submit: 'Joined the newsletter', newsletter_error: 'Newsletter failed', design_select: 'Chose a White Label design', contact_click: 'Tapped a contact link', widget_open: 'Opened a chat window', ad_visit: 'Came from an ad' };
   function renderLists() {
     const merged = new Map(); for (const s of data.sources) { const name = source(s.label); merged.set(name, (merged.get(name) || 0) + s.count); }
     bars($('[data-list="sources"]'), [...merged].map(([label, n]) => ({ label, count: n })).sort((a, b) => b.count - a.count), { note: part, empty: 'No visits in this period yet.' });
@@ -415,6 +416,44 @@
     fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ...(a.member ? [['You are', a.member]] : []), ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
     fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: `${words[e.result]?.[0] || e.result}${e.member ? (e.result === 'opened' ? ' by ' : ' for ') + e.member : ''}` }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
   }
+
+  // ── The visitors of one day, one line each, the newest first ──
+  let guests = null, guestDay = '', guestMost = 25, guestAsk = 0, guestKey = '', spot = ''; const unfolded = new Set(), LINE = 8;
+  const seconds = n => el('i', { text: brief(n) });
+  /** The pages in the order they were opened. A page that was only loaded again is one step, not two. */
+  const stepsOf = p => p.pages.reduce((steps, s) => { const last = steps.at(-1); if (last?.page === s.page) last.seconds += s.seconds; else steps.push({ ...s }); return steps; }, []);
+  function guestRow(p) {
+    const steps = stepsOf(p), id = `${p.from} ${p.country} ${p.device}`, open = unfolded.has(id) || steps.length <= LINE + 1, last = steps.at(-1), counted = guests.widgetsSince && dayName(guests.widgetsSince) <= guests.day;
+    const did = [p.form === 'sent' ? 'Sent the project form' : p.form && 'Started the project form, did not send it', p.contact.length && `Tapped ${p.contact.map(c => DETAIL[c] || 'a contact link').join(' and ')}`].filter(Boolean);
+    const cell = (name, props, ...kids) => el('div', { role: 'cell', 'data-name': name, ...props }, ...kids), chat = (name, yes, text) => cell(name, { class: 'ops-guest__chat', 'data-yes': yes }, yes && icon('check'), el('span', { text: counted || yes ? text : '–', title: counted || yes ? false : 'Not counted on that day yet' }));
+    return el('div', { role: 'row', class: 'ops-guest', 'data-here': p.here },
+      cell('Visitor', { class: 'ops-guest__who' }, el('b', { class: 'ops-code', text: p.country || '··', 'aria-hidden': 'true' }), el('div', {}, el('strong', { text: country(p.country) }), el('span', { text: `${clockShort(p.from)}, ${p.device.toLowerCase() || 'unknown device'}` }), el('span', { text: `${p.source ? `From ${source(p.source)}` : source('')}${p.back ? ', was here before' : ''}` }))),
+      cell('Time', { class: 'ops-guest__time' }, el('strong', { text: brief(p.seconds) }), el('span', { text: `${one(p.pages.length, 'page')}${p.visits > 1 ? `, ${p.visits} visits` : ''}` })),
+      cell('Pages', { class: 'ops-guest__path' }, el('ol', {}, (open ? steps : steps.slice(0, LINE)).map(s => el('li', { title: s.page }, el('span', { text: pageName(s.page) }), seconds(s.seconds))), !open && el('li', {}, el('button', { type: 'button', class: 'ops-link', text: `${steps.length - LINE} more`, onclick: () => { unfolded.add(id); renderGuests(true); } }))), did.length > 0 && el('p', { text: did.join('. ') })),
+      cell(p.here ? 'Now on' : 'Left from', { class: 'ops-guest__left' }, p.here && el('span', { class: 'ops-guest__here', text: 'Still here' }), el('strong', { text: last ? pageName(last.page) : '–' }), !p.here && last && el('span', { text: `after ${brief(last.seconds)}` })),
+      chat('AI agent', p.agent > 0, p.agent ? p.agent > 1 ? `Opened ${p.agent} times` : 'Opened' : 'No'),
+      chat('WhatsApp', p.wrote > 0 || p.whatsapp > 0, p.wrote ? 'Went to WhatsApp' : p.whatsapp ? p.whatsapp > 1 ? `Opened ${p.whatsapp} times` : 'Opened' : 'No'));
+  }
+  function renderGuests(force) {
+    const g = guests, t = g.totals, today = g.day === g.today, begun = g.widgetsSince && dayName(g.widgetsSince) <= g.day, widget = n => begun ? count(n) : '–';
+    $('[data-guest-title]').textContent = today ? 'Visitors today' : `Visitors on ${dateLong(noon(g.day))}`; number($('[data-guest-total]'), t.audience || 0); $('[data-guest-unit]').textContent = t.audience === 1 ? 'visitor' : 'visitors';
+    fill($('[data-guest-facts]'), [['Average time', t.audience ? brief((t.seconds || 0) / t.audience) : '–'], ['Pages opened', count(t.views)], ['Opened the AI agent', widget(t.agentOpened)], ['Opened WhatsApp', widget(t.whatsappOpened)], ['Went on to WhatsApp', count(t.whatsappSent)], ['Sent a request', count(t.submissions)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+    const input = $('[data-guest-day]'); if (document.activeElement !== input) Object.assign(input, { max: g.today, min: shift(g.today, -89), value: g.day });
+    $('[data-guest-step="1"]').disabled = g.day >= g.today; $('[data-guest-step="-1"]').disabled = g.day <= shift(g.today, -89);
+    const key = JSON.stringify([g.day, g.visitors]); if (force || key !== guestKey) { guestKey = key; fill($('[data-guests]'), g.visitors.length ? g.visitors.map(guestRow) : el('p', { class: 'ops-empty', text: !g.measured ? 'This day was not measured.' : today ? 'Nobody yet today. New visitors appear here by themselves.' : 'Nobody visited on this day.' })); }
+    const all = $('[data-guest-all]'), rest = t.audience - g.visitors.length; all.hidden = rest < 1 || guestMost >= 300; all.textContent = `Show ${t.audience > 300 ? 'the newest 300' : `all ${count(t.audience)}`}`;
+    $('[data-guest-note]').textContent = `${g.widgetsSince && dayName(g.widgetsSince) >= g.day ? `Whether somebody opened the AI agent or WhatsApp is counted since ${stamp(g.widgetsSince)}. ` : ''}Philippine time. The time runs only while a page is really in view. Robots, your own devices and visitors who pressed Decline on the cookie question are not in this list.`;
+  }
+  async function loadGuests(next = guestDay || data?.today, quiet = false) {
+    if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(next) || next > data.today || next < shift(data.today, -89)) return;
+    if (next !== guestDay) { guestMost = 25; unfolded.clear(); } guestDay = next; const ticket = ++guestAsk, box = $('.ops-guests'); if (!quiet) box.classList.add('is-loading');
+    try { const result = await api(`visitors?date=${next}&most=${guestMost}`); if (ticket !== guestAsk || !data) return; guests = result; renderGuests(); } catch (e) { if (ticket === guestAsk && (!quiet || e.status === 401)) fail(e); } finally { if (ticket === guestAsk) box.classList.remove('is-loading'); }
+  }
+  $$('[data-guest-step]').forEach(b => b.addEventListener('click', () => loadGuests(shift(guestDay, Number(b.dataset.guestStep)))));
+  $('[data-guest-day]').addEventListener('change', event => loadGuests(event.target.value)); $('[data-guest-day]').addEventListener('blur', event => { if (guestDay) event.target.value = guestDay; });
+  $('[data-guest-all]').addEventListener('click', () => { guestMost = 300; loadGuests(guestDay); });
+  const watching = () => spot === 'analytics/visitors';
+  document.addEventListener('cerevik:page', e => { spot = `${e.detail.page}/${e.detail.part}`; if (watching()) loadGuests(guestDay || undefined, Boolean(guests)); });
 
   function drawDays() {
     const rows = dayRows(), box = $('[data-chart="days"]'), total = data.totals.audience, n = rows.length, full = rows.filter(r => r.measured && r.day !== data.today), average = full.length >= 5 ? full.reduce((t, r) => t + r.audience, 0) / full.length : 0, narrow = box.clientWidth < 520;
@@ -585,7 +624,7 @@
       showRoom(); renderHeadline(); renderCountries(); renderPlacesTable(); renderSignals(); renderPages(); renderFeed(); renderFunnel(); renderLists(); renderLanding(); renderAccess(); renderInbox(); renderReturns(); drawDays(); drawHeat(); tick();
       $('[data-coverage]').textContent = `Measured since ${dateYear(noon(data.since))}.`;
       if (day !== data.today && !cache.has(data.today)) api(`day?date=${data.today}`).then(r => { cache.set(r.day, r); renderSpark(); }).catch(() => {});
-      pickDay(day, true);
+      pickDay(day, true); if (!first && watching()) loadGuests(undefined, true); // The first time the page itself asks, when it opens.
       if (first) { first = false; const fresh = sheets.at() === 'home' ? [] : renderBell(), // The front page already says it.
         pick = [fresh.find(s => s.jump === 'inbox'), fresh.find(s => s.tone === 'strong'), fresh.find(s => s.tone === 'weak' && s.page)].filter(Boolean).slice(0, 2); pick.forEach((s, i) => setTimeout(() => { if (data) toast(s, 9000); }, 1500 + i * 900)); }
       sendWaiting().catch(() => {});
@@ -600,7 +639,7 @@
     if (busy || !data || document.hidden || ops.dataset.state !== 'open') return; busy = true;
     try {
       const r = await api(`live?after=${newest}`); if (!data || !sheets.allow(r.may)) return;
-      if (r.today !== data.today || Date.now() - loadedAt > 600000) { cache.clear(); if (day === data.today) day = r.today; await load(); return; }
+      if (r.today !== data.today || Date.now() - loadedAt > 600000) { cache.clear(); if (day === data.today) day = r.today; if (guestDay === data.today) guestDay = r.today; await load(); return; }
       offset = r.now - Date.now(); data.online = r.online; const t = data.headline.today, grown = (r.totals.audience || 0) - (t.audience || 0), met = (r.totals.fresh || 0) - (t.fresh || 0);
       if (grown > 0) { data.headline.total.audience += grown; } if (met > 0) data.headline.total.fresh += met; Object.assign(t, r.totals); renderHeadline();
       if (r.feed.length) {
@@ -610,6 +649,7 @@
         const newcomer = r.feed.find(e => e.event === 'page_view' && !known.has(e.tag)); r.feed.forEach(e => known.add(e.tag)); if (newcomer) toast({ tone: 'good', title: `New visitor${newcomer.country ? ` from ${country(newcomer.country)}` : ''}`, text: `Looking at ${pageName(newcomer.page)}` }, 6000);
         if (day === data.today) pickDay(day, true);
       }
+      if (watching() && guestDay === data.today && (r.feed.length || guests?.visitors.some(p => p.here))) loadGuests(guestDay, true);
       if (r.enquiries) { if (inboxView === 'inbox') await loadInbox(); renderSignals(); toast({ tone: 'good', jump: 'inbox', title: r.enquiries === 1 ? 'New enquiry' : `${r.enquiries} new enquiries`, text: 'Open the inbox to reply.' }, 12000); }
     } catch (e) { if (e.status === 401) fail(e); } finally { busy = false; }
   }

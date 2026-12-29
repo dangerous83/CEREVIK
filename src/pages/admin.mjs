@@ -51,7 +51,7 @@ const SHEETS = {
   tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished, and it moves to Finished.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished'], ['trash', 'Trash']] },
   report: { name: 'Sales report', icon: 'report', lead: 'What the team tells the CEO: open work, discounts, unpaid clients, invoices and quotations.', badge: 'data-report-badge', parts: [['all', 'Everything open'], ['work', 'Pending work'], ['discount', 'Discount requests'], ['unpaid', 'Not paid'], ['papers', 'Invoices and quotations'], ['closed', 'Settled']] },
   social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
-  trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['news', 'News for your work'], ['team', 'From your team']] },
+  trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
   landing: { name: 'Landing pages', icon: 'window', lead: 'Six pages that ask visitors for one thing: to write to you. Your website does not show them. Your links and Google do.' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
@@ -288,7 +288,14 @@ export const admin = {
         <section><h3>What the numbers mean</h3><p>Requests are messages in your inbox that were sent from the form of that page, without Trash and spam. Everything else counts people who touch the page: no robots, and never your own devices. Visitors who press Decline on the cookie question are not counted, but their requests are.</p></section>
       </div></details>`)}
 
-    ${sheet('analytics', `${leaf('visitors', `<section class="ops-hero" id="overview" aria-label="Overview">
+    ${sheet('analytics', `${leaf('visitors', `${panel({ id: 'guests', cls: 'ops-guests', title: '<span data-guest-title>Visitors today</span>', tools: `<div class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-guest-step="-1" aria-label="Day before">${line('M14.5 6 8.5 12l6 6')}</button><label class="sr-only" for="ops-guest-date">Choose a day</label><input id="ops-guest-date" type="date" data-guest-day><button type="button" class="ops-icon ops-icon--sm" data-guest-step="1" aria-label="Day after">${line('m9.5 6 6 6-6 6')}</button></div>`, body: `<div class="ops-guests__top"><p class="ops-day__number"><strong data-guest-total>0</strong><span data-guest-unit>visitors</span></p><dl class="ops-facts" data-guest-facts></dl></div>
+      <div class="ops-guests__table" role="table" aria-label="Visitors of this day, the newest first">
+        <div class="ops-guests__head" role="row">${['Visitor', 'Time', 'Pages in order, with the time on each', 'Left from', 'AI agent', 'WhatsApp'].map(t => `<span role="columnheader">${t}</span>`).join('')}</div>
+        <div data-guests role="rowgroup"></div>
+      </div>
+      <button type="button" class="ops-link" data-guest-all hidden></button>
+      <p class="ops-note" data-guest-note></p>` })}
+    <section class="ops-hero" id="overview" aria-label="Overview">
       <div class="ops-hero__world" data-room-world>
         <canvas data-globe role="img" aria-label="Globe with the countries your visitors came from. The same numbers are in the list of countries."></canvas>
         <p class="ops-tip" data-globe-tip hidden></p>

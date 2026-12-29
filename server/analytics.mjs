@@ -4,7 +4,7 @@ import { ALERTS_SCHEMA, alertsAction, alertsState, codeAlert, guessingAlert, new
 import { careForEnquiries, everyMessage, removeForever } from './care.mjs';
 import { count, limit, network, networkOf } from './guard.mjs';
 import { PUSH_SCHEMA } from './push.mjs';
-import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary } from './audience.mjs';
+import { DAY, dayOf, dayReport, dayStart, landings, live, rollup, summary, visitors } from './audience.mjs';
 import { CEO, adminLock, doorLock, lockStatus, memberNames, renew } from './lock.mjs';
 import { AT_LIST, AT_SIGN_IN, begin, checkCode, connected, finish, giveTicket, setupFits, ticketFits } from './phone-code.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
@@ -22,7 +22,7 @@ import { forgetTick, mayOpen, tick, ticks } from './rights.mjs';
 import { handleTeamChat } from './team-chat.mjs';
 import { handleTeamFiles } from './team-files.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
-const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', ...(AD_SOURCE ? ['ad_visit'] : [])]);
+const EVENTS = new Set(['page_view', 'lead_click', 'form_start', 'form_step', 'form_submit', 'form_error', 'newsletter_submit', 'newsletter_error', 'design_select', 'contact_click', 'widget_open', ...(AD_SOURCE ? ['ad_visit'] : [])]);
 // These update the open page view (time and depth) instead of adding a new row.
 const CHECK_INS = new Set(['page_ping', 'page_leave']);
 const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own', PASS = '__Host-cerevik_pass'; // OWN stays on a device that has opened the panel: its visits never count.
@@ -30,7 +30,7 @@ const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own', PASS = '__Hos
    It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
    message); everybody else is "cannot tell", and a cookie from before is taken away. */
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
-const SCHEMA_VERSION = '9';
+const SCHEMA_VERSION = '10';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -82,6 +82,8 @@ async function prepare(db) {
   await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('returning_since', ?)").bind(String(Date.now())).run();
   // Every brief keeps the country it was sent from (enquiries.country) from this moment on.
   await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('lead_country_since', ?)").bind(String(Date.now())).run();
+  // Who opens the AI agent or the WhatsApp window is counted from this moment on. The days before cannot say "nobody".
+  await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('widgets_since', ?)").bind(String(Date.now())).run();
   await db.batch([PEOPLE, ...(cleaning ? FIRST_DAYS : [])].map(sql => db.prepare(sql)));
   await db.prepare("INSERT INTO analytics_meta (key, value) VALUES ('schema', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(SCHEMA_VERSION).run();
 }
@@ -325,7 +327,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/trends/picture', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -353,7 +355,7 @@ export async function handleAnalytics(context) {
     context.waitUntil(whatsappDue(env, db, now).catch(() => {}));
     if (route === '/api/pulse' && request.method === 'GET') {
       await socialDue(env, db, now).catch(() => {});
-      context.waitUntil(trendsDue(db, now).catch(() => {}));
+      context.waitUntil(trendsDue(env, db, now).catch(() => {}));
       return json({ ok: true });
     }
     context.waitUntil(socialDue(env, db, now).catch(() => {}));
@@ -475,11 +477,12 @@ export async function handleAnalytics(context) {
       }else await db.prepare('UPDATE enquiries SET trashed=? WHERE id=?').bind(data.action==='trash'?now:0,data.id).run();
       return json({ok:true});
     }
-    if (['/api/admin/summary', '/api/admin/day', '/api/admin/live'].includes(route) && request.method === 'GET') {
+    if (['/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live'].includes(route) && request.method === 'GET') {
       const expires = await authenticated(request, db, now);
       if (!expires) return json({ error: 'Please sign in.' }, 401);
       if (route.endsWith('/live')) return json({ ...await live(db, now, url.searchParams.get('after')), may: await mayOpen(db, await memberOf(request, db, now)) });
       if (route.endsWith('/day')) { const report = await dayReport(db, now, url.searchParams.get('date')); return report ? json(report) : json({ error: 'That day is not available.' }, 400); }
+      if (route.endsWith('/visitors')) { const list = await visitors(db, now, url.searchParams.get('date'), url.searchParams.get('most')); return list ? json(list) : json({ error: 'That day is not available.' }, 400); }
       if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);
       await rollup(db, now);
       const days = Number(url.searchParams.get('days'));

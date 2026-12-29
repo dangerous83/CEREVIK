@@ -17,7 +17,7 @@ function boot({ answer = '', dnt = '0', gpc = false } = {}) {
     fetch: (url, options) => new Promise((resolve, reject) => sent.push({ url, payload: JSON.parse(options.body), resolve, reject })),
     setTimeout: fn => timers.push(fn), setInterval: () => {}, addEventListener: (type, fn) => add(listeners, type, fn) };
   runInNewContext(code, context);
-  return { sent, timers, touch: () => fire(listeners, 'pointerdown', { isTrusted: true }), say: detail => fire(docListeners, 'cerevik:cookies', { detail }), hide: () => { document.hidden = true; fire(docListeners, 'visibilitychange', {}); } };
+  return { sent, timers, touch: () => fire(listeners, 'pointerdown', { isTrusted: true }), say: detail => fire(docListeners, 'cerevik:cookies', { detail }), corner: detail => fire(docListeners, 'cerevik:corner', { detail }), hide: () => { document.hidden = true; fire(docListeners, 'visibilitychange', {}); } };
 }
 const successful = (call, session) => call.resolve({ ok: true, status: 200, json: async () => ({ ok: true, ...(session ? { session } : {}) }) });
 const early = boot();
@@ -29,5 +29,8 @@ const later = boot(); successful(later.sent[0], randomUUID()); await flush(); as
 const retry = boot({ answer: 'yes' }); retry.sent[0].resolve({ status: 503, ok: false }); await flush(); assert.equal(retry.timers.length, 1); retry.timers.shift()(); assert.equal(retry.sent[1].payload.id, retry.sent[0].payload.id); assert.equal(retry.sent[1].payload.event, 'page_view'); retry.sent[1].reject(new Error('offline')); await flush(); assert.equal(retry.timers.length, 0, 'At most one retry');
 const declined = boot(); declined.sent[0].reject(new Error('offline')); await flush(); declined.say('no'); declined.timers.shift()(); assert.equal(declined.sent.length, 1, 'Never retry a declined visit');
 const changed = boot(); changed.touch(); changed.say('no'); successful(changed.sent[0], randomUUID()); await flush(); assert.equal(changed.sent.length, 1, 'Do not send a queued interaction after withdrawal');
-for (const opts of [{ answer: 'no' }, { dnt: '1' }, { gpc: true }]) { const b = boot(opts); b.touch(); assert.equal(b.sent.length, 0); }
-console.log('PASS: early real interactions, session reconciliation, no synthetic humans, one idempotent retry, opt-outs.');
+for (const opts of [{ answer: 'no' }, { dnt: '1' }, { gpc: true }]) { const b = boot(opts); b.touch(); b.corner('assistant'); assert.equal(b.sent.length, 0); }
+// Opening the AI agent or the WhatsApp window is one event each. The search opens in the same place and is not counted.
+const corner = boot({ answer: 'yes' }); successful(corner.sent[0]); await flush(); const before = corner.sent.length; for (const window of ['assistant', 'search', 'whatsapp']) corner.corner(window);
+assert.deepEqual(corner.sent.slice(before).filter(c => c.payload.event === 'widget_open').map(c => c.payload.target), ['assistant', 'whatsapp']); corner.say('no'); const after = corner.sent.length; corner.corner('assistant'); assert.equal(corner.sent.length, after, 'Nothing is counted after a no');
+console.log('PASS: early real interactions, session reconciliation, no synthetic humans, one idempotent retry, chat windows, opt-outs.');

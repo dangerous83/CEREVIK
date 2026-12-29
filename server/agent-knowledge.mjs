@@ -13,6 +13,7 @@ import { PASSAGES } from './facts.mjs';
 import { known } from './known.mjs';
 import { FORMATS } from './campaigns-data.mjs';
 import { meta } from './mail.mjs';
+import { KINDS, trendingNow } from './trends.mjs';
 import '../assets/js/admin-signals.js';
 
 /** The part that stays the same for every question. */
@@ -93,7 +94,7 @@ async function audience(db, now) {
   const notes = signals(assess({ pages: s.pages, before: s.pagesBefore, catalogue: CATALOGUE, audience: t.audience }), { days: 30, total: t, before: s.before, countries: s.countries, markets: TARGETS, formErrors: t.formErrors || 0 }), tell = (rows, most) => rows.filter(n => n.tone !== 'wait').slice(0, most).map(n => `${n.title}. ${n.text}${n.tip ? ` ${n.tip}` : ''}`);
   const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], busy = [...s.hours].sort((x, y) => y.visits - x.visits).slice(0, 4).map(x => `${WEEKDAY[x.weekday]} ${x.hour}:00 (${x.visits})`);
   const text = [`VISITORS of www.cerevik.com. A person counts once a day. Robots and our own devices are not in these numbers. Counted since ${date(s.since)}.`,
-    `Today so far: ${many(h.today.audience, 'person', 'people')}, ${many(h.today.visits, 'visit')}, ${many(h.today.views, 'page')} opened${h.yesterday ? `; yesterday by this hour ${Number(h.yesterday.audience || 0)}` : ''}. Requests sent today: ${Number(h.today.submissions || 0)}.`,
+    `Today so far: ${many(h.today.audience, 'person', 'people')}, ${many(h.today.visits, 'visit')}, ${many(h.today.views, 'page')} opened${h.yesterday ? `; yesterday by this hour ${Number(h.yesterday.audience || 0)}` : ''}. Requests sent today: ${Number(h.today.submissions || 0)}. Opened the AI agent of the website today: ${Number(h.today.agentOpened || 0)}. Opened the WhatsApp window today: ${Number(h.today.whatsappOpened || 0)}, and went on to WhatsApp: ${Number(h.today.whatsappSent || 0)}.`,
     `Last 7 days: ${many(a.people, 'person', 'people')}, ${many(a.requests, 'request')}. The 7 days before: ${b.people} and ${b.requests}.`,
     `Last 30 days: ${many(t.audience, 'person', 'people')}, ${many(t.visits, 'visit')}, ${many(t.views, 'page')} opened. ${many(t.interested, 'visit')} went on to Contact, ${Number(t.formStarts || 0)} started the form, ${Number(t.sent || 0)} sent it, ${Number(t.contactClicks || 0)} taps on WhatsApp, phone or email.${s.before ? ` The 30 days before: ${many(s.before.audience, 'person', 'people')}.` : ''}`,
     `${h.total.audience >= t.audience ? `Since the start: ${many(h.total.audience, 'person', 'people')}.` : ''}${s.people.since && (s.people.fresh || s.people.back) ? ` In the last 30 days ${s.people.fresh} came for the first time and ${s.people.back} came back.` : ''}`,
@@ -108,16 +109,16 @@ async function audience(db, now) {
 const STATE = { draft: 'Draft', scheduled: 'Planned', working: 'On its way', published: 'Out', failed: 'Did not go out' };
 /** `may` holds the closed pages this member may open (rights.mjs). What stands on the others is left out, so nobody hears it by asking. */
 async function outside(db, env, now, may) {
-  const [posts, buffer, ads, people, searches, news, team, alerts, access, devices, mailKey, settings, whatsapp] = await Promise.all([
+  const [posts, buffer, ads, people, moving, team, alerts, access, devices, mailKey, settings, whatsapp] = await Promise.all([
     rows(db, "SELECT hook, body, state, due, published, error, container FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 60"), meta(db, 'social:account').then(v => json(v, null), () => null),
     rows(db, 'SELECT state, data FROM campaigns ORDER BY updated DESC LIMIT 30'), rows(db, "SELECT COUNT(*) AS n FROM campaign_people WHERE state = 'in'"),
-    rows(db, 'SELECT geo, title, volume FROM trend_searches ORDER BY volume DESC LIMIT 140'), rows(db, 'SELECT title, source, topic, published FROM trend_news ORDER BY published DESC LIMIT 9'), rows(db, 'SELECT created, name, title, note, state FROM trend_reports ORDER BY created DESC LIMIT 6'),
+    rows(db, trendingNow, now - DAY), rows(db, 'SELECT created, name, title, note, state FROM trend_reports ORDER BY created DESC LIMIT 6'),
     rows(db, "SELECT created, title, body FROM alerts WHERE kind <> 'report' ORDER BY created DESC LIMIT 6"), rows(db, 'SELECT ts, result, country, device, member FROM admin_access WHERE ts > ? ORDER BY ts DESC LIMIT 200', now - 7 * DAY), rows(db, 'SELECT COUNT(*) AS n FROM push_devices'),
     meta(db, 'mail:key').then(Boolean, () => false), meta(db, 'alerts:settings').then(v => json(v, {}), () => ({})), meta(db, 'whatsapp:account').then(v => json(v, null), () => null)
   ]);
   const channel = new Map((buffer?.channels || []).map(c => [c.id, c])), where = p => { const to = Object.keys(json(p.container, {})?.to || {}).map(id => channel.get(id)?.service).filter(Boolean); return to.length ? ` on ${[...new Set(to)].join(', ')}` : ''; };
   const post = p => line(`${STATE[p.state] || p.state}${p.state === 'published' ? ` since ${moment(p.published)}` : p.due ? ` for ${moment(p.due)}` : ''}${where(p)}: ${said(p.hook || p.body, 110) || 'without words'}`, p.error && p.state === 'failed' && `Reason: ${short(p.error, 140)}`), some = state => posts.filter(p => p.state === state);
-  const planned = [...some('scheduled'), ...some('working')].reverse(), markets = [...new Set(searches.map(s => s.geo))], refused = access.filter(a => !['opened', 'phone', 'removed'].includes(a.result)).length, opened = access.filter(a => a.result === 'opened');
+  const planned = [...some('scheduled'), ...some('working')].reverse(), refused = access.filter(a => !['opened', 'phone', 'removed'].includes(a.result)).length, opened = access.filter(a => a.result === 'opened');
   const social = [
     `SOCIAL MEDIA: ${many(planned.length, 'post')} planned, ${many(some('draft').length, 'draft')}, ${some('failed').length} did not go out, ${some('published').length} out lately. ${buffer?.organization ? `Buffer is connected with ${(buffer.channels || []).map(c => `${c.service} (${short(c.name, 40)})${c.problem ? `, which has a problem: ${short(c.problem, 90)}` : ''}`).join(', ')}.` : 'Buffer is not connected yet, so posts can be written but do not go out.'}`,
     ...[...some('failed'), ...planned].slice(0, 12).map(post), ...some('draft').slice(0, 5).map(post), ...some('published').slice(0, 5).map(post), ''
@@ -125,8 +126,8 @@ async function outside(db, env, now, may) {
     `PAID ADS: ${ads.length ? `${many(ads.length, 'ad')} prepared here. Nothing is sent to a platform from the panel, and what an ad really cost or brought stands in the account at the platform.` : 'none yet.'} ${many(people[0]?.n, 'person', 'people')} on the list for marketing emails.`,
     ...ads.slice(0, 12).map(a => { const d = json(a.data, {}); return line(`${said(d.name, 80)}: ${a.state}, for ${FORMATS[d.format]?.name || d.format}`, `Countries: ${(d.countries || []).map(land).join(', ') || 'none chosen'}`, d.budget ? `Planned budget ${d.currency} ${d.budget}` : 'No budget yet', d.start && `From ${date(d.start)}${d.end ? ` to ${date(d.end)}` : ''}`); }), ''
   ], trends = [
-    searches.length ? 'TRENDS, what people search for on Google now:' : 'TRENDS: no searches saved right now.', ...markets.map(geo => line(`${land(geo)}: ${searches.filter(s => s.geo === geo).slice(0, 5).map(s => short(s.title, 50)).join(', ')}`)),
-    ...list('Headlines:', news.map(n => line(`${said(n.title, 130)} (${short(n.source, 40)}, ${dayOnly(n.published)})`))), ...list('Sent by the team:', team.map(r => line(`${short(r.name, 60)}, ${dayOnly(r.created)}: ${said(r.title, 120)}`, r.note && said(r.note, 140), r.state === 'good' ? 'Marked as good' : r.state === 'new' ? 'Not looked at yet' : ''))), ''
+    moving.length ? 'TRENDS, what people post about on Bluesky and Mastodon now. News, politics, sport and events are left out:' : 'TRENDS: none saved right now.', ...moving.slice(0, 14).map(t => line(`${said(t.title, 80)} (${KINDS[t.kind]}, ${t.place === 'bluesky' ? 'Bluesky' : 'Mastodon'})`, many(t.posts, 'post'))),
+    ...list('Sent by the team:', team.map(r => line(`${short(r.name, 60)}, ${dayOnly(r.created)}: ${said(r.title, 120)}`, r.note && said(r.note, 140), r.state === 'good' ? 'Marked as good' : r.state === 'new' ? 'Not looked at yet' : ''))), ''
   ], inside = [
     ...list('LAST ALERTS:', alerts.map(a => line(`${moment(a.created)}: ${short(a.title, 120)}`, short(a.body, 140)))),
     `SIGN-INS to the panel in the last 7 days: ${opened.length}, and ${many(refused, 'refused try', 'refused tries')}.${opened.length ? ` Latest: ${opened.slice(0, 4).map(a => `${a.member ? `${a.member}, ` : ''}${moment(a.ts)} from ${land(a.country)} (${a.device.toLowerCase() || 'unknown device'})`).join('; ')}.` : ''} Everybody signs in with a user and a password of their own. You do not know any password; only Alvin can open the list of them, below the pictures on the sign-in page.`,

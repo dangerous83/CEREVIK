@@ -124,6 +124,8 @@
       if (design && /^WL-[A-Z0-9-]{1,40}$/.test(design)) track('design_select', design);
     }
   });
+  // The two windows in the corner say when they open (assistant.js, whatsapp.js). Only the opening counts, never what is written there.
+  document.addEventListener('cerevik:corner', event => { if (['assistant', 'whatsapp'].includes(event.detail)) track('widget_open', event.detail); });
   const started = new WeakSet();
   document.addEventListener('focusin', event => {
     const form = event.target.closest('[data-lead-form], [data-quick-brief]');

@@ -1,4 +1,4 @@
-/* Trends, on the page of the team (/trends) and in the panel (/admin). Headlines and reports are always written as text, never as HTML. */
+/* Trends, on the page of the team (/trends) and in the panel (/admin). Names of trends and reports are always written as text, never as HTML. */
 (() => {
   'use strict';
   const box = document.querySelector('[data-trends]'); if (!box) return;
@@ -12,120 +12,59 @@
   const say = (text, tone = '') => { const line = $('[data-trend-say]'); line.textContent = text; line.dataset.tone = tone; };
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', day: 'numeric', month: 'short' }), full = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const ago = ts => { const m = Math.max(0, Math.round((state.now - ts) / 60000)); return m < 2 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? 'yesterday' : day.format(ts); };
-  const TOPIC = { social: 'Social media', design: 'Design', ai: 'AI creative' };
   // The server checks every address too. Here nothing but a web address ever becomes a link.
   const out = (href, props, ...kids) => /^https?:\/\//i.test(href) ? el('a', { ...props, href, target: '_blank', rel: 'noopener noreferrer nofollow' }, ...kids) : el('span', props, ...kids);
 
-  let state = null, topic = 'all', timer = 0, looks = 0;
+  // The same names as KINDS in server/trends.mjs.
+  const KIND = { play: 'Memes and challenges', art: 'Art, photo and design', stars: 'Music, film and stars', games: 'Games', life: 'Lifestyle', tech: 'Internet and AI' };
+  const NETWORK = { bluesky: 'Bluesky', mastodon: 'Mastodon' }, FIRST = 8;
+  const short = new Intl.NumberFormat('en-US', { notation: 'compact' }), exact = new Intl.NumberFormat('en-US');
+  let state = null, kind = 'all', wide = false, timer = 0, looks = 0;
 
-  // ── One story in a box on this page. Only its source link leads to another website. ──
-  const story = $('[data-trend-story]'), long = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', day: 'numeric', month: 'long', year: 'numeric' });
-  let from = null;
-  /** `card`: the button that was pressed. `query` names the picture, `label` stands above the headline. */
-  function read(card, { label, title, picture, query, by, at, summary, link, source, credit }) {
-    from = { card, list: card.closest('ol'), key: card.dataset.story };
-    const img = picture && el('img', { src: `/api/trends/picture?${new URLSearchParams(query)}`, alt: '', decoding: 'async', onload: event => { shot.dataset.size = event.currentTarget.naturalWidth < 480 ? 'small' : 'full'; }, onerror: () => shot.remove() });
-    const shot = img ? el('div', { class: 'ops-story__art' }, img) : '';
-    $('[data-story-body]').replaceChildren(shot, el('div', { class: 'ops-story__text' }, label && el('p', { class: 'ops-trend__hot', text: label }), el('h3', { id: 'trend-story-title', text: title }), el('p', { class: 'ops-story__by', text: [by, at].filter(Boolean).join(', ') }),
-      summary ? el('p', { class: 'ops-story__summary', text: summary }) : link && el('p', { class: 'ops-story__none', text: 'No short summary comes with this story.' }),
-      el('p', { class: 'ops-story__source' }, link && out(link, { text: `Source: ${source}` }), credit && el('span', { text: credit }))));
-    const root = document.documentElement, bar = innerWidth - root.clientWidth;
-    story.showModal(); story.scrollTop = 0; if (bar) root.style.paddingRight = `${bar}px`; root.classList.add('story-open'); $('[data-story-close]').focus({ preventScroll: true });
-  }
-  $('[data-story-close]').addEventListener('click', () => story.close());
-  // Pressing beside the box closes it. The press has to start there too, so marking text and letting go outside does not.
-  let beside = false; story.addEventListener('pointerdown', event => { beside = event.target === story; }); story.addEventListener('click', event => { if (beside && event.target === story) story.close(); });
-  story.addEventListener('close', () => {
-    document.documentElement.classList.remove('story-open'); document.documentElement.style.paddingRight = ''; $('[data-story-body]').replaceChildren();
-    // The lists may have been drawn again meanwhile: then the same story is another button.
-    const card = from?.card.isConnected ? from.card : from && $$('[data-story]', from.list).find(b => b.dataset.story === from.key); card?.focus({ preventScroll: true }); from = null;
-  });
-  const reader = (key, words) => { const b = el('button', { type: 'button', class: 'ops-trend__card', 'aria-haspopup': 'dialog', 'data-story': key, onclick: () => read(b, words()) }); return b; };
-  const readNews = n => ({ label: n.sites?.size > 1 && `On ${n.sites.size} websites`, title: n.title, picture: n.picture, query: { news: n.shot || n.url }, by: n.source, at: long.format(n.published), summary: n.summary, link: n.url, source: n.source });
-  const readSearch = s => ({ label: `People search for “${s.title}”${s.volume > 0 ? `, ${number.format(s.volume)}+ searches` : ''}`, title: s.headline || s.title, picture: s.picture, query: { search: s.id }, by: s.headline && s.source, at: `trending since ${long.format(s.started)}`, link: s.link, source: s.source || 'the article', credit: 'Found with Google Trends' });
-
-  const PLACE = { PH: 'Philippines', AE: 'UAE', SG: 'Singapore', AU: 'Australia', NZ: 'New Zealand', CA: 'Canada', US: 'USA' };
-  let place = 'all', wide = false, subject = '';
-  const number = new Intl.NumberFormat('en-US', { notation: 'compact' });
-  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const withCard = (card, ...kids) => { card.append(...kids.filter(Boolean)); return card; };
-  /** The picture, or a quiet tile with a letter when there is none. */
-  function art(n, query) {
-    const frame = el('span', { class: 'ops-trend__art', 'data-letter': (n.source || n.title).slice(0, 1).toUpperCase() });
-    if (n.picture) frame.append(el('img', { src: `/api/trends/picture?${new URLSearchParams(query)}`, alt: '', loading: 'lazy', decoding: 'async', width: 320, height: 180, onerror: event => event.currentTarget.remove() }));
-    return frame;
-  }
-  const tell = n => !owner && el('button', { type: 'button', class: 'ops-link', 'aria-label': `Report to Alvin: ${n.title}`, text: 'Report', onclick: () => suggest(n) });
-  /** Redraws a list only when it changed, so pictures do not flicker and the place in the list stays. */
+  /** Redraws a list only when it changed, so the keyboard focus stays where it is. */
   const drawn = new WeakMap();
   const fill = (list, key, make) => { if (drawn.get(list) === key) return; drawn.set(list, key); list.replaceChildren(...make()); };
-
-  function searches() {
-    const all = new Map();
-    for (const s of state.searches || []) {
-      const key = plain(s.title), seen = all.get(key); // The same search in several markets is one card.
-      if (!seen) all.set(key, { ...s, places: [s.geo], each: { [s.geo]: s.volume } }); else { seen.places.push(s.geo); seen.each[s.geo] = s.volume; if (!seen.picture && s.picture) Object.assign(seen, { id: s.id, picture: s.picture }); }
+  /** People a day over the last week, the oldest day first. */
+  function week(t) {
+    const most = Math.max(...t.week); if (t.week.length < 3 || !most) return null;
+    return el('span', { class: 'ops-trend__week', role: 'img', title: 'People a day, last 7 days', 'aria-label': `People a day, the oldest day first: ${t.week.join(', ')}` }, t.week.map(n => { const bar = el('i'); bar.style.height = `${Math.max(8, Math.round(n / most * 100))}%`; return bar; }));
+  }
+  const row = t => el('li', {},
+    el('b', { class: 'ops-trend__rank', text: t.rank }),
+    el('div', { class: 'ops-trend__what' },
+      el('p', {}, out(t.link, { class: 'ops-trend__title', text: t.title }), t.hot && el('span', { class: 'ops-trend__hot', text: 'Hot' })),
+      el('p', { class: 'ops-small', text: [KIND[t.kind], t.started && `started ${ago(t.started)}`, t.people && `${exact.format(t.people)} people`].filter(Boolean).join(', ') })),
+    week(t),
+    el('p', { class: 'ops-trend__posts', title: `${exact.format(t.posts)} posts` }, el('b', { text: short.format(t.posts) }), t.posts === 1 ? ' post' : ' posts'),
+    !owner && el('button', { type: 'button', class: 'ops-link', 'aria-label': `Report to Alvin: ${t.title}`, text: 'Report', onclick: () => suggest(t) }));
+  function moving() {
+    const nets = $$('[data-trend-net]').map(part => ({ part, id: part.dataset.trendNet, rows: state.trends.filter(t => t.place === part.dataset.trendNet).map((t, i) => ({ ...t, rank: i + 1 })) }));
+    const count = Object.keys(KIND).map(k => [k, state.trends.filter(t => t.kind === k).length]).filter(([, n]) => n); if (!count.some(([k]) => k === kind)) kind = 'all';
+    const chips = $('[data-trend-kinds]'), waiting = state.more || state.left.waiting > 0; chips.hidden = count.length < 2;
+    fill(chips, JSON.stringify([count, kind]), () => [['all', state.trends.length], ...count].map(([k, n]) => el('button', { type: 'button', 'data-kind': k, 'aria-pressed': String(k === kind), onclick: () => { kind = k; wide = false; moving(); $$('button', chips).find(b => b.dataset.kind === k)?.focus(); } }, KIND[k] || 'All', el('i', { text: n }))));
+    let more = 0;
+    for (const { part, id, rows } of nets) {
+      const fits = rows.filter(t => kind === 'all' || t.kind === kind), shown = wide ? fits : fits.slice(0, FIRST); more += Math.max(0, fits.length - FIRST);
+      const empty = rows.length ? 'Nothing in this subject right now.' : waiting ? `Asking ${NETWORK[id]}…` : `Nothing from ${NETWORK[id]} right now. It is asked again every hour.`;
+      fill($('ol', part), JSON.stringify([shown, shown.map(t => t.started && ago(t.started)), empty]), () => shown.length ? shown.map(row) : [el('li', { class: 'ops-empty', text: empty })]);
     }
-    const rows = [...all.values()].filter(s => place === 'all' || s.places.includes(place)).map(s => ({ ...s, volume: place === 'all' ? Object.values(s.each).reduce((a, b) => a + b, 0) : s.each[place] })).sort((a, b) => b.volume - a.volume || b.started - a.started);
-    const shown = rows.slice(0, wide ? 40 : 10), more = $('[data-trend-all]');
-    $$('[data-trend-place]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendPlace === place)));
-    more.hidden = rows.length <= 10; more.textContent = wide ? 'Show less' : `Show all ${rows.length}`;
-    fill($('[data-trend-searches]'), JSON.stringify([place, shown.map(s => [s.id, s.volume, s.picture, s.places, ago(s.started)]), state.more]), () => shown.length ? shown.map((s, i) => el('li', {},
-      withCard(reader(`search:${s.id}`, () => readSearch(s)), art(s, { search: s.id }), el('b', { class: 'ops-trend__rank', text: i + 1 }), s.volume > 0 && el('span', { class: 'ops-trend__hot', text: `${number.format(s.volume)}+ searches` }),
-        el('strong', { class: 'ops-trend__title', text: s.title }), s.headline && el('span', { class: 'ops-trend__why', text: s.headline })),
-      el('p', { class: 'ops-small', text: `${place === 'all' ? `${s.places.length > 3 ? `${s.places.length} markets` : s.places.map(p => PLACE[p]).join(', ')}, ` : ''}started ${ago(s.started)}` }), tell({ title: s.title, url: s.link })))
-      : [el('li', { class: 'ops-empty', text: state.more ? 'Fetching what people search for…' : 'Nothing here right now. It is checked again every hour.' })]);
+    const all = $('[data-trend-all]'), left = state.left.news; all.hidden = !more; all.textContent = wide ? 'Show less' : `Show ${more} more`;
+    $('[data-trend-checked]').textContent = [state.checked && `Checked ${ago(state.checked)}.`, left && `${left} ${left === 1 ? 'name was' : 'names were'} left out as news, an event or unclear.`].filter(Boolean).join(' ');
   }
-
-  // Names worth following. The number says how many headlines of the last seven days are about each.
-  const NAMES = ['Instagram', 'TikTok', 'YouTube', 'Facebook', 'WhatsApp', 'Threads', 'LinkedIn', 'Pinterest', 'Snapchat', 'Reddit', 'Meta', 'Reels', 'Influencers', 'Creators', 'Canva', 'Figma', 'Adobe', 'Photoshop', 'Midjourney', 'Runway', 'Sora', 'Veo', 'OpenAI', 'ChatGPT', 'Gemini', 'Claude', 'Muse', 'AI video', 'AI film', 'AI ads', 'Branding', 'Logo', 'Packaging'];
-  const about = (n, name) => new RegExp(`\\b${name.replace(/s$/, '')}s?\\b`, 'i').test(n.title);
-  const COMMON = new Set('about after again against also amid and are been before being but can could does for from get gets has have how into its just like more most new not now off our out over says than that the their them they this through too top under until use using was what when where which while who why will with you your'.split(' '));
-  /** The same story on several websites becomes one card that counts them: that is what makes news a trend. */
-  function stories(rows) {
-    const found = [];
-    for (const n of rows) {
-      const words = new Set(plain(n.title).split(' ').filter(w => w.length > 2 && !COMMON.has(w)));
-      const same = found.find(f => { if (Math.abs(f.published - n.published) > 5 * 86400000) return false; let shared = 0; for (const w of words) if (f.words.has(w)) shared++; return shared >= 3 && shared / Math.min(words.size, f.words.size) >= 0.6; });
-      if (!same) found.push({ ...n, words, sites: new Set([n.source]) }); else { same.sites.add(n.source); if (!same.picture && n.picture) Object.assign(same, { picture: n.picture, shot: n.url }); }
-    }
-    return found;
-  }
-  function headlines() {
-    // News about a design tool that is really about its AI belongs to both groups.
-    const inTopic = state.news.filter(n => topic === 'all' || n.topic === topic || topic === 'ai' && n.topic === 'design' && /\bAI\b/.test(n.title)).sort((a, b) => b.published - a.published);
-    const week = inTopic.filter(n => n.published > state.now - 7 * 86400000), talk = NAMES.map(name => [name, week.filter(n => about(n, name)).length]).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 7);
-    if (!talk.some(([name]) => name === subject)) subject = '';
-    const bar = $('[data-trend-talk]'); bar.hidden = !talk.length;
-    fill($('.ops-chips', bar), JSON.stringify([talk, subject]), () => talk.map(([name, n]) => el('button', { type: 'button', 'aria-pressed': String(name === subject), onclick: () => { subject = name === subject ? '' : name; headlines(); $('[data-trend-news]').scrollTop = 0; $$('button', bar).find(b => b.firstChild.data === name)?.focus(); } }, name, el('i', { text: n }))));
-    const recent = n => n.published > state.now - 4 * 86400000 && n.sites.size > 1 ? n.sites.size : 1;
-    const rows = stories(subject ? week.filter(n => about(n, subject)) : inTopic).sort((a, b) => recent(b) - recent(a) || b.published - a.published);
-    $$('[data-trend-topic]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trendTopic === topic)));
-    fill($('[data-trend-news]'), JSON.stringify([topic, subject, rows.map(n => [n.url, n.picture, n.sites.size, ago(n.published)]), state.more]), () => rows.length ? rows.map(n => el('li', {},
-      withCard(reader(`news:${n.url}`, () => readNews(n)), art(n, { news: n.shot || n.url }), n.sites.size > 1 && el('span', { class: 'ops-trend__hot', text: `On ${n.sites.size} websites` }), el('strong', { class: 'ops-trend__title', text: n.title })),
-      el('p', { class: 'ops-small', text: `${n.source}, ${ago(n.published)}${topic === 'all' ? `, ${TOPIC[n.topic]}` : ''}` }), tell(n)))
-      : [el('li', { class: 'ops-empty', text: state.more ? 'Fetching the latest headlines…' : 'No headlines here right now. They are checked again every two hours.' })]);
-    $('[data-trend-checked]').textContent = state.checked ? `Checked ${ago(state.checked)}.` : '';
-  }
-  function suggest(n) {
-    const form = $('[data-trend-form]'); form.elements.title.value = n.title.slice(0, 140); form.elements.link.value = n.url; say('');
+  function suggest(t) {
+    const form = $('[data-trend-form]'); form.elements.title.value = t.title.slice(0, 140); form.elements.link.value = t.link; say('');
     form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); form.elements[form.elements.name.value ? 'note' : 'name'].focus({ preventScroll: true });
   }
   const act = async data => { try { await ask(data); await load(); } catch (e) { say(e.message, 'bad'); } };
   /** The second press does it. */
   const sure = (button, words, go) => { if (button.dataset.sure) { go(); return; } const before = button.textContent; button.dataset.sure = '1'; button.textContent = words; setTimeout(() => { delete button.dataset.sure; button.textContent = before; }, 5000); };
-  /** A report about a story that is in the lists opens the same box. Any other link is a post or a video on another website. */
-  function known(r) {
-    const n = state.news.find(x => x.url === r.link), s = !n && (state.searches || []).find(x => x.link === r.link); if (!n && !s) return null;
-    const b = el('button', { type: 'button', class: 'ops-link', 'aria-haspopup': 'dialog', 'data-story': `report:${r.id}`, text: 'Open the story', onclick: () => read(b, n ? readNews(n) : readSearch(s)) }); return b;
-  }
   function reports() {
     const list = $('[data-trend-reports]'), fresh = state.reports.filter(r => r.state === 'new').length, badge = document.querySelector('[data-trends-badge]');
     if (badge) { badge.hidden = !fresh; badge.textContent = fresh; }
     list.replaceChildren(...(state.reports.length ? state.reports.map(r => el('li', { 'data-state': r.state },
       el('p', { class: 'ops-trend__who' }, el('b', { text: r.name }), el('time', { text: full.format(r.created) }), r.state === 'good' ? el('i', { text: 'Good idea' }) : owner && r.state === 'new' && el('i', { class: 'is-new', text: 'New' })),
       el('h4', { text: r.title }), r.note && el('p', { class: 'ops-trend__note', text: r.note }),
-      (r.link || owner) && el('p', { class: 'ops-trend__acts' }, r.link && (known(r) || out(r.link, { class: 'ops-link', text: 'Open the link', title: r.link })),
+      (r.link || owner) && el('p', { class: 'ops-trend__acts' }, r.link && out(r.link, { class: 'ops-link', text: 'Open the link', title: r.link }),
         owner && r.state !== 'good' && el('button', { type: 'button', class: 'ops-link', text: 'Good idea', onclick: () => act({ action: 'mark', id: r.id, state: 'good' }) }),
         owner && r.state === 'new' && el('button', { type: 'button', class: 'ops-link', text: 'Seen', onclick: () => act({ action: 'mark', id: r.id, state: 'seen' }) }),
         owner && el('button', { type: 'button', class: 'ops-link', text: 'Remove', onclick: event => sure(event.currentTarget, 'Press again to remove', () => act({ action: 'remove', id: r.id })) }))))
@@ -139,15 +78,12 @@
   async function load() {
     clearTimeout(timer);
     try {
-      state = await ask(); searches(); headlines(); reports(); if (owner) access(); else { page.dataset.state = 'open'; $('[data-trend-gate]', page).hidden = true; $('[data-trend-room]', page).hidden = false; }
-      // Sources are asked while the page is open. Look again soon until all have answered, then every five minutes.
-      timer = setTimeout(load, state.more && ++looks < 9 ? 8000 : 300000);
+      state = await ask(); moving(); reports(); if (owner) access(); else { page.dataset.state = 'open'; $('[data-trend-gate]', page).hidden = true; $('[data-trend-room]', page).hidden = false; }
+      // The networks are asked while the page is open. Look again soon until both have answered and every name is sorted, then every five minutes.
+      timer = setTimeout(load, (state.more || state.left.waiting) && ++looks < 9 ? 8000 : 300000);
     } catch (e) { if (!owner && e.status === 401) gate(e.open === false ? 'This page is not open yet. Ask Alvin for the password.' : state ? 'Please sign in again.' : ''); else { if (!owner && !state) gate(e.message); else say(e.message, 'bad'); timer = setTimeout(load, 300000); } }
   }
-  $$('[data-trend-topic]').forEach(b => b.addEventListener('click', () => { topic = b.dataset.trendTopic; subject = ''; if (state) headlines(); $('[data-trend-news]').scrollTop = 0; }));
-
-  $$('[data-trend-place]').forEach(b => b.addEventListener('click', () => { place = b.dataset.trendPlace; wide = false; if (state) searches(); }));
-  $('[data-trend-all]').addEventListener('click', () => { wide = !wide; searches(); });
+  $('[data-trend-all]').addEventListener('click', () => { wide = !wide; moving(); });
 
   // ── The panel of the owner ──
   if (owner) {
