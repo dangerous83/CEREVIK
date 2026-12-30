@@ -20,6 +20,7 @@ steps: Who is who
 - Regine Balonon | Sales and marketing
 - Hearty Balonon | Sales and marketing
 - Ashley Sumalinog | CEREVIK Admin
+- Ronnie Balonon | AI Web Developer
 
 facts: Keep this at hand
 - Email | $email
@@ -62,6 +63,7 @@ steps: Sino ang sino
 - Regine Balonon | Sales at marketing
 - Hearty Balonon | Sales at marketing
 - Ashley Sumalinog | CEREVIK Admin
+- Ronnie Balonon | AI Web Developer
 
 facts: Laging nasa tabi mo
 - Email | $email
