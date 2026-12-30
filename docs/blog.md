@@ -1,0 +1,31 @@
+# The Blog (`/blog`)
+
+- **Articles** are text files in `src/blog/`: `name.md` in English and `name.ar.md` in Arabic. The name becomes the address: `/blog/name`. After `node tools/build.mjs` an article stands on the Blog page, in the sitemap, in the search and in the structured data by itself, the newest first. The five guides (`/guides/...`) are listed there too and keep their addresses.
+- **A file in `src/blog/` is public after the next push to `main`.** The owner reads every article first and says yes. Drafts never go into this repository.
+- The Arabic file needs only `title`, `headline`, `seo_title`, `description`, `lead` and the text. The build stops and says what is missing.
+
+```
+---
+title: Short name for the menu trail
+headline: The main heading of the page
+seo_title: Title for Google, about 50 letters
+description: One or two sentences for Google, up to 155 letters
+lead: The first sentence under the heading. It also stands on the card.
+date: 2026-12-30
+topic: ai-video
+picture: assets/img/scenes/ai-video.webp
+---
+## A heading
+
+A paragraph with **strong words** and a [link to our page](/services/ai-video) or [another website](https://example.com).
+
+- a list
+```
+
+`topic` is one of the names in `TOPICS` (`src/blog.mjs`). `picture` is a wide picture that is already in the repository. A sharing card of its own is optional (`python3 tools/og-cards.py name`); without one the card of the Blog is used.
+
+## The posts of Instagram
+
+`server/blog-feed.mjs` asks Buffer once an hour (soon after the planner has sent a post) what is online at cerevik.art, copies the pictures and videos into the film bucket under `blog/`, and `/api/blog` tells the page. The 12 newest posts and reels are shown. Never shown: stories, drafts, planned posts, reminders. Contact lines and hashtags are left off.
+
+Buffer learns of a post made in Instagram itself about once a day. A post sent through the planner or Buffer is there at once.

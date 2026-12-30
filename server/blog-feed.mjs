@@ -11,12 +11,12 @@ import { account, buffer } from './social.mjs';
 const MINUTE = 60000, HOUR = 60 * MINUTE, MB = 1048576;
 const SHOWN = 12, PARTS = 10, AT_ONCE = 8, TRIES = 3; // Posts on the page, pictures of one post, copies in one go (a free Worker may ask 50 times), tries for each file.
 const EVERY = 55 * MINUTE, SOON = 2 * MINUTE, LIMIT = { jpg: 8 * MB, mp4: 95 * MB }, SHELF = 700 * MB;
-const KEY = 'blog:posts', LOOK = 'blog:look';
+const KEY = 'blog:posts', LOOK = 'blog:look', FORM = 2; // A higher FORM has every post read again after a change here.
 
 /** From where files may come: Buffer's storage and the picture servers of Instagram. */
 const from = src => { try { const u = new URL(src); return u.protocol === 'https:' && (u.hostname === 'images.buffer.com' || /^buffer-[a-z0-9-]+\.s3\.amazonaws\.com$/.test(u.hostname) || /\.(?:cdninstagram\.com|fbcdn\.net)$/.test(u.hostname)) ? u : null; } catch { return null; } };
 /** The contact lines and the hashtags belong to Instagram. The website has its own. */
-export const words = text => String(text || '').replace(/\r\n?/g, '\n').split('\n').filter(l => !/^\s*(?:📩|📧|✉|📞|☎|📱|🌐)|[\w.]+@[\w-]+\.\w|\+\d[\d\s]{7,}|\bwww\./u.test(l) && !/^\s*(?:#[\p{L}\p{N}_]+\s*)+$/u.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2200);
+export const words = text => String(text || '').replace(/\r\n?/g, '\n').split('\n').filter(l => !/[\w.]+@[\w-]+\.\w|\+\d[\d\s]{7,}|\bwww\./u.test(l) && !/^\s*(?:#[\p{L}\p{N}_]+\s*)+$/u.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2200);
 
 /** What Buffer says → the posts of the page. `old` keeps what is copied already. */
 export function sort(nodes, old = []) {
@@ -42,14 +42,14 @@ async function copy(env, p, i, room) {
 export async function blogDue(env, db, now) {
   if (!env.FILM_BUCKET) return;
   const kept = JSON.parse(await meta(db, KEY) || 'null'), open = (kept?.posts || []).some(p => p.files.some(f => !f.done && f.tries < TRIES));
-  const sent = Number((await db.prepare('SELECT MAX(published) AS at FROM social_posts').first().catch(() => null))?.at || 0), gap = open || sent > (kept?.seen || 0) ? SOON : EVERY;
+  const sent = Number((await db.prepare('SELECT MAX(published) AS at FROM social_posts').first().catch(() => null))?.at || 0), fresh = kept?.form !== FORM, gap = open || fresh || sent > (kept?.seen || 0) ? SOON : EVERY;
   const mark = await db.prepare('INSERT INTO analytics_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE CAST(value AS INTEGER) < ?3').bind(LOOK, String(now), now - gap).run(); if (!mark.meta?.changes) return;
   let state = kept || { seen: 0, posts: [] };
-  if (!open || now - state.seen > EVERY) {
+  if (!open || fresh || sent > state.seen || now - state.seen > EVERY) {
     const mine = await account(db), all = mine?.channels.filter(c => c.service === 'instagram') || [], channel = all.find(c => !c.problem) || all[0]; if (!channel || mine.broken) return;
     const found = await buffer(mine.key, 'query ($org: OrganizationId!, $channel: ChannelId!) { posts(first: 40, input: { organizationId: $org, filter: { channelIds: [$channel], status: [sent] }, sort: [{ field: dueAt, direction: desc }] }) { edges { node { id text status dueAt sentAt externalLink schedulingType notificationStatus assets { source thumbnail mimeType } metadata { ... on InstagramPostMetadata { type } } } } } }', { org: mine.organization, channel: channel.id });
     const posts = sort((found.posts?.edges || []).map(e => e.node), state.posts), gone = state.posts.filter(p => !posts.some(n => n.id === p.id)).flatMap(p => p.files.map((f, i) => f.done && name(p, i)).filter(Boolean));
-    state = { seen: now, posts }; await setMeta(db, KEY, JSON.stringify(state));
+    state = { form: FORM, seen: now, posts }; await setMeta(db, KEY, JSON.stringify(state));
     if (gone.length) await env.FILM_BUCKET.delete(gone);
   }
   // The pictures first, so a new post shows at once. The videos follow, the newest first.
