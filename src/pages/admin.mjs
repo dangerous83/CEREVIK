@@ -14,8 +14,8 @@ const markets = MARKETS.map(m => ({ code: m.code, name: m.name, short: SHORT[m.c
 const people = TEAM.map(p => ({ name: p.name, role: p.role, photo: `assets/img/team/${p.photo}-480.webp` }));
 
 /* The pictures of the sign-in, in the order the owner gave. Users and passwords never stand here, because this page is public:
-   they lie sealed in server/admin-seal.mjs. */
-const DOOR = [['alvin-jampazar', 'Alvin'], ['darwin-villaflor', 'Darwin'], ['connie-jampazar', 'Connie'], ['francis-jampazar', 'Francis'], ['ashley-sumalinog', 'Ashley'], ['joe-marie-balais', 'Joe Marie'], ['regine-balonon', 'Regine'], ['hearty', 'Hearty']];
+   they lie sealed in server/admin-seal.mjs, and of one new member in server/join-seal.mjs. */
+const DOOR = [['alvin-jampazar', 'Alvin'], ['darwin-villaflor', 'Darwin'], ['connie-jampazar', 'Connie'], ['francis-jampazar', 'Francis'], ['ashley-sumalinog', 'Ashley'], ['joe-marie-balais', 'Joe Marie'], ['regine-balonon', 'Regine'], ['hearty', 'Hearty'], ['ronnie-balonon', 'Ronnie']];
 for (const [photo] of DOOR) if (!TEAM.some(p => p.photo === photo)) throw new Error(`src/pages/admin.mjs: ${photo} is not in TEAM`);
 /* The page of each member in the panel (assets/js/admin-people.js), under the first name they sign in with. What they write and their own
    pictures never stand here: they come after the sign-in (server/people.mjs). */

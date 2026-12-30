@@ -79,7 +79,7 @@ The owner's wish, 28 December 2026: each member has a dashboard and a page of th
 - **Files** lie in the one private storage of the team (`server/team-files.mjs`), as `post:<id>`, `avatar:<member>:<id>` and `cover:<member>:<id>`. Nothing of it is in this repository.
 - **A deleted member** is not shown any more: the names come from the list of the sign-in. What they wrote stays in the database.
 - **Places for other parts** on Home: `data-dash-slot="time"` (working hours) and `data-dash-slot="chat"`. An empty one is not shown. `CEREVIK.people.face(name)` gives the picture of a member as it is now, and the event `cerevik:people` says when it changed.
-- A new member needs a line in `DOOR` and `TEAM`, like for the sign-in.
+- A new member needs a line in `DOOR` and `TEAM`, and a login (*One new member* under Settings).
 
 ## AI videos and AI news beside the Team pages
 
@@ -319,6 +319,8 @@ The panel always stays behind its sign-in (`server/lock.mjs`). Do not remove it.
 **Older copies of the website.** Cloudflare keeps each one open under its own address, with the same database, and those from before do not ask for the code. Or they still know a member who was deleted. That is why the website changes its key (`lock:key3` now) and removes the older ones. `"onlyThisKey": true` in `/api/admin/lock` says that they are gone and no older copy opens the panel.
 
 **Deleting a member** (`/api/admin/member`). In the open list the CEO presses *Delete* and types his password again. The login, the password and the open sessions are gone, and the picture leaves the sign-in page. The website and its About page do not change. The members live in the database (`lock:members`); each `admin-seal.mjs` is taken in once (`renew`), so a new seal replaces the whole team: leave deleted members out of `list.json`.
+
+**One new member** (30 December 2026). `node tools/seal-admin.mjs '<text of /api/admin/lock>' join < one.json` writes `server/join-seal.mjs`. After publishing, the website adds this member to the others once (`join` in `server/lock.mjs`): nobody else needs a new password, and nobody is signed out. The member also needs a line in `TEAM` (`src/site.mjs`) and `DOOR` (`src/pages/admin.mjs`), and a photo. The next new member simply replaces the file. A seal of the whole team replaces everybody, so whoever joined this way must then be in `list.json` too.
 
 This repository is public, so no user and no password is in it. The website keeps a key of its own in its database, and `server/admin-seal.mjs` holds the checks and the list locked with that key: only the running website can open it. To change a password:
 

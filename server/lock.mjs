@@ -5,11 +5,13 @@
    into its database once; from then on the members live there (MEMBERS), so the CEO can delete one.
    delete-seal.mjs holds a second password in the same way: the one of the CEO, asked before anything of the sales desk is deleted.
    setup-seal.mjs holds the setup code for the phone of the CEO (phone-code.mjs).
+   join-seal.mjs holds one new member, who comes to the others without a new seal for everybody (join).
    door-seal.mjs holds the password of the first box: one for the whole team, asked before the sign-in of a member. */
 import { SEAL } from './admin-seal.mjs';
 import { SEAL as DELETE_SEAL } from './delete-seal.mjs';
 import { SEAL as SETUP_SEAL } from './setup-seal.mjs';
 import { SEAL as DOOR_SEAL } from './door-seal.mjs';
+import { SEAL as JOIN_SEAL } from './join-seal.mjs';
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' }, text = new TextEncoder(), HMAC = { name: 'HMAC', hash: 'SHA-256' };
 export const pack = data => btoa(String.fromCharCode(...new Uint8Array(data)));
@@ -101,7 +103,10 @@ export async function adminLock(env, db) {
       list: async password => {
         if (!await right(seal.members[0], password)) return null;
         const { salt, iv, data } = seal.list;
-        return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unpack(iv) }, await listKey(password, unpack(salt), 'decrypt'), unpack(data))));
+        const team = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unpack(iv) }, await listKey(password, unpack(salt), 'decrypt'), unpack(data))));
+        // Who joined later stays in a seal of their own until the CEO deletes somebody: only his password can write the list again.
+        for (const one of seal.joined || []) { const m = await open(db, one); if (m && !team.some(t => t.user === m.user)) team.push(m); }
+        return team;
       },
       remove: async (user, password) => {
         const team = await lock.list(password), gone = user && team?.find(m => m.user === user); if (!gone) return null;
@@ -147,9 +152,23 @@ export async function lockStatus(env, db) {
   // onlyThisKey: the older keys are gone, so no older copy of the website opens the panel.
   return { key: { kty, crv, x, y }, sealed: Boolean(await kept(db, MEMBERS)), onlyThisKey: !older };
 }
+/** Takes the new member of join-seal.mjs to the others, once: the logins, passwords and open sessions of everybody else stay as they are.
+    A seal that was taken before never comes back, so a member who was deleted stays deleted. */
+async function join(db) {
+  if (!JOIN_SEAL) return;
+  const taken = await read(db, TAKEN) || []; if (taken.includes(JOIN_SEAL.iv)) return;
+  const team = await read(db, MEMBERS), one = await open(db, JOIN_SEAL); if (!team || !one?.user || !one.password) return;
+  const known = team.members.some(m => m.user === one.user || m.name === one.name);
+  if (!known) team.members.push({ name: one.name, user: one.user, mark: await mark(one.password, `${team.salt}:${one.user}`) });
+  await db.batch([
+    ...(known ? [] : [put(db, MEMBERS, JSON.stringify({ ...team, joined: [...team.joined || [], JOIN_SEAL] }))]),
+    put(db, TAKEN, JSON.stringify([...taken, JOIN_SEAL.iv]))
+  ]);
+}
 /** Takes a new seal into the database, once. That ends every open session, and the older keys leave. A seal that was taken before never
     comes back, so an older copy of the website cannot bring back a member who was deleted. */
-export async function renew(db) {
+export async function renew(db) { await renewTeam(db); await join(db); }
+async function renewTeam(db) {
   if (!SEAL) return;
   const taken = await read(db, TAKEN) || []; if (taken.includes(SEAL.iv)) return;
   const content = await open(db, SEAL), forDeleting = await openDelete(db); if (!content?.members) return;
