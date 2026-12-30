@@ -52,11 +52,11 @@ export const TEAM = [
   { name: 'Francis Jampazar', photo: 'francis-jampazar', role: 'Graphic design and UI/UX', roleAr: 'التصميم الجرافيكي وواجهات الاستخدام', words: 'design designer graphic ui ux مصمم تصميم واجهات' },
   { name: 'Connie Jampazar', photo: 'connie-jampazar', role: 'Finance manager', roleAr: 'الإدارة المالية', words: 'finance financial accounting accounts invoice billing payment مالية محاسبة فواتير' },
   { name: 'Joe Marie Balais', photo: 'joe-marie-balais', role: 'Social media analysis', roleAr: 'تحليل وسائل التواصل الاجتماعي', words: 'social media analysis analyst analytics insights تحليل تواصل اجتماعي سوشيال' },
+  { name: 'Ronnie Balonon', photo: 'ronnie-balonon', role: 'AI Web Developer', roleAr: 'تطوير المواقع بالذكاء الاصطناعي', words: 'web developer development website websites programmer coding code مطور مبرمج برمجة تطوير مواقع' },
   { name: 'Darwin Villaflor', photo: 'darwin-villaflor', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Regine Balonon', photo: 'regine-balonon', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Hearty Balonon', photo: 'hearty', photoWidth: 664, role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
-  { name: 'Ashley Sumalinog', photo: 'ashley-sumalinog', role: 'CEREVIK Admin', roleAr: 'الشؤون الإدارية في CEREVIK', words: 'admin administration administrator administrative إداري إدارية شؤون' },
-  { name: 'Ronnie Balonon', photo: 'ronnie-balonon', role: 'AI Web Developer', roleAr: 'تطوير المواقع بالذكاء الاصطناعي', words: 'web developer development website websites programmer coding code مطور مبرمج برمجة تطوير مواقع' }
+  { name: 'Ashley Sumalinog', photo: 'ashley-sumalinog', role: 'CEREVIK Admin', roleAr: 'الشؤون الإدارية في CEREVIK', words: 'admin administration administrator administrative إداري إدارية شؤون' }
 ];
 
 // ── Markets we serve remotely. Used by the home page, where-we-work.html and structured data. ──
