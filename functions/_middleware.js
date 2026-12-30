@@ -20,8 +20,8 @@ const SAFETY = {
 };
 /* The AI agent of the panel listens to a spoken question, so the panel alone may ask for the microphone. The browser still asks the person. */
 const PANEL = /^\/admin(?:\.html)?\/?$/, LISTENS = SAFETY['Permissions-Policy'].replace('microphone=()', 'microphone=(self)');
-/* The panel alone shows the live profile of Instagram, in Instagram's own window. */
-const SHOWS = SAFETY['Content-Security-Policy'].replace('frame-src ', 'frame-src https://www.instagram.com ');
+/* The panel alone shows the live profile of Instagram, in Instagram's own window, and the small pictures of YouTube videos beside the Team pages. */
+const SHOWS = SAFETY['Content-Security-Policy'].replace('frame-src ', 'frame-src https://www.instagram.com ').replace("img-src 'self' ", "img-src 'self' https://i.ytimg.com ");
 function guard(response, panel = false) {
   const missing = Object.keys(SAFETY).filter(name => !response.headers.has(name));
   if (!missing.length && !panel) return response;
