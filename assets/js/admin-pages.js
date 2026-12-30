@@ -11,7 +11,7 @@
   let at = '', part = '', more = '';
   /* The closed pages: the server says which of them this member may open (server/rights.mjs), and refuses the others itself. Until it has
      said so, everything is hidden behind the sign-in anyway, and the address stays as it is. */
-  const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
+  const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships', 'seo']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
 
   /** 'inbox' → ['messages', '', '']. A name nobody knows leads to the front page. The handbook has pages inside its parts
       (#handbook/services/seo); whatever stands after the part is the third value. */

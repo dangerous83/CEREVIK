@@ -6,7 +6,7 @@
    Each tick is a line of its own in analytics_meta, so two quick ones never overwrite each other. */
 import { CEO, memberNames } from './lock.mjs';
 
-export const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships'];
+export const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships', 'seo'];
 const line = member => `may:social:${member}`;
 
 /** The closed pages this member may open: all of them for the CEO, ['social'] for whoever has the tick, else none. */

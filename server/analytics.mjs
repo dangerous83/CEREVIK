@@ -16,6 +16,8 @@ import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
 import { AD_SOURCE, CATALOGUE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
+import { handleSEO } from './seo.mjs';
+import { SiteError } from './agent-repository.mjs';
 import { handleAgent } from './agent.mjs';
 import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
 import { NO_PARTNERS, isPartner, partners, setState } from './partners.mjs';
@@ -332,7 +334,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -407,6 +409,18 @@ export async function handleAnalytics(context) {
       const no = await shut('ads'); if (no) return no;
       const done = await handleCampaigns({ request, env }, db, now); if (done instanceof Response) return done;
       return json(done, done.error ? 400 : 200);
+    }
+    if (route === '/api/admin/seo') {
+      const no = await shut('seo'); if (no) return no;
+      if (request.method !== 'POST') return json({error:'Use the SEO panel.'},405);
+      try {
+        const data = await bodyJSON(request);
+        return json(await handleSEO({request, env, session:await digest(cookieValue(request)),
+          stillOwner:async () => CEO === 'Alvin' && await memberOf(request,db,Date.now()) === CEO},db,data));
+      } catch(e) {
+        if(e instanceof SiteError) return json({error:e.message},e.status);
+        return json({error:'Could not complete this check. Verify the public page or connection and try again.'},502);
+      }
     }
     if (route === '/api/admin/agent' || route.startsWith('/api/admin/agent/')) {
       const no = await shut('agent'); if (no) return no;

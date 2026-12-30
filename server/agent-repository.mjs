@@ -13,7 +13,7 @@ const b64 = data => btoa(String.fromCharCode(...new Uint8Array(data))).replaceAl
 const encoded = object => b64(bytes.encode(JSON.stringify(object)));
 const conflict = () => new SiteError('GitHub changed since this preview. Ask for a fresh draft before publishing.',409);
 
-async function github(path, token, method = 'GET', data, raw = false) {
+export async function github(path, token, method = 'GET', data, raw = false) {
   const headers = { 'User-Agent':'CEREVIK-Website-Editor', Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
   if (token) headers.Authorization = 'Bearer '+token;
   if (data) headers['Content-Type'] = 'application/json';
@@ -89,7 +89,7 @@ function pkcs8(pem) {
   const parts = [2,1,0,48,13,6,9,42,134,72,134,247,13,1,1,1,5,0,4,...len(raw.length),...raw];
   return Uint8Array.from([48,...len(parts.length),...parts]);
 }
-async function jwt(app) {
+export async function jwt(app) {
   const now = Math.floor(Date.now()/1000);
   const key = await crypto.subtle.importKey('pkcs8',pkcs8(app.pem),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
   const data = encoded({alg:'RS256',typ:'JWT'})+'.'+encoded({iat:now-60,exp:now+480,iss:app.id});
