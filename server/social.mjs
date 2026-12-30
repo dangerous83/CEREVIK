@@ -389,7 +389,8 @@ function refuse(c, type, text, media) {
 }
 const number = (value, low, high, other) => Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : other;
 /** Files as the panel sends them: the finished file, the whole picture it was cut from, and how it was cut. A video has the moment of its cover
-    (`at`, in milliseconds). With an uploaded cover it also has `cover`: that picture, how it was cut, and `film`, the video that holds it at the end. */
+    (`at`, in milliseconds). With an uploaded cover it also has `cover`: that picture, how it was cut, and `film`, the video that holds it at the end.
+    `sx` and `sy` say where the owner put the square that the profile shows. Without `pic` the cover is the frame at `at`, moved for that square. */
 async function filesOf(db, wanted) {
   const files = [], known = async id => uuid(id) ? db.prepare('SELECT id, type FROM social_media WHERE id = ?').bind(id).first() : null;
   for (const w of (Array.isArray(wanted) ? wanted : []).slice(0, 10)) {
@@ -400,8 +401,8 @@ async function filesOf(db, wanted) {
 }
 const moment = value => Number.isFinite(value) && value >= 0 && value < DAY ? Math.round(value) : -1; // -1: none was chosen, and the network takes the first frame.
 async function coverOf(w, known) {
-  const pic = await known(w.pic), film = await known(w.film); if (pic?.type !== 'image') return null;
-  return { pic: pic.id, x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, ...(film?.type === 'video' && moment(w.at) > 0 ? { film: film.id, at: moment(w.at), made: clean(w.made, 160) } : {}) };
+  const pic = await known(w.pic), film = await known(w.film), sx = number(w.sx, 0, 1, .5), sy = number(w.sy, 0, 1, .5); if (w.pic !== '' && pic?.type !== 'image') return null;
+  return { pic: pic?.id || '', x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, ...(sx === .5 && sy === .5 ? {} : { sx, sy }), ...(film?.type === 'video' && moment(w.at) > 0 ? { film: film.id, at: moment(w.at), made: clean(w.made, 160) } : {}) };
 }
 /* The cover of a video (the owner's wish, 30 December 2026). Buffer takes only a moment of the video, on Instagram and TikTok, and refuses a picture of
    its own. So the panel puts an uploaded picture into the video as its last moment (src/cover-film.mjs). That video goes only where the cover can be

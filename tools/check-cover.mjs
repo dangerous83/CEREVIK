@@ -41,8 +41,12 @@ r = await save(film({ at: 2500 }), ['instagram'], { id: r.id }); assert.deepEqua
 // A draft may wait for its video. Planning may not, unless no place takes a cover.
 const bare = { pic: PIC, x: .5, y: .5, z: 1, fit: true }, before = told.length; r = await save(film({ cover: bare }), ['instagram'], { as: 'draft' }); assert(r.ok); assert.deepEqual(saved(r.id)[0].cover, bare);
 r = await save(film({ cover: bare }), ['instagram']); assert.match(r.error, /not in the video yet/); assert.equal(told.length, before); r = await save(film({ cover: bare }), ['facebook']); assert(r.ok); assert.deepEqual(last(1), [[plain]]);
+// The square was dragged. The place is kept, and a frame that was moved goes into the video like a picture, without one of its own.
+r = await save(film({ cover: { ...own, sx: .5, sy: 1 } }), ['instagram']); assert(r.ok); assert.deepEqual(saved(r.id)[0].cover, { ...own, sx: .5, sy: 1 });
+const slid = { pic: '', sx: .5, sy: .2, film: MADE, at: 8100, made: 'frame' }; r = await save(film({ at: 4200, cover: slid }), ['instagram', 'facebook']); assert(r.ok, r.error); assert.deepEqual(last(2), [[at(3, 8100)], [plain]]); assert.deepEqual(saved(r.id)[0].cover, { ...slid, x: .5, y: .5, z: 1, fit: false }); assert.equal(saved(r.id)[0].at, 4200);
+assert.match((await save(film({ at: 4200, cover: { pic: '', sx: .5, sy: .2 } }), ['instagram'])).error, /not in the video yet/); r = await save(film({ at: 4200, cover: { pic: '', sx: -4, sy: 'x' } }), ['instagram'], { as: 'draft' }); assert.equal(saved(r.id)[0].cover.sx, 0); assert.equal(saved(r.id)[0].cover.sy, .5);
 // Foreign or mixed-up files are refused, and a video that is a picture is no video.
-for (const cover of [{ ...own, pic: 'x' }, { ...own, pic: FILM }, { ...own, pic: id(9) }, 'x']) assert.match((await save(film({ cover }), ['instagram'])).error, /missing/); assert.match((await save(film({ cover: { ...own, film: SHOT } }), ['instagram'])).error, /not in the video yet/);
+for (const cover of [{ ...own, pic: 'x' }, { ...own, pic: undefined }, { ...own, pic: FILM }, { ...own, pic: id(9) }, 'x']) assert.match((await save(film({ cover }), ['instagram'])).error, /missing/); assert.match((await save(film({ cover: { ...own, film: SHOT } }), ['instagram'])).error, /not in the video yet/);
 // When Buffer takes another moment, it is said. The post stays planned.
 took = 77; r = await save(film({ at: 4200 }), ['instagram']); assert(r.ok); assert.match(r.bad.join(), /another moment/); took = null;
 
