@@ -88,10 +88,10 @@
   const jpeg = (canvas, quality) => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('This picture could not be read.')), 'image/jpeg', quality));
   function small(source, w, h) { const c = canvasOf(150, Math.min(188, Math.max(80, 150 * h / w))), k = Math.max(c.width / w, c.height / h), x = c.getContext('2d'); x.drawImage(source, (c.width - w * k) / 2, (c.height - h * k) / 2, w * k, h * k); return c.toDataURL('image/jpeg', .66); }
   /** Draws a picture in its shape: cut where the owner wants it, or whole on a soft copy of itself. It is never stretched. */
-  function paint(c, m) {
+  function paint(c, m, all = whole(m)) {
     const { width: w, height: h } = m.image, x = c.getContext('2d'), at = (k, px, py) => x.drawImage(m.image, (c.width - w * k) * px, (c.height - h * k) * py, w * k, h * k), cover = Math.max(c.width / w, c.height / h);
     x.fillStyle = '#010F0B'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
-    if (!whole(m)) return at(cover * m.z, m.x, m.y);
+    if (!all) return at(cover * m.z, m.x, m.y);
     if (near(m.own, c.width / c.height)) return at(cover, .5, .5);
     x.filter = `blur(${Math.round(c.width / 28)}px) brightness(.72)`; at(cover * 1.12, .5, .5); x.filter = 'none'; at(Math.min(c.width / w, c.height / h), .5, .5);
   }
@@ -102,8 +102,9 @@
   }
   /** The whole picture of a post that was saved before. */
   const wake = m => m.type !== 'image' || m.image ? Promise.resolve() : m.waking ||= fetch(`/media/post/${m.src || m.id}.jpg`).then(r => { if (!r.ok) throw new Error('A picture of this post is not here any more. Please add it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(m, p); draw(); }).finally(() => { m.waking = null; });
-  /** Makes the files that go out. Only pictures that were changed are made and sent again. */
-  async function finish() {
+  /** Makes the files that go out. Only pictures that were changed are made and sent again. A draft needs no video with a cover in it yet. */
+  async function finish(as) {
+    if (as !== 'draft') await film();
     for (const m of media) {
       if (m.type !== 'image') continue; await wake(m); const now = `${recipe(m)} b`, r = target(); if (m.made === now && m.id) continue;
       const { width: w, height: h } = m.image, need = whole(m) ? Math.max(w, h * r) : Math.min(w, h * r) / m.z, wide = Math.min(r < .7 ? 1080 : 1440, Math.max(640, need)), size = Math.round(wide / 4) * 4;
@@ -115,9 +116,9 @@
   function video(file) {
     return new Promise((ok, no) => {
       const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), url = URL.createObjectURL(file), fail = text => { clearTimeout(timer); URL.revokeObjectURL(url); no(new Error(text)); }, timer = setTimeout(() => finish(''), 12000);
-      const finish = thumb => { clearTimeout(timer); ok({ type: 'video', blob: file, thumb, ratio: v.videoWidth ? v.videoWidth / v.videoHeight : 0, seconds: Number.isFinite(v.duration) ? v.duration : 0, url }); };
+      const finish = thumb => { clearTimeout(timer); ok({ type: 'video', blob: file, thumb, at: usually(v.duration), ratio: v.videoWidth ? v.videoWidth / v.videoHeight : 0, seconds: Number.isFinite(v.duration) ? v.duration : 0, url }); };
       v.onerror = () => fail(`${file.name} could not be opened. Please export it as MP4.`);
-      v.onloadedmetadata = () => { if (v.duration < 3) return fail('A video needs at least 3 seconds.'); v.currentTime = Math.min(1, v.duration / 3); };
+      v.onloadedmetadata = () => { if (v.duration < 3) return fail('A video needs at least 3 seconds.'); v.currentTime = usually(v.duration) / 1000; };
       v.onseeked = () => { try { finish(small(v, v.videoWidth, v.videoHeight)); } catch { finish(''); } };
       v.src = url;
     });
@@ -160,7 +161,7 @@
   const address = m => m.url || `/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
   let shown = 0, frame = null;
   function draw() {
-    places(); const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, all = targets(), worded = all.filter(t => t.type !== 'story' && NETS[t.c.service]);
+    places(); cover(); const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, all = targets(), worded = all.filter(t => t.type !== 'story' && NETS[t.c.service]);
     $('[data-post-media]').replaceChildren(...media.map((m, i) => el('li', { 'data-file': m.key || m.id, class: i === shown && media.length > 1 ? 'is-on' : '' }, m.thumb ? el('img', { src: m.thumb, alt: '' }) : m.type === 'image' ? el('img', { src: address(m), alt: '' }) : el('span', { text: 'Video' }), !m.id && el('i', {}), el('button', { type: 'button', 'aria-label': 'Remove this file', text: '×', onclick: () => { media = media.filter(x => x !== m); shown = 0; draw(); } }))));
     drop.classList.toggle('has-files', media.length > 0);
     const sizes = worded.map(t => [netOf(t.c), NETS[t.c.service].count(text), NETS[t.c.service].text]), many = tags > 5 && all.some(t => t.c.service === 'instagram' && t.type !== 'story');
@@ -182,9 +183,10 @@
     const key = !m ? '' : m.type === 'video' ? address(m) : m.image ? `${m.key || m.id} ${recipe(m)}` : `wait ${m.id}`;
     if (stage.dataset.now !== key) {
       stage.dataset.now = key; const live = m?.image && frame?.isConnected && frame.item === m ? frame : null;
-      if (m?.image) { frame = live || el('canvas', { role: 'img', 'aria-label': 'The picture of this post' }); frame.width = 640; frame.height = Math.round(640 / r); frame.item = m; paint(frame, m); if (!live) { stage.replaceChildren(frame); hold(frame, m); } }
+      if (m?.image) { frame = live || el('canvas', { role: 'img', 'aria-label': 'The picture of this post' }); frame.width = 640; frame.height = Math.round(640 / r); frame.item = m; paint(frame, m); if (!live) { stage.replaceChildren(frame); hold(frame, () => m, () => shape !== '' && !m.fit); } }
       else stage.replaceChildren(!m ? el('p', { text: 'Your picture or video' }) : m.type === 'video' ? el('video', { src: key, controls: true, muted: true, playsinline: true, preload: 'metadata' }) : el('p', { text: 'Opening the picture…' }));
     }
+    if (m?.type === 'video') poster($('video', stage), m);
     stage.classList.toggle('is-movable', Boolean(movable && !m.fit)); stage.hidden = !m && NETS[now?.c.service]?.above === true && !tall(now); stage.style.aspectRatio = now && tall(now) ? '9 / 16' : String(m ? m.type === 'video' ? m.ratio || LOW : r : LOW);
     const dots = $('[data-post-dots]'); dots.hidden = media.length < 2; dots.replaceChildren(...media.map((x, i) => el('button', { type: 'button', 'aria-label': `Show file ${i + 1}`, 'aria-pressed': String(i === shown), onclick: () => { shown = i; draw(); } })));
     const name = now?.c.name || 'your account'; $('[data-post-name]').textContent = name;
@@ -193,13 +195,89 @@
   }
   /** Moves the cut with a finger or the mouse, or with the arrow keys. */
   const bound = n => Math.min(1, Math.max(0, n));
-  function hold(c, m) {
-    let last = null; const room = () => { const k = Math.max(c.width / m.image.width, c.height / m.image.height) * m.z, b = c.getBoundingClientRect(), s = Math.min(b.width / c.width, b.height / c.height) || 1; return [(m.image.width * k - c.width) * s, (m.image.height * k - c.height) * s]; };
-    const by = (dx, dy) => { const [w, h] = room(); if (w > 1) m.x = bound(m.x - dx / w); if (h > 1) m.y = bound(m.y - dy / h); draw(); }, free = () => shape !== '' && !m.fit;
+  function hold(c, item, free) {
+    let last = null; const room = m => { const k = Math.max(c.width / m.image.width, c.height / m.image.height) * m.z, b = c.getBoundingClientRect(), s = Math.min(b.width / c.width, b.height / c.height) || 1; return [(m.image.width * k - c.width) * s, (m.image.height * k - c.height) * s]; };
+    const by = (dx, dy) => { const m = item(), [w, h] = room(m); if (w > 1) m.x = bound(m.x - dx / w); if (h > 1) m.y = bound(m.y - dy / h); draw(); };
     c.tabIndex = 0; c.addEventListener('pointerdown', e => { if (!free()) return; last = [e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { /* not needed */ } e.preventDefault(); c.focus(); });
     c.addEventListener('pointermove', e => { if (!last) return; const [x, y] = last; last = [e.clientX, e.clientY]; by(e.clientX - x, e.clientY - y); });
     for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { last = null; });
     c.addEventListener('keydown', e => { const go = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key]; if (go && free()) { e.preventDefault(); by(...go); } });
+  }
+
+  // ── The cover of a video ──
+  /* As in Instagram: a moment of the video, or a picture of one's own. Instagram and TikTok let another program choose only a moment. So an own picture
+     becomes the last 0.2 seconds of the video, made in this browser (src/cover-film.mjs) when the post is planned. */
+  const coverBox = $('[data-post-cover]'), faceBox = $('[data-cover-face]'), sheet = $('canvas', faceBox), probe = $('video', faceBox), strip = $('[data-cover-strip] div');
+  /** The moment a new video starts with: one second in, because the first frame is often black. */
+  function usually(seconds) { return Math.round(1000 * Math.min(1, (seconds || 0) / 3)); }
+  const takes = t => t.c.service === 'instagram' && t.type !== 'story' || t.c.service === 'tiktok';
+  const covers = () => media.length === 1 && media[0].type === 'video' && (!channels().length || open4().some(takes)) ? media[0] : null;
+  const ownCover = m => m?.from === 'own' && m.cover ? m.cover : null, cutOf = o => `${o.pic} ${o.fit ? 'whole' : `${o.x.toFixed(3)} ${o.y.toFixed(3)} ${o.z.toFixed(2)}`}`;
+  const exact = ms => `${Math.floor(ms / 60000)}:${pad(Math.floor(ms / 1000) % 60)}.${Math.floor(ms / 100) % 10}`;
+  let wanted = -1, reached = -1, posterSoon = 0;
+  /** The cover as it is now, for the small pictures, the preview and "Your Instagram". */
+  function faced(m, source, w, h, key) {
+    if (m.faceKey === key) return false; m.faceKey = key; const c = canvasOf(540, 540 * h / w); c.getContext('2d').drawImage(source, 0, 0, c.width, c.height); m.view = c; m.thumb = small(source, w, h); return true;
+  }
+  /** Leads the video in the cover box to the wanted moment. While the slider moves, only the newest wish counts. */
+  function seek() {
+    const m = covers(); if (!m || probe.dataset.of !== address(m) || probe.readyState < 2 || probe.seeking) return;
+    if (reached !== wanted) { reached = wanted; probe.currentTime = Math.max(0, Math.min(wanted / 1000, (probe.duration || m.seconds) - .02)) + .001; return; }
+    if (!ownCover(m)?.image && faced(m, probe, probe.videoWidth, probe.videoHeight, `at ${m.at}`)) draw(); if (!m.strip) frieze(m);
+  }
+  for (const n of ['loadeddata', 'seeked']) probe.addEventListener(n, seek);
+  /** Eight looks at the video in a row, under the slider. */
+  async function frieze(m) {
+    m.strip = Array.from({ length: 8 }, () => canvasOf(68, 100)); strip.replaceChildren(...m.strip); const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' });
+    try {
+      const ready = wait(v, 'loadeddata', 20000); v.src = address(m); await ready; const w = v.videoWidth, h = v.videoHeight, k = Math.max(68 / w, 100 / h);
+      for (const [i, c] of m.strip.entries()) { const there = wait(v, 'seeked'); v.currentTime = v.duration * (i + .5) / 8; await there; c.getContext('2d').drawImage(v, (68 - w * k) / 2, (100 - h * k) / 2, w * k, h * k); }
+    } catch { /* The slider works without them. */ } finally { v.removeAttribute('src'); v.load(); }
+  }
+  function poster(v, m) { if (!v || !m.view || v.dataset.face === m.faceKey) return; v.dataset.face = m.faceKey; clearTimeout(posterSoon); posterSoon = setTimeout(() => { v.poster = m.view.toDataURL('image/jpeg', .8); if (v.paused) v.load(); }, v.poster ? 300 : 0); }
+  function cover() {
+    const m = covers(); coverBox.hidden = !m; if (!m) { if (probe.dataset.of) { delete probe.dataset.of; probe.removeAttribute('src'); probe.load(); } return; }
+    m.from ||= m.cover ? 'own' : 'film'; if (!(m.at >= 0)) m.at = usually(m.seconds);
+    const own = m.from === 'own', o = ownCover(m), r = m.ratio || 9 / 16, high = m.seconds * 1000 || 1, others = [...new Set(open4().filter(t => !takes(t)).map(t => t.type === 'story' ? `${netOf(t.c)} story` : netOf(t.c)))], ig = !channels().length || open4().some(t => takes(t) && t.c.service === 'instagram');
+    if (probe.dataset.of !== address(m)) { probe.dataset.of = address(m); reached = -1; probe.src = address(m); } wanted = m.at; seek(); if (m.strip && strip.firstChild !== m.strip[0]) strip.replaceChildren(...m.strip); else if (!m.strip) strip.replaceChildren();
+    for (const b of $$('[data-cover-from]')) b.setAttribute('aria-pressed', String(b.dataset.coverFrom === m.from));
+    $('[data-cover-film]').hidden = own; $('[data-cover-own]').hidden = !own; $('[data-cover-move]').hidden = !o; $('[data-cover-file] span').textContent = o ? 'Choose another picture' : 'Choose a picture';
+    field('at').max = Math.max(1, Math.floor(high - 40)); if (Number(field('at').value) !== m.at) field('at').value = m.at; $('[data-cover-time]').textContent = `${exact(m.at)} / ${exact(high)}`;
+    faceBox.style.aspectRatio = String(r); faceBox.dataset.shape = r > 1.05 ? 'wide' : ''; sheet.hidden = !o?.image; probe.hidden = Boolean(o?.image); faceBox.classList.toggle('is-movable', Boolean(o?.image && !o.fit));
+    if (o && !o.image) wakeCover(o).then(draw, e => say(e.message, 'bad'));
+    if (o?.image) { const w = 540, h = Math.round(540 / r); if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; } paint(sheet, o, o.fit); field('closer').value = o.z; field('closer').disabled = o.fit; field('coverfit').checked = o.fit; faced(m, sheet, w, h, `own ${o.key || ''} ${cutOf(o)} ${r}`); }
+    // What the profile shows: the middle, 3:4.
+    const lines = $('[data-cover-lines]'), part = Math.min(1, r / .75), tall = Math.min(1, .75 / r); lines.hidden = !ig; lines.style.inset = `${50 - 50 * part}% ${50 - 50 * tall}%`;
+    const soft = o?.image && Math.min(o.image.width, o.image.height * r) / (o.fit ? 1 : o.z) < Math.min(720, r < 1 ? 720 : 960);
+    $('[data-cover-say]').replaceChildren(...[
+      own ? !o ? 'JPG or PNG, best 1080 × 1920 pixels. Until you choose one, the frame stays the cover.' : o.fit ? 'The whole picture shows, on a soft copy of itself.' : 'Drag the picture to choose what shows.' : 'Slide to the moment you want. People see it before the video plays.',
+      ig && 'The lines mark what your profile shows. The Reels tab shows all of it.', soft && 'This picture is small, so the cover may look soft. 1080 × 1920 pixels are best.',
+      own && 'It becomes the last 0.2 seconds of the video, because Instagram lets other apps choose only a moment of the video, not a separate picture.',
+      others.length > 0 && `${others.join(' and ')}: the cover cannot be set there.`].filter(Boolean).map(text => el('span', { text })));
+  }
+  const wakeCover = o => o.image ? Promise.resolve() : o.waking ||= fetch(`/media/post/${o.pic}.jpg`).then(r => { if (!r.ok) throw new Error('The picture of the cover is not here any more. Please choose it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(o, p); }).finally(() => { o.waking = null; });
+  for (const b of $$('[data-cover-from]')) b.addEventListener('click', () => { const m = covers(); if (!m) return; m.from = b.dataset.coverFrom; draw(); if (m.from === 'own' && !m.cover) $('[data-cover-file] input').click(); });
+  field('at').addEventListener('input', e => { const m = covers(); if (m) m.at = Math.round(Number(e.target.value)); });
+  for (const b of $$('[data-cover-step]')) b.addEventListener('click', () => { const m = covers(); if (!m) return; m.at = Math.round(Math.min(Number(field('at').max), Math.max(0, m.at + Number(b.dataset.coverStep) * 1000 / 25))); draw(); });
+  field('closer').addEventListener('input', e => { const o = ownCover(covers()); if (o) o.z = Number(e.target.value); }); field('coverfit').addEventListener('input', e => { const o = ownCover(covers()); if (o) o.fit = e.target.checked; });
+  hold(sheet, () => ownCover(covers()), () => { const o = ownCover(covers()); return Boolean(o?.image && !o.fit); });
+  $('[data-cover-drop]').addEventListener('click', () => { const m = covers(); if (!m) return; m.cover = null; m.from = 'film'; m.faceKey = ''; draw(); });
+  $('[data-cover-file] input').addEventListener('change', async e => {
+    const file = e.target.files[0], m = covers(); e.target.value = ''; if (!file || !m) return; const before = m.cover; busy++; buttons();
+    try {
+      if (!file.type.startsWith('image/')) throw new Error('A cover is a picture: JPG, PNG or WebP.');
+      const o = { pic: '', key: Math.random().toString(36).slice(2), x: .5, y: .5, z: 1, fit: false, ...await picture(file) }; m.cover = o; m.from = 'own'; draw(); o.pic = await send({ type: 'image', key: 'cover', blob: await jpeg(o.image, .93) }); say('');
+    } catch (x) { m.cover = before; m.faceKey = ''; say(x.message, 'bad'); }
+    busy--; draw();
+  });
+  /** Puts an own cover into the video and sends that video. What was made before and still fits is used again. */
+  async function film() {
+    const m = covers(), o = ownCover(m); if (!o) return; await wakeCover(o); const now = `${m.id} ${cutOf(o)}`; if (o.film && o.made === now) return;
+    const tellHow = p => say(`Putting your cover into the video… ${Math.round(p * 100)}%. Please keep this page open.`); tellHow(0);
+    const { coverFilm } = await import(new URL(box.dataset.coverFilm, document.baseURI).href).catch(() => { throw new Error('The part that writes the video did not load. Please press Save draft, reload this page and try again.'); });
+    const whole = m.blob || await fetch(address(m)).then(r => { if (!r.ok) throw new Error('The video of this post is not here any more. Please add it again.'); return r.blob(); });
+    const made = await coverFilm({ film: whole, paint: c => paint(c, o, o.fit), progress: tellHow }); say('Sending the video with your cover…');
+    o.film = await send({ type: 'video', key: m.key || m.id, blob: made.blob }); o.at = made.at; o.made = now;
   }
   field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });
   function buttons() { const still = busy > 0 || media.some(m => !m.id); $$('[data-post-as]').forEach(b => { b.disabled = still || b.dataset.wait === '1'; }); $('[data-post-new]').hidden = !editing && !media.length && !caption() && !field('topic').value; $('[data-post-mode]').textContent = editing ? 'Change this post' : 'New post'; lock(); }
@@ -322,7 +400,7 @@
   }
   function empty() { calm(); ref = crypto.randomUUID(); $('[data-post-sure]').hidden = true; editing = ''; media = []; seen = ''; shown = 0; to = usual(); locked = new Set(); shape = ''; picked = false; view = ''; form.reset(); $$('textarea', form).forEach(n => { n.style.height = ''; }); const soon = Date.now() + DAY; field('day').value = dayOf(soon); field('time').value = '19:00'; draw(); }
   function open(p) {
-    calm(); editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb }));
+    calm(); editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb, ...(m.cover ? { cover: { ...m.cover }, from: 'own' } : {}) }));
     to = Object.fromEntries(p.to.filter(t => channels().some(c => c.id === t.channel)).map(t => [t.channel, t.type])); if (!Object.keys(to).length && !p.to.length) to = usual(); locked = new Set(p.to.filter(t => t.state === 'published').map(t => t.channel)); shape = SHAPES.some(([id]) => id === p.shape) ? p.shape : ''; picked = true; view = ''; shown = 0; seen = p.hook; field('topic').value = '';
     for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); if (p[n]) typed.add(n); } field('ai').checked = p.ai; field('contact').checked = p.contact || !WORDS.some(n => p[n]);
     if (p.due) { field('day').value = dayOf(p.due); field('time').value = timeOf(p.due); }
@@ -335,8 +413,8 @@
     if (as === 'now' && !sured) { $('b', sure).textContent = `Post it on ${listing || 'Instagram'} right now?`; sure.hidden = false; say(''); $('button', sure).focus(); return; }
     sure.hidden = true; $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
     try {
-      await finish();
-      const r = await ask({ action: 'save', as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, contact: field('contact').checked, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
+      await finish(as);
+      const r = await ask({ action: 'save', as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, contact: field('contact').checked, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds, at: m.at, cover: covers() === m && ownCover(m) ? (({ pic, x, y, z, fit, film, at, made }) => ({ pic, x, y, z, fit, film, at, made }))(m.cover) : undefined } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
       if (r.bad?.length) { empty(); await load(); say(`Not everything is in order. ${r.bad.join(' ')} Look at Your posts.`, 'bad'); return; }
       if (as === 'now') follow = r.id;
@@ -372,6 +450,7 @@
     const text = (x.text || '').split('\n')[0].slice(0, 80), when = x.at ? `${dayShort(x.at)}, ${hour(x.at)}` : '', says = `${x.fresh ? 'The post you are writing' : x.out ? 'Online' : 'Planned'}${when ? `, ${when}` : ''}${text ? `: ${text}` : ''}`, none = () => el('span', { class: 'ops-post__words', text: text || 'No picture here' });
     const kids = []; let face;
     if (x.item?.image) { const r = target(); face = el('canvas'); face.width = 360; face.height = Math.round(360 / r); paint(face, x.item); } // The cut of the form, while it is being moved.
+    else if (x.item?.view) { const v = x.item.view; face = canvasOf(v.width, v.height); face.getContext('2d').drawImage(v, 0, 0); } // The cover of the form.
     else { const left = x.pics.filter(src => !lost.has(src)); face = left.length ? el('img', { src: left.shift(), alt: '', loading: 'lazy', decoding: 'async', onerror: e => { lost.add(e.currentTarget.getAttribute('src')); const n = left.shift(); if (n) e.currentTarget.src = n; else e.currentTarget.replaceWith(none()); } }) : none(); }
     kids.push(face, (x.many || x.video) && sign(x.many ? SET : VIDEO), !x.out && el('em', { text: x.fresh ? 'New post' : x.held ? 'Needs a repair' : when }));
     const shell = x.out ? el('button', { type: 'button', 'aria-label': `${says}. ${x.video ? 'Plays' : 'Opens'} here`, title: text, onclick: () => show(x.id) }, kids)

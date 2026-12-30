@@ -29,15 +29,16 @@ const uuid = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value)
 const clean = (value, max) => String(value ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
 const list = text => { try { const v = JSON.parse(text); return Array.isArray(v) ? v : []; } catch { return []; } };
 const fileKey = m => `social/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
-/* What each network takes, from Buffer's own pages (developers.buffer.com/guides/character-limits, support.buffer.com). `one`: pictures or one video, not both. */
+/* What each network takes, from Buffer's own pages (developers.buffer.com/guides/character-limits, support.buffer.com). `one`: pictures or one video, not both.
+   `cover`: Buffer can set the cover of a video there (Pinterest is not used here). */
 const plain = text => text.length, points = text => [...text].length;
 const NETS = {
-  instagram: { name: 'Instagram', types: ['post', 'reel', 'story'], text: 2200, count: text => text.length + (text.match(/\n/g) || []).length, need: true, most: 10 },
+  instagram: { name: 'Instagram', types: ['post', 'reel', 'story'], text: 2200, count: text => text.length + (text.match(/\n/g) || []).length, need: true, most: 10, cover: true },
   facebook: { name: 'Facebook', types: ['post', 'reel', 'story'], text: 5000, count: plain, one: true, most: 10 },
   linkedin: { name: 'LinkedIn', text: 3000, count: text => text.replace(/https?:\/\/\S+/g, 'x'.repeat(24)).length, one: true, most: 20 },
   threads: { name: 'Threads', text: 500, count: points, most: 20 },
   bluesky: { name: 'Bluesky', text: 300, count: points, one: true, most: 10 },
-  tiktok: { name: 'TikTok', text: 2200, count: plain, need: true, one: true, most: 10 },
+  tiktok: { name: 'TikTok', text: 2200, count: plain, need: true, one: true, most: 10, cover: true },
   twitter: { name: 'X', text: 25000, count: plain, most: 4 }
 };
 const nameOf = c => NETS[c.service]?.name || c.service, typeOf = (c, type) => NETS[c.service]?.types ? NETS[c.service].types.includes(type) ? type : 'post' : '';
@@ -71,7 +72,8 @@ async function change(key, query, variables) {
   if (result.message) throw fault(result.__typename === 'LimitReachedError' ? `Buffer has reached its limit: ${hide(result.message, key)} On the free plan 10 posts can wait at a time in each place. Save this one as a draft and plan it later.` : `Buffer said: ${hide(result.message, key)}`, { missing: result.__typename === 'NotFoundError' });
   return result;
 }
-const NODE = 'id status dueAt sentAt externalLink schedulingType notificationStatus error { message }', RESULT = `{ __typename ... on PostActionSuccess { post { ${NODE} } } ... on MutationError { message } }`;
+/** With `cover`, Buffer also says which moment of the video it took. */
+const NODE = 'id status dueAt sentAt externalLink schedulingType notificationStatus error { message }', result = cover => `{ __typename ... on PostActionSuccess { post { ${NODE}${cover ? ' assets { ... on VideoAsset { video { thumbnailOffset } } }' : ''} } } ... on MutationError { message } }`;
 const WHERE = 'In Buffer click your profile picture at the bottom left, then API, then + New Key.';
 
 const CHANNELS = 'query ($id: OrganizationId!) { channels(input: { organizationId: $id }) { id name displayName service type isDisconnected isLocked isQueuePaused } }';
@@ -282,7 +284,7 @@ export async function socialCare(env, db, now) {
   await checkAccount(env, db, now);
   if (!env.FILM_BUCKET) return;
   const [posts, files] = [(await db.prepare("SELECT media, state, published FROM social_posts").all()).results, (await db.prepare('SELECT id, type, created FROM social_media').all()).results];
-  const needed = new Set(posts.filter(p => p.state !== 'published' || now - p.published < DAY).flatMap(p => list(p.media).flatMap(m => [m.id, m.src])));
+  const needed = new Set(posts.filter(p => p.state !== 'published' || now - p.published < DAY).flatMap(p => list(p.media).flatMap(m => [m.id, m.src, m.cover?.pic, m.cover?.film])));
   for (const f of files.filter(f => !needed.has(f.id) && now - f.created > DAY).slice(0, 40)) { await env.FILM_BUCKET.delete(fileKey(f)); await db.prepare('DELETE FROM social_media WHERE id = ?').bind(f.id).run(); }
 }
 
@@ -386,15 +388,27 @@ function refuse(c, type, text, media) {
   return '';
 }
 const number = (value, low, high, other) => Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : other;
-/** Files as the panel sends them: the finished file, the whole picture it was cut from, and how it was cut. */
+/** Files as the panel sends them: the finished file, the whole picture it was cut from, and how it was cut. A video has the moment of its cover
+    (`at`, in milliseconds). With an uploaded cover it also has `cover`: that picture, how it was cut, and `film`, the video that holds it at the end. */
 async function filesOf(db, wanted) {
   const files = [], known = async id => uuid(id) ? db.prepare('SELECT id, type FROM social_media WHERE id = ?').bind(id).first() : null;
   for (const w of (Array.isArray(wanted) ? wanted : []).slice(0, 10)) {
     const f = await known(w?.id); if (!f || files.some(x => x.id === f.id)) return null;
-    files.push({ ...f, ratio: number(w.ratio, 0.01, 100, 0), ...(f.type === 'video' ? { seconds: number(w.seconds, 0, 86400, 0) } : { src: (await known(w.src))?.id || f.id, x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, made: clean(w.made, 80) }) });
+    files.push({ ...f, ratio: number(w.ratio, 0.01, 100, 0), ...(f.type === 'video' ? { seconds: number(w.seconds, 0, 86400, 0), at: moment(w.at), ...(w.cover ? { cover: await coverOf(w.cover, known) } : {}) } : { src: (await known(w.src))?.id || f.id, x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, made: clean(w.made, 80) }) });
   }
-  return files;
+  return files.some(f => f.cover === null) ? null : files;
 }
+const moment = value => Number.isFinite(value) && value >= 0 && value < DAY ? Math.round(value) : -1; // -1: none was chosen, and the network takes the first frame.
+async function coverOf(w, known) {
+  const pic = await known(w.pic), film = await known(w.film); if (pic?.type !== 'image') return null;
+  return { pic: pic.id, x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, ...(film?.type === 'video' && moment(w.at) > 0 ? { film: film.id, at: moment(w.at), made: clean(w.made, 160) } : {}) };
+}
+/* The cover of a video (the owner's wish, 30 December 2026). Buffer takes only a moment of the video, on Instagram and TikTok, and refuses a picture of
+   its own. So the panel puts an uploaded picture into the video as its last moment (src/cover-film.mjs). That video goes only where the cover can be
+   set; every other place gets the video as it is, and chooses the cover itself. A story has no cover. */
+const covered = (t, media) => media.length === 1 && media[0].type === 'video' && NETS[t.c.service].cover === true && t.type !== 'story';
+/** Which file goes to this place, and which moment of it is the cover. */
+const sends = (t, m, media) => covered(t, media) ? m.cover?.film ? { id: m.cover.film, type: 'video', at: m.cover.at } : { id: m.id, type: m.type, at: m.at } : { id: m.id, type: m.type, at: -1 };
 async function save(env, db, now, data) {
   const old = uuid(data.id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(data.id).first() : null;
   if (data.id && !old) return { error: GONE };
@@ -409,6 +423,7 @@ async function save(env, db, now, data) {
     if (!mine) return { error: 'Save your Buffer key first. You can keep this as a draft until then.' };
     if (!targets.length) return { error: 'Tick where this post should go.' };
     const no = targets.map(t => refuse(t.c, t.type, caption, media)).filter(Boolean); if (no.length) return { error: no.join(' ') };
+    if (media[0]?.cover && !media[0].cover.film && targets.some(t => covered(t, media))) return { error: 'Your cover is not in the video yet. Please try again.' };
     if (data.as === 'schedule' && due < now + 60000) return { error: 'Choose a time that is still ahead.' };
   } else if (!captionOf({ ...post, contact: 0 }) && !media.length) return { error: 'There is nothing to save yet.' };
   const id = old?.id || own || crypto.randomUUID(), row = { ...post, media: JSON.stringify(media), due, updated: now, tries: 0, error: '' };
@@ -426,10 +441,11 @@ async function save(env, db, now, data) {
       P.to = Object.fromEntries(chosen.map(t => [t.c.id, { type: t.type }])); await write({ ...row, parts: '', lease: 0, container: JSON.stringify(P), state: 'draft' }); return { ok: true, id };
     }
     // The files first: nothing is planned before Buffer has all of them. Files it already has with this post are not sent again.
-    const had = Object.values(P.to).some(t => t.id && t.state === 'scheduled') ? new Map(list(old.parts)) : new Map(), parts = await Promise.all(media.map(async m => [m.id, had.get(m.id) || await asset(env, mine, m)]));
+    const had = Object.values(P.to).some(t => t.id && t.state === 'scheduled') ? new Map(list(old.parts)) : new Map(), need = new Map(targets.flatMap(t => media.map(m => sends(t, m, media))).map(f => [f.id, f])), parts = await Promise.all([...need.values()].map(async f => [f.id, had.get(f.id) || await asset(env, mine, f)])), there = new Map(parts);
     const film = media.length === 1 && media[0].type === 'video', when = data.as === 'now' ? { mode: 'shareNow' } : { mode: 'customScheduled', dueAt: new Date(due).toISOString() }, waits = data.as === 'now' ? 'working' : 'scheduled';
     const url = media.length ? '' : (caption.match(/https?:\/\/\S+/)?.[0] || '').replace(/[.,;:!?)\]'"]+$/, ''), card = { linkAttachment: url ? { url } : null }; // Words with a link show a card of that page.
-    const input = ({ c, type }) => ({ text: textFor(post, type), schedulingType: 'automatic', saveToDraft: false, ...when, assets: media.map((m, i) => ({ [m.type]: { id: parts[i][1] } })),
+    const files = t => media.map(m => { const f = sends(t, m, media); return { [f.type]: { id: there.get(f.id), ...(f.at >= 0 ? { metadata: { thumbnailOffset: f.at } } : {}) } }; });
+    const input = ({ c, type }) => ({ text: textFor(post, type), schedulingType: 'automatic', saveToDraft: false, ...when, assets: files({ c, type }),
       ...(c.service === 'instagram' ? { metadata: { instagram: { type: type === 'post' && film ? 'reel' : type, shouldShareToFeed: type !== 'story', isAiGenerated: Boolean(post.ai) } } } : c.service === 'facebook' ? { metadata: { facebook: { type, ...card } } } : ['linkedin', 'threads', 'bluesky'].includes(c.service) ? { metadata: { [c.service]: card } } : c.service === 'tiktok' ? { metadata: { tiktok: { isAiGenerated: Boolean(post.ai) } } } : {}) });
     // Marked before Buffer hears of it. If an answer gets lost, socialDue looks for the post there instead of sending it twice.
     const since = Date.now(), before = JSON.parse(JSON.stringify(P.to)), bad = [], fail = (c, e) => { if (e.out) throw e; bad.push(`${nameOf(c)}: ${e.message}`); }; let good = 0, unsure = false;
@@ -441,18 +457,20 @@ async function save(env, db, now, data) {
       own.hold = held(node) ? 1 : 0; own.sure = 0; if (own.hold) { own.state = 'scheduled'; own.error = held(node); bad.push(`${nameOf(t.c)}: ${held(node)}`); }
     };
     const mark = () => set(db, id, { container: JSON.stringify(P) });
+    /** Buffer names the moment it took for the cover. Another one than ours is said at once, because nobody would see it before the post is out. */
+    const face = (t, node) => { const at = covered(t, media) ? sends(t, media[0], media).at : -1, took = node?.assets?.[0]?.video?.thumbnailOffset; if (at >= 0 && Number.isFinite(took) && Math.abs(took - at) > 1) bad.push(`${nameOf(t.c)}: Buffer took another moment for the cover than you chose. Press Change and plan it again.`); };
     try {
       for (const t of targets) {
         const own = P.to[t.c.id];
         try {
           if (own.id) { // Planned there already: the same post gets the new words, files and time.
-            const { post: node } = await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${RESULT} }`, { input: { id: own.id, ...input(t) } });
-            Object.assign(own, { type: t.type, id: String(node?.id || own.id), state: waits, due, error: '' }); await check(own, t, node);
+            const { post: node } = await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${result(covered(t, media))} }`, { input: { id: own.id, ...input(t) } });
+            Object.assign(own, { type: t.type, id: String(node?.id || own.id), state: waits, due, error: '' }); face(t, node); await check(own, t, node);
           } else {
             if (own.gone) await takeBack(mine, own.gone).catch(() => {}); delete own.gone; // One that failed is replaced by a new one.
-            const { post: node } = await change(mine.key, `mutation ($input: CreatePostInput!) { createPost(input: $input) ${RESULT} }`, { input: { channelId: t.c.id, ...input(t) } });
+            const { post: node } = await change(mine.key, `mutation ($input: CreatePostInput!) { createPost(input: $input) ${result(covered(t, media))} }`, { input: { channelId: t.c.id, ...input(t) } });
             if (!node?.id) throw fault('Buffer did not answer.', { lost: true });
-            Object.assign(own, { id: String(node.id), state: waits, error: '' }); await mark(); await check(own, t, node).catch(e => { if (e.out) throw e; Object.assign(own, { hold: 1, sure: 0, state: 'scheduled', error: `${held(node)} Press Repair.` }); bad.push(`${nameOf(t.c)}: ${held(node)}`); });
+            Object.assign(own, { id: String(node.id), state: waits, error: '' }); face(t, node); await mark(); await check(own, t, node).catch(e => { if (e.out) throw e; Object.assign(own, { hold: 1, sure: 0, state: 'scheduled', error: `${held(node)} Press Repair.` }); bad.push(`${nameOf(t.c)}: ${held(node)}`); });
           }
           good++;
         } catch (e) {
@@ -497,7 +515,7 @@ async function save(env, db, now, data) {
   }
 }
 /** Tells Buffer to send a post by itself. Words, files and time stay as they are. */
-const automatic = async (mine, id, when) => (await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${RESULT} }`, { input: { id, schedulingType: 'automatic', saveToDraft: false, ...when } })).post;
+const automatic = async (mine, id, when) => (await change(mine.key, `mutation ($input: EditPostInput!) { editPost(input: $input) ${result()} }`, { input: { id, schedulingType: 'automatic', saveToDraft: false, ...when } })).post;
 /** For a post that Buffer keeps as a draft or a reminder: makes it go out by itself, at the time that is planned here. Never before that time, never a second one. */
 async function repair(env, db, now, id) {
   const old = uuid(id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(id).first() : null, mine = await account(db); if (!old) return { error: GONE };

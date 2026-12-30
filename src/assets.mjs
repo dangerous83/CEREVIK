@@ -13,7 +13,7 @@ export function asset(file) {
   if (known.has(file)) return known.get(file);
   const source = readFileSync(at(file)), mark = code(source), type = file.split('.').pop(), light = file.replace(/\.(js|css)$/, '.min.$1');
   let address = `assets/${file}?v=${mark}`;
-  if (light !== file && !file.startsWith('js/arabic-')) {
+  if (light !== file && !file.startsWith('js/arabic-') && !file.includes('.min.')) {
     if (esbuild && (book[file] !== mark || !existsSync(at(light)))) {
       writeFileSync(at(light), esbuild.transformSync(source.toString(), { loader: type, minify: true, charset: 'utf8', legalComments: 'none', target: type === 'js' ? 'es2022' : ['chrome111', 'safari16.4', 'firefox115'] }).code);
       book[file] = mark; writeFileSync(BOOK, JSON.stringify(Object.fromEntries(Object.entries(book).sort()), null, 1) + '\n');

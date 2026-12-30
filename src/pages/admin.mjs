@@ -1,3 +1,4 @@
+import { asset } from '../assets.mjs';
 import { icon } from '../helpers.mjs';
 import { MARKETS, SITE, TEAM } from '../site.mjs';
 import { CONTACT } from '../../server/words.mjs';
@@ -252,7 +253,7 @@ export const admin = {
 
     ${sheet('report', '<div class="dk" data-desk="report"><p class="cr-wait"><span></span>Opening the report</p></div>')}
 
-    ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
+    ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-cover-film="${asset('js/cover-film.min.js')}" data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
           <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
             <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
@@ -263,6 +264,15 @@ export const admin = {
             <div class="ops-post__where" data-post-where hidden><h4>Where it goes</h4><ul></ul></div>
             <div class="ops-post__cut" data-post-cut hidden><div class="ops-post__shapes" role="group" aria-label="Shape of the pictures" data-post-shapes></div>
               <div class="ops-post__zoom" data-post-zoom hidden><label for="ops-post-zoom">Closer</label><input id="ops-post-zoom" name="zoom" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="fit"><span>Show the whole picture</span></label></div><p data-post-film></p></div>
+            <section class="ops-post__cover" data-post-cover aria-label="Cover of the video" hidden>
+              <div class="ops-post__coverhead"><h4>Cover of the video</h4><div class="ops-post__types" role="group" aria-label="Where the cover comes from"><button type="button" data-cover-from="film">Choose a frame</button><button type="button" data-cover-from="own">Upload a picture</button></div></div>
+              <div class="ops-post__face" data-cover-face><video muted playsinline preload="auto" aria-label="The frame that becomes the cover"></video><canvas role="img" aria-label="Your cover. Move it with the arrow keys." hidden></canvas><i data-cover-lines aria-hidden="true"></i></div>
+              <div class="ops-post__coverset">
+                <div data-cover-film><div class="ops-post__strip" data-cover-strip><div aria-hidden="true"></div><input type="range" name="at" min="0" max="1000" step="10" value="0" aria-label="The moment of the video that becomes the cover"></div>
+                  <p class="ops-post__moment"><button type="button" class="ops-icon ops-icon--sm" data-cover-step="-1" aria-label="One frame back"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><span data-cover-time></span><button type="button" class="ops-icon ops-icon--sm" data-cover-step="1" aria-label="One frame on"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></p></div>
+                <div data-cover-own hidden><p class="ops-post__own"><label class="ops-button" data-cover-file><input type="file" accept="image/*"><span>Choose a picture</span></label></p>
+                  <div data-cover-move><div class="ops-post__zoom"><label for="ops-post-closer">Closer</label><input id="ops-post-closer" name="closer" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="coverfit"><span>Show the whole picture</span></label></div><button type="button" class="ops-link" data-cover-drop>Remove this picture</button></div></div>
+                <p class="ops-post__coversay" data-cover-say aria-live="polite"></p></div></section>
             <ul class="ops-post__notes" data-post-notes aria-live="polite"></ul>
             <div class="ops-post__ai" data-post-think hidden><label for="ops-post-topic">What is this post about?</label><textarea id="ops-post-topic" name="topic" rows="2" maxlength="600" placeholder="Add a picture or a video. The AI looks at all of it and says here what the post is for. You can correct it in one line."></textarea>
               <div class="ops-post__types ops-post__lang" role="group" aria-label="Language of the words"><button type="button" data-post-lang="en">English</button><button type="button" data-post-lang="tl">Taglish</button><button type="button" data-post-lang="ar">Arabic</button></div>
