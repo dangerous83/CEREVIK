@@ -26,7 +26,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `MENU`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
 | Team chat (*Team chat*, live, who is online) | `server/team-chat.mjs`, `assets/js/admin-chat.js`, `assets/css/admin-chat.css` |
-| AI videos and AI news beside the Team pages | `server/ai-feed.mjs`, `assets/js/admin-feed.js`, `assets/css/admin-feed.css` |
+| AI videos and AI news, for the Team pages and Trends | `server/ai-feed.mjs`, `assets/js/admin-feed.js`, `assets/css/admin-feed.css` |
 | Files of the team, one storage for every part of the panel | `server/team-files.mjs`, `assets/js/team-files.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
 | Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
@@ -83,14 +83,14 @@ The owner's wish, 28 December 2026: each member has a dashboard and a page of th
 
 ## AI videos and AI news beside the Team pages
 
-The owner's wish, 30 December 2026: something to look at about Higgsfield, Seedance and the other AI models, so that the page feels like Facebook. Three boxes: *Popular AI videos* (most views, last 30 days, at most two of one channel), *AI news*, and *Watch*, a player that goes on to the next video by itself. The rule "no news" of Trends does not count here: this page has news on purpose, but only about AI.
+The owner's wish, 30 December 2026: something to look at about Higgsfield, Seedance and the other AI models, so that the page feels like Facebook. Three boxes: *Popular AI videos* (most views, last 30 days, at most two of one channel), *AI news*, and *Watch*, a player that goes on to the next video by itself. The rule "no news" of Trends does not count here: this page has news on purpose, but only about AI. Trends shows videos from the same collection.
 
 - **Where it comes from** (`SOURCES` in `server/ai-feed.mjs`): the public lists (RSS) of YouTube channels and magazines, without a key. A new channel is one line there. Its number stands in the source of its YouTube page, next to `channel_id`.
 - **YouTube's lists fail now and then for hours.** So everything stays in the database (videos 60 days, news 30), a good list is asked again after two hours and a failed one after 20 minutes. `feed_sources.note` says how the last try went, and `/api/pulse` gives the two numbers `feed.videos` and `feed.news`.
 - **Refresh:** at most six lists at a time, started by somebody opening Team pages or by `/api/pulse`.
 - **The buttons of the models** (`MODELS`) follow the title of a video, or its channel. A button without videos is not shown.
-- **Upright short films** are left out, except those of Higgsfield about films or pictures.
-- **Safety:** titles are only ever written as text. Pictures of articles pass through our server (`?picture=`), only for saved articles and only when the first bytes are those of a picture. Small pictures of videos come from `i.ytimg.com`, which only `/admin` allows (`_headers`, `functions/_middleware.js` and `imageOrigin` in `src/pages/admin.mjs`, all three). YouTube's player is loaded only after a press on play.
+- **Upright short films** and the makers (`maker: true`) are left out here and stand in Trends, except the upright ones of Higgsfield about films or pictures (`feed_items.team`).
+- **Safety:** titles are only ever written as text. Pictures of articles pass through our server (`?picture=`), only for saved articles and only when the first bytes are those of a picture. Small pictures of videos come from `i.ytimg.com`, which only `/admin` and `/trends` allow (`_headers`, `functions/_middleware.js` and `imageOrigin` in `src/pages/`, all three). YouTube's player is loaded only after a press on play.
 - **The player** stands outside of what `admin-people.js` draws again, so a like or a new post does not stop a video. It stops when another page of the panel is opened.
 - **Check:** `node tools/check-ai-feed.mjs`.
 
@@ -262,14 +262,18 @@ One place for the paid ads of Cerevik, and only of Cerevik: Google Search, YouTu
 
 ## Trends (`/trends`)
 
-What people post about on social networks now, and a form with which the team reports a trend to the owner. No news, no searches and no events: the owner decided this on 29 December 2026.
+The AI videos people watch most now, with pictures and a player, and a form with which the team reports a trend to the owner. Only what people make with AI models: no news, no talk, no other subject. The owner decided this on 30 December 2026; before that the page listed names of general trends from Bluesky and Mastodon.
 
 - **Two doors.** The team signs in at `/trends` with its own password. That sign-in has its own cookie and its own table and works for `/api/trends` only; every address under `/api/admin` asks for the sign-in of the panel. The owner sets the password in the panel (Trends, *Page for your team*). Only a salted hash (PBKDF2) is kept in the database. A new password, or *Close the page*, signs everybody out.
-- **Networks** (`SOURCES` in `server/trends.mjs`): Bluesky (`app.bsky.unspecced.getTrends`) and Mastodon (`/api/v1/trends/tags` of mastodon.social). Both give their list to everybody without a key. Most trends of Bluesky are politics and headlines (25 on 29 December 2026, of which about six were left), so its list is short. Bluesky counts the posts since a trend began, Mastodon those of today and yesterday, so each network keeps a ranking of its own. Bluesky calls its address "unspecced": it may change without notice. Then the list stays empty and `trend_sources.note` says why.
-- **TikTok, YouTube and Pinterest** show their trends on their own website and have no open list. The page links to them. Never read those pages with a program; their terms forbid it. Instagram, Facebook and X show no public trends at all.
-- **No news and no events:** `judge` leaves out the news groups of Bluesky names that are news beyond doubt and the bare names of countries (`LAND`). The AI service (`env.AI`) sorts what is left into the subjects of `KINDS` or into "no". Each name is judged once and remembered in `trend_social.kind`. Until then, and whenever the AI is unsure, nobody sees it: rather one trend less than one piece of news. When a kind of news still gets through, add its word to `NEWS`.
-- **What is kept:** the name of a trend, the line Bluesky writes about it, its numbers and the address of its page, for 14 days. No post, no picture and no account. The tables `trend_news`, `trend_searches`, `trend_pictures` and `trend_summaries` from before are no longer read or filled.
-- **Refresh:** each network at most once an hour, started by somebody opening Trends or by `/api/pulse`. The AI is asked at most twelve times a day with up to 30 names, a small part of the free amount that the assistant uses too. `node tools/check-visitors.mjs` checks all of this without asking a network.
+- **Where the videos come from:** the public lists (RSS) of YouTube channels, collected together with the Team pages (`SOURCES` in `server/ai-feed.mjs`). Makers have `maker: true` and stand in Trends only. Each says on its own channel or below its videos that it works with AI; check that before adding one, because much that looks like AI is handmade. `kind` says what its videos are when the title does not; `kind: 'how'` is a channel of tutorials.
+- **The order** is views a day since the video came out (`trending` in `server/trends.mjs`), last 30 days. Without a choice the page shows at most three of one channel. Ads have few views, so they are found with the button *Ads and products*.
+- **Parts of the page:** a row of models (a press shows only their videos), the videos, *Short and upright* for Reels and TikTok, *How they are made*, and links to AI videos on TikTok, Instagram, Reddit and X. Those four have no open list, and their terms forbid reading their pages with a program.
+- **No news:** `judge` takes out news, talks, sales, voices and chatbots that write code (`TALK`, `CHATBOT`), and names the kind of the rest from its title. Titles of the model makers that say nothing are sorted by the AI service (`env.AI`), each one once, at most twelve questions a day; the answer stands in `feed_items.subject`. Until then a video is shown without a kind. When news still gets through, add its word to `TALK`.
+- **The model** of a video comes from its title, or from what the maker writes below it ("generated using Kling"), never from a mere link (`toldModels`).
+- **Why not Bluesky or Mastodon:** looked at on 30 December 2026. Their feeds of AI videos are mostly pornography, and the rest is advertising with no likes.
+- **Pictures** come from `i.ytimg.com`, which only `/admin` and `/trends` allow (`_headers`, `functions/_middleware.js` and `imageOrigin` of both pages). The player of YouTube is loaded only after a press on a picture. A report with a YouTube link shows its picture too.
+- **What is kept:** title, address, day, views, and the names of the models, for 60 days. The tables `trend_social`, `trend_sources`, `trend_news`, `trend_searches`, `trend_pictures` and `trend_summaries` from before are no longer read or filled.
+- **Refresh:** six lists at a time, each at most every two hours, started by somebody opening Trends or Team pages or by `/api/pulse`. `node tools/check-visitors.mjs` and `node tools/check-ai-feed.mjs` check this without asking YouTube.
 - **Reports** stay until the owner removes them. A new one raises a pop-up. Names are chosen from a list, not proven.
 
 ## Audience by country

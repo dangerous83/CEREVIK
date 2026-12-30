@@ -1,12 +1,13 @@
 // node tools/check-visitors.mjs • Node 22+ • an in-memory database, no live credentials and no HTTP calls.
-// The visitors of one day (/api/admin/visitors), and the trends of social networks without news and events (/api/trends).
+// The visitors of one day (/api/admin/visitors), and the trending AI videos without news (/api/trends).
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { fixture } from './check-ceo-agent.mjs';
 import { handleAnalytics } from '../server/analytics.mjs';
 import { dayOf, dayStart, visitors } from '../server/audience.mjs';
 import { panelNow } from '../server/agent-knowledge.mjs';
-import { KINDS, SOURCES, judge, readAnswer, readBluesky, readMastodon, trendsDue } from '../server/trends.mjs';
+import { SOURCES } from '../server/ai-feed.mjs';
+import { KINDS, judge, readAnswer, trendsDue } from '../server/trends.mjs';
 
 const { db, env, call, sql } = await fixture(), now = Date.now(), DAY = 86400000, today = dayOf(now), start = dayStart(today);
 
@@ -43,36 +44,31 @@ const answer = await call('Alvin', `visitors?date=${dayOf(y)}&most=1`); assert.e
 assert.equal((await call('Nobody', 'visitors')).status, 401); assert.equal((await call('Alvin', 'visitors?date=nonsense')).status, 400);
 const summary = await (await call('Alvin', 'summary?days=7')).json(); assert.equal(summary.totals.whatsappOpened, 1); assert.equal(summary.totals.agentOpened, 1);
 
-// ── What is a trend, and what is news or an event ──
-const kind = (title, sort) => judge({ title, sort });
-for (const title of ['#UkraineWar', '#Trump', 'Senate vote', '#breakingnews', 'NFL Playoffs', '#ChristmasMarket', 'Typhoon Uwan', 'Golden Globes', '#Iran', 'Gaza ceasefire', '#NewYearsEve', '#BlackFriday', '#uselection', '#newyear2027', '#Cuba', '#kuba', 'New Zealand', 'Pacific storm hits the West']) assert.equal(kind(title), 'no', title);
-for (const sort of ['politics', 'sports', 'news', 'world-news', 'business', 'science-tech']) assert.equal(kind('Anything at all', sort), 'no', sort);
-assert.deepEqual(['#Caturday', '#SilentSunday', '#DrawThisInYourStyle', '#IceBucketChallenge', '#UnsatisfiablePeopleASong', '#FirstSnowDayAMovieOrPlay', '#artsummary2026'].map(t => kind(t)), ['play', 'art', 'art', 'play', 'play', 'play', 'art']); assert.equal(kind('Hollow Knight', 'video-games'), 'games');
-for (const title of ['Star Wars', 'Miranda Lambert', '#pixelart', 'New Pokémon', 'Ukulele covers', '#Newsletter', '#selection', '#JapaneseFood', 'Age yourself with a movie']) assert.equal(kind(title), '', `${title} is a question for the AI`);
-assert.deepEqual(readAnswer('<think>1 play</think>1 art\n2. no\n3: tech\n4 whatever\n9 play', 5), ['art', 'no', 'tech', 'no', 'no'], 'What is missing or unknown is never shown');
+// ── What people make with AI, and what is news or talk ──
+for (const title of ['AI News: everything that happened', 'The weekly AI roundup', 'OpenAI lawsuit gets worse', 'Podcast: the future of video', 'This week in AI', 'Kling pricing changes', 'The end of Hollywood?', 'Sora is shutting down', 'Claude Opus vs GPT: 3D Bike Race', 'BLACK FRIDAY SALE IS LIVE', 'Meet Seed TTS 3.0']) assert.equal(judge(title), 'no', title);
+assert.deepEqual(['The Last Signal | AI Short Film', 'I made a Nike commercial with Seedance', 'Anime fight scene, Kling 3.0', 'Neon Rain (Official Music Video)', 'Insane VFX transitions', 'How I made this AI film', 'Seedance tutorial for beginners', 'Introducing Kling 3.0', 'Cat street interview', 'I asked Claude and it made this film'].map(t => judge(t)), ['film', 'ad', 'animation', 'music', 'effect', 'how', 'how', '', '', 'film']); assert.equal(judge('A new anime model', { kind: 'how' }), 'how'); assert.equal(judge('Space Data', { kind: 'film' }), 'film'); assert.equal(judge('How I made it', { kind: 'film' }), 'how');
+assert.deepEqual(readAnswer('<think>1 no</think>1 film\n2. no\n3: ad\n4 whatever\n9 no', 5), ['film', 'no', 'ad', 'other', 'other'], 'Only a clear no takes a video away');
 for (const id of Object.keys(KINDS)) assert.deepEqual(readAnswer(`1 ${id}`, 1), [id]);
 
-// ── The answers of the networks ──
-const sky = [{ topic: 'x', displayName: 'Cozy Crochet', description: 'People show blankets\nthey made.', link: '/profile/trending.bsky.app/feed/1', startedAt: new Date(now - 7200000).toISOString(), postCount: 900, status: 'hot', category: 'other', actors: [{ handle: 'someone.private' }] }, { topic: 'Budget vote', displayName: 'Budget vote', link: '/profile/trending.bsky.app/feed/2', startedAt: 'nonsense', postCount: 5000, category: 'politics', actors: [] }, { displayName: 'Evil', link: 'javascript:alert(1)', postCount: 1 }, { displayName: 'Elsewhere', link: 'https://example.com/a', postCount: 1 }, null];
-const tags = [{ name: 'SilentSunday', url: 'https://mastodon.social/tags/x', history: [5, 60, 30, 20, 10, 9, 8].map((n, i) => ({ day: String(i), uses: String(n * 2), accounts: String(n) })) }, { name: 'pixelart', history: [{ day: '1', uses: '40', accounts: '22' }, { day: '0', uses: '10', accounts: '7' }] }, { name: 'bad name"', history: [{ uses: '9', accounts: '9' }] }, { name: 'Empty', history: [] }];
-assert.deepEqual(readBluesky(JSON.stringify({ trends: sky })).map(t => [t.title, t.link, t.posts, t.hot, t.sort]), [['Cozy Crochet', 'https://bsky.app/profile/trending.bsky.app/feed/1', 900, true, 'other'], ['Budget vote', 'https://bsky.app/profile/trending.bsky.app/feed/2', 5000, false, 'politics']]);
-assert.deepEqual(readMastodon(JSON.stringify(tags)).map(t => [t.title, t.posts, t.people, t.week]), [['#SilentSunday', 130, 65, [8, 9, 10, 20, 30, 60, 5]], ['#pixelart', 50, 29, [7, 22]]]);
-assert.deepEqual(readBluesky('{}'), []); assert.deepEqual(readMastodon('{}'), []);
-
-let asks = 0, reply = '1 art\n2 life', down = false; const real = globalThis.fetch;
-globalThis.fetch = async url => { assert(SOURCES.some(s => s.url === String(url)), `Only the two networks are asked: ${url}`); if (down) return new Response('', { status: 503 }); return Response.json(String(url).includes('bsky') ? { trends: sky } : tags); };
-env.AI.run = async (model, { messages }) => { asks++; assert(!messages[1].content.includes('Budget')); assert(messages[1].content.includes('Cozy Crochet: People show blankets they made.')); return { choices: [{ message: { content: reply } }] }; };
-reply = 'Sorry.'; await trendsDue(env, db, now);
-const team = async () => { const r = await handleAnalytics({ env, waitUntil(p) { p.catch(() => {}); }, request: new Request('https://www.cerevik.com/api/trends?as=owner', { headers: { Cookie: `__Host-cerevik_admin=${'1'.repeat(64)}` } }) }); assert.equal(r.status, 200); return r.json(); };
-let seen = await team(); assert.deepEqual(seen.trends.map(t => t.title), ['#SilentSunday'], 'Nothing is shown before it is judged'); assert.deepEqual(seen.left, { news: 1, waiting: 2 });
-reply = '1 life\n2 art'; await trendsDue(env, db, now + 3700000); seen = await team();
-const order = sql.prepare("SELECT title, kind FROM trend_social ORDER BY title").all().map(t => ({ ...t }));
-assert.deepEqual(order.map(t => t.title), ['#SilentSunday', '#pixelart', 'Budget vote', 'Cozy Crochet']); assert.equal(order.find(t => t.title === 'Budget vote').kind, 'no'); assert(order.every(t => t.kind));
-assert.equal(asks, 2); assert.equal(seen.trends.length, 3); assert.equal(seen.trends.find(t => t.title === 'Cozy Crochet').about, 'People show blankets they made.'); assert(!JSON.stringify(seen).includes('Budget vote')); assert(!JSON.stringify(seen).includes('someone.private')); assert(!('news' in seen) && !('searches' in seen));
-await trendsDue(env, db, now + 3700000 * 2 + 10); assert.equal(asks, 2, 'A name is judged only once');
-down = true; await trendsDue(env, db, now + 3700000 * 3 + 20); assert.equal((await team()).trends.length, 3, 'A network that does not answer keeps its last list for a day');
+// ── From the lists of the channels to the page. A database from before the upright films gets its new columns ──
+sql.exec("CREATE TABLE feed_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, source TEXT NOT NULL, title TEXT NOT NULL, link TEXT NOT NULL, picture TEXT NOT NULL DEFAULT '', about TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, views INTEGER NOT NULL DEFAULT 0, making INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL)");
+sql.prepare("INSERT INTO feed_items (id, kind, source, title, link, created, views, seen) VALUES ('beforehand1', 'video', 'kling', 'Kling film from before', 'https://www.youtube.com/watch?v=beforehand1', ?, 100, ?)").run(now - 10 * DAY, now);
+const film = (id, title, days, views, path = 'watch?v=') => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${path}${id}"/><published>${new Date(now - days * DAY).toISOString()}</published><media:statistics views="${views}"/></entry>`;
+const lists = { higgsfield: [film('slowslow001', 'A quiet AI film', 20, 40000), film('fastfast001', 'Dragon over Dubai', 2, 30000), film('upright0001', 'AI ad for a perfume', 1, 900, 'shorts/'), film('newsnews001', 'AI news of the week', 1, 9e6), film('lawsuit0001', 'What they decided', 1, 8e6), film('oldoldold01', 'An old AI film', 40, 9e6)], kling: [film('klingfilm01', 'Kling AI tutorial', 4, 4000)] };
+let asks = 0, reply = 'Sorry.', down = false; const real = globalThis.fetch;
+globalThis.fetch = async url => { const from = SOURCES.find(s => s.channel ? String(url).endsWith(`=${s.channel}`) : s.url === String(url)); assert(from, `Only the lists are asked: ${url}`); return down || !lists[from.id] ? new Response('', { status: 503 }) : new Response(`<feed>${lists[from.id].join('')}</feed>`); };
+env.AI.run = async (model, { messages }) => { asks++; const text = messages[1].content; assert(text.includes('Dragon over Dubai') && text.includes('What they decided') && !text.includes('news') && !text.includes('tutorial'), text); return { choices: [{ message: { content: reply && text.split('\n').map(l => `${l.match(/^\d+/)[0]} ${/decided/.test(l) ? 'no' : 'effect'}`).join('\n') } }] }; };
+const team = async (signed = true) => { const waiting = [], r = await handleAnalytics({ env, waitUntil(p) { waiting.push(p.catch(() => {})); }, request: new Request('https://www.cerevik.com/api/trends?as=owner', { headers: signed ? { Cookie: `__Host-cerevik_admin=${'1'.repeat(64)}` } : {} }) }); await Promise.all(waiting); return signed ? r.json() : r.status; };
+reply = ''; await trendsDue(env, db, now); assert.equal(asks, 1); assert.equal(await team(false), 401);
+let seen = await team(); assert.deepEqual(seen.videos.map(v => v.id), ['lawsuit0001', 'fastfast001', 'slowslow001', 'klingfilm01', 'upright0001', 'beforehand1'], 'The most views a day first, no news, nothing older than 30 days');
+asks = 0; reply = 'yes'; await trendsDue(env, db, now + 1); assert.equal(asks, 1); seen = await team();
+assert.deepEqual(seen.videos.map(v => [v.id, v.kind, v.short, v.daily]), [['fastfast001', 'effect', false, 15000], ['slowslow001', 'film', false, 2000], ['klingfilm01', 'how', false, 1000], ['upright0001', 'ad', true, 900], ['beforehand1', 'film', false, 10]], 'What the AI calls news leaves too');
+assert.deepEqual(seen.videos.find(v => v.id === 'klingfilm01').models, ['kling']); assert(seen.models.length && !seen.models.some(m => m.id === 'animation')); assert(!('trends' in seen) && !('news' in seen));
+await trendsDue(env, db, now + 2); assert.equal(asks, 1, 'A title is judged only once');
+down = true; await trendsDue(env, db, now + 3 * 3600000); assert.equal((await team()).videos.length, 5, 'When YouTube does not answer, what came before stays');
+const beside = await (await call('Alvin', 'feed')).json(); assert(beside.videos.some(v => v.id === 'fastfast001'));
 globalThis.fetch = real;
 const said = await panelNow(env, db, now, ['agent', 'social', 'ads', 'settings']);
-assert(said.includes('Opened the AI agent of the website today: 0')); assert(said.includes('"Cozy Crochet"') || said.includes('Cozy Crochet')); assert(!said.includes('Budget vote'));
+assert(said.includes('Opened the AI agent of the website today: 0')); assert(said.includes('Dragon over Dubai')); assert(!said.includes('AI news of the week')); assert(!/Bluesky|Mastodon/.test(said));
 
-console.log('PASS: one line for each visitor with country, time, pages in order and chat windows; sums, days, sign-in; trends of social networks only, no news or events, nothing shown before it is judged.');
+console.log('PASS: one line for each visitor with country, time, pages in order and chat windows; sums, days, sign-in; trending AI videos only, the most views a day first, no news, an older database gets its new columns.');

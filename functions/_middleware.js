@@ -21,13 +21,16 @@ const SAFETY = {
 /* The AI agent of the panel listens to a spoken question, so the panel alone may ask for the microphone. The browser still asks the person. */
 const PANEL = /^\/admin(?:\.html)?\/?$/, LISTENS = SAFETY['Permissions-Policy'].replace('microphone=()', 'microphone=(self)');
 /* The panel alone shows the live profile of Instagram, in Instagram's own window, and the small pictures of YouTube videos beside the Team pages. */
-const SHOWS = SAFETY['Content-Security-Policy'].replace('frame-src ', 'frame-src https://www.instagram.com ').replace("img-src 'self' ", "img-src 'self' https://i.ytimg.com ");
-function guard(response, panel = false) {
+const PICTURES = SAFETY['Content-Security-Policy'].replace("img-src 'self' ", "img-src 'self' https://i.ytimg.com "), SHOWS = PICTURES.replace('frame-src ', 'frame-src https://www.instagram.com ');
+/* The page Trends of the team shows the small pictures of YouTube videos too, and nothing else of this. */
+const TRENDS = /^\/trends(?:\.html)?\/?$/;
+const ownRules = path => PANEL.test(path) ? { 'Permissions-Policy': LISTENS, 'Content-Security-Policy': SHOWS } : TRENDS.test(path) ? { 'Content-Security-Policy': PICTURES } : null;
+function guard(response, own = null) {
   const missing = Object.keys(SAFETY).filter(name => !response.headers.has(name));
-  if (!missing.length && !panel) return response;
+  if (!missing.length && !own) return response;
   const out = new Response(response.body, response);
   for (const name of missing) out.headers.set(name, SAFETY[name]);
-  if (panel) { out.headers.set('Permissions-Policy', LISTENS); out.headers.set('Content-Security-Policy', SHOWS); }
+  for (const [name, value] of Object.entries(own || {})) out.headers.set(name, value);
   return out;
 }
 /* Tricks such as %73rc or //src must not reach the workshop files either. */
@@ -49,7 +52,7 @@ export async function onRequest(context) {
     const page = await context.env.ASSETS.fetch(new URL('/this-page-is-not-here', url));
     return guard(new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers: page.headers }));
   }
-  const page = guard(await context.next(), PANEL.test(url.pathname));
+  const page = guard(await context.next(), ownRules(url.pathname));
   // Google on a landing page: the panel shows when it was there. Whatever goes wrong here, the page itself is already on its way.
   if (context.env.ANALYTICS_DB && page.status < 400 && isGoogle(request, url.pathname)) context.waitUntil(noteGoogle(context.env.ANALYTICS_DB, url.pathname, Date.now()).catch(() => {}));
   return page;

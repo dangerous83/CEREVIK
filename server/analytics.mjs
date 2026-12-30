@@ -22,7 +22,7 @@ import { handleAgent } from './agent.mjs';
 import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
 import { NO_PARTNERS, isPartner, partners, setState } from './partners.mjs';
 import { handlePeople } from './people.mjs';
-import { feedCount, feedDue, handleFeed } from './ai-feed.mjs';
+import { feedCount, handleFeed } from './ai-feed.mjs';
 import { forgetTick, mayOpen, tick, ticks } from './rights.mjs';
 import { handleTeamChat } from './team-chat.mjs';
 import { handleTeamFiles } from './team-files.mjs';
@@ -364,8 +364,7 @@ export async function handleAnalytics(context) {
     context.waitUntil(whatsappDue(env, db, now).catch(() => {}));
     if (route === '/api/pulse' && request.method === 'GET') {
       await socialDue(env, db, now).catch(() => {});
-      context.waitUntil(trendsDue(env, db, now).catch(() => {}));
-      context.waitUntil(feedDue(db, now).catch(() => {}));
+      context.waitUntil(trendsDue(env, db, now).catch(() => {})); // Collects the AI videos and the AI news too.
       context.waitUntil(blogDue(env, db, now).catch(() => {}));
       return json({ ok: true, feed: await feedCount(db).catch(() => null) });
     }

@@ -13,7 +13,7 @@ import { PASSAGES } from './facts.mjs';
 import { known } from './known.mjs';
 import { FORMATS } from './campaigns-data.mjs';
 import { meta } from './mail.mjs';
-import { KINDS, trendingNow } from './trends.mjs';
+import { KINDS, trending } from './trends.mjs';
 import '../assets/js/admin-signals.js';
 
 /** The part that stays the same for every question. */
@@ -112,7 +112,7 @@ async function outside(db, env, now, may) {
   const [posts, buffer, ads, people, moving, team, alerts, access, devices, mailKey, settings, whatsapp] = await Promise.all([
     rows(db, "SELECT hook, body, state, due, published, error, container FROM social_posts ORDER BY CASE WHEN state = 'published' THEN published WHEN due > 0 THEN due ELSE created END DESC LIMIT 60"), meta(db, 'social:account').then(v => json(v, null), () => null),
     rows(db, 'SELECT state, data FROM campaigns ORDER BY updated DESC LIMIT 30'), rows(db, "SELECT COUNT(*) AS n FROM campaign_people WHERE state = 'in'"),
-    rows(db, trendingNow, now - DAY), rows(db, 'SELECT created, name, title, note, state FROM trend_reports ORDER BY created DESC LIMIT 6'),
+    trending(db, now).catch(() => []), rows(db, 'SELECT created, name, title, note, state FROM trend_reports ORDER BY created DESC LIMIT 6'),
     rows(db, "SELECT created, title, body FROM alerts WHERE kind <> 'report' ORDER BY created DESC LIMIT 6"), rows(db, 'SELECT ts, result, country, device, member FROM admin_access WHERE ts > ? ORDER BY ts DESC LIMIT 200', now - 7 * DAY), rows(db, 'SELECT COUNT(*) AS n FROM push_devices'),
     meta(db, 'mail:key').then(Boolean, () => false), meta(db, 'alerts:settings').then(v => json(v, {}), () => ({})), meta(db, 'whatsapp:account').then(v => json(v, null), () => null)
   ]);
@@ -126,7 +126,7 @@ async function outside(db, env, now, may) {
     `PAID ADS: ${ads.length ? `${many(ads.length, 'ad')} prepared here. Nothing is sent to a platform from the panel, and what an ad really cost or brought stands in the account at the platform.` : 'none yet.'} ${many(people[0]?.n, 'person', 'people')} on the list for marketing emails.`,
     ...ads.slice(0, 12).map(a => { const d = json(a.data, {}); return line(`${said(d.name, 80)}: ${a.state}, for ${FORMATS[d.format]?.name || d.format}`, `Countries: ${(d.countries || []).map(land).join(', ') || 'none chosen'}`, d.budget ? `Planned budget ${d.currency} ${d.budget}` : 'No budget yet', d.start && `From ${date(d.start)}${d.end ? ` to ${date(d.end)}` : ''}`); }), ''
   ], trends = [
-    moving.length ? 'TRENDS, what people post about on Bluesky and Mastodon now. News, politics, sport and events are left out:' : 'TRENDS: none saved right now.', ...moving.slice(0, 14).map(t => line(`${said(t.title, 80)} (${KINDS[t.kind]}, ${t.place === 'bluesky' ? 'Bluesky' : 'Mastodon'})`, many(t.posts, 'post'), t.about && said(t.about, 180))),
+    moving.length ? 'TRENDS, the AI videos on YouTube that get the most views a day now. News is left out:' : 'TRENDS: none saved right now.', ...moving.slice(0, 14).map(v => line(`${said(v.title, 100)} by ${short(v.by, 40)}${KINDS[v.kind] ? ` (${KINDS[v.kind]})` : ''}`, `${many(v.views, 'view')}, about ${many(v.daily, 'view')} a day`, v.short && 'Short and upright')),
     ...list('Sent by the team:', team.map(r => line(`${short(r.name, 60)}, ${dayOnly(r.created)}: ${said(r.title, 120)}`, r.note && said(r.note, 140), r.state === 'good' ? 'Marked as good' : r.state === 'new' ? 'Not looked at yet' : ''))), ''
   ], inside = [
     ...list('LAST ALERTS:', alerts.map(a => line(`${moment(a.created)}: ${short(a.title, 120)}`, short(a.body, 140)))),

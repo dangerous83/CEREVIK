@@ -1,14 +1,12 @@
 import { icon, PETALS } from '../helpers.mjs';
 import { SITE, TEAM } from '../site.mjs';
 
-/* The page of the team: what people post about on social networks now, and a form to report a trend to Alvin. No news and no events.
+/* The page of the team: the AI videos people watch most now, and a form to report a trend to Alvin. Only AI videos and their models, no news.
    The same block stands in the panel (/admin), where the owner reads the reports and sets the password of the team. */
 export const symbol = `<svg class="ops-symbol" viewBox="-222 -172 304 334" aria-hidden="true" focusable="false">${PETALS.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 const names = TEAM.map(m => m.name.split(' ')[0]).filter(name => name !== 'Alvin');
-/* These networks give every website their list of trends. The numbers mean something else on each, so each keeps its own ranking. */
-const NETWORKS = [['bluesky', 'Bluesky', 'https://bsky.app/', 'Posts since the trend began'], ['mastodon', 'Mastodon', 'https://mastodon.social/explore/tags', 'Posts of today and yesterday']];
-/* These show their trends on their own website only. We link there and never copy them. */
-const LOOK = [['TikTok', 'Hashtags. Choose your country there', 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/en'], ['YouTube', 'Charts of the week, by country', 'https://charts.youtube.com/'], ['Pinterest', 'What people look for there', 'https://trends.pinterest.com/']];
+/* These networks have no open list that a website may show. We link to their AI videos and never copy them. */
+const LOOK = [['TikTok', '#aivideo', 'https://www.tiktok.com/tag/aivideo'], ['Instagram', '#aivideo, needs your login', 'https://www.instagram.com/explore/tags/aivideo/'], ['Reddit', 'r/aivideo, best of the week', 'https://www.reddit.com/r/aivideo/top/?t=week'], ['X', '#aivideo, needs your login', 'https://x.com/search?q=%23aivideo&f=top']];
 const reportForm = `<form class="ops-post__write ops-trend__form" data-trend-form novalidate>
             <h3>Report a trend</h3><p class="ops-small">Seen something our clients should do next? Send it to Alvin.</p>
             <label for="trend-name">Your name</label><select id="trend-name" name="name" required><option value="">Choose your name</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
@@ -28,11 +26,14 @@ const teamAccess = `<section class="ops-trend__access"><h3>${icon('lock')}<span>
 
 /** `owner`: true in the panel, false on the page of the team. */
 export const trendsBlock = owner => `<div class="ops-trend" data-trends="${owner ? 'owner' : 'team'}">
-        <section class="ops-trend__now"><div class="ops-trend__top"><div><h3>Trending now</h3><p class="ops-small">What people post about on social networks. News, politics, sport and events are left out.</p></div><div class="ops-chips" role="group" aria-label="Choose a subject" data-trend-kinds hidden></div></div>
-          <div class="ops-trend__nets">${NETWORKS.map(([id, name, home, note]) => `<section data-trend-net="${id}"><h4><a href="${home}" target="_blank" rel="noopener noreferrer">${name}</a><span>${note}</span></h4><ol class="ops-trend__rows" aria-label="Trends on ${name}"></ol></section>`).join('')}</div>
+        <section class="ops-trend__now"><div class="ops-trend__top"><div><h3>Trending AI videos</h3><p class="ops-small">What creators make with AI, sorted by views a day. Last 30 days. No news.</p></div><div class="ops-chips" role="group" aria-label="Choose a kind of video" data-trend-kinds hidden></div></div>
+          <div class="ops-trend__models" role="group" aria-label="Choose an AI model" data-trend-models hidden></div>
+          <ol class="ops-trend__films" aria-label="Trending AI videos" data-trend-list="wide"></ol>
           <p class="ops-trend__more"><button type="button" class="ops-link" data-trend-all hidden>Show more</button></p>
+          <section class="ops-trend__part" data-trend-part="short" hidden><h3>Short and upright</h3><p class="ops-small">Ideas for Reels, TikTok and Shorts.</p><ol class="ops-trend__films is-upright" aria-label="Short upright AI videos" data-trend-list="short"></ol></section>
+          <section class="ops-trend__part" data-trend-part="how" hidden><h3>How they are made</h3><p class="ops-small">Tutorials and tests of the models, for the team.</p><ol class="ops-trend__films is-row" aria-label="How AI videos are made" data-trend-list="how"></ol></section>
           <p class="ops-small ops-trend__credit" data-trend-checked></p>
-          <section class="ops-trend__look"><h3>More networks</h3><p class="ops-small">TikTok, YouTube and Pinterest show their trends on their own website only.</p><ul>${LOOK.map(([name, note, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer"><span><b>${name}</b>${note}</span>${icon('arrowUpRight')}</a></li>`).join('')}</ul></section></section>
+          <section class="ops-trend__look"><h3>AI videos on other networks</h3><p class="ops-small">These networks show their videos on their own website only.</p><ul>${LOOK.map(([name, note, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer"><span><b>${name}</b>${note}</span>${icon('arrowUpRight')}</a></li>`).join('')}</ul></section></section>
         <div class="ops-trend__side">${owner ? '' : reportForm}
           <section class="ops-trend__reports"><h3>${owner ? 'From your team' : 'What the team reported'}</h3><ol data-trend-reports></ol></section>
           ${owner ? teamAccess : ''}</div>
@@ -40,7 +41,7 @@ export const trendsBlock = owner => `<div class="ops-trend" data-trends="${owner
 
 export const trends = {
   path: 'trends.html', title: 'Trends', description: 'Private page of the CEREVIK team.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin page-trends is-dark', styles: ['admin.css', 'trends.css'], scripts: ['trends.js'],
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin page-trends is-dark', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'trends.css'], scripts: ['trends.js'],
   body() {
     return `
 <div class="ops" data-trend-page data-state="checking">
@@ -51,7 +52,7 @@ export const trends = {
       <div class="ops-gate__form">
         <p class="ops-tag">${icon('lock')}For the CEREVIK team</p>
         <h1>Trends</h1>
-        <p class="ops-gate__lead">What people post about on social media now. Tell Alvin what you spot.</p>
+        <p class="ops-gate__lead">The AI videos people watch most now. Tell Alvin what you spot.</p>
         <form data-trend-login>
           <label for="team-password">Team password</label>
           <span class="ops-gate__field">${icon('fingerprint')}<input id="team-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="200"></span>
