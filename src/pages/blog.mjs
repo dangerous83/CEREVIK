@@ -18,10 +18,21 @@ const card = (p, r, first) => `<li class="post-card${first ? ' post-card--first'
           <span class="link-arrow"><span>Read the article</span> ${icon('arrowRight')}</span></span>
       </a></li>`;
 
+/* The posts come after the page has loaded. Until then, and when there is no answer, the way to Instagram stands here alone. */
+const instagram = () => `<section class="blog-part" aria-labelledby="instagram" data-insta><div class="container">
+  <div class="insta-head"><h2 class="h2" id="instagram">Latest from our Instagram</h2><a class="link-arrow" href="${SITE.social.instagram}" target="_blank" rel="noopener noreferrer">Follow cerevik.art ${icon('arrowUpRight')}</a></div>
+  <ul class="insta-grid" data-insta-list hidden></ul>
+  <template data-insta-card><li><button type="button" class="insta-card" aria-haspopup="dialog"><img alt="" loading="lazy" decoding="async" width="1080" height="1350"><span class="insta-card__play" hidden>${icon('play')}<span>Play</span></span><span class="insta-card__text"><time></time><b dir="auto"></b></span></button></li></template>
+  <dialog class="insta-box" data-insta-box aria-label="Post from Instagram"><button type="button" class="insta-box__close" data-insta-close aria-label="Close">${icon('close')}</button>
+    <div class="insta-box__media" data-insta-media></div>
+    <div class="insta-box__text"><time></time><p dir="auto"></p><a class="link-arrow" target="_blank" rel="noopener noreferrer"><span>View on Instagram</span> ${icon('arrowUpRight')}</a></div>
+  </dialog>
+</div></section>`;
+
 export const blog = {
   path: 'blog.html', title: 'Blog', crumb: 'Blog', nav: 'about', bodyClass: 'page-guide page-blog', blogPosts: POSTS,
   description: 'Practical articles from CEREVIK about AI video, advertising, websites and digital platforms, with our latest posts from Instagram.',
-  styles: ['film-cards.css', 'films.css', 'blog.css'], card: 'assets/img/editorial/storyboard.webp',
+  styles: ['film-cards.css', 'films.css', 'blog.css'], scripts: ['blog.js'], card: 'assets/img/editorial/storyboard.webp',
   body: r => `
 <header class="guide__head is-dark"><div class="container">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}about.html">About</a></li><li><span aria-current="page">Blog</span></li></ol></nav>
@@ -36,6 +47,7 @@ export const blog = {
       ${POSTS.map((p, i) => card(p, r, i === 0)).join('\n      ')}
   </ul>
 </div></section>
+${instagram()}
 ${ctaBand(r)}
 `
 };

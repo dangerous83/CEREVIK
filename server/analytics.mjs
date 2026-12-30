@@ -9,6 +9,7 @@ import { CEO, adminLock, doorLock, lockStatus, memberNames, renew } from './lock
 import { AT_LIST, AT_SIGN_IN, begin, checkCode, connected, finish, giveTicket, setupFits, ticketFits } from './phone-code.mjs';
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SALES_COOKIE, handleSales } from './sales.mjs';
+import { blogDue } from './blog-feed.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
 import { handleCampaigns } from './campaigns.mjs';
 import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
@@ -363,6 +364,7 @@ export async function handleAnalytics(context) {
       await socialDue(env, db, now).catch(() => {});
       context.waitUntil(trendsDue(env, db, now).catch(() => {}));
       context.waitUntil(feedDue(db, now).catch(() => {}));
+      context.waitUntil(blogDue(env, db, now).catch(() => {}));
       return json({ ok: true, feed: await feedCount(db).catch(() => null) });
     }
     context.waitUntil(socialDue(env, db, now).catch(() => {}));

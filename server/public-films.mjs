@@ -1,5 +1,6 @@
 import { byteRange } from './films.mjs';
 import { postFile } from './social.mjs';
+import { blogFile } from './blog-feed.mjs';
 
 /* The films with a page of their own (/films/...). The files live in the film bucket under public/ and stream in parts,
    which iPhones and search engines need. The NEXO TV films are not here: they keep their notice and their own route. */
@@ -62,6 +63,7 @@ async function pieces(request, env, name, size) {
 
 export async function handlePublicFilm({ request, env, params }) {
   const name = [].concat(params.path || []).join('/');
+  if (name.startsWith('blog/')) return blogFile(request, env, name);
   if (name.startsWith('post/')) return postFile(request, env, name);
   if (/^(people|moment|ride|social|wait|cut)[a-z0-9-]*\.mp4$/.test(name)) return clip(request, env, name);
   if (Object.hasOwn(IN_PIECES, name)) return pieces(request, env, name, IN_PIECES[name]);

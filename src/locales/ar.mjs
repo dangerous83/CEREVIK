@@ -2180,6 +2180,7 @@ Object.assign(AR, {
  'Blog':'المدونة', 'Articles on AI film, advertising and design.':'مقالات عن أفلام الذكاء الاصطناعي والإعلان والتصميم.',
  'Ideas on AI film, advertising and design.':'أفكار عن أفلام الذكاء الاصطناعي والإعلان والتصميم.',
  'Practical advice from our studio for people who plan a film, a campaign, a website or a platform.':'نصائح عملية من الاستوديو لكل من يخطط لفيلم أو حملة أو موقع أو منصة.',
+ 'Latest from our Instagram':'أحدث منشوراتنا على إنستغرام', 'Follow cerevik.art':'تابع cerevik.art', 'Post from Instagram':'منشور من إنستغرام', 'View on Instagram':'شاهد على إنستغرام',
  'Latest articles':'أحدث المقالات', 'Read the article':'اقرأ المقال', 'All articles':'كل المقالات', 'In this article':'في هذا المقال'
 });
 // Bilingual buyer guide copy.

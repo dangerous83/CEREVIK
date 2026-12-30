@@ -46,12 +46,12 @@ export const captionOf = p => [p.hook, p.body, p.cta, p.contact && !/info@cerevi
 // ── Buffer ──
 const saved = async (db, key) => { try { return JSON.parse(await meta(db, key) || 'null'); } catch { return null; } };
 const forget = (db, key) => db.prepare('DELETE FROM analytics_meta WHERE key = ?').bind(key).run();
-const account = async db => { const mine = await saved(db, 'social:account'); return mine?.organization ? { channels: [], ...mine } : null; };
+export const account = async db => { const mine = await saved(db, 'social:account'); return mine?.organization ? { channels: [], ...mine } : null; };
 const saveAccount = (db, value) => setMeta(db, 'social:account', JSON.stringify(value));
 const hide = (text, key) => String(text).split(key).join('…').slice(0, 300);
 const fault = (text, more = {}) => Object.assign(new Error(text), more);
 /** One question to Buffer. An answer that never came is marked `lost`: it may still have worked. */
-async function buffer(key, query, variables = {}) {
+export async function buffer(key, query, variables = {}) {
   let response, answer;
   try {
     response = await fetch(BUFFER, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(25000) });
