@@ -7,7 +7,8 @@ import { buyerGuides } from './buyer-guides.mjs';
 
 /* The Blog: every article (src/blog) and every guide, the newest first. New ones appear here by themselves.
    Below them stand the posts of Instagram: assets/js/blog.js asks our server for them (server/blog-feed.mjs). */
-export const POSTS = [...articles, ...guides, ...buyerGuides].map((p, i) => [p, i]).sort(([a, i], [b, j]) => b.guide.published.localeCompare(a.guide.published) || i - j).map(([p]) => p);
+const film = p => (p.guide.interest || 'ai-video') === 'ai-video'; // Of one day, AI film comes first.
+export const POSTS = [...articles, ...guides, ...buyerGuides].map((p, i) => [p, i]).sort(([a, i], [b, j]) => b.guide.published.localeCompare(a.guide.published) || film(b) - film(a) || i - j).map(([p]) => p);
 const topicOf = p => TOPICS[p.guide.interest || 'ai-video'];
 
 const card = (p, r, first) => `<li class="post-card${first ? ' post-card--first' : ''}"><a href="${r}${p.path}">
