@@ -16,11 +16,11 @@ steps: Who is who
 - Francis Jampazar | Graphic design and UI/UX
 - Connie Jampazar | Finance manager
 - Joe Marie Balais | Social media analysis
+- Ronnie Balonon | AI Web Developer
 - Darwin Villaflor | Sales and marketing
 - Regine Balonon | Sales and marketing
 - Hearty Balonon | Sales and marketing
 - Ashley Sumalinog | CEREVIK Admin
-- Ronnie Balonon | AI Web Developer
 
 facts: Keep this at hand
 - Email | $email
@@ -59,11 +59,11 @@ steps: Sino ang sino
 - Francis Jampazar | Graphic design at UI/UX
 - Connie Jampazar | Finance manager
 - Joe Marie Balais | Social media analysis
+- Ronnie Balonon | AI Web Developer
 - Darwin Villaflor | Sales at marketing
 - Regine Balonon | Sales at marketing
 - Hearty Balonon | Sales at marketing
 - Ashley Sumalinog | CEREVIK Admin
-- Ronnie Balonon | AI Web Developer
 
 facts: Laging nasa tabi mo
 - Email | $email
