@@ -8,8 +8,30 @@ import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 // A real photo takes the place of the drawn portrait: save it as assets/img/team/<file>.webp, upright 4:5, 1000 x 1250, and a smaller <file>-480.webp (the CEO's also <file>-1600.webp). A smaller original keeps its own width in photoWidth,
 // and add photo: '<file>' to that person in TEAM.
 const initials = name => name.split(' ').map(w => w[0]).join('');
+// Portrait anchor near the eyes (x, y as percentages of the original) and zoom for the 4:5 team grid.
+// Key by photo so changing the display order never changes someone's framing.
+const framing = {
+  'francis-jampazar': [48, 22.8, 1.60],
+  'connie-jampazar': [49.5, 23.2, 1.60],
+  'mechaela-jadena': [52.5, 19.7, 1.96],
+  'joe-marie-balais': [49.5, 23.4, 1.67],
+  'ronnie-balonon': [52.5, 26.2, 1.48],
+  'darwin-villaflor': [49, 22.7, 1.66],
+  'regine-balonon': [48.7, 22.7, 1.60],
+  'hearty': [50.5, 22.9, 1.62],
+  'ashley-sumalinog': [52.2, 23.5, 1.62],
+};
+const photoAttrs = (p, i) => {
+  if (!i) return 'sizes="(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px"';
+  const [x, y, zoom] = framing[p.photo] ?? [50, 35, 1];
+  // Scale both axes equally. Physical offsets keep the same crop in Arabic.
+  const scale = Math.round(zoom * 100);
+  const left = (50 - x * zoom).toFixed(2), top = (35 - y * zoom).toFixed(2);
+  const sizes = `(max-width: 760px) ${Math.ceil(44 * zoom)}vw, (max-width: 1560px) ${Math.ceil(31 * zoom)}vw, (max-width: 2299px) ${Math.ceil(460 * zoom)}px, ${Math.ceil(600 * zoom)}px`;
+  return `sizes="${sizes}" style="max-width:none;width:${scale}%;height:${scale}%;inset:${top}% auto auto ${left}%"`;
+};
 const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
-  ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp ${p.photoWidth || 1000}w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" sizes="${i ? '(max-width: 760px) 44vw, (max-width: 1560px) 31vw, (max-width: 2299px) 460px, 600px' : '(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px'}" alt="Portrait of ${esc(p.name)}" width="${p.photoWidth || 1000}" height="${(p.photoWidth || 1000) * 1.25}" loading="lazy" decoding="async">`
+  ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp ${p.photoWidth || 1000}w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" ${photoAttrs(p, i)} alt="Portrait of ${esc(p.name)}" width="${p.photoWidth || 1000}" height="${(p.photoWidth || 1000) * 1.25}" loading="lazy" decoding="async">`
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
 // Nine portraits make three full rows. On phones the careers link fills the last space.
