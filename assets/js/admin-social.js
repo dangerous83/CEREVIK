@@ -347,20 +347,10 @@
   $('[data-post-new]').addEventListener('click', () => { empty(); say(''); });
 
   // ── The profile on Instagram ──
-  /* "Live now" is Instagram's own window (its Embed function), so it is always what Instagram shows. It holds the six newest posts.
-     "Planned" is drawn here, three in a row, 3:4, the newest first: what Buffer knows, what is planned and the post in the form. */
-  let showing = 'live'; const pane = $('[data-wall-live]');
-  function live(again) {
-    if (!onSocial || showing !== 'live' || pane.firstChild && !again) return;
-    pane.replaceChildren(el('iframe', { src: pane.dataset.wallLive, title: 'The live Instagram profile of Cerevik', scrolling: 'no', sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox' }));
-  }
-  /** The window of Instagram tells how tall it is. */
-  addEventListener('message', e => {
-    if (e.origin !== 'https://www.instagram.com' || !pane.firstChild || e.source !== pane.firstChild.contentWindow) return;
-    let said; try { said = JSON.parse(e.data); } catch { return; } const tall = said?.type === 'MEASURE' ? Number(said.details?.height) : 0; if (tall > 100 && tall < 2000) pane.style.height = `${Math.ceil(tall) + 2}px`;
-  });
-  for (const b of $$('[data-wall-view]')) b.addEventListener('click', () => { showing = b.dataset.wallView; $$('[data-wall-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); wall(); });
-  let online = null, rows = 4, asking = false, onSocial = false; const lost = new Set(); // Pictures that did not open: not asked for with every letter that is typed.
+  /* Drawn here, three in a row, 3:4, the newest first, in a box that scrolls. "Live now" holds what is online, "Planned" also what waits in
+     Buffer and the post in the form. A press opens a post in a player over the panel. */
+  let showing = 'live', online = null, asking = false, onSocial = false; const lost = new Set(); // Pictures that did not open: not asked for with every letter that is typed.
+  for (const b of $$('[data-wall-view]')) b.addEventListener('click', () => { showing = b.dataset.wallView; $$('[data-wall-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('[data-wall-tiles]').scrollTop = 0; wall(); });
   const ig = () => channels().find(c => c.service === 'instagram' && !c.problem) || channels().find(c => c.service === 'instagram'), dayShort = words({ day: 'numeric', month: 'short' });
   const VIDEO = 'M8 5.5v13l10.5-6.5z', SET = 'M8 4h12v12h-2.5V6.5H8zM4 8h12v12H4z';
   const sign = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
@@ -368,9 +358,12 @@
   function tiles() {
     const c = ig(), now = Date.now(), here = new Map(), list = [];
     for (const p of state.posts) for (const t of p.to) if (t.channel === c.id && t.type !== 'story' && ['scheduled', 'working', 'published'].includes(t.state)) here.set(t.id || p.id, { p, t });
-    const own = ({ p, t }, w) => { const first = p.media[0], out = t.state === 'published'; return { id: w?.id || t.id || p.id, post: p.id, out, held: t.hold, at: out ? p.published || t.due : t.due || p.due, link: t.link || w?.link || '', text: p.hook || p.body, video: first?.type === 'video', many: p.media.length > 1, pics: [w?.pic && `/api/admin/social?pic=${encodeURIComponent(w.id)}`, !out && first?.type === 'image' && address(first), p.thumb].filter(Boolean) }; };
-    for (const w of online?.channel === c.id ? online.posts : []) { const mine = here.get(w.id); here.delete(w.id); if (mine) list.push(own(mine, w)); else if (w.out || !w.ours) list.push({ ...w, out: w.out || w.at < now, pics: w.pic ? [`/api/admin/social?pic=${encodeURIComponent(w.id)}`] : [] }); }
+    // Buffer was asked after it went out and does not have it: it was deleted there. And what the profile does not show (`gone`) is not online.
+    if (online?.channel === c.id) for (const [id, { t, p }] of here) if (online.gone?.includes(id) || t.state === 'published' && !online.posts.some(w => w.id === id) && online.posts.length < 50 && online.seen > (p.published || 0) + 5 * 60000) here.delete(id);
+    const own = ({ p, t }, w) => { const first = p.media[0], out = t.state === 'published'; return { id: w?.id || t.id || p.id, post: p.id, out, held: t.hold, at: out ? p.published || t.due : t.due || p.due, link: t.link || w?.link || '', text: w?.text || [p.hook, p.body, p.cta, p.tags].filter(Boolean).join('\n\n'), video: first?.type === 'video', many: p.media.length > 1, pics: [w?.pic, first?.type === 'image' && (!out || !w) && address(first), p.thumb].filter(Boolean), files: w?.files || p.media.map(m => ({ video: m.type === 'video', src: address(m), pic: m.type === 'video' ? p.thumb : address(m) })) }; };
+    for (const w of online?.channel === c.id ? online.posts : []) { const mine = here.get(w.id); here.delete(w.id); if (mine) list.push(own(mine, w)); else if (w.out || !w.ours) list.push({ ...w, out: w.out || w.at < now, pics: w.pic ? [w.pic] : [] }); }
     for (const mine of here.values()) list.push(own(mine));
+    if (showing === 'live') return list.filter(x => x.out).sort((a, b) => b.at - a.at);
     const type = to?.[c.id], first = media[0];
     if (first && type && type !== 'story' && !locked.has(c.id)) { const i = list.findIndex(x => x.post && x.post === editing); if (i >= 0) list.splice(i, 1); list.push({ id: 'new', fresh: true, at: Math.max(now, toTime(field('day').value, field('time').value)), text: field('hook').value, video: first.type === 'video', many: media.length > 1, pics: [first.thumb].filter(Boolean), item: first }); }
     return list.sort((a, b) => Number(Boolean(a.out)) - Number(Boolean(b.out)) || b.at - a.at);
@@ -379,23 +372,23 @@
     const text = (x.text || '').split('\n')[0].slice(0, 80), when = x.at ? `${dayShort(x.at)}, ${hour(x.at)}` : '', says = `${x.fresh ? 'The post you are writing' : x.out ? 'Online' : 'Planned'}${when ? `, ${when}` : ''}${text ? `: ${text}` : ''}`, none = () => el('span', { class: 'ops-post__words', text: text || 'No picture here' });
     const kids = []; let face;
     if (x.item?.image) { const r = target(); face = el('canvas'); face.width = 360; face.height = Math.round(360 / r); paint(face, x.item); } // The cut of the form, while it is being moved.
-    else { const left = x.pics.filter(src => !lost.has(src)); face = left.length ? el('img', { src: left.shift(), alt: '', loading: 'lazy', onerror: e => { lost.add(e.currentTarget.getAttribute('src')); const n = left.shift(); if (n) e.currentTarget.src = n; else e.currentTarget.replaceWith(none()); } }) : none(); }
+    else { const left = x.pics.filter(src => !lost.has(src)); face = left.length ? el('img', { src: left.shift(), alt: '', loading: 'lazy', decoding: 'async', onerror: e => { lost.add(e.currentTarget.getAttribute('src')); const n = left.shift(); if (n) e.currentTarget.src = n; else e.currentTarget.replaceWith(none()); } }) : none(); }
     kids.push(face, (x.many || x.video) && sign(x.many ? SET : VIDEO), !x.out && el('em', { text: x.fresh ? 'New post' : x.held ? 'Needs a repair' : when }));
-    const shell = x.fresh ? el('div', { role: 'img', 'aria-label': says }, kids) : x.out ? x.link ? el('a', { href: x.link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${says}. Opens Instagram`, title: text }, kids) : el('div', { role: 'img', 'aria-label': says }, kids)
-      : x.post ? el('button', { type: 'button', 'aria-label': `${says}. Opens Your posts`, title: text, onclick: () => { window.CEREVIK.pages.open('social/posts'); $(`[data-id="${x.post}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, kids) : el('div', { role: 'img', 'aria-label': says }, kids);
+    const shell = x.out ? el('button', { type: 'button', 'aria-label': `${says}. ${x.video ? 'Plays' : 'Opens'} here`, title: text, onclick: () => show(x.id) }, kids)
+      : x.post && !x.fresh ? el('button', { type: 'button', 'aria-label': `${says}. Opens Your posts`, title: text, onclick: () => { window.CEREVIK.pages.open('social/posts'); $(`[data-id="${x.post}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, kids) : el('div', { role: 'img', 'aria-label': says }, kids);
     return el('li', { 'data-tile': x.fresh ? 'new' : x.out ? 'out' : 'planned' }, shell);
   }
   function wall() {
-    const part = $('[data-wall]'), c = state && ig(), plan = showing === 'plan'; part.hidden = false; pane.hidden = plan; live();
-    $('[data-wall-tip]').textContent = !plan ? 'The six newest posts, straight from Instagram.' : c ? 'Planned posts come first. Older posts are read through Buffer, so some may be missing here.' : 'Connect your Instagram in Buffer to see planned posts here.';
-    $('[data-wall-plan]').hidden = !plan || !c; if (!plan || !c) { $('[data-wall-more]').hidden = true; $('[data-wall-say]').textContent = ''; $('[data-wall-new]').disabled = false; part.dataset.now = ''; return; }
+    const part = $('[data-wall]'), c = state && ig(), plan = showing === 'plan'; part.hidden = false;
+    $('[data-wall-tip]').textContent = !state ? '' : !c ? 'Connect your Instagram in Buffer to see your posts here.' : plan ? 'Planned posts come first, then what is online.' : 'Press a post to watch it here.';
+    if (!c) { $('[data-wall-sum]').textContent = ''; $('[data-wall-tiles]').replaceChildren(el('li', { class: 'is-empty', text: state ? 'No post to show yet.' : 'Reading your Instagram…' })); $('[data-wall-say]').textContent = ''; $('[data-wall-new]').disabled = !state; part.dataset.now = ''; return; }
     if (onSocial && !asking && online?.channel !== c.id) read();
-    const all = tiles(), most = rows * 3, planned = all.filter(x => !x.out && !x.fresh).length, first = media[0];
-    const key = JSON.stringify([c.name, rows, asking, online?.seen, online?.problem, all.map(({ item, text, ...x }) => [x, x.fresh ? '' : text]), first?.image ? recipe(first) : '']); if (part.dataset.now === key) return; part.dataset.now = key;
-    $('[data-wall-name]').textContent = c.name; $('[data-wall-sum]').textContent = planned ? `${planned} planned` : 'Nothing planned';
-    const at = document.activeElement?.closest?.('[data-wall-tiles] li'), n = at ? [...at.parentNode.children].indexOf(at) : -1;
-    $('[data-wall-tiles]').replaceChildren(...(all.length ? all.slice(0, most).map(tile) : [el('li', { class: 'is-empty', text: asking || !online ? 'Reading your Instagram…' : 'No post to show yet.' })])); if (n >= 0) $$('[data-wall-tiles] li')[n]?.firstElementChild.focus({ preventScroll: true });
-    $('[data-wall-more]').hidden = all.length <= most; $('[data-wall-new]').disabled = asking;
+    const all = tiles(), out = all.filter(x => x.out).length, planned = all.filter(x => !x.out && !x.fresh).length, first = media[0], reading = asking || !online;
+    const key = JSON.stringify([c.name, showing, asking, online?.seen, online?.problem, all.map(({ item, text, ...x }) => [x, x.fresh ? '' : text]), plan && first?.image ? recipe(first) : '']); if (part.dataset.now === key) return; part.dataset.now = key;
+    $('[data-wall-name]').textContent = c.name; $('[data-wall-sum]').textContent = plan ? planned ? `${planned} planned` : 'Nothing planned' : !online ? 'Reading…' : `${out} ${out === 1 ? 'post' : 'posts'}`;
+    const list = $('[data-wall-tiles]'), top = list.scrollTop, at = document.activeElement?.closest?.('[data-wall-tiles] li'), n = at ? [...at.parentNode.children].indexOf(at) : -1;
+    list.replaceChildren(...(all.length ? all.map(tile) : [el('li', { class: 'is-empty', text: reading ? 'Reading your Instagram…' : 'No post to show yet.' })])); list.scrollTop = top; if (n >= 0) list.children[n]?.firstElementChild.focus({ preventScroll: true });
+    $('[data-wall-new]').disabled = asking;
     const say = $('[data-wall-say]'); say.textContent = asking ? '' : online?.problem ? `${online.problem} ${online.seen ? `This is from ${dayName(online.seen)}, ${hour(online.seen)}.` : 'Only posts from this planner show here.'}` : ''; say.dataset.tone = online?.problem ? 'bad' : '';
   }
   async function read(fresh) {
@@ -403,8 +396,35 @@
     try { online = await ask(null, `?wall=${fresh ? 'new' : '1'}`); } catch (e) { online = { posts: [], seen: 0, ...online, problem: e.message }; }
     online.channel = c; asking = false; wall(); // Kept under the channel it was asked for, so an answer that failed is not asked for again and again.
   }
-  $('[data-wall-new]').addEventListener('click', () => { if (showing === 'live') live(true); else read(true); }); $('[data-wall-more]').addEventListener('click', () => { rows += 4; wall(); });
-  document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; if (!onSocial) return; if (showing === 'plan' && state && ig()) read(); else wall(); });
+  // ── The player: a post as large as the screen allows, with its words ──
+  let player = null; const stop = () => $$('video', player).forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
+  /** A video that is not kept here plays in Instagram's own player, in the same window. */
+  const theirs = (x, pic) => { const code = /^https:\/\/www\.instagram\.com\/(reel|p|tv)\/([\w-]+)/.exec(x.link || ''); return code ? el('iframe', { src: `https://www.instagram.com/${code[1]}/${code[2]}/embed/`, title: 'The video on Instagram', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: true, sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox' }) : el('img', { src: pic, alt: '' }); };
+  /** Instagram's player tells how tall it is. It is always white, so it gets no more room than it needs. */
+  addEventListener('message', e => {
+    const frame = e.origin === 'https://www.instagram.com' && player && $$('iframe', player).find(f => f.contentWindow === e.source); if (!frame) return;
+    let said; try { said = JSON.parse(e.data); } catch { return; } const tall = said?.type === 'MEASURE' ? Number(said.details?.height) : 0; if (tall > 100 && tall < 4000) frame.style.height = `${Math.ceil(tall)}px`;
+  });
+  function show(id) {
+    const all = tiles().filter(x => x.out), at = all.findIndex(x => x.id === id), x = all[at]; if (!x) return;
+    if (!player) { player = el('dialog', { class: 'ops-ig', 'aria-label': 'Watch the post' }); player.addEventListener('close', () => { stop(); player.replaceChildren(); }); player.addEventListener('click', e => { if (e.target === player) player.close(); }); $('[data-wall]').append(player); }
+    const step = (n, text) => el('button', { type: 'button', class: 'ops-button', text, disabled: !all[at + n], onclick: () => show(all[at + n].id) });
+    const face = f => {
+      if (!f.video) return el('img', { src: f.src || f.pic, alt: '', decoding: 'async' }); if (!f.src) return theirs(x, f.pic);
+      return el('video', { src: f.src, poster: f.pic, controls: true, playsinline: true, preload: 'metadata', onplay: e => $$('video', player).forEach(v => v !== e.currentTarget && v.pause()), onerror: e => { if (player.open && e.currentTarget.isConnected && e.currentTarget.getAttribute('src')) e.currentTarget.replaceWith(theirs(x, f.pic)); } });
+    };
+    const files = x.files?.length ? x.files : [{ video: false, src: x.pics[0] || '' }], stage = el('div', { class: 'ops-ig__stage' }, files.map(face)), shut = el('button', { type: 'button', class: 'ops-button ops-button--main', text: 'Close', onclick: () => player.close() });
+    const turn = (n, text, d) => el('button', { type: 'button', class: 'ops-icon', 'aria-label': text, onclick: () => stage.scrollBy({ left: n * stage.clientWidth, behavior: 'smooth' }) }, line(d));
+    stop(); player.replaceChildren(el('div', { class: 'ops-ig__show' }, stage, files.length > 1 && el('p', { class: 'ops-ig__turn' }, turn(-1, 'The picture before', 'M14.5 5l-7 7 7 7'), el('span', { text: `${files.length} in this post` }), turn(1, 'The next picture', 'M9.5 5l7 7-7 7'))),
+      el('div', { class: 'ops-ig__side' }, el('p', { class: 'ops-ig__who' }, $('[data-wall-box] .ops-symbol').cloneNode(true), el('span', {}, el('b', { text: ig()?.name || 'Instagram' }), el('small', { text: x.at ? `${dayName(x.at)}, ${hour(x.at)}` : '' }))), el('p', { class: 'ops-ig__words', tabindex: '0', text: x.text || 'No words under this post.' }),
+        el('p', { class: 'ops-ig__acts' }, step(-1, 'Previous'), step(1, 'Next'), x.link && el('a', { class: 'ops-button', href: x.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open on Instagram' }), shut)));
+    if (!player.open) player.showModal(); shut.focus({ preventScroll: true }); player.scrollTop = 0; $('video', stage)?.play().catch(() => {});
+  }
+  const line = d => { const s = sign(d); s.setAttribute('class', 'ico'); for (const [k, v] of Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) s.setAttribute(k, v); return s; };
+  $('[data-wall-new]').addEventListener('click', () => read(true));
+  // Another page, Back in the browser or signing out: an open player would lock the whole panel.
+  const ops = document.querySelector('[data-ops]'); new MutationObserver(() => { if (ops.dataset.state !== 'open') player?.close(); }).observe(ops, { attributes: true, attributeFilter: ['data-state'] });
+  document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; player?.close(); if (!onSocial) return; if (state && ig()) read(); else wall(); });
 
   // ── The planner ──
   const STATES = { draft: 'Draft', scheduled: 'Goes out by itself', working: 'On its way', published: 'Sent', failed: 'Failed' };

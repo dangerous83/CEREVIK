@@ -18,7 +18,7 @@
   X-Robots-Tag: noindex
 
 # The AI agent of the panel listens to a spoken question, so this page alone may ask for the microphone.
-# It also shows the live profile of Instagram, in Instagram's own window, and the small pictures of YouTube videos.
+# It may also play a video in Instagram's own player, and it shows the small pictures of YouTube videos.
 /admin*
   Cache-Control: no-store, private
   X-Robots-Tag: noindex, nofollow

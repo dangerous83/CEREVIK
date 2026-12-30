@@ -280,9 +280,7 @@ export const admin = {
           <figure class="ops-post__look" aria-label="How the post will look"><figcaption class="ops-label">How it will look</figcaption><div class="ops-post__tabs" role="group" aria-label="Look at it on" data-post-tabs hidden></div><div class="ops-post__phone"><p>${symbol}<b data-post-name></b></p><div class="ops-post__stage" data-post-stage></div><div class="ops-post__dots" data-post-dots hidden></div><div class="ops-post__caption" data-post-caption></div></div></figure>
           <section class="ops-post__wall" aria-labelledby="ops-wall-title" data-wall hidden>
             <div class="ops-post__wallhead"><h3 class="ops-label" id="ops-wall-title">Your Instagram</h3><div class="ops-post__types" role="group" aria-label="What to show"><button type="button" data-wall-view="live" aria-pressed="true">Live now</button><button type="button" data-wall-view="plan" aria-pressed="false">Planned</button></div><button type="button" class="ops-icon ops-icon--sm" data-wall-new aria-label="Read Instagram again">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button></div>
-            <div class="ops-post__live" data-wall-live="${SITE.social.instagram}embed/"></div>
-            <div class="ops-post__profile" data-wall-plan hidden><p>${symbol}<span><b data-wall-name></b><small data-wall-sum></small></span></p><ol data-wall-tiles></ol></div>
-            <button type="button" class="ops-button" data-wall-more hidden>Show more</button>
+            <div class="ops-post__profile" data-wall-box><p>${symbol}<span><b data-wall-name>${SITE.social.instagram.split('/')[3]}</b><small data-wall-sum></small></span><a class="ops-icon ops-icon--sm" href="${SITE.social.instagram}" target="_blank" rel="noopener noreferrer" aria-label="Open the profile on Instagram">${icon('arrowUpRight')}</a></p><ol data-wall-tiles></ol></div>
             <p class="ops-post__walltip" data-wall-tip></p>
             <p class="ops-notify__say" role="status" aria-live="polite" data-wall-say></p>
           </section>

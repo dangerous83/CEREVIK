@@ -20,7 +20,7 @@ const SAFETY = {
 };
 /* The AI agent of the panel listens to a spoken question, so the panel alone may ask for the microphone. The browser still asks the person. */
 const PANEL = /^\/admin(?:\.html)?\/?$/, LISTENS = SAFETY['Permissions-Policy'].replace('microphone=()', 'microphone=(self)');
-/* The panel alone shows the live profile of Instagram, in Instagram's own window, and the small pictures of YouTube videos beside the Team pages. */
+/* The panel alone may play a video in Instagram's own player (Social media, Your Instagram), and it shows the small pictures of YouTube videos beside the Team pages. */
 const PICTURES = SAFETY['Content-Security-Policy'].replace("img-src 'self' ", "img-src 'self' https://i.ytimg.com "), SHOWS = PICTURES.replace('frame-src ', 'frame-src https://www.instagram.com ');
 /* The page Trends of the team shows the small pictures of YouTube videos too, and nothing else of this. */
 const TRENDS = /^\/trends(?:\.html)?\/?$/;

@@ -15,7 +15,7 @@ const KEY = 'blog:posts', LOOK = 'blog:look', FORM = 2; // A higher FORM has eve
 
 /** Posts the owner took off the Blog. They stay on Instagram. By their number at Buffer and by the end of their Instagram address, so none comes back under a new number. */
 const OFF = new Set(['6b2d91fc799bc4be8f3ff3cb', 'DhWw-HuC7Tu']); // 25 December 2026, "How do you show what your brand feels like?": a double, off since 30 December 2026.
-const isOff = (id, link) => OFF.has(id) || OFF.has(String(link || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]+)/)?.[1]);
+export const isOff = (id, link) => OFF.has(id) || OFF.has(String(link || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]+)/)?.[1]);
 
 /** From where files may come: Buffer's storage and the picture servers of Instagram. */
 const from = src => { try { const u = new URL(src); return u.protocol === 'https:' && (u.hostname === 'images.buffer.com' || /^buffer-[a-z0-9-]+\.s3\.amazonaws\.com$/.test(u.hostname) || /\.(?:cdninstagram\.com|fbcdn\.net)$/.test(u.hostname)) ? u : null; } catch { return null; } };
@@ -31,6 +31,8 @@ export function sort(nodes, old = []) {
     }).filter(p => p.files.length).sort((a, b) => b.at - a.at).slice(0, SHOWN);
 }
 const name = (p, i) => `blog/${p.id}-${i}.${p.files[i].type}`;
+/** Our own copies for the panel (Social media, Your Instagram): number at Buffer → addresses, in the order of `files`. A video stands after its picture. */
+export const copies = async db => { let kept = null; try { kept = JSON.parse(await meta(db, KEY) || 'null'); } catch { /* Read again soon. */ } return new Map((kept?.posts || []).map(p => [p.id, p.files.map((f, i) => f.done ? `/media/${name(p, i)}` : '')])); };
 
 async function copy(env, p, i, room) {
   const f = p.files[i], src = from(f.src); f.tries++; if (!src) { f.tries = TRIES; return; }

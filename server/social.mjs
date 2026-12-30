@@ -5,6 +5,7 @@
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
 import { byteRange } from './films.mjs';
+import { copies, isOff } from './blog-feed.mjs';
 import { CONTACT, watch, write } from './words.mjs';
 
 export const SOCIAL_SCHEMA = [
@@ -228,27 +229,52 @@ export async function postsOut(db, now, { gap }) {
 }
 
 /** The profile of Instagram as a wall, for the page "Write a post": what is online and what waits in Buffer. Buffer also knows posts that were made
-    in Instagram itself or straight in Buffer. `ours` marks what the planner here made, so that a post removed here also leaves the wall. */
+    in Instagram itself or straight in Buffer. `ours` marks what the planner here made, so that a post removed here also leaves the wall. `gone` names
+    what Buffer calls sent but the profile does not show: stories, reminders nobody posted, and posts taken off (OFF in blog-feed.mjs).
+    `files` are what the player shows, from our own copy (blog-feed.mjs) or else through this website (`wallFilm`, `smallPicture`). */
+const WALL = 2; // A higher number has the wall read again after a change here.
 async function wall(db, now, gap) {
-  const mine = await account(db), all = mine?.channels.filter(c => c.service === 'instagram') || [], c = all.find(c => !c.problem) || all[0]; if (!c) return { channel: '', posts: [], seen: 0 };
-  const kept = await saved(db, 'social:wall'), old = kept?.channel === c.id ? kept : null, tell = (w, more = {}) => ({ channel: c.id, seen: w?.seen || 0, posts: (w?.posts || []).map(({ pic, ...p }) => ({ ...p, pic: Boolean(pic) })), ...more });
-  if (mine.broken || old && now - old.seen < gap) return tell(old);
-  const ask = more => buffer(mine.key, `query ($org: OrganizationId!, $channel: ChannelId!) { posts(first: 50, input: { organizationId: $org, filter: { channelIds: [$channel], status: [sent, scheduled] }, sort: [{ field: dueAt, direction: desc }] }) { edges { node { id text status dueAt sentAt externalLink assets { thumbnail mimeType } ${more} } } } }`, { org: mine.organization, channel: c.id });
+  const mine = await account(db), all = mine?.channels.filter(c => c.service === 'instagram') || [], c = all.find(c => !c.problem) || all[0]; if (!c) return { channel: '', posts: [], gone: [], seen: 0 };
+  const kept = await saved(db, 'social:wall'), old = kept?.channel === c.id ? kept : null;
+  const tell = async (w, more = {}) => {
+    const own = await copies(db), at = (id, n, what) => `/api/admin/social?${what}=${encodeURIComponent(id)}&n=${n}`, on = (w?.posts || []).filter(p => !isOff(p.id, p.link));
+    const show = ({ pic, files, ...p }) => { let n = 0; files ||= pic ? [{ video: p.video, src: '', pic }] : []; const mine = own.get(p.id) || [], list = files.map((f, i) => { const still = mine[n++] || '', film = f.video ? mine[n++] || '' : ''; return { video: f.video, pic: still || (f.pic ? at(p.id, i, 'pic') : ''), src: f.video ? film || (f.src ? at(p.id, i, 'film') : '') : still || (f.pic ? at(p.id, i, 'pic') : '') }; }); return { ...p, pic: list[0]?.pic || '', files: list }; };
+    return { channel: c.id, seen: w?.seen || 0, posts: on.map(show), gone: [...(w?.gone || []), ...(w?.posts || []).filter(p => !on.includes(p)).map(p => p.id)], ...more };
+  };
+  // A post that has just gone out shows at once, not after hours.
+  const sent = Number((await db.prepare('SELECT MAX(published) AS at FROM social_posts').first())?.at || 0);
+  if (mine.broken || old?.form === WALL && now - old.seen < (sent > old.seen ? Math.min(gap, 2 * MINUTE) : gap)) return tell(old);
+  const ask = more => buffer(mine.key, `query ($org: OrganizationId!, $channel: ChannelId!) { posts(first: 50, input: { organizationId: $org, filter: { channelIds: [$channel], status: [sent, scheduled] }, sort: [{ field: dueAt, direction: desc }] }) { edges { node { id text status dueAt sentAt externalLink schedulingType notificationStatus assets { source thumbnail mimeType } ${more} } } } }`, { org: mine.organization, channel: c.id });
   try {
     let found; try { found = await ask('metadata { ... on InstagramPostMetadata { type } }'); } catch (e) { if (e.out || e.lost) throw e; found = await ask(''); }
     const rows = (await db.prepare("SELECT container FROM social_posts WHERE container <> '' ORDER BY created DESC LIMIT 200").all()).results.flatMap(r => Object.values(planOf(r, mine).to)).filter(t => t.id), ours = new Set(rows.map(t => t.id)), story = new Set(rows.filter(t => t.type === 'story').map(t => t.id));
-    const posts = (found.posts?.edges || []).map(e => e.node).filter(p => p.metadata?.type !== 'story' && !story.has(p.id)).map(p => ({ id: String(p.id), text: flat(p.text).slice(0, 120), out: p.status === 'sent', at: Date.parse((p.status === 'sent' ? p.sentAt : '') || p.dueAt || '') || 0, link: /^https:\/\/[^\s"<>]+$/.test(p.externalLink || '') ? p.externalLink : '', video: /^video/.test(p.assets?.[0]?.mimeType || ''), many: (p.assets || []).length > 1, ours: ours.has(p.id), pic: String(p.assets?.[0]?.thumbnail || '') }));
-    const next = { channel: c.id, posts, seen: now }; await setMeta(db, 'social:wall', JSON.stringify(next)); return tell(next);
+    const nodes = (found.posts?.edges || []).map(e => ({ ...e.node, id: String(e.node.id) })), stays = p => p.metadata?.type !== 'story' && !story.has(p.id) && !(p.status === 'sent' && p.schedulingType === 'notification' && p.notificationStatus !== 'markedAsPublished');
+    const posts = nodes.filter(stays).map(p => {
+      const files = (p.assets || []).slice(0, 10).filter(a => /^(?:image|video)/.test(a.mimeType || '')).map(a => { const video = /^video/.test(a.mimeType); return { video, src: video ? String(a.source || '') : '', pic: String((video ? a.thumbnail : a.source || a.thumbnail) || '') }; });
+      return { id: p.id, text: clean(p.text, 2200), out: p.status === 'sent', at: Date.parse((p.status === 'sent' ? p.sentAt : '') || p.dueAt || '') || 0, link: /^https:\/\/[^\s"<>]+$/.test(p.externalLink || '') ? p.externalLink : '', video: Boolean(files[0]?.video), many: files.length > 1, ours: ours.has(p.id), files };
+    });
+    const next = { form: WALL, channel: c.id, posts, gone: nodes.filter(p => !stays(p)).map(p => p.id), seen: now }; await setMeta(db, 'social:wall', JSON.stringify(next)); return await tell(next);
   } catch (e) { return tell(old, { problem: e.message }); }
 }
+const wallPart = async (db, q, what) => (await saved(db, 'social:wall'))?.posts?.find(p => p.id === q.get(what))?.files?.[Number(q.get('n')) || 0];
+/** From where the panel fetches the files of a post: the storage of Buffer and the servers of Instagram, nothing else. */
+const theirs = src => { try { const u = new URL(src); return u.protocol === 'https:' && (u.hostname === 'images.buffer.com' || /^buffer-[a-z0-9-]+\.s3\.amazonaws\.com$/.test(u.hostname) || /\.(?:cdninstagram\.com|fbcdn\.net)$/.test(u.hostname)) ? u : null; } catch { return null; } };
 /** The small picture of a post. Buffer or Instagram keeps it, and the panel may only load pictures from this website, so it comes through here. */
-export async function smallPicture(src) {
-  let url; try { url = new URL(src); } catch { return null; }
-  if (url.protocol !== 'https:' || !(url.hostname === 'images.buffer.com' || /^buffer-[a-z0-9-]+\.s3\.amazonaws\.com$/.test(url.hostname) || /\.(?:cdninstagram\.com|fbcdn\.net)$/.test(url.hostname))) return null;
+export async function smallPicture(src, most = 4e6) {
+  const url = theirs(src); if (!url) return null;
   const r = await fetch(url, { signal: AbortSignal.timeout(12000) }).catch(() => null), type = (r?.headers.get('Content-Type') || '').split(';')[0];
   if (!r?.ok || !/^image\/(?:jpeg|png|webp)$/.test(type)) return null;
-  const data = await r.arrayBuffer(); if (data.byteLength > 4e6) return null;
+  const data = await r.arrayBuffer(); if (data.byteLength > most) return null;
   return new Response(data, { headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'" } });
+}
+/** A video of a post that has no copy here, handed on part by part while it plays. Nothing is stored. */
+async function wallFilm(request, src) {
+  const url = theirs(src), part = /^bytes=\d*-\d*$/.exec(request.headers.get('Range') || '')?.[0]; if (!url) return null;
+  const late = new AbortController(), clock = setTimeout(() => late.abort(), 15000), r = await fetch(url, { headers: part ? { Range: part } : {}, signal: late.signal }).catch(() => null); clearTimeout(clock); // The limit is for the answer, not for the film.
+  if (![200, 206].includes(r?.status) || /^(?:text|image)\//.test(r.headers.get('Content-Type') || '')) { r?.body?.cancel().catch(() => {}); return null; }
+  const headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', 'Content-Security-Policy': "default-src 'none'" });
+  for (const name of ['Content-Length', 'Content-Range']) if (r.headers.has(name)) headers.set(name, r.headers.get(name));
+  return new Response(r.body, { status: r.status, headers });
 }
 
 /** Once a day: check the connection, and remove files that no post needs any more. */
@@ -511,7 +537,8 @@ export async function handleSocial({ request, env, waitUntil, owner }, db, now, 
   if (request.method === 'GET') {
     const q = new URL(request.url).searchParams;
     if (q.has('wall')) return wall(db, now, q.get('wall') === 'new' ? 2 * MINUTE : 3 * HOUR);
-    if (q.has('pic')) return await smallPicture((await saved(db, 'social:wall'))?.posts?.find(p => p.id === q.get('pic'))?.pic) || { error: 'No picture.' };
+    if (q.has('pic')) return await smallPicture((await wallPart(db, q, 'pic'))?.pic, 9e6) || { error: 'No picture.' };
+    if (q.has('film')) return await wallFilm(request, (await wallPart(db, q, 'film'))?.src) || { error: 'No video.' };
     const data = await state(env, db, now, new URL(request.url).searchParams.has('fresh'));
     return owner ? data : { ...data, ai: false, left: 0 };
   }
