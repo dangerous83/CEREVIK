@@ -1,4 +1,4 @@
-/* The AI agent in the panel (server/agent.mjs). Somebody asks, by voice or by typing, and it answers out loud. The answer is never shown as
+/* The AI agent in the panel (server/agent.mjs). Everybody who is signed in asks, by voice or by typing, and it answers out loud. The answer is never shown as
    text, because the owner wants to hear it; only a device without any voice gets the words.
    There is one agent. On /admin#agent it sits in the page, on every other page in the card behind the green button, and it goes on talking
    when somebody changes the page. The talk is remembered here for the next question, and forgotten when the panel is closed. */
@@ -7,7 +7,8 @@
   const ops = document.querySelector('[data-ops]'), box = ops?.querySelector('[data-agent]'); if (!box) return;
   const $ = (s, c = ops) => c.querySelector(s), $$ = (s, c = ops) => [...c.querySelectorAll(s)], wait = ms => new Promise(done => setTimeout(done, ms));
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); } n.append(...kids.flat().filter(Boolean)); return n; };
-  const owner = () => ops.dataset.state === 'open' && window.CEREVIK.pages.may('agent');
+  /* Asking is for the whole team. The page with the website editor is for whoever may open it, and the voice for the CEO (server/rights.mjs). */
+  const inside = () => ops.dataset.state === 'open', owner = () => inside() && window.CEREVIK.pages.owner();
   const editor = window.CEREVIK.website;
   const dock = $('[data-agent-dock]'), opener = $('[data-agent-open]'), dockSeat = $('[data-agent-dock-seat]'), pageSeat = $('[data-agent-seat]'), face = $('[data-agent-face]'), field = $('#ag-question'), keys = $$('[data-agent-do]', box);
   const show = (name, text = '') => { const n = $(`[data-agent-${name}]`, box); n.hidden = !text; n.textContent = text; return n; };
@@ -116,7 +117,7 @@
   const BLOCKED = { NotAllowedError: 'The microphone is blocked. Press the sign beside the address of this page, allow the microphone, and tap again. You can also type.', NotFoundError: 'I find no microphone on this device. Please type your question.', NotReadableError: 'Another app is using your microphone. Close it and tap again, or type your question.' };
   /** Listens until nobody speaks for a moment. After an answer it listens again by itself (`again`), and goes quiet when nothing comes. */
   async function listen(again = false) {
-    if (!owner() || editor.blocked()) return;
+    if (!inside() || editor.blocked()) return;
     const mine = fresh(); asked = ''; if (!again) { show('words'); show('note'); $('[data-agent-goto]').hidden = true; }
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) { rest(BLOCKED.NotFoundError); return; }
     set('opening'); setTimeout(() => { if (mine === turn && state === 'opening') $('[data-agent-say]').textContent = 'Please allow the microphone.'; }, 600);
@@ -164,17 +165,17 @@
     for await (const [kind, bytes] of packets(r.body)) { if (voice.gone) return; if (kind === 2) voice.sound(bytes); else { const e = JSON.parse(reading.decode(bytes)); if (e.t === 'say') voice.say(e.text); else if (e.t === 'error') throw Object.assign(new Error(e.text), { said: true }); else on(e); } }
   }
   const why = error => error.said ? error.message : navigator.onLine ? 'The connection broke. Please ask again.' : 'You are offline. Please ask again when the internet is back.';
-  const me = () => { try { return localStorage.getItem('cerevik-desk-name') || ''; } catch { return ''; } }, BYE = /^\W*(thanks?|thank you|bye|good ?bye|ok(ay)?|no|nothing|stop|that'?s (all|it)|salamat|sige|wala|شكرا|لا)\b.{0,24}$/i;
+  const BYE = /^\W*(thanks?|thank you|bye|good ?bye|ok(ay)?|no|nothing|stop|that'?s (all|it)|salamat|sige|wala|شكرا|لا)\b.{0,24}$/i;
   async function ask({ sound, question }) {
-    if (!owner() || editor.blocked()) return;
+    if (!inside() || editor.blocked()) return;
     const site = editor.selection();
     const mine = fresh(), voice = current = mouth();
     if (site) editor.thinking(true); let end = null, nothing = false;
     if (Date.now() - before > 1200000) past = []; before = Date.now();
     asked = question || ''; show('words'); show('note'); $('[data-agent-goto]').hidden = true; try { navigator.audioSession.type = 'playback'; } catch { /* Only Safari has it. */ } set('thinking');
     try {
-      await send('/ask', site ? {sound,question,site} : { sound, question, past: past.slice(-8), page: location.hash.slice(1).split('/').slice(0, 2).join('/'), me: me() }, voice, e => {
-        if (!owner() || mine !== turn) return;
+      await send('/ask', site ? {sound,question,site} : { sound, question, past: past.slice(-8), page: location.hash.slice(1).split('/').slice(0, 2).join('/') }, voice, e => {
+        if (!inside() || mine !== turn) return;
         if (e.t === 'draft') { editor.preview(e.draft); return; }
         if (e.t === 'nothing') nothing = true; else if (e.t === 'heard') { asked = e.text; if (state === 'thinking') show('asked', `“${asked}”`); } else if (e.t === 'looking' && state === 'thinking') $('[data-agent-say]').textContent = 'I am looking it up.';
         else if (e.t === 'note') noted(e); else if (e.t === 'end') { end = e; past.push({ role: 'user', content: e.question }, { role: 'assistant', content: e.text }); if (e.page) lead(e); }
@@ -187,7 +188,7 @@
     // After a spoken question it listens once more, so a talk needs no tapping.
     if (sound && end && !BYE.test(end.question) && !document.hidden && $('[data-agent-words]').hidden) listen(true); else rest('');
   }
-  function noted({ code, text }) { const n = show('note', text); if (code === 'none') n.append(' ', el('a', { class: 'ops-link', href: '#agent', text: 'Connect it', onclick: () => setTimeout(() => $('#ag-key').focus(), 350) })); if (code !== 'busy' && code !== 'away') info = null; }
+  function noted({ code, text }) { const n = show('note', text); if (code === 'none') n.append(' ', el('a', { class: 'ops-link', href: '#agent', text: 'Connect it', onclick: () => setTimeout(() => $('#ag-key').focus(), 350) })); if (owner() && code !== 'busy' && code !== 'away') info = null; }
   /** The page that fits the answer. It opens by itself only when somebody asked for that. */
   function lead({ page, name, open }) { const a = $('[data-agent-goto]'); if (open) { window.CEREVIK.pages.open(page); return; } if (location.hash === `#${page}`) return; a.href = `#${page}`; a.textContent = `Open: ${name}`; a.hidden = false; }
   async function repeat() { if (!last) return; fresh(); const mine = turn, voice = current = mouth(last.sound); asked = last.question; show('words'); set('thinking', ''); for (const part of last.sound) typeof part === 'string' ? voice.say(part) : voice.sound(part); await voice.end(); if (mine === turn && !voice.gone) rest(''); }
@@ -206,9 +207,11 @@
   // ── Where it sits: on its own page, or in the card behind the green button ──
   const home = () => window.CEREVIK.pages.at() === 'agent';
   function card(on, back = true) { if (dock.hidden === !on) return; dock.hidden = !on; opener.setAttribute('aria-expanded', String(on)); ops.classList.toggle('has-agent', on); if (on) dock.focus({ preventScroll: true }); else { if (!home() && busy()) { fresh(); rest(); } if (back) opener.focus({ preventScroll: true }); } }
-  function sit() { if (!owner()) { opener.hidden = true; card(false,false); return; } const seat = home() ? pageSeat : dockSeat; if (box.parentNode !== seat) { const held = box.contains(document.activeElement) && document.activeElement; seat.append(box); if (held && !held.hidden) held.focus({ preventScroll: true }); } opener.hidden = home(); if (home()) { card(false, false); settings(); editor.load(); } else if (editor.selection()) { fresh(); rest(); editor.leave(); } else if (busy()) card(true); }
+  function sit() { if (!inside()) { opener.hidden = true; card(false,false); return; } const seat = home() ? pageSeat : dockSeat; if (box.parentNode !== seat) { const held = box.contains(document.activeElement) && document.activeElement; seat.append(box); if (held && !held.hidden) held.focus({ preventScroll: true }); } opener.hidden = home(); if (home()) { card(false, false); settings(); editor.load(); } else if (editor.selection()) { fresh(); rest(); editor.leave(); } else if (busy()) card(true); }
   document.addEventListener('cerevik:agent-reset', () => { fresh(); rest(); });
-  opener.addEventListener('click', () => { if (!owner()) return; if (!dock.hidden) { card(false); return; } card(true); unlock(); listen(); });
+  opener.addEventListener('click', () => { if (!inside()) return; if (!dock.hidden) { card(false); return; } card(true); unlock(); listen(); });
+  // Home leads to the page of the agent. Whoever cannot open that page gets the card instead.
+  $('[data-ask-agent]')?.addEventListener('click', event => { if (window.CEREVIK.pages.may('agent')) return; event.preventDefault(); if (dock.hidden) opener.click(); });
   $('[data-agent-close]').addEventListener('click', () => card(false)); $('header a', dock).addEventListener('click', () => { fresh(); rest(); });
   dock.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); card(false); } });
   document.addEventListener('cerevik:page', () => { if (ops.dataset.state === 'open') sit(); });
@@ -220,7 +223,7 @@
   const side = $('[data-agent-voice]'), list = $('[data-agent-voice-list]'), more = $('[data-agent-more]'); let info = null, wide = false;
   const voiceBox = $('[data-agent-box]'), keyField = $('#ag-key'), idField = $('#ag-voice-id'), setter = $('[data-agent-set]');
   const tone = (text, how = '') => { for (const n of [$('[data-agent-voice-say]'), $('[data-agent-box-say]')]) { n.textContent = text; n.dataset.tone = how; } }, many = n => Number(n).toLocaleString('en-GB');
-  async function settings() { if (info || !owner()) return; try { const r = await fetch('/api/admin/agent?voices=1'); if (!r.ok) throw new Error(); const result = await r.json(); if (!owner()) return; info = result; drawn(); } catch { $('[data-agent-voice-lead]').textContent = 'The voice could not be checked. Please open this page again.'; } }
+  async function settings() { if (info || !inside()) return; try { const r = await fetch('/api/admin/agent?voices=1'); if (!r.ok) throw new Error(); const result = await r.json(); if (!inside()) return; info = result; drawn(); } catch { $('[data-agent-voice-lead]').textContent = 'The voice could not be checked. Please open this page again.'; } }
   function drawn() {
     const { voice, voices = [], credits: c, trouble, left, brain } = info; side.dataset.voice = voice.connected ? 'on' : 'off';
     // ElevenLabs ends its old standard voices on 31 December 2026. Until the change is over, whoever uses one is told so.

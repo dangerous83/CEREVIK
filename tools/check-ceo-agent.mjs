@@ -109,7 +109,8 @@ async function test() {
   for (const [as,status] of [['Anonymous',401],['Expired',401],['Team',403]]) {
     for (const [route,body] of [['agent'],['agent?voices=1'],['agent',{action:'remove'}],['agent',{action:'connect'}],['agent/ask',{me:'Alvin'}],
         ['agent/site'],['agent/github',{}],['agent/site',{action:'source'}],['agent/site',{action:'publish',member:'Alvin',approve:true}],['agent/site',{action:'connect'}]])
-      assert.equal((await call(as,route,body)).status,status,as+' '+route);
+      // Everybody in the team may ask (tools/check-access.mjs). Without a question that is only an invalid request.
+      assert.equal((await call(as,route,body)).status,as==='Team'&&route==='agent/ask'?400:status,as+' '+route);
   }
   for (const action of ['watch','suggest']) assert.match((await (await call('Team','social',{action})).json()).error,/Only Alvin/);
   assert.equal((await (await call('Team','social')).json()).ai,false);

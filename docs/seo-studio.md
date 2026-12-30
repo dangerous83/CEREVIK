@@ -1,6 +1,6 @@
 # SEO Intelligence
 
-Open [SEO Intelligence](https://www.cerevik.com/admin#seo) as Alvin. The admin router and server rights list both close this page to everyone else. Every operation uses a same-origin authenticated POST to /api/admin/seo on www.cerevik.com. The endpoint checks the server session again before creating a branch. The UI clears reports when the admin gate closes.
+Open [SEO Intelligence](https://www.cerevik.com/admin#seo) as Alvin, or as a member he has given the page to under Settings, Who can open what. The admin router and server rights list both close this page to everyone else. Everything about GitHub is for Alvin only: a member writes a title and description and copies them for him. Every operation uses a same-origin authenticated POST to /api/admin/seo on www.cerevik.com. The endpoint checks the server session again before creating a branch. The UI clears reports when the admin gate closes.
 
 ## Audit a website
 

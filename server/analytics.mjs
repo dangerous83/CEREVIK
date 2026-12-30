@@ -23,7 +23,7 @@ import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
 import { NO_PARTNERS, isPartner, partners, setState } from './partners.mjs';
 import { handlePeople } from './people.mjs';
 import { feedCount, handleFeed } from './ai-feed.mjs';
-import { forgetTick, mayOpen, tick, ticks } from './rights.mjs';
+import { GIVEN, forgetTick, mayOpen, tick, ticks } from './rights.mjs';
 import { handleTeamChat } from './team-chat.mjs';
 import { handleTeamFiles } from './team-files.mjs';
 // All authentication and analytics reads run on Cloudflare, never in the browser. The password lives in lock.mjs.
@@ -340,7 +340,7 @@ export async function handleAnalytics(context) {
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
   const db = env.ANALYTICS_DB, now = Date.now();
   /** Nothing when whoever asks may open this page of the panel (rights.mjs), else the answer to send. */
-  const shut = async page => !await authenticated(request, db, now) ? json({ error: 'Please sign in.' }, 401) : (await mayOpen(db, await memberOf(request, db, now))).includes(page) ? null : json({ error: page === 'social' ? `Only ${CEO} and the members he has chosen can open this.` : `Only ${CEO} can open this.` }, 403);
+  const shut = async page => !await authenticated(request, db, now) ? json({ error: 'Please sign in.' }, 401) : (await mayOpen(db, await memberOf(request, db, now))).includes(page) ? null : json({ error: GIVEN.includes(page) ? `Only ${CEO} and the members he has chosen can open this.` : `Only ${CEO} can open this.` }, 403);
   /** Partnership applications are for the CEO. Everybody else gets every list without them. */
   const seesPartners = async () => (await mayOpen(db, await memberOf(request, db, now))).includes('partnerships');
   try {
@@ -414,17 +414,20 @@ export async function handleAnalytics(context) {
       if (request.method !== 'POST') return json({error:'Use the SEO panel.'},405);
       try {
         const data = await bodyJSON(request);
-        return json(await handleSEO({request, env, session:await digest(cookieValue(request)),
-          stillOwner:async () => CEO === 'Alvin' && await memberOf(request,db,Date.now()) === CEO},db,data));
+        return json(await handleSEO({request, env, session:await digest(cookieValue(request)), owner:await memberOf(request,db,now) === CEO,
+          stillOwner:async () => await memberOf(request,db,Date.now()) === CEO},db,data));
       } catch(e) {
         if(e instanceof SiteError) return json({error:e.message},e.status);
         return json({error:'Could not complete this check. Verify the public page or connection and try again.'},502);
       }
     }
+    // Everybody in the team may ask the agent. Its page, with the website editor, is for whoever may open it (agent.mjs).
     if (route === '/api/admin/agent' || route.startsWith('/api/admin/agent/')) {
-      const no = await shut('agent'); if (no) return no;
+      const member = await authenticated(request, db, now) ? await memberOf(request, db, now) : '';
+      if (!member) return json({ error: 'Please sign in.' }, 401);
+      if (route !== '/api/admin/agent/ask') { const no = await shut('agent'); if (no) return no; }
       const done = await handleAgent({ request, env, waitUntil: promise => context.waitUntil(promise),
-        session: await digest(cookieValue(request)), may: await mayOpen(db, CEO),
+        session: await digest(cookieValue(request)), member, owner: member === CEO, may: await mayOpen(db, member),
         stillOwner: async () => await memberOf(request, db, Date.now()) === CEO }, db, now, route); if (done instanceof Response) return done;
       const { status = 200, ...said } = done; return json(said, status);
     }

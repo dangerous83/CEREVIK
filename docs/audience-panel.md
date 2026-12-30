@@ -39,19 +39,20 @@ One page is one job. Never put a second job on a page, and never show two pages 
 |---|---|---|
 | Home | `/admin#home` | The dashboard of whoever is signed in (picture, own tasks, newest posts of the team), then what to do first, the next steps, five real numbers |
 | Team pages | `#team` | The posts of everybody. One page for each member (`#team/connie`). Beside them popular AI videos, AI news and a player |
-| AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner |
+| AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner, for the whole team. The page itself is for Alvin and the members he gives it to |
 | Team chat | `#chat` | One room for every member, with files and videos, and who is online |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
 | Working hours | `#hours` | Who works now, the report, every log in. Alvin sees everybody, a member only their own |
 | Sales handbook | `#handbook` | Services, Become a professional (`/pro`), Messages and emails (`/messages`), Downloads (`/downloads`). The only page with pages inside its parts, such as `#handbook/services/seo/offer` (`data-deep`) |
 | Sales tasks | `#tasks` | To do: one card for each colleague, what is now and what comes next. Finished (`/done`), Trash (`/trash`) |
 | Sales report | `#report` | Everything open, Pending work (`/work`), Discount requests (`/discount`), Not paid (`/unpaid`), Invoices and quotations (`/papers`), Settled (`/closed`) |
-| Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list). Only Alvin and the members he has ticked |
+| Social media | `#social` | Write a post, Your posts (`/posts`: calendar and list). Only Alvin and the members he gives it to |
 | Trends | `#trends` | Trending now, From your team (`/team`, with the password of the team) |
-| Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`). Only Alvin |
+| Paid ads | `#ads` | Overview, My ads (`/mine`), Boost a post (`/boost`), Email (`/email`), Connect (`/connect`). Only Alvin and the members he gives it to |
 | Landing pages | `#landing` | One card for each landing page: its link, requests, people, and when Google was there |
 | Analytics | `#analytics` | Visitors (every visitor of one day at the top, then the globe), Day by day (`/days`), Countries (`/countries`), Your pages (`/pages`), Live activity (`/activity`) |
-| Settings | `#settings` | Alerts and email, WhatsApp agent (`/whatsapp`), Sign-ins (`/security`). Only Alvin |
+| SEO Intelligence | `#seo` | See [SEO Intelligence](seo-studio.md). Only Alvin and the members he gives it to |
+| Settings | `#settings` | Who can open what, Alerts and email (`/alerts`), WhatsApp agent (`/whatsapp`), Sign-ins (`/security`). Only Alvin |
 
 - The addresses from before (`#inbox`, `#campaigns`, `#instagram`, `#alerts`, `#access` …) stand in alerts that were already sent and in `server/`. `BEFORE` in `admin-pages.js` leads them to their new place. Keep it.
 - `CEREVIK.pages.open('messages')` opens a page, `mark` writes the address of a room of the ads, and the event `cerevik:page` says that a page was opened. A chart has no width on a closed page, so it is drawn again on that event.
@@ -60,12 +61,13 @@ One page is one job. Never put a second job on a page, and never show two pages 
 
 ## Pages that are closed for members
 
-The owner's wish, 29 December 2026. `server/rights.mjs`, `allow` in `assets/js/admin-pages.js`, `assets/js/admin-rights.js`.
+The owner's wish, 29 and 30 December 2026. `server/rights.mjs`, `allow` in `assets/js/admin-pages.js`, `assets/js/admin-rights.js`.
 
-- **AI agent**, **Paid ads** and **Settings** are for Alvin alone. **Social media** is for him and for the members he ticks under *Who can use Social media*, a button on that page that only he sees. A tick does not include AI writing or media analysis.
-- **The server decides** with every question, by the member of the sign-in, and answers 403 to everybody else. The menu, Home and the addresses only follow. A tick reaches an open panel within about 15 seconds; when one is taken away, that panel starts again, so nothing of the page stays in it.
+- **Social media**, **Paid ads**, **SEO Intelligence** and the page **AI agent** (`GIVEN`) are for Alvin, and for the members he switches on, page by page, under *Settings, Who can open what*. Nobody has them at the start. Each of the four pages shows him one line with who can open it. **Settings** and **Partnerships** are for him alone.
+- **What stays with Alvin, also when a page is given:** the AI that writes posts (Social media), GitHub (SEO Intelligence), and publishing website texts, GitHub, the keys and the voice (AI agent). There a member prepares a draft and copies it for him. The server refuses the rest (`owner` in `server/analytics.mjs`), the page hides it (`data-boss`).
+- **The server decides** with every question, by the member of the sign-in, and answers 403 to everybody else. The menu, Home and the addresses only follow. A switch reaches an open panel within about 15 seconds; when one is taken away, that panel starts again, so nothing of the page stays in it.
 - **What goes with Settings:** the list of sign-ins, alerts of a device, the email service, and the WhatsApp agent. A member still answers a WhatsApp chat in Messages (`quiet` and `private` stay open), and signs out with *Sign out*. A device of a member where alerts were on before keeps getting them, until Alvin removes it under *Alerts*.
-- **The AI agent** gets nothing from a page that whoever asks cannot open (`outside` in `server/agent-knowledge.mjs`), and does not lead there.
+- **Asking the AI agent** is for the whole team. It gets nothing from a page that whoever asks cannot open (`outside` and `search` in `server/agent-knowledge.mjs`), so a member does not hear it by asking, and it does not lead there.
 - A new closed page needs its name in `CLOSED` in both `server/rights.mjs` and `admin-pages.js`, and the check `shut` at its address in `server/analytics.mjs`.
 - Older copies of the website at Cloudflare (addresses of their own) do not know this rule.
 
@@ -117,7 +119,7 @@ One room for everybody who can sign in (the owner's wish, 28 December 2026). The
 
 ## AI agent
 
-Alvin asks, by voice or by typing, and the agent answers out loud. **The answer is never shown as text** (the owner's wish, 27 December 2026); only a device that has no voice at all shows the words. It is not the assistant of the website: that one talks to visitors and knows only the website, this one talks to the team and knows the panel.
+Everybody in the team asks, by voice or by typing (the owner's wish, 30 December 2026), and the agent answers out loud, with the voice Alvin has chosen. **The answer is never shown as text** (the owner's wish, 27 December 2026); only a device that has no voice at all shows the words. It is not the assistant of the website: that one talks to visitors and knows only the website, this one talks to the team and knows the panel.
 
 1. **Ear:** the browser records until nobody speaks for a moment (`agent-mic.js`, 16 kHz, at most 40 seconds). Whisper on Cloudflare writes down the words. It gets the names of the team and the clients, so it can spell them.
 2. **Knowledge:** `panelNow` writes everything that is saved into short lines, from every page of the panel. Counts and sums are made there, never by the AI. `found` adds passages of the website and the handbook, `about` searches the names and numbers of the question through all messages, tasks and reports, also the finished ones. A new page of the panel needs a line in `PAGES` and `GUIDE` (`server/agent-pages.mjs`; the build checks the addresses) and its data in `panelNow`.
@@ -125,8 +127,9 @@ Alvin asks, by voice or by typing, and the agent answers out loud. **The answer 
 4. **Voice:** ElevenLabs speaks sentence by sentence while the rest is still being written. The owner pastes a key, and a voice ID if they want a certain voice, into the box behind the button under *Its voice* (in ElevenLabs: MCP and API, API Keys, Create Key, with Text to Speech: Access and Voices: Read). The same steps stand in `src/pages/agent.mjs`, `server/voice.mjs` (`WHERE`) and `server/agent-pages.mjs`: when ElevenLabs moves its menu, change all three. It is kept in the database (`agent:voice`) and never goes to a browser. Without a key, without credits, or when ElevenLabs says no, the voice of the device speaks, and one line says why.
 
 - **Its face is sound, not the logo** (the owner's wish, 28 December 2026). `paint` in `admin-agent.js` draws the bars: while it speaks, its voice starts in the middle and echoes out to both sides; while it listens, the voice of whoever speaks comes in from both sides; while it thinks, a light wanders over quiet bars. The voice of a device cannot be measured, so there the beginning of every word gives the beat. Nothing runs while the card is closed, and with less movement the bars stand still.
-- **Ask the agent** remains read-only. **Edit website** uses a separate prompt with the selected public copy, previous draft and the CEO's request only. See [Website editor](website-editor.md).
-- **Limits:** 60 questions a day for Alvin (`QUESTIONS`), 200 recordings. One question takes about 250 neurons; 10,000 a day are free for the whole website, its assistant included. On Cloudflare's free plan all AI stops when they are gone, until 8:00 Philippine time, and the agent says so. On a paid plan the fullest day costs about 20 US cents. One answer takes about 150 to 300 credits of ElevenLabs.
+- **It knows who asks** from the sign-in, so "my tasks" are the tasks of that member. What a member may hear is decided by the server (see *Pages that are closed for members*). What is wrong with the ElevenLabs account is told only to Alvin.
+- **Ask the agent** remains read-only. **Edit website** uses a separate prompt with the selected public copy, previous draft and the request only. Every member who has the page has a draft of their own, and only Alvin publishes. See [Website editor](website-editor.md).
+- **Limits** (`QUESTIONS` in `server/agent.mjs`): 60 questions a day for everybody together, 40 of them for the members, 12 for each member. So 20 always stay for Alvin. 200 recordings, counted in the same way. One question takes about 250 neurons; 10,000 a day are free for the whole website, its assistant included. On Cloudflare's free plan all AI stops when they are gone, until 8:00 Philippine time, and the agent says so. On a paid plan the fullest day costs about 20 US cents. One answer takes about 150 to 300 credits of ElevenLabs.
 - **Nothing of a talk is saved.** The browser keeps the last sentences for the next question and forgets them when the panel is closed or after 20 minutes.
 - **The microphone** is allowed for `/admin` only (`_headers` and `functions/_middleware.js`, both). The browser still asks the person.
 - **Voices leave.** The old standard voices of ElevenLabs end on 31 December 2026. When the chosen voice is gone, the agent takes the next one of the account that speaks (those marked “Yours” first) and says so. ElevenLabs does not say how it will refuse the old ones, so an unknown refusal counts too when the voice is not in the account any more. Until February 2027 the page tells whoever has chosen a standard voice.

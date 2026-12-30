@@ -13,6 +13,7 @@ import { PASSAGES } from './facts.mjs';
 import { known } from './known.mjs';
 import { FORMATS } from './campaigns-data.mjs';
 import { meta } from './mail.mjs';
+import { NO_PARTNERS } from './partners.mjs';
 import { KINDS, trending } from './trends.mjs';
 import '../assets/js/admin-signals.js';
 
@@ -76,10 +77,12 @@ async function desk(db, today) {
 
 const WANTS = { name: '', email: 'Email', phone: 'Phone', services: 'Wants', timeline: 'When', budget: 'Budget', links: 'Links', files: 'Files', source: 'Came through' };
 const letter = (r, most) => { const p = json(r.payload, {}); return line(`${moment(r.created)}, ${short(p.name || p.email || 'Somebody without a name', 80)}${p.company ? ` of ${short(p.company, 80)}` : ''}${r.country ? `, from ${land(r.country)}` : ''}${r.trashed ? ', now in Trash' : r.delivery === 'held' ? ', looks like spam' : ''}`, ...Object.entries(WANTS).filter(([k, name]) => name && p[k]).map(([k, name]) => `${name}: ${short(p[k], 140)}`), ...Object.entries(p.brief || {}).map(([name, value]) => `${name}: ${short(value, 120)}`), p.message && `Wrote: ${said(p.message, most)}`); };
-async function mail(db, now) {
+/** Messages, for a member without the applications of partners, as on the page itself. */
+async function mail(db, now, may) {
+  const mine = may.includes('partnerships') ? '' : ` AND ${NO_PARTNERS}`;
   const [counts, letters] = await Promise.all([
-    rows(db, "SELECT SUM(trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry') AS inbox, SUM(trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry' AND created > ?1) AS day, SUM(trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry' AND created > ?2) AS week, SUM(trashed = 0 AND delivery = 'held') AS held, SUM(trashed > 0) AS trash, SUM(trashed = 0 AND kind = 'newsletter') AS news FROM enquiries", now - DAY, now - 7 * DAY),
-    rows(db, "SELECT created, payload, delivery, country, trashed FROM enquiries WHERE trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry' ORDER BY created DESC LIMIT 14")
+    rows(db, `SELECT SUM(trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry') AS inbox, SUM(trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry' AND created > ?1) AS day, SUM(trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry' AND created > ?2) AS week, SUM(trashed = 0 AND delivery = 'held') AS held, SUM(trashed > 0) AS trash, SUM(trashed = 0 AND kind = 'newsletter') AS news FROM enquiries${mine.replace(' AND', ' WHERE')}`, now - DAY, now - 7 * DAY),
+    rows(db, `SELECT created, payload, delivery, country, trashed FROM enquiries WHERE trashed = 0 AND delivery <> 'held' AND kind = 'project-enquiry'${mine} ORDER BY created DESC LIMIT 14`)
   ]), c = counts[0] || {};
   return [`MESSAGES through the website: ${many(c.inbox, 'request')} in the inbox (${Number(c.day || 0)} in the last 24 hours, ${Number(c.week || 0)} in the last 7 days). ${many(c.news, 'newsletter signup')}, ${Number(c.held || 0)} marked as spam, ${Number(c.trash || 0)} in Trash. Whether somebody has answered a message is not saved here.`, ...list('Newest first:', letters.map(r => letter(r, 260)))];
 }
@@ -138,7 +141,7 @@ async function outside(db, env, now, may) {
 
 /** Everything that is saved now, as far as this member may see it. */
 export async function panelNow(env, db, now, may) {
-  const [d, ...rest] = await Promise.all([desk(db, dayOf(now)), mail(db, now), audience(db, now), outside(db, env, now, may)]);
+  const [d, ...rest] = await Promise.all([desk(db, dayOf(now)), mail(db, now, may), audience(db, now), outside(db, env, now, may)]);
   return [...d, ...rest].map(part => part.filter(x => typeof x === 'string').join('\n')).join('\n\n');
 }
 /** The clients of the team, the newest first. They help the ear to understand a spoken name. */
@@ -186,11 +189,12 @@ export async function found(env, url, question, more = 1) {
   return [...list('From the website:', web.map(p => `- ${short(p.text, 700)}`)), ...list('From the sales handbook:', book.map(p => `- ${p.title}: ${p.text}`))].join('\n');
 }
 
-/** Everything that is saved with one of these words, also what is finished, settled or in Trash. */
-async function search(db, now, words, much) {
+/** Everything that is saved with one of these words, also what is finished, settled or in Trash. The applications of partners are found
+    only for whoever may open them (`may`, rights.mjs). */
+async function search(db, now, words, much, may) {
   const today = dayOf(now), like = words.slice(0, 6).map(w => `%${w.replace(/[\\%_]/g, '\\$&')}%`), any = columns => like.map((_, i) => `(${columns.map(c => `${c} LIKE ?${i + 1} ESCAPE '\\'`).join(' OR ')})`), hits = columns => any(columns).join(' + '); if (!like.length) return [];
   const [letters, tasks, reports, notes] = await Promise.all([
-    rows(db, `SELECT created, payload, delivery, country, trashed, ${hits(['payload'])} AS hits FROM enquiries WHERE ${any(['payload']).join(' OR ')} ORDER BY hits DESC, created DESC LIMIT ${much ? 5 : 3}`, ...like),
+    rows(db, `SELECT created, payload, delivery, country, trashed, ${hits(['payload'])} AS hits FROM enquiries WHERE (${any(['payload']).join(' OR ')})${may.includes('partnerships') ? '' : ` AND ${NO_PARTNERS}`} ORDER BY hits DESC, created DESC LIMIT ${much ? 5 : 3}`, ...like),
     rows(db, `SELECT *, ${hits(['person', 'title', 'client', 'note'])} AS hits FROM desk_tasks WHERE ${any(['person', 'title', 'client', 'note']).join(' OR ')} ORDER BY hits DESC, created DESC LIMIT ${much ? 10 : 8}`, ...like),
     rows(db, `SELECT *, ${hits(['person', 'client', 'about', 'note', 'wish'])} AS hits FROM desk_reports WHERE ${any(['person', 'client', 'about', 'note', 'wish']).join(' OR ')} ORDER BY hits DESC, created DESC LIMIT ${much ? 10 : 8}`, ...like),
     rows(db, 'SELECT report, ts, person, kind, text FROM desk_notes WHERE text <> \'\' ORDER BY ts DESC LIMIT 400')
@@ -202,19 +206,19 @@ async function search(db, now, words, much) {
 const OURS = /^(?:cerevik|ai|seo|ceo|uae|usa|vat|pdf|google|instagram|facebook|linkedin|tiktok|youtube|whatsapp|elevenlabs|cloudflare|buffer|dubai|sharjah|philippines|manila|emirates|singapore|australia|canada|english|arabic|tagalog|filipino|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|christmas|ramadan|eid|okay|hello|hey)$/i;
 /** The names and numbers in a question: words that stand in none of our own texts, or that begin with a capital letter. They are searched
     before the agent answers, so it knows the whole story of a client, and knows for sure when nothing is saved. */
-export async function about(env, db, now, url, question) {
+export async function about(env, db, now, url, question, may) {
   const book = await handbook(env, url).catch(() => []), ours = shelves.ours ??= fold(`${known} ${GUIDE}`), usual = w => has(ours, w, true) || book.some(p => has(p.plain, w, true));
   const sentences = question.split(/[.!?؟\n]+/).map(s => s.match(/[\p{L}\p{N}][\p{L}\p{N}@.&+-]*/gu) || []), all = sentences.flat(), clear = new Set(sentences.flatMap(s => s.slice(1).filter(w => /^\p{Lu}/u.test(w) || /\d{2}/.test(w))));
   const strange = all.filter(w => w.length > 3 && terms(w).length && !usual(terms(w)[0])), words = [...new Set([...clear, ...(strange.length * 2 > all.length ? [] : strange)].filter(w => w.length > 1 && !OURS.test(w)).map(w => w.replace(/s$/, '').toLowerCase()))].slice(0, 6);
-  if (!words.length) return ''; const hits = await search(db, now, words, false);
+  if (!words.length) return ''; const hits = await search(db, now, words, false, may);
   // One ordinary word that our texts happen to lack is no name, so nobody is told that it was not found.
   if (!hits.length && !clear.size && (words.length < 2 || /[\u0600-\u06ff]/.test(question))) return '';
   return hits.length ? ['Everything that is saved about this, also what is finished:', ...hits].join('\n') : `A search through all messages, tasks and reports, also the finished ones, found nothing for: ${words.join(', ')}.`;
 }
 
 /** A longer search with the words of the agent itself, or a look at one day. It asks for this when what it has is not enough. */
-export async function look(env, db, now, url, question) {
-  const day = /\b20\d{2}-\d{2}-\d{2}\b/.exec(question)?.[0], words = [...new Set((question.toLowerCase().match(/[\p{L}\p{N}@.+-]{3,}/gu) || []))].filter(w => !/^(?:the|and|for|from|about|message|messages|task|tasks|report|client|day|look|search|all|website|handbook)$/.test(w)), out = await search(db, now, words, true);
+export async function look(env, db, now, url, question, may) {
+  const day = /\b20\d{2}-\d{2}-\d{2}\b/.exec(question)?.[0], words = [...new Set((question.toLowerCase().match(/[\p{L}\p{N}@.+-]{3,}/gu) || []))].filter(w => !/^(?:the|and|for|from|about|message|messages|task|tasks|report|client|day|look|search|all|website|handbook)$/.test(w)), out = await search(db, now, words, true, may);
   if (day) { const r = await dayReport(db, now, day).catch(() => null); if (r) { const top = (rows, name) => rows.map(x => `${name(x)} ${x.audience ?? x.count}`).join(', ') || 'none', high = Math.max(...r.hours); out.push(`Visitors on ${date(day)}: ${many(r.totals.audience, 'person', 'people')}, ${many(r.totals.visits, 'visit')}, ${many(r.totals.submissions, 'request')}. Countries: ${top(r.countries, c => land(c.label))}. Pages: ${top(r.pages, p => pageName(p.page))}. Came from: ${top(r.sources, s => s.label || 'directly or unknown')}.${high ? ` Most people at ${r.hours.indexOf(high)}:00, Philippine time.` : ''}`); } }
   const texts = await found(env, url, question, 2); if (texts) out.push(texts);
   return out.join('\n') || 'Nothing was found with these words.';

@@ -2,7 +2,9 @@ import { icon } from '../helpers.mjs';
 import { asset } from '../assets.mjs';
 
 /* The AI agent of the panel (server/agent.mjs, assets/js/admin-agent.js). There is one of it: on its own page (/admin#agent) it sits in the
-   middle, on every other page it waits behind the green button at the corner. Nothing here shows its answer as text, because it speaks. */
+   middle, on every other page it waits behind the green button at the corner. Nothing here shows its answer as text, because it speaks.
+   The button is for everybody in the team, the page for Alvin and whoever he gives it to (server/rights.mjs). `data-boss` marks what only he
+   sees on the page, `data-mate` what only the others see. */
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const MICROPHONE = line('M12 3.8a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0-3-3zM5.8 11.4a6.2 6.2 0 0 0 12.4 0M12 17.6v3');
 const STOP = line('M7.5 7.5h9v9h-9z').replace('<path ', '<path fill="currentColor" '), AGAIN = line('M5.2 13a7 7 0 1 0 1.9-6L5 9.1M5 4.8v4.3h4.3'), SOUND = line('M4.5 10v4h3l4 3.4V6.6L7.5 10zM15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4');
@@ -30,7 +32,7 @@ const talker = `<div class="ag" data-agent data-state="idle" data-ear="${asset('
 /** The green button at the corner, and the card it opens. */
 export const agentDock = `<button type="button" class="ag-open" data-agent-open hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="ag-dock" aria-label="Ask the AI agent">${BARS}<span>Ask the agent</span></button>
     <aside class="ag-dock" id="ag-dock" data-agent-dock role="dialog" aria-label="AI agent" tabindex="-1" hidden>
-      <header><h2>AI agent</h2><a href="#agent">Website & voice</a><button type="button" class="ops-icon ops-icon--sm" data-agent-close aria-label="Close the agent">${icon('close')}</button></header>
+      <header><h2>AI agent</h2><a href="#agent" data-for="agent">Website & voice</a><button type="button" class="ops-icon ops-icon--sm" data-agent-close aria-label="Close the agent">${icon('close')}</button></header>
       <div data-agent-dock-seat>${talker}</div>
     </aside>`;
 
@@ -56,7 +58,8 @@ export const agentPage = sign => `<div class="ag-page">
           <h2 id="ag-review-title"></h2>
           <div data-changes></div>
           <p data-review-tip></p>
-          <div class="ag-actions"><button class="ops-button ops-button--main" data-approve type="button">Review &amp; publish</button>
+          <div class="ag-actions"><button class="ops-button ops-button--main" data-approve data-boss type="button">Review &amp; publish</button>
+          <button class="ops-button ops-button--main" data-copy-draft data-mate type="button">Copy it for Alvin</button>
           <button class="ops-button" data-revise type="button">Revise</button>
           <button class="ops-link" data-discard type="button">Discard</button></div>
           <dialog class="dk-sure ag-box" data-approval aria-labelledby="ag-confirm">
@@ -69,17 +72,17 @@ export const agentPage = sign => `<div class="ag-page">
       </div>
       <div class="ag-side">
         <section class="ag-card ag-source">
-          <div class="ag-status"><small>CEO · Alvin</small><span data-engine></span></div>
+          <div class="ag-status"><small>Titles, descriptions, introductions</small><span data-engine></span></div>
           <h2>Website editor</h2>
-          <p class="ag-lead">Choose a page and ask for a new search title, description or introduction. Review each language before publishing.</p>
+          <p class="ag-lead">Choose a page and ask for a new search title, description or introduction. Review each language before publishing.<span data-mate> Alvin publishes. Copy your draft and send it to him in Team chat.</span></p>
           <button type="button" class="ops-link" data-example>Try a Dubai AI video brief ↗</button>
-          <div class="ag-repo">
+          <div class="ag-repo" data-boss>
             <b data-repo-name>Website publishing</b><p data-repo-status>Checking connection…</p>
             <form method="post" data-connect hidden><button class="ops-button" type="submit">Connect repository</button></form>
             <a data-install class="ops-link" hidden>Install on CEREVIK ↗</a>
             <button type="button" class="ops-link" data-check hidden>Check connection</button>
           </div>
-          <details class="ag-log" data-model-box hidden>
+          <details class="ag-log" data-model-box data-boss hidden>
             <summary>Website AI settings</summary>
             <p>Cloudflare AI is included in the current setup. To use GPT-6.3 Astra on High for website drafts, connect an OpenAI project key. API usage is billed separately. Only the request and selected public copy go to OpenAI.</p>
             <form data-model-form autocomplete="off">
@@ -93,7 +96,7 @@ export const agentPage = sign => `<div class="ag-page">
           </details>
           <details class="ag-log"><summary>Publishing history</summary><div data-history></div></details>
         </section>
-        <section class="ag-card" aria-labelledby="ag-voice" data-agent-voice data-voice="checking">
+        <section class="ag-card" aria-labelledby="ag-voice" data-boss data-agent-voice data-voice="checking">
           <h2 id="ag-voice">Its voice</h2>
           <p class="ag-lead" data-agent-voice-lead>Checking the voice</p>
           <button type="button" class="ops-button ops-button--main ag-set" data-agent-set aria-haspopup="dialog" hidden>Connect my voice</button>

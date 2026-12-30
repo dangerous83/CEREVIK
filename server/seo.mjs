@@ -7,11 +7,14 @@ import { limit } from './guard.mjs';
 import { meta,setMeta } from './mail.mjs';
 
 const history='seo:projects:v1';
-export async function handleSEO({request,env,session,stillOwner},db,data){
-  if(request.method!=='POST'||new URL(request.url).origin!==HOME||request.headers.get('origin')!==HOME||!await stillOwner())throw new SiteError('Open the main admin as Alvin.',403);
+// Alvin, and whoever he gives this page (rights.mjs). GitHub stays with him: his app can reach every repository he has chosen there.
+const GITHUB=['files','preview','approve','discard'];
+export async function handleSEO({request,env,session,owner,stillOwner},db,data){
+  if(request.method!=='POST'||new URL(request.url).origin!==HOME||request.headers.get('origin')!==HOME)throw new SiteError('Open the main admin panel.',403);
   const action=data?.action;
+  if(GITHUB.includes(action)&&!(owner&&await stillOwner()))throw new SiteError('GitHub is for Alvin. Send him your title and description.',403);
   if(action==='init'){
-    const app=await appOf(db);
+    const app=owner&&await appOf(db);
     return {history:JSON.parse(await meta(db,history)||'[]'),install:app?install(app):'',google:!!env.SEO_GOOGLE_SERVICE_ACCOUNT};
   }
   const minute=Math.floor(Date.now()/60000),group=action==='scan'?'scan':'other';

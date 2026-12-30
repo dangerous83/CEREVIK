@@ -21,6 +21,8 @@ function table(headers,rows,empty='No results yet.'){
 }
 const $=s=>host.querySelector(s), val=k=>$('[name="'+k+'"]')?.value?.trim()||'';
 const active=()=>ops.dataset.state==='open'&&router.may('seo');
+// GitHub is for Alvin. A member with this page writes the texts and sends them to him (server/seo.mjs).
+const boss=()=>router.owner(), tabName=i=>i===5&&!boss()?'New titles':names[i];
 let session=0,s=null;
 function clear(){session++;if(s){s.stop=true;s.controller.abort()}s=null;host.replaceChildren()}
 new MutationObserver(()=>{if(!active())clear()}).observe(ops,{attributes:true,attributeFilter:['data-state']});
@@ -101,7 +103,7 @@ function draw(){
  const busy=!!s.busy;
  $('[data-top]').innerHTML='<div class="ss-bar"><form class="ss-scan" data-form="scan"><label class="ss-addr">Domain or URL<input name="url" autocomplete="off" maxlength="900" value="'+esc(s.url)+'" required></label>'+select('scope','Scope',['One page','Up to 25 pages','Up to 150 pages'],s.scope)+'<button class="ss-main" '+(busy?'disabled':'')+'>Analyze</button></form>'+
  (busy&&s.busy.startsWith('Scanning')?button('stop','Stop scan'):button('csv','Export CSV','',!s.pages.length||busy))+'</div>'+
- '<div class="ss-tabs">'+names.map((n,i)=>button('tab-'+i,n,s.tab===i?'sel':'',busy)).join('')+'</div>';
+ '<div class="ss-tabs">'+names.map((n,i)=>button('tab-'+i,tabName(i),s.tab===i?'sel':'',busy)).join('')+'</div>';
  message();
  const out=$('[data-out]');
  out.innerHTML=[overview,issues,keywords,google,compare,github,history][s.tab]();
@@ -117,7 +119,7 @@ function overview(){
  metrics([['Pages checked',count,'HTML responses','#272b43'],['Errors',errors,'Check first','#c63c4c'],['Warnings',warnings,'Needs review','#ad6000'],['Notices',notices,'Opportunities','#345fed']])+
  '<div class="ss-grid">'+box('Site health','<div class="ss-health"><div class="ss-dial" style="--score:'+score+'%"><strong>'+score+'<small>/100</small></strong></div><div><h4>'+esc(count>1?'Crawl summary':'Single page')+'</h4>'+note('Technical checks only. Google rankings are measured separately.')+'</div></div><details><summary>How is this scored?</summary>'+note('Start at 100 and subtract the average penalties per page. Each error costs 40, a warning 10 and a notice 3. Failed fetches are excluded. This is a CEREVIK heuristic.')+'</details>')+
  box('Issue breakdown','<div class="ss-bars">'+levels.map((l,i)=>'<div><span>'+l+'s</span><div><i style="width:'+100*groups[i]/(total||1)+'%;background:'+['#f05a69','#ffae42','#6488ff'][i]+'"></i></div><b>'+groups[i]+'</b></div>').join('')+'</div>',button('tab-1','View issues','ss-link'))+'</div>'+
- box('What to fix first',total?issueTable(s.issues.slice(0,4)):note('No technical issues found in the pages checked. Review search performance and confirm that meaningful images have descriptive text.'),button('tab-5','GitHub fixes','ss-link'))+
+ box('What to fix first',total?issueTable(s.issues.slice(0,4)):note('No technical issues found in the pages checked. Review search performance and confirm that meaningful images have descriptive text.'),button('tab-5',tabName(5),'ss-link'))+
  box('Page signals',bars([['Pages with a title',s.pages.filter(x=>x.title).length],['Meta descriptions',s.pages.filter(x=>x.description).length],['Canonical links',s.pages.filter(x=>x.canonical).length],['Valid JSON-LD',s.pages.filter(x=>x.schema).length]],count)+note('Counts across '+count+' checked pages. '+s.pages.reduce((n,x)=>n+(x.empty||0),0)+' images have empty alt text. Keep it empty on decorative images.'),button('tab-1','Inspect pages','ss-link'))+
  box('Discovery',table(['Sitemap','URLs found','Current URL','Robots.txt','Redirects'],[[p.mapStatus===200?'Loaded':p.mapStatus||'Unavailable',p.mapIndex?'Sitemap index':p.mapCount??'—',p.inMap?'Listed':p.inMap===false?'Not listed':'—',p.robotStatus||'—',p.redirects]])+note('CEREVIK uses hosting assets. External checks use public HTTPS HTML without running scripts or retaining query strings. A successful crawl does not confirm Google indexing.'))+
  (series.length>1?box('Health trend',bars(series.map(r=>[date(r.at),r.score]),100)+note('Same starting URL and page count. The set of pages can vary.')):'');
@@ -133,7 +135,7 @@ function issues(){
  '<div class="ss-preview"><span>'+esc(p.url)+'</span><h4>'+esc(p.title||'Missing title')+'</h4>'+note(p.description||'No description found.')+'</div>'+
  note('Heading · '+(p.h1||'—'))+note('Canonical · '+(p.canonical||'—'))+note('Language · '+(p.lang||'—')+' · Language alternatives · '+(p.alternates??'—')+' · Empty alt attributes · '+(p.empty??'—'))+
  s.issues.filter(x=>x.i===s.index).map(f=>'<p><b>'+esc(f.what)+'</b> · '+esc(f.how)+'</p>').join('')+
- '<div class="ss-line">'+button('tab-5','Prepare GitHub fix','ss-main')+external(p.url,'Open page')+'</div>')+
+ '<div class="ss-line">'+button('tab-5',boss()?'Prepare GitHub fix':'Write a new title','ss-main')+external(p.url,'Open page')+'</div>')+
  box('All findings ('+items.length+')',issueTable(items),select('severity','Filter',['All priorities','Errors','Warnings','Notices'],s.filter))+
  (s.failed?.length?box('Unable to check',table(['Page','Reason'],s.failed.map(([u,e])=>[esc(u),esc(e)]))):'');
 }
@@ -210,6 +212,11 @@ function github(){
  const selected=s.file|| (s.files.includes(guessed)?guessed:'');
  const desc=v.description??p?.description??'',title=v.title??p?.title??'';
  const website=new URL(s.url).hostname==='www.cerevik.com';
+ if(!boss())return p?box('Write a new title and description',select('page','Audited page',s.pages.map(x=>short(x.url)),s.index)+
+ '<form data-form="draft">'+field('focus','Optional target phrase',s.focus,'Choose a relevant search phrase',100)+
+ button('suggest','Suggest title & description')+note('The AI reads the public heading and texts of the page. Check every claim.')+
+ field('title','Search title',title,'',100)+'<label>Meta description<textarea name="description" maxlength="250" dir="auto">'+esc(desc)+'</textarea></label>'+
+ '<div class="ss-line">'+button('copydraft','Copy it for Alvin','ss-main')+'</div>'+note('Only Alvin can put it on the website. Paste it for him in Team chat.')+'</form>'):note('Run an audit first.');
  return box('GitHub project',note('Use Alvin’s private GitHub App. Select only the repositories you manage. The SEO tool creates a review branch after approval. It never merges changes.')+
  '<div class="ss-line">'+(s.install?external(s.install,'Manage selected repositories'):'<a href="/admin?connect=github#agent">Connect GitHub in the website editor</a>')+(website?'<a href="#agent">Open CEREVIK AI editor</a>':'')+'</div>'+
  '<form class="ss-line" data-form="repo">'+field('repo','Repository',name,'dangerous83/project',120)+'<button class="ss-main" '+(!s.install?'disabled':'')+'>Load files</button></form>'+
@@ -230,7 +237,7 @@ function github(){
  (s.pr?box('Review branch created',note(s.pr.branch)+external(s.pr.compare,'Review changes on GitHub')):'');
 }
 function history(){
- return box('Saved audits',note('Latest 60 project summaries for Alvin. Each row reflects the pages checked at that time.')+table(['Project','Checked','Pages','Health','Errors','Warnings',''],s.history.map((h,i)=>[esc(h.url),date(h.at),h.count,h.score+'/100',h.errors,h.warnings,button('rerun-'+i,'Recheck','ss-link')]))); 
+ return box('Saved audits',note('Latest 60 project summaries. Each row reflects the pages checked at that time.')+table(['Project','Checked','Pages','Health','Errors','Warnings',''],s.history.map((h,i)=>[esc(h.url),date(h.at),h.count,h.score+'/100',h.errors,h.warnings,button('rerun-'+i,'Recheck','ss-link')]))); 
 }
 function exportFile(){
  const data=[['CEREVIK SEO Intelligence',s.url,date(Date.now())],['URL','HTTP status','Title','Description','H1','Canonical','Noindex','Images without alt','Internal links','Audit date'],
@@ -312,8 +319,8 @@ host.addEventListener('click',async e=>{
  }
  if(id==='inspect')return run('Reading Google inspection',async()=>{s.inspection=await api('inspect',{url:s.pages[s.index].url})});
  if(id==='load')return run('Loading Search Console',async()=>selectReport(await api('google',{url:s.url,days:[7,28,90][s.period]})));
- if(id==='copy'||id==='copyurl'){
-   const v=id==='copy'?ideas()[i][1+s.language]:s.pages[s.index].url;
+ if(id==='copy'||id==='copyurl'||id==='copydraft'){
+   const v=id==='copy'?ideas()[i][1+s.language]:id==='copyurl'?s.pages[s.index].url:[s.pages[s.index].url,'Title: '+val('title'),'Description: '+val('description')].join('\n');
    try{await navigator.clipboard.writeText(v);el.textContent='Copied'}catch{window.prompt('Copy text',v)}
    return;
  }

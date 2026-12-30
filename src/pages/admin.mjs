@@ -6,6 +6,8 @@ import { HANDBOOK_PARTS, langButton } from './sales.mjs';
 import { landings } from './landing.mjs';
 import { agentDock, agentPage, MICROPHONE } from './agent.mjs';
 import { PAGES } from '../../server/agent-pages.mjs';
+import { CLOSED, GIVEN } from '../../server/rights.mjs';
+import { QUESTIONS } from '../../server/agent.mjs';
 
 const SHORT = { AE: 'UAE', US: 'USA' };
 const markets = MARKETS.map(m => ({ code: m.code, name: m.name, short: SHORT[m.code] || m.name, city: m.city, zone: m.zone }));
@@ -33,7 +35,7 @@ const panel = ({ id = '', cls = '', title, note = '', tools = '', body }) => `<s
 /* The bell of the panel. */
 const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2zM10 21h4"/></svg>';
 
-/* The pages of the panel. Social media, Paid ads and Settings are closed for members (server/rights.mjs). One page is one job, with an address of its own (/admin#social). The second name is one part of a page
+/* The pages of the panel. Those in CLOSED are not for members, and those in GIVEN are for the ones Alvin gives them to (server/rights.mjs). One page is one job, with an address of its own (/admin#social). The second name is one part of a page
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
 /* The menu: what is opened all day stands alone, the rest folds into three groups. One group is open at a time (admin-pages.js), so the menu
    fits the screen without scrolling. */
@@ -44,7 +46,7 @@ const SHEETS = {
   chat: { name: 'Team chat', icon: 'talk', lead: 'Everybody in the team reads this. Send messages, pictures, videos and documents, up to 200 MB each.', badge: 'data-chat-badge' },
   // Its parts are the members, who stand there with their faces instead of the usual buttons.
   team: { name: 'Team pages', icon: 'people', lead: 'Everybody has a page of their own. Only signed-in members can see it.', faces: true, parts: [['all', 'Everybody'], ...members.map(m => [m.slug, m.name])] },
-  agent: { name: 'AI agent', icon: 'agent', lead: 'Alvin’s private workspace. Talk to your agent or prepare a website update.' },
+  agent: { name: 'AI agent', icon: 'agent', lead: 'Talk to your agent or prepare a website update.' },
   messages: { name: 'Messages', icon: 'mail', lead: 'Everybody who wrote to you through the website.', badge: 'data-inbox-badge' },
   // The applications of the page /business-partnership. Only the CEO opens them (server/rights.mjs).
   partnerships: { name: 'Partnerships', icon: 'hands', lead: 'Companies that want to work with CEREVIK. Only you can open this page.', badge: 'data-partners-badge' },
@@ -60,23 +62,31 @@ const SHEETS = {
   landing: { name: 'Landing pages', icon: 'window', lead: `${landings.length} pages that ask visitors for one thing: to write to you. Your website links to them only at the end of the service pages that fit.` },
   seo: { name: 'SEO Intelligence', icon: 'seo', lead: '' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
-  settings: { name: 'Settings', icon: 'gear', lead: 'Alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
+  settings: { name: 'Settings', icon: 'gear', lead: 'Who can open what, alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['members', 'Who can open what'], ['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const SIGN = { seo: line('M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm5-2 6 6M7 12l2-3 2 2 2-3'), hands: line('m3.5 8 4-2 4.5 1.6L16.5 6l4 2M3.5 8v7l2.4.6 4.3 3.6c.8.6 1.7.4 2.2-.3l5.2-4.6 2.9-.8V8M12 7.6 9 10.4c.9 1.4 2.5 1.2 3.6.2l1-.8 4 4.3'), people: line('M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19.5c.4-3.4 2.8-5.2 6-5.2s5.6 1.8 6 5.2M15.8 5.4a3.2 3.2 0 0 1 0 5.8M17.6 14.6c2 .7 3.2 2.4 3.4 4.9'), agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
 for (const id of Object.keys(SHEETS)) if (MENU.flatMap(m => m.pages || m).filter(x => x === id).length !== 1) throw new Error(`src/pages/admin.mjs: MENU must hold ${id} once`);
 /** One line of the menu. Inside a group only the group has an icon. */
-const entry = (id, sign) => `<a href="#${id}" data-to="${id}"${['agent', 'seo'].includes(id) ? ' hidden' : ''}${id === 'handbook' ? ' class="cr-shine"' : ''}>${sign ? SIGN[SHEETS[id].icon] : ''}<span>${SHEETS[id].name}</span>${SHEETS[id].badge ? `<b ${SHEETS[id].badge} hidden></b>` : ''}</a>`;
+const entry = (id, sign) => `<a href="#${id}" data-to="${id}"${CLOSED.includes(id) ? ' hidden' : ''}${id === 'handbook' ? ' class="cr-shine"' : ''}>${sign ? SIGN[SHEETS[id].icon] : ''}<span>${SHEETS[id].name}</span>${SHEETS[id].badge ? `<b ${SHEETS[id].badge} hidden></b>` : ''}</a>`;
 /** A group. While it is closed, it carries the light of the handbook and the sum of the numbers inside it. */
 const fold = ({ id, name, icon: sign, pages }) => `<div class="cr-fold" data-fold><button type="button" class="cr-fold__top${pages.includes('handbook') ? ' cr-shine' : ''}" aria-expanded="false" aria-controls="cr-fold-${id}">${SIGN[sign]}<span>${name}</span><b data-fold-sum hidden></b>${icon('chevronDown')}</button><div class="cr-fold__body" id="cr-fold-${id}"><div>${pages.map(p => entry(p)).join('')}</div></div></div>`;
 // The AI agent leads people to pages. An address that is not in this menu would lead them to the front page.
 for (const address of Object.keys(PAGES)) { const [id, part] = address.split('/'); if (!SHEETS[id] || part && !SHEETS[id].parts?.some(([k]) => k === part)) throw new Error(`server/agent-pages.mjs: the panel has no page ${address}`); }
 for (const id of Object.keys(SHEETS)) if (!PAGES[id]) throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
 const sheet = (id, body) => { const { name, lead, parts, deep, faces } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
-      ${lead ? `<p class="cr-lead">${lead}</p>` : ''}
+      ${lead ? `<p class="cr-lead">${lead}</p>` : ''}${GIVEN.includes(id) ? `
+      <p class="cr-who" data-rights-now="${id}" hidden></p>` : ''}
       ${parts && !faces ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
       ${body}
     </div>`; };
+/* What a member can do on a page that Alvin gives them, for his list in Settings. The workshop on GitHub is not named here, because this page is public. */
+const GIVES = {
+  social: 'Write, plan and publish posts, and see your Instagram. The AI that writes posts stays with you.',
+  ads: 'Everything on the page: prepare ads and emails. Nothing is paid or published there.',
+  seo: 'Check websites, find keywords, read the Google numbers and write titles. Putting them on the website stays with you.',
+  agent: 'The page of the agent, where they prepare new texts for the website. Only you can publish them, and only you change the voice, the keys and the connections.'
+};
 const leaf = (id, body) => `<div data-leaf="${id}" hidden>${body}</div>`;
 /* One landing page: how it looks, its link, and what it brings (assets/js/admin.js fills in the numbers). The two pictures are photos of the
    real page. Take them again when the first screen changes (docs/audience-panel.md). */
@@ -217,7 +227,7 @@ export const admin = {
         <section class="cr-first" data-home-first aria-live="polite"><p class="cr-wait"><span></span>Looking at what is new</p></section>
         <section class="cr-then" data-home-then hidden><h2>After that</h2><ol></ol></section>
         <section class="cr-now" aria-labelledby="cr-now-title"><h2 id="cr-now-title">Right now</h2><div data-home-now></div></section>
-        <section class="cr-want" aria-labelledby="cr-want-title"><h2 id="cr-want-title">What do you want to do?</h2><ul>${[['chat', 'talk', 'Write to the team'], ['agent', 'agent', 'Ask the AI agent'], ['handbook', 'book', 'Learn our services'], ['tasks', 'tasks', 'See the tasks of the team'], ['report', 'report', 'Write a sales report'], ['social/write', 'calendar', 'Write a post'], ['trends', 'bolt', 'Find an idea'], ['ads', 'megaphone', 'Prepare an ad'], ['messages', 'mail', 'Read my messages'], ['analytics', 'chart', 'See my visitors']].map(([to, sign, text]) => `<li${to === 'agent' ? ' hidden' : ''}><a href="#${to}">${SIGN[sign]}<span>${text}</span>${icon('arrowRight')}</a></li>`).join('')}</ul></section>
+        <section class="cr-want" aria-labelledby="cr-want-title"><h2 id="cr-want-title">What do you want to do?</h2><ul>${[['chat', 'talk', 'Write to the team'], ['agent', 'agent', 'Ask the AI agent'], ['handbook', 'book', 'Learn our services'], ['tasks', 'tasks', 'See the tasks of the team'], ['report', 'report', 'Write a sales report'], ['social/write', 'calendar', 'Write a post'], ['trends', 'bolt', 'Find an idea'], ['ads', 'megaphone', 'Prepare an ad'], ['messages', 'mail', 'Read my messages'], ['analytics', 'chart', 'See my visitors']].map(([to, sign, text]) => `<li><a href="#${to}"${to === 'agent' ? ' data-ask-agent' : ''}>${SIGN[sign]}<span>${text}</span>${icon('arrowRight')}</a></li>`).join('')}</ul></section>
       </div>
       <p class="ops-call" data-notify-call hidden>${BELL}<span><b>Alerts are off on this device.</b> Switch them on and your phone or computer tells you when somebody writes to you.</span><a class="ops-button ops-button--main" href="#settings/alerts">Switch on alerts</a></p>`)}
 
@@ -242,17 +252,7 @@ export const admin = {
 
     ${sheet('report', '<div class="dk" data-desk="report"><p class="cr-wait"><span></span>Opening the report</p></div>')}
 
-    ${sheet('social', `<div class="cr-rights" data-rights hidden>
-        <button type="button" class="ops-button" data-rights-open aria-haspopup="dialog">${SIGN.people}<span>Who can use Social media</span></button><p data-rights-now></p>
-        <dialog class="cr-rights__box" aria-labelledby="cr-rights-title">
-          <h2 id="cr-rights-title">Who can use Social media</h2>
-          <p>Tick a member. They then see Social media in their menu and on their Home page, and can use all of it. You always can.</p>
-          <ul data-rights-list></ul>
-          <p class="ops-notify__say" role="status" aria-live="polite" data-rights-say></p>
-          <button type="button" class="ops-button ops-button--main" data-rights-close>Done</button>
-        </dialog>
-      </div>
-      ${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
+    ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
         <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
           <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
             <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
@@ -387,7 +387,15 @@ export const admin = {
     <details class="ops-panel ops-more"><summary><span>All clicks and form activity</span>${icon('plus')}</summary><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th scope="col">Action</th><th scope="col">Page</th><th scope="col">Detail</th><th scope="col">Count</th></tr></thead><tbody data-admin-actions></tbody></table></div></details>`)}
     <details class="cr-how"><summary>${icon('shield')}How people are counted</summary><p>Only people who touch a page are counted: no robots, and never your own devices. They are never counted by name. The same person on the same day counts once; on another day they count again, as a returning visitor. New and returning can only be told apart for visitors who press Accept on the cookie question. A visitor who presses Decline is not counted any further. Browsers that block analytics are not counted. A day runs from midnight to midnight in the Philippines. <span data-coverage></span></p></details>`)}
 
-    ${sheet('settings', `${leaf('alerts', `${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this page', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
+    ${sheet('settings', `${leaf('members', panel({ id: 'rights', cls: 'cr-rights', title: 'Who can open what', body: `<div data-rights>
+        <p class="cr-rights__lead">These four pages are only for you. Switch one on for a member, and they see it in their menu within seconds. Switch it off, and it is gone again. Nobody but you can do this.</p>
+        <div class="cr-rights__head" aria-hidden="true"><span>Your team</span>${GIVEN.map(id => `<span>${SIGN[SHEETS[id].icon]}${SHEETS[id].name}</span>`).join('')}</div>
+        <ul class="cr-rights__team" data-rights-list data-pages="${GIVEN.map(id => `${id}:${SHEETS[id].name}`).join('|')}"><li class="cr-wait"><span></span>Opening the team</li></ul>
+        <p class="ops-notify__say" role="status" aria-live="polite" data-rights-say></p>
+        <div class="cr-rights__more"><section><h3>What a member can do there</h3><dl>${GIVEN.map(id => `<div><dt>${SHEETS[id].name}</dt><dd>${GIVES[id]}</dd></div>`).join('')}</dl></section>
+          <section><h3>Asking the agent is for everybody</h3><p>The green button <b>Ask the agent</b> is there for the whole team, with the same voice as yours. The agent tells a member nothing about pages that are closed for them. Each member has ${QUESTIONS.each} questions a day, the team ${QUESTIONS.team} together, and at least ${QUESTIONS.all - QUESTIONS.team} always stay for you.</p></section></div>
+      </div>` }))}
+    ${leaf('alerts', `${panel({ id: 'alerts', cls: 'ops-notify', title: 'Alerts', note: 'What reaches you without opening this page', tools: '<button type="button" class="ops-button" data-notify-test>Send me a test</button>', body: `<div class="ops-notify__grid" data-notify>
         <section class="ops-notify__device"><h3>${BELL}<span data-notify-state>Checking this device</span></h3><p data-notify-note></p><button type="button" class="ops-button ops-button--main" data-notify-on hidden>Switch on alerts</button><ul class="ops-notify__devices" data-notify-devices></ul></section>
         <section><h3>${icon('clock')}<span>Report about your visitors</span></h3><div class="ops-seg" role="group" aria-label="Report"><button type="button" data-notify-report="daily" aria-pressed="false">Every morning</button><button type="button" data-notify-report="weekly" aria-pressed="false">Every Monday</button><button type="button" data-notify-report="off" aria-pressed="false">Off</button></div><p>Comes shortly after 8:00, Philippine time: how many people, from where, what they opened, and what to fix first.</p>
           <h3>${icon('mail')}<span>Email</span></h3><p data-notify-mail></p><form class="ops-notify__key" data-notify-key hidden><label for="ops-mail-key">Resend key</label><span><input id="ops-mail-key" type="password" autocomplete="off" spellcheck="false" placeholder="re_…" maxlength="130" required><button type="submit" class="ops-button">Connect</button></span><a class="ops-link" href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">Get the key at resend.com${icon('arrowUpRight')}</a></form><button type="button" class="ops-link" data-notify-unlink hidden>Disconnect Resend</button></section>

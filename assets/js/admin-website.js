@@ -1,4 +1,4 @@
-// Website mode shares Alvin's existing voice recorder and input. Drafts are inert until a separate approval.
+// Website mode shares the voice recorder and input of the agent. Drafts are inert until a separate approval, which only Alvin can give.
 (() => {
   'use strict';
   const panel = document.querySelector('[data-ops]'), root = panel?.querySelector('.ag-page');
@@ -14,7 +14,8 @@
   const connecting = params.get('connect')==='github';
   const returning = connecting || params.has('installation_id') || params.has('installed') || !!callback;
   if (returning) history.replaceState(null,'',location.pathname+'#agent');
-  const owner = () => panel.dataset.state === 'open' && window.CEREVIK.pages.may('agent');
+  // Whoever may open this page prepares drafts. Publishing, GitHub and the keys are for Alvin (boss), and the server checks both.
+  const owner = () => panel.dataset.state === 'open' && window.CEREVIK.pages.may('agent'), boss = () => window.CEREVIK.pages.owner();
   let editing = false, busy = false, thinking = false, info = null, draft = null, generation = 0, ready = false, head = '';
   const notice = (text='',bad=false) => { $('site-result').textContent = text; $('site-result').classList.toggle('is-bad',bad); };
   const selection = () => editing ? {path:page.value,lang:language.value,id:draft?.id} : null;
@@ -69,7 +70,7 @@
   }
   function reviewTip() {
     if (!draft) return;
-    $('review-tip').textContent = !draft.base ? 'Preview from the live website. Connect GitHub and request a fresh draft to publish.' :
+    $('review-tip').textContent = !boss() ? 'Ask for a revision, or copy it and send it to Alvin. This preview stays for 30 minutes.' : !draft.base ? 'Preview from the live website. Connect GitHub and request a fresh draft to publish.' :
       !ready ? 'Read-only preview from GitHub. Finish connecting to publish this draft.' :
       draft.base!==head ? 'The repository changed. Discard this draft and request an updated preview.' :
       'Ask for a revision or approve below. This preview expires in 30 minutes.';
@@ -101,7 +102,7 @@
     for (const item of rows) {
       const line=node('section',''), link=node('a',item.name+' ↗','ops-link'), undo=node('button','Preview undo','ops-link');
       link.href='https://github.com/dangerous83/CEREVIK/commit/'+item.sha; link.target='_blank'; link.rel='noopener noreferrer';
-      undo.type='button'; undo.onclick=()=>work(async active=>{
+      undo.type='button'; undo.dataset.boss=''; undo.onclick=()=>work(async active=>{
         if (draft) return notice('Finish or discard the current draft first.',true);
         const result=await request({action:'undo',sha:item.sha});
         if (active()) preview(result.draft);
@@ -149,8 +150,9 @@
       info=data; model(data.engine);
       page.replaceChildren(...data.pages.map(p=>new Option(p.name,p.path))); chooseLanguage();
       historyList(data.history);
-      $('connect').hidden=!!data.install; $('check').hidden=!data.install;
-      if (data.install) {
+      if (boss()) { $('connect').hidden=!!data.install; $('check').hidden=!data.install; }
+      if (!boss()) { /* The connection is Alvin's. A member only drafts. */ }
+      else if (data.install) {
         $('install').href=data.install; await check(active);
       } else {
         checkSource(active);
@@ -191,6 +193,11 @@
     $('summary').textContent=draft.name+' · '+draft.changes.map(c=>c.locale.toUpperCase()+' '+c.label).join(', ');
     confirm.dataset.id=draft.id; confirm.showModal(); $('back').focus();
   };
+  $('copy-draft').onclick=async()=>{
+    if (!draft) return;
+    const text=['Website text for '+draft.name+' ('+draft.path+')',...draft.changes.map(c=>(c.locale==='ar'?'Arabic':'English')+' · '+c.label+':\n'+c.to)].join('\n\n');
+    try { await navigator.clipboard.writeText(text); notice('Copied. Paste it for Alvin in Team chat.'); } catch { window.prompt('Copy this text',text); }
+  };
   $('back').onclick=()=>confirm.close();
   $('publish').onclick=()=>work(async active=>{
     if (!draft || !confirm.open || confirm.dataset.id!==draft.id) return;
@@ -211,5 +218,5 @@
   window.CEREVIK.website={selection,blocked,preview,load,clear,leave:()=>mode(false),thinking(on){
     thinking=on; lock(); if (on) notice('Preparing your preview…'); else if ($('site-result').textContent==='Preparing your preview…') notice();
   }};
-  if (returning) document.addEventListener('cerevik:panel',()=>{ if (owner()) { window.CEREVIK.pages.open('agent'); load(); } },{once:true});
+  if (returning) document.addEventListener('cerevik:panel',()=>{ if (owner() && boss()) { window.CEREVIK.pages.open('agent'); load(); } },{once:true});
 })();

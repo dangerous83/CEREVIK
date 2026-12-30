@@ -12,6 +12,8 @@
   /* The closed pages: the server says which of them this member may open (server/rights.mjs), and refuses the others itself. Until it has
      said so, everything is hidden behind the sign-in anyway, and the address stays as it is. */
   const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships', 'seo']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
+  /** Settings is for the CEO alone, so whoever may open it is him. */
+  const owner = () => may('settings');
 
   /** 'inbox' → ['messages', '', '']. A name nobody knows leads to the front page. The handbook has pages inside its parts
       (#handbook/services/seo); whatever stands after the part is the third value. */
@@ -47,9 +49,9 @@
     if (!Array.isArray(list)) return true;
     if (mine && mine.some(id => !list.includes(id))) { ops.dataset.state = 'checking'; location.reload(); return false; }
     const added = CLOSED.filter(id => list.includes(id) && !mine?.includes(id)), begun = mine !== null; mine = list;
-    for (const id of CLOSED) $$(`[data-to="${id}"], .cr-want a[href^="#${id}"]`).forEach(a => { (a.closest('.cr-want li') || a).hidden = shut(id); });
+    for (const id of CLOSED) $$(`[data-to="${id}"], [data-for="${id}"], .cr-want a[href^="#${id}"]:not([data-ask-agent])`).forEach(a => { (a.closest('.cr-want li') || a).hidden = shut(id); });
     folds.forEach(f => { f.hidden = $$('[data-to]', f).every(a => a.hidden); }); sums();
-    ops.toggleAttribute('data-owner-agent', may('agent'));
+    ops.toggleAttribute('data-owner', owner());
     if (shut(at)) { history.replaceState(null, '', '#home'); route(true); }
     if (begun && added.length) document.dispatchEvent(new CustomEvent('cerevik:may', { detail: added }));
     return true;
@@ -100,6 +102,6 @@
   }
   document.addEventListener('cerevik:panel', () => { document.dispatchEvent(new CustomEvent('cerevik:page', { detail: { page: at, part, more } })); setTimeout(() => { patient = false; front(); }, 5000); });
 
-  (window.CEREVIK = window.CEREVIK || {}).pages = { open, mark, tell, allow, may, at: () => at };
+  (window.CEREVIK = window.CEREVIK || {}).pages = { open, mark, tell, allow, may, owner, at: () => at };
   route(true);
 })();

@@ -49,7 +49,9 @@ assert(!externalRequests.some(x=>x.includes('campaign')));
 await assert.rejects(audit({},'example.com/private/offers',false),/disallowed/);
 assert(!externalRequests.some(x=>x.includes('/private/')));
 const cfg={request:new Request(HOME+'/api/admin/seo',{method:'POST',headers:{origin:HOME}}),env,session:'demo',stillOwner:async()=>false};
-await assert.rejects(handleSEO(cfg,{}, {action:'init'}),err=>err.status===403);
+// GitHub is for Alvin only: a member who was given the page, and a session that is no longer his, are both refused.
+for(const action of ['files','preview','approve','discard'])for(const owner of [false,true])await assert.rejects(handleSEO({...cfg,owner},{}, {action}),err=>err.status===403);
+await assert.rejects(handleSEO({...cfg,request:new Request(HOME+'/api/admin/seo',{method:'POST',headers:{origin:'https://invalid.test'}})},{}, {action:'init'}),err=>err.status===403);
 const map=new Map();
 const db={prepare:sql=>({bind:(k,v)=>({first:async()=>({value:map.get(k)}),run:async()=>{const consumed=sql.startsWith('DELETE');if(consumed)assert.equal(map.get(k),v);if(consumed)map.delete(k);else map.set(k,v);return {meta:{changes:1}}}})})};
 const keys=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['sign']);
@@ -83,7 +85,7 @@ assert.equal(created.length,1);assert(created[0].startsWith('refs/heads/seo/revi
 await assert.rejects(seoGit(db,approve,ctx));assert.equal(created.length,1);
 console.log('Test installation · diff, session, stale commits, new branch, replay protection passed');
 const delay=()=>new Promise(r=>setTimeout(r,45));
-for(const owner of [false,true]){
+for(const [owner,boss] of [[false],[true,true],[true,false]]){
  const {window:w}=new JSDOM(read('admin.html'),{url:HOME+'/admin#seo',runScripts:'outside-only',pretendToBeVisual:true});
  w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
  const q=s=>w.document.querySelector(s),calls=[];
@@ -95,7 +97,7 @@ for(const owner of [false,true]){
  };
  for(const file of ['admin-pages','admin-seo'])w.eval(read('assets/js/'+file+'.min.js'));
  const router=w.CEREVIK.pages;
- router.allow(owner?['agent','seo']:['social']);
+ router.allow(owner?boss?['agent','seo','settings']:['seo']:['social']);
  q('[data-ops]').dataset.state='open';
  w.document.dispatchEvent(new w.CustomEvent('cerevik:panel'));
  await delay();
@@ -107,6 +109,7 @@ for(const owner of [false,true]){
    assert(q('[data-seo-studio]').textContent.includes('Site health'));
    const click=id=>q('[data-do="'+id+'"]').click();
    for(let i=1;i<7;i++)click('tab-'+i);
+   click('tab-5');assert.equal(!!q('[data-seo-studio] [data-form=repo]'),boss,'GitHub is for Alvin');assert.equal(!!q('[data-seo-studio] [data-do=copydraft]'),!boss);
    click('tab-2');const lang=q('[data-seo-studio] [name=language]');lang.value='1';lang.dispatchEvent(new w.Event('change',{bubbles:true}));
    assert(q('[data-seo-studio]').textContent.includes('دبي'));
    click('use-0');assert(q('[data-seo-studio] [name=focus]').value.includes('دبي'));
