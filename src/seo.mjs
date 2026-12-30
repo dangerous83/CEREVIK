@@ -10,7 +10,7 @@ import { translate, pageURL } from './i18n.mjs';
 import { PIECES, COLLECTIONS } from './work-data.mjs';
 import { FILM_SERVICES } from './film-services.mjs';
 import { FILMS, videoData, PUBLISHED } from './films.mjs';
-import { SITE, TEAM, PRICES, MARKETS, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
+import { SITE, PUBLIC_TEAM as TEAM, PRICES, MARKETS, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES } from './site.mjs';
 
 // The countries we work for from our studio. This describes the business; it is no promise about rankings.
 const PLACES = [{ '@type': 'City', name: 'Dubai' }, ...MARKETS.map(m => ({ '@type': 'Country', name: m.name }))];

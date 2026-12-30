@@ -1,6 +1,6 @@
 // Everything the assistant may say about CEREVIK, collected from the texts of the website. tools/build.mjs writes it to server/facts.mjs.
 // A correction on the website corrects the assistant too. Keep it short: the AI reads all of it for every question.
-import { PRICES, LANDING_PRICES, money, inUsd, SITE, TEAM, MARKETS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS } from './site.mjs';
+import { PRICES, LANDING_PRICES, money, inUsd, SITE, PUBLIC_TEAM as TEAM, MARKETS, SERVICES, SERVICE_GROUPS, PLATFORMS, LIVE_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, LOGO_DECKS, INTERACTIVE_PROJECTS } from './site.mjs';
 import { FILM_SERVICES } from './film-services.mjs';
 import { FILMS } from './films.mjs';
 

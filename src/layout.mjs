@@ -2,7 +2,7 @@ import { localizeHTML, pageURL, hasArabic } from './i18n.mjs';
 import { readFileSync } from 'node:fs';
 import { asset, styleText } from './assets.mjs';
 import { seoFor, schemaFor, socialImageFor } from './seo.mjs';
-import { SITE, TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, MARKETS } from './site.mjs';
+import { SITE, PUBLIC_TEAM as TEAM, SERVICES, SERVICE_GROUPS, PLATFORMS, MENU_PLATFORMS, CLIENT_SITES, BRAND_BOOKS, MARKETS } from './site.mjs';
 import { LANDING_WA } from './pages/landing.mjs';
 import { campaignWords } from './locales/ar.mjs';
 import { icon, esc, ph, label, PETALS } from './helpers.mjs';

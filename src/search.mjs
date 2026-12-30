@@ -3,7 +3,7 @@
    picture or question needs no extra step. The browser searches the list itself (assets/js/search-panel.js); the chatbot reads
    the films and work in it too (src/facts.mjs). Private pages never get here, and checkSearch() stops the build if one does. */
 import { existsSync } from 'node:fs';
-import { SITE, TEAM } from './site.mjs';
+import { SITE, PUBLIC_TEAM as TEAM } from './site.mjs';
 import { translate } from './i18n.mjs';
 
 const CODES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };

@@ -1,4 +1,4 @@
-import { SITE, TEAM } from '../site.mjs';
+import { SITE, PUBLIC_TEAM as TEAM } from '../site.mjs';
 import { icon, esc, ph, sectionHead, btn, label, petalMark } from '../helpers.mjs';
 import { pageHero, ctaBand } from '../components.mjs';
 import { asset } from '../assets.mjs';
@@ -9,10 +9,10 @@ import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 // and add photo: '<file>' to that person in TEAM.
 const initials = name => name.split(' ').map(w => w[0]).join('');
 const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
-  ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp ${p.photoWidth || 1000}w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" sizes="${i ? '(max-width: 760px) 44vw, (max-width: 1560px) 22vw, (max-width: 2299px) 340px, 440px' : '(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px'}" alt="Portrait of ${esc(p.name)}" width="${p.photoWidth || 1000}" height="${(p.photoWidth || 1000) * 1.25}" loading="lazy" decoding="async">`
+  ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp ${p.photoWidth || 1000}w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" sizes="${i ? '(max-width: 760px) 44vw, (max-width: 1560px) 31vw, (max-width: 2299px) 460px, 600px' : '(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px'}" alt="Portrait of ${esc(p.name)}" width="${p.photoWidth || 1000}" height="${(p.photoWidth || 1000) * 1.25}" loading="lazy" decoding="async">`
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
-// Four cards stand in a row, two on a phone. When one place is free, the way to the careers part of this page fills it, so that every row is full.
+// Nine portraits make three full rows. On phones the careers link fills the last space.
 const join = `
       <li class="crew__card crew__card--join" data-reveal><a href="#careers"><span class="who" aria-hidden="true"><span class="who__petals">${petalMark()}</span><span class="who__plus">${icon('plus')}</span></span><span class="crew__name">Join the team</span><span class="crew__role">Send your portfolio</span></a></li>`;
 // The button in the CEO's card opens Alvin's own film in a window on this page.
@@ -33,8 +33,8 @@ const people = r => `<section class="section people" id="team">
         ${btn({ href: '#watch-alvin', text: 'Who is Alvin?', variant: 'primary', cls: 'btn--glow', attrs: ceoFilm(r) })}
       </div>
     </article>
-    <ul class="crew" data-stagger>
-      ${crew.map((p, i) => `<li class="crew__card" data-reveal>${portrait(p, i + 1, r)}<div><h3 class="crew__name" data-no-translate>${esc(p.name)}</h3><p class="crew__role">${esc(p.role)}</p></div></li>`).join('\n      ')}${crew.length % 4 === 3 ? join : ''}
+    <ul class="crew${crew.length === 9 ? ' crew--nine' : ''}" data-stagger>
+      ${crew.map((p, i) => `<li class="crew__card" data-reveal>${portrait(p, i + 1, r)}<div><h3 class="crew__name" data-no-translate>${esc(p.name)}</h3><p class="crew__role">${esc(p.role)}</p></div></li>`).join('\n      ')}${crew.length % 2 ? join : ''}
     </ul>
   </div>
 </section>`;
