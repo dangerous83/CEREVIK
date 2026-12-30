@@ -25,6 +25,17 @@ A paragraph with **strong words** and a [link to our page](/services/ai-video) o
 
 `topic` is one of the names in `TOPICS` (`src/blog.mjs`). `picture` is a wide picture that is already in the repository. A sharing card of its own is optional (`python3 tools/og-cards.py name`); without one the card of the Blog is used.
 
+### Pictures inside an article
+
+1. `python3 tools/blog-picture.py source.png name` makes `assets/img/blog/name.webp` and `name-sm.webp`: 16:9, light, in two sizes.
+2. Put this on a line of its own, with an empty line before and after:
+
+```
+![What the picture shows, in plain words](assets/img/blog/name.webp "Picture made with AI for this article")
+```
+
+The words between `![` and `]` are read to people who can't see the picture, and by Google. The words in quotes stand under it. The same picture can also be the `picture` at the top of the file: it is then the one on the card of the Blog. The owner sees every picture before it goes live. No writing, logos or real people in pictures made with AI, and never shown as client work.
+
 ## The posts of Instagram
 
 `server/blog-feed.mjs` asks Buffer once an hour (soon after the planner has sent a post) what is online at cerevik.art, copies the pictures and videos into the film bucket under `blog/`, and `/api/blog` tells the page. The 12 newest posts and reels are shown. Never shown: stories, drafts, planned posts, reminders. Contact lines and hashtags are left off.

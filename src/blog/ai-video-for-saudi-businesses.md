@@ -16,6 +16,8 @@ Turn it around. Write the Arabic script first, then time the shots to it. Arabic
 
 Ask one person in your company, a native speaker, to approve the final wording. One name is enough.
 
+![A test picture that is already on the website](assets/img/blog/test.webp "Picture made with AI for this article")
+
 ## Choose one message
 
 A short ad can carry one idea. Before anyone makes a picture, finish this sentence: "After watching, people should..."
@@ -26,6 +28,8 @@ A short ad can carry one idea. Before anyone makes a picture, finish this senten
 If you have three messages, plan three short films. With AI, they can share the same characters, places and light.
 
 ## Let AI do what a camera cannot
+
+![A test picture that is already on the website](assets/img/blog/test.webp "Picture made with AI for this article")
 
 AI film is strong when the scene is hard or costly to shoot: a building that is not finished yet, a product seen from the inside, or a city at the exact minute of sunset.
 

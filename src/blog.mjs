@@ -26,12 +26,20 @@ const inline = (text, r) => esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</str
   const [path, part] = href.slice(1).replace(/\/$/, '').split('#');
   return `<a href="${r}${path || 'index'}.html${part ? `#${part}` : ''}">${words}</a>`;
 });
+/** A picture on a line of its own: ![what it shows](assets/img/blog/name.webp "Words under it"). It is 1280 by 720 with a small one, name-sm.webp, beside it (tools/blog-picture.py makes both). */
+const PICTURE = /^!\[([^\]]*)\]\((assets\/img\/[a-z0-9/-]+)\.webp(?: "([^"]+)")?\)$/;
+const picture = (line, r) => {
+  const [, alt, path, words] = line.match(PICTURE) ?? []; if (!path) throw new Error(`src/blog: this picture line is not right: ${line}`);
+  if (alt.trim().length < 12) throw new Error(`src/blog: say what the picture shows, between ![ and ]: ${line}`);
+  for (const end of ['', '-sm']) if (!existsSync(new URL(`${path}${end}.webp`, ROOT))) throw new Error(`src/blog: there is no picture ${path}${end}.webp`);
+  return `<figure class="post-pic"><img src="${r}${path}.webp" srcset="${r}${path}-sm.webp 640w, ${r}${path}.webp 1280w" sizes="(max-width: 860px) 92vw, 780px" alt="${esc(alt)}" width="1280" height="720" loading="lazy" decoding="async">${words ? `<figcaption>${esc(words)}</figcaption>` : ''}</figure>`;
+};
 function body(blocks, r) {
   const sections = [[]], titles = []; let n = 0;
   for (const b of blocks) {
     if (b.startsWith('## ')) { titles.push(b.slice(3)); sections.push([`<h2>${inline(b.slice(3), r)}</h2>`]); continue; }
     const lines = b.split('\n'), items = mark => lines.map(l => `<li>${inline(l.replace(mark, ''), r)}</li>`).join('');
-    sections.at(-1).push(b.startsWith('### ') ? `<h3>${inline(b.slice(4), r)}</h3>` : lines.every(l => /^- /.test(l)) ? `<ul class="post-list">${items(/^- /)}</ul>` : lines.every(l => /^\d+\. /.test(l)) ? `<ol class="post-list">${items(/^\d+\. /)}</ol>` : `<p>${inline(lines.join(' '), r)}</p>`);
+    sections.at(-1).push(b.startsWith('![') ? picture(b, r) : b.startsWith('### ') ? `<h3>${inline(b.slice(4), r)}</h3>` : lines.every(l => /^- /.test(l)) ? `<ul class="post-list">${items(/^- /)}</ul>` : lines.every(l => /^\d+\. /.test(l)) ? `<ol class="post-list">${items(/^\d+\. /)}</ol>` : `<p>${inline(lines.join(' '), r)}</p>`);
   }
   return { titles, html: sections.filter(s => s.length).map(s => { const id = s[0].startsWith('<h2>') ? ` id="part-${++n}"` : ''; return `<section${id}>${s.join('\n      ')}</section>`; }).join('\n    ') };
 }
