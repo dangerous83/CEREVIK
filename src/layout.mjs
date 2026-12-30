@@ -226,6 +226,7 @@ function aboutDrop(r) {
     ['about.html', 'About CEREVIK', 'Intelligence expressed through creativity.', 'sparkles'],
     ['work.html', 'Our work', 'The films, brands and websites we have made.', 'layers'],
     ['case-studies.html', 'Case studies', 'What SecureVisa and ITSEC needed, and what we made.', 'film'],
+    ['blog.html', 'Blog', 'Articles on AI film, advertising and design.', 'pen'],
     ['where-we-work.html', 'Where we work', 'One remote studio, ten countries.', 'globe']
   ];
   return `<div class="drop" id="drop-about" data-mega data-native-scroll role="region" aria-label="About">
@@ -405,7 +406,7 @@ function drawer(page, r) {
       ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
       ${acc('platforms.html', 'Platforms', MENU_PLATFORMS.map(p => ln(p.url, p.name, true)).join('') + PLATFORMS.map(p => ln(`${r}platforms/${p.slug}.html`, p.title)).join('') + ln(`${r}platforms.html`, 'Platform overview →') + (SITE.clientLogin ? ln(SITE.clientLogin, 'Client login') : ''))}
       ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
-      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Our work') + ln(`${r}case-studies.html`, 'Case studies') + ln(`${r}where-we-work.html`, 'Where we work'))}
+      ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Our work') + ln(`${r}case-studies.html`, 'Case studies') + ln(`${r}blog.html`, 'Blog') + ln(`${r}where-we-work.html`, 'Where we work'))}
       <a class="drawer__link" href="${r}pricing.html">Pricing</a>
     </nav>
     <div class="drawer__foot">

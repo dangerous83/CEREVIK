@@ -2175,6 +2175,13 @@ for (const [english,arabic] of Object.entries({
  'Hosting, third-party services, maintenance and support are scoped in the written proposal. We agree on any ongoing costs before work begins.':'نحدد الاستضافة والخدمات الخارجية والصيانة والدعم في العرض المكتوب، ونتفق على أي تكاليف مستمرة قبل بدء العمل.',
  'A proposal tailored to your business.':'عرض مصمم خصيصاً لنشاطك التجاري.'
 })) AR[english] ??= arabic;
+// The Blog.
+Object.assign(AR, {
+ 'Blog':'المدونة', 'Articles on AI film, advertising and design.':'مقالات عن أفلام الذكاء الاصطناعي والإعلان والتصميم.',
+ 'Ideas on AI film, advertising and design.':'أفكار عن أفلام الذكاء الاصطناعي والإعلان والتصميم.',
+ 'Practical advice from our studio for people who plan a film, a campaign, a website or a platform.':'نصائح عملية من الاستوديو لكل من يخطط لفيلم أو حملة أو موقع أو منصة.',
+ 'Latest articles':'أحدث المقالات', 'Read the article':'اقرأ المقال', 'All articles':'كل المقالات', 'In this article':'في هذا المقال'
+});
 // Bilingual buyer guide copy.
 Object.assign(AR, BUYER_COPY);
 

@@ -6,7 +6,8 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(resolve(dir,e.name)):e.name.endsWith('.html')?[resolve(dir,e.name)]:[]);
-const arabic=files(resolve(root,'ar'));assert.equal(arabic.length,60);
+const arabic=files(resolve(root,'ar'));// 61 pages, and one more for every article of the Blog.
+const PAIRS=61+readdirSync(resolve(root,'src/blog')).filter(f=>f.endsWith('.ar.md')).length;assert.equal(arabic.length,PAIRS);
 // Our links have no .html. This finds the file that answers for such an address.
 const page=target=>[target,`${target}.html`,resolve(target,'index.html')].some(f=>existsSync(f)&&!readable(f));
 const readable=f=>{try{readdirSync(f);return true;}catch{return false;}};
@@ -36,7 +37,7 @@ for(const path of ['interactive-screens','platforms/brand-hub','platforms/insigh
  const parts=[...main.matchAll(/<section class="section (?:is-dark )?(?:pt|faq-section is-tinted)">[\s\S]*?<\/section>/g)].map(m=>m[0]);assert(parts.length>=2,`${lang}${path}: the longer texts`);
  if(lang)for(const [,text] of parts.join('').matchAll(/>([^<>]*[A-Za-z][^<>]*)</g))assert(/[\u0600-\u06ff]/.test(text)||/^(FAQ|[\d\s]+)$/.test(text.trim()),`${path}: no Arabic for "${text.trim()}"`);
 }
-const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,120);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
+const sitemap=readFileSync(resolve(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,PAIRS*2);assert(!/admin|realistic-ai|github.io/.test(sitemap));assert(sitemap.includes('xmlns:xhtml='));
 assert(readFileSync(resolve(root,'robots.txt'),'utf8').includes('Sitemap: https://www.cerevik.com/sitemap.xml'));
 // Every page in the sitemap: own address, one main title, no link with .html, no page address with a question mark, and no kind of data Google rejects.
 const everyone=files(root).filter(f=>!/\/(\.git|assets|src|tools|server|functions|private|node_modules)\//.test(f)&&!/\/(404|admin|trends|sales)\.html$/.test(f));const titles=new Set(),texts=new Set();let films=0;
@@ -50,5 +51,5 @@ for(const file of everyone){
  if(/^(ar\/)?guides\/(ai-video-production-cost|ai-film-brief)\.html$/.test(path)){assert(html.includes('hreflang="ar"'),path);
   if(path.startsWith('ar/'))for(const [,text]of html.match(/<article class="guide">[\s\S]*?<\/article>/)[0].replace(/<svg\b[\s\S]*?<\/svg>/g,'').matchAll(/>([^<>]*[A-Za-z]{2}[^<>]*)</g))assert(/[\u0600-\u06ff]/.test(text),`${path}: no Arabic for "${text.trim()}"`);}
 }
-assert.equal(everyone.length,120);assert.equal(films,26);
+assert.equal(everyone.length,PAIRS*2);assert.equal(films,26);
 console.log(`PASS: ${arabic.length} language pairs, canonical/hreflang reciprocity, contact schema, local links, media counts and sitemap.`);

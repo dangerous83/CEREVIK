@@ -70,7 +70,7 @@ const page = (g, r, body) => `
 
 ${ctaBand(r, { title: 'Tell us about your film.', lead: 'A few lines are enough: what it is for, who should see it and when it has to be ready.', interest: 'ai-video', text: 'Discuss your film' })}
 `;
-const more = (r, other) => `<p class="fp-links">${other}<a class="link-arrow" href="${r}pricing.html">Prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}services/ai-brand-films.html">${SERVICE_LINKS['ai-brand-films']} ${icon('arrowRight')}</a><a class="link-arrow" href="${r}services/ai-commercials.html">${SERVICE_LINKS['ai-commercials']} ${icon('arrowRight')}</a><a class="link-arrow" href="${r}films.html">Watch our films ${icon('arrowRight')}</a></p>`;
+const more = (r, other) => `<p class="fp-links"><a class="link-arrow" href="${r}blog.html">All articles ${icon('arrowRight')}</a>${other}<a class="link-arrow" href="${r}pricing.html">Prices ${icon('arrowRight')}</a><a class="link-arrow" href="${r}services/ai-brand-films.html">${SERVICE_LINKS['ai-brand-films']} ${icon('arrowRight')}</a><a class="link-arrow" href="${r}services/ai-commercials.html">${SERVICE_LINKS['ai-commercials']} ${icon('arrowRight')}</a><a class="link-arrow" href="${r}films.html">Watch our films ${icon('arrowRight')}</a></p>`;
 const base = g => ({ path: `guides/${g.slug}.html`, title: g.title, crumb: g.title, nav: 'services', description: g.seo.description, bodyClass: 'page-guide', styles: ['film-cards.css', 'films.css'], scripts: ['films.js'], guide: { ...g, published: PUBLISHED } });
 
 export const guides = [

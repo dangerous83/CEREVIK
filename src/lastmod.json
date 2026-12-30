@@ -96,11 +96,11 @@
   "date": "2026-12-23"
  },
  "guides/ai-video-production-cost.html": {
-  "hash": "fd31b85e2a712ba9",
+  "hash": "d82273d35f81a937",
   "date": "2026-12-30"
  },
  "guides/ai-film-brief.html": {
-  "hash": "a49d8a090c7fbc53",
+  "hash": "0bb0418c3852f4d7",
   "date": "2026-12-30"
  },
  "platforms.html": {
@@ -392,27 +392,27 @@
   "date": "2026-12-30"
  },
  "guides/platform-development-cost-uae.html": {
-  "hash": "256cec3682fc1385",
+  "hash": "38c96365eae1cafc",
   "date": "2026-12-30"
  },
  "guides/corporate-website-design-dubai.html": {
-  "hash": "bb7933940226657c",
+  "hash": "a78fab992e66885d",
   "date": "2026-12-30"
  },
  "guides/ai-advertising-for-uae-businesses.html": {
-  "hash": "317d6ae79d0e5de7",
+  "hash": "8191581ce072f84e",
   "date": "2026-12-30"
  },
  "ar/guides/platform-development-cost-uae.html": {
-  "hash": "2d49b758bb6ede8b",
+  "hash": "e4cc367090995718",
   "date": "2026-12-30"
  },
  "ar/guides/corporate-website-design-dubai.html": {
-  "hash": "e08be2cc830c4597",
+  "hash": "71766a6ba938ab37",
   "date": "2026-12-30"
  },
  "ar/guides/ai-advertising-for-uae-businesses.html": {
-  "hash": "7143d0fbe8a89aff",
+  "hash": "a7d456de09ae35f3",
   "date": "2026-12-30"
  },
  "ai-real-estate-video.html": {
@@ -472,11 +472,19 @@
   "date": "2026-12-30"
  },
  "ar/guides/ai-video-production-cost.html": {
-  "hash": "71cc89a487adbbb9",
+  "hash": "34f55481122ddef9",
   "date": "2026-12-30"
  },
  "ar/guides/ai-film-brief.html": {
-  "hash": "c87799a2b911f8ca",
+  "hash": "0bbbb9732c59fa02",
+  "date": "2026-12-30"
+ },
+ "blog.html": {
+  "hash": "a683426c4f1c0389",
+  "date": "2026-12-30"
+ },
+ "ar/blog.html": {
+  "hash": "b4800519931d3995",
   "date": "2026-12-30"
  }
 }

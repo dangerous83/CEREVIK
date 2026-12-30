@@ -26,6 +26,8 @@ import { work } from '../src/pages/work.mjs';
 import { films, filmPages } from '../src/pages/films.mjs';
 import { guides } from '../src/pages/guides.mjs';
 import { buyerGuides } from '../src/pages/buyer-guides.mjs';
+import { blog } from '../src/pages/blog.mjs';
+import { articles } from '../src/blog.mjs';
 import { caseStudies } from '../src/pages/case-studies.mjs';
 import { pricing } from '../src/pages/pricing.mjs';
 import { landings } from '../src/pages/landing.mjs';
@@ -47,7 +49,7 @@ const edits = JSON.parse(readFileSync(join(ROOT, 'src/site-edits.json'), 'utf8')
 const englishPages = [
   home,
   servicesOverview, ...SERVICES.flatMap(s => s.slug === 'ai-video' ? [servicePage(s), ...FILM_SERVICES.map(filmServicePage)] : [servicePage(s)]),
-  films, ...filmPages, ...guides, ...buyerGuides, caseStudies, pricing, ...landings,
+  films, ...filmPages, ...guides, ...buyerGuides, blog, ...articles, caseStudies, pricing, ...landings,
   platformsOverview, ...PLATFORMS.map(platformPage),
   clientWebsites, work, logoBranding, interactiveScreens, markets, about, partnerships, contact, privacy, terms, admin, trends, sales, notFound
 ];

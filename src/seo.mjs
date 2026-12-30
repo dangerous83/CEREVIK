@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { BRAND_FILM, brandFilmData } from './brand-film.mjs';
 import { SERVICE_AR_FLOW, FAQ_AR_REGION } from './locales/ar-services.mjs';
 import { SERVICE_AR, SERVICE_DETAILS } from './locales/ar.mjs';
@@ -64,6 +65,7 @@ const PAGE_SEO = {
     description: 'Real CEREVIK work you can open: AI films, live websites, brand books, logos, interactive screens and photography for brands in the UAE and the Philippines.',
     keywords: ['creative portfolio', 'AI film portfolio', 'AI video examples', 'website portfolio Dubai', 'branding portfolio', 'logo design portfolio', 'food photography portfolio', 'interactive screen projects']
   },
+  'blog.html': { title: 'Blog: AI Video, Advertising & Web Design Advice', description: 'Articles for people planning an AI film, an ad campaign, a website or a platform: costs, briefs and practical steps from the CEREVIK studio.', keywords: ['AI video blog', 'AI advertising articles', 'AI filmmaking guide', 'web design advice'] },
   'about.html': {
     title: 'About CEREVIK: An AI Advertising & Film Studio',
     description: 'About CEREVIK, an AI advertising specialist media studio. Our name, our symbol, our approach and the people who direct the intelligence.',
@@ -120,7 +122,7 @@ const PLATFORM_SEO = {
 export function seoFor(page) {
   const lang = page.lang || 'en';
   page = { ...page, path: page.sourcePath || page.path };
-  const slug = page.path.replace(/^(services|platforms|films|guides)\//, '').replace(/\.html$/, '');
+  const slug = page.path.replace(/^(services|platforms|films|guides|blog)\//, '').replace(/\.html$/, '');
   const own = page.filmService || page.film || page.guide;
   let m = own ? { ...own.seo, keywords: [] } : PAGE_SEO[page.path];
   if (!m && page.path.startsWith('services/')) {
@@ -154,6 +156,7 @@ const WEB = `${SITE.url}/#website`;
 const strip = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 const AR_PAGE_TITLES = {
+ 'blog.html':'مدونة CEREVIK: الفيديو بالذكاء الاصطناعي والإعلان والتصميم',
  'platform-development.html':'تطوير منصات رقمية وتطبيقات أعمال في دبي والإمارات',
  'ai-real-estate-video.html':'إنتاج فيديو عقاري بالذكاء الاصطناعي في دبي والإمارات',
  'luxury-ai-commercials.html':'إنتاج إعلانات فاخرة بالذكاء الاصطناعي في دبي والإمارات',
@@ -183,6 +186,7 @@ const AR_PAGE_TITLES = {
  'films.html':'أفلام ذكاء اصطناعي: علامات وإعلانات وأفلام قصيرة', 'films/securevisa-licensing-ads.html':'إعلانات SecureVisa بمقدّم مولّد بالذكاء الاصطناعي', 'films/crypto-platform-ads.html':'إعلانات منصة العملات الرقمية لصالح ITSEC', 'films/alcon-mobile.html':'هاتف Alcon: فيلم منتج بالذكاء الاصطناعي', 'films/two-souls-one-heartbeat.html':'روحان ونبض واحد: فيلم بالذكاء الاصطناعي', 'films/cyber-knuckle.html':'سايبر نَكل: فيلم حركة بالذكاء الاصطناعي'
 };
 const AR_PAGE_DESCRIPTIONS = {
+ 'blog.html':'مقالات عملية لمن يخطط لفيلم بالذكاء الاصطناعي أو حملة إعلانية أو موقع أو منصة: التكلفة وكتابة الموجز والخطوات العملية من استوديو CEREVIK.',
  'platform-development.html':'طوّر منصة أعمال أو بوابة عملاء أو تطبيقاً بالذكاء الاصطناعي مع CEREVIK. استكشف نماذج المنصات واطلب عرض سعر مخصصاً لدبي والإمارات.',
  'ai-real-estate-video.html':'أفلام عقارية سينمائية من المخططات والصور المعمارية: تصور المشاريع على الخارطة وأفلام الإطلاق وعروض المستثمرين، بالعربية والإنجليزية. اطلب عرض سعر مخصصاً.',
  'luxury-ai-commercials.html':'إعلانات العطور الفاخرة والمجوهرات والسيارات والأزياء والفنادق بالذكاء الاصطناعي: توجيه إبداعي ولوحات قصة وفيلم ومقاسات التواصل، بسرية تامة. عرض سعر مخصص.',
@@ -316,7 +320,7 @@ function itemList(name, items) {
 
 // The trail a visitor reads at the top of the page, so both say the same.
 const CRUMB = { 'work.html': 'Work', 'privacy.html': 'Privacy', 'terms.html': 'Terms' };
-const PARENT = { 'partnerships.html': ['About', 'about.html'], 'case-studies.html': ['Work', 'work.html'], 'interactive-screens.html': ['Work', 'work.html'], 'logo-branding.html': ['Work', 'work.html'], 'pricing.html': ['Services', 'services.html'] };
+const PARENT = { 'blog.html': ['About', 'about.html'], 'partnerships.html': ['About', 'about.html'], 'case-studies.html': ['Work', 'work.html'], 'interactive-screens.html': ['Work', 'work.html'], 'logo-branding.html': ['Work', 'work.html'], 'pricing.html': ['Services', 'services.html'] };
 function crumbs(page, lang = 'en') {
   const U = path => pageURL(path, lang);
   const short = CRUMB[page.path] || strip((page.crumb || page.title).split(/\s[|—:]\s/)[0]);
@@ -331,7 +335,7 @@ function crumbs(page, lang = 'en') {
   return { '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
 }
 
-const PAGE_TYPE = { 'where-we-work.html': 'WebPage', 'logo-branding.html': 'CollectionPage', 'interactive-screens.html': 'CollectionPage', 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'films.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
+const PAGE_TYPE = { 'blog.html': 'CollectionPage', 'where-we-work.html': 'WebPage', 'logo-branding.html': 'CollectionPage', 'interactive-screens.html': 'CollectionPage', 'about.html': 'AboutPage', 'contact.html': 'ContactPage', 'client-websites.html': 'CollectionPage', 'work.html': 'CollectionPage', 'films.html': 'CollectionPage', 'services.html': 'CollectionPage', 'platforms.html': 'CollectionPage' };
 
 /** The Pricing page: one service for each group, with the packages and the prices that stand on the page. */
 function priceList(url, lang) {
@@ -350,7 +354,7 @@ export function schemaFor(page, seo) {
   page = {...page,path:page.sourcePath || page.path};
   const U = path => pageURL(path, lang);
   const url = U(page.path);
-  const slug = page.path.replace(/^(services|platforms|films|guides)\//, '').replace(/\.html$/, '');
+  const slug = page.path.replace(/^(services|platforms|films|guides|blog)\//, '').replace(/\.html$/, '');
   const webpage = {
     '@type': PAGE_TYPE[page.path] || 'WebPage',
     '@id': `${url}#webpage`,
@@ -410,6 +414,12 @@ export function schemaFor(page, seo) {
       image: picture, author: maker, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': `${url}#webpage` }, about: (page.guide.topics || ['AI video production', 'Film production briefs']).map(x => lang === 'ar' ? translate(x) : x)
     });
     webpage.mainEntity = { '@id': `${url}#article` };
+  }
+  if (page.blogPosts) {
+    const say = t => lang === 'ar' ? translate(t) : t;
+    graph.push({ '@type': 'Blog', '@id': `${url}#blog`, name: seo.title, description: seo.description, url, inLanguage: lang, publisher: { '@id': ORG },
+      blogPost: page.blogPosts.map(p => ({ '@type': 'BlogPosting', '@id': `${U(p.path)}#article`, headline: say(p.guide.headline), url: U(p.path), datePublished: p.guide.published, image: `${SITE.url}/${p.card}`, author: maker })) });
+    webpage.mainEntity = { '@id': `${url}#blog` };
   }
   if (page.path.startsWith('services/') && !page.filmService) {
     const s = SERVICES.find(x => x.slug === slug);
@@ -478,6 +488,8 @@ export function schemaFor(page, seo) {
 
 export function socialImageFor(page) {
   page = {...page,path:page.sourcePath || page.path};
+  // An article of the Blog without a sharing card of its own is shared with the one of the Blog.
+  if (page.path.startsWith('blog/') && !existsSync(new URL(`../assets/img/og/${page.path.replace(/\.html$/, '').replace(/\//g, '-')}.jpg`, import.meta.url))) page.path = 'blog.html';
   const filename = ({ 'terms.html': 'privacy', 'admin.html': 'index', 'trends.html': 'index', 'sales.html': 'index' })[page.path] || page.path.replace(/\.html$/, '').replace(/\//g, '-');
   return { path: `assets/img/og/${filename}.jpg`, width: 1200, height: 630, alt: `${strip(page.title)} — CEREVIK` };
 }

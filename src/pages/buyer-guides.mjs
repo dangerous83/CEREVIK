@@ -18,7 +18,7 @@ export const buyerGuides = BUYER_GUIDES.map(g => ({
   <div class="container guide__grid">
     <nav class="guide__toc" aria-label="In this guide"><p>In this guide</p><ol>${g.sections.map(s=>`<li><a href="#${s.id}">${esc(s.title)}</a></li>`).join('')}<li><a href="#next">${BUYER_READ}</a></li></ol></nav>
     <div class="guide__body">${g.sections.map(s=>`<section id="${s.id}"><h2>${esc(s.title)}</h2>${s.paragraph ? `<p>${esc(s.paragraph)}</p>` : `<ol class="guide__nine guide__nine--plain">${s.items.map(([title,body],i)=>`<li><span class="guide__no">${i+1}</span><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></li>`).join('')}</ol>`}</section>`).join('\n')}
-    <section id="next"><h2>${BUYER_READ}</h2><p class="fp-links">${g.links.map(([href,title])=>link(r,href,title)).join('')}${BUYER_GUIDES.filter(other=>other.slug!==g.slug).map(other=>link(r,`guides/${other.slug}.html`,other.title)).join('')}</p></section></div>
+    <section id="next"><h2>${BUYER_READ}</h2><p class="fp-links">${link(r,'blog.html','All articles')}${g.links.map(([href,title])=>link(r,href,title)).join('')}${BUYER_GUIDES.filter(other=>other.slug!==g.slug).map(other=>link(r,`guides/${other.slug}.html`,other.title)).join('')}</p></section></div>
   </div>
 </article>
 ${ctaBand(r, { ...g.cta, interest:g.interest })}`

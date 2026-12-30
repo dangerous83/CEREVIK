@@ -270,6 +270,15 @@
     "background": "assets/img/scenes/ai-video.webp"
   },
   {
+    "path": "assets/img/og/blog.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Blog — CEREVIK",
+    "title": "Blog: AI Video, Advertising & Web Design Advice | CEREVIK",
+    "description": "Articles for people planning an AI film, an ad campaign, a website or a platform: costs, briefs and practical steps from the CEREVIK studio.",
+    "background": "assets/img/editorial/storyboard.webp"
+  },
+  {
     "path": "assets/img/og/case-studies.jpg",
     "width": 1200,
     "height": 630,
