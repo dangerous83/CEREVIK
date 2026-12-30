@@ -19,6 +19,7 @@ import { handleAgent } from './agent.mjs';
 import { clockIn, clockOut, handleHours, hoursCare } from './hours.mjs';
 import { NO_PARTNERS, isPartner, partners, setState } from './partners.mjs';
 import { handlePeople } from './people.mjs';
+import { feedCount, feedDue, handleFeed } from './ai-feed.mjs';
 import { forgetTick, mayOpen, tick, ticks } from './rights.mjs';
 import { handleTeamChat } from './team-chat.mjs';
 import { handleTeamFiles } from './team-files.mjs';
@@ -330,7 +331,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -361,7 +362,8 @@ export async function handleAnalytics(context) {
     if (route === '/api/pulse' && request.method === 'GET') {
       await socialDue(env, db, now).catch(() => {});
       context.waitUntil(trendsDue(env, db, now).catch(() => {}));
-      return json({ ok: true });
+      context.waitUntil(feedDue(db, now).catch(() => {}));
+      return json({ ok: true, feed: await feedCount(db).catch(() => null) });
     }
     context.waitUntil(socialDue(env, db, now).catch(() => {}));
     if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
@@ -465,6 +467,12 @@ export async function handleAnalytics(context) {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
       const done = await handlePeople({ request, env, url }, db, now, await memberOf(request, db, now)), { status = 200, ...said } = done;
       return json(said, status);
+    }
+    // AI videos and AI news beside the Team pages (ai-feed.mjs).
+    if (route === '/api/admin/feed') {
+      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      const done = await handleFeed({ request, url, waitUntil: promise => context.waitUntil(promise) }, db, now); if (done instanceof Response) return done;
+      const { status = 200, ...said } = done; return json(said, status);
     }
     if (route === '/api/admin/file' && request.method === 'GET') return await authenticated(request, db, now) ? await openFile(env, url.searchParams.get('id')) : json({error:'Please sign in.'},401);
     if (route === '/api/admin/enquiry' && request.method === 'POST') {

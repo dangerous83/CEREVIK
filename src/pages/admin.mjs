@@ -99,7 +99,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-people.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -222,7 +222,7 @@ export const admin = {
 
     ${sheet('chat', '<div data-team-chat><p class="cr-wait"><span></span>Opening the team chat</p></div>')}
 
-    ${sheet('team', '<div class="pp" data-people><p class="cr-wait"><span></span>Opening the pages of the team</p></div>')}
+    ${sheet('team', '<div class="pp-room"><div class="pp" data-people><p class="cr-wait"><span></span>Opening the pages of the team</p></div><aside class="pf" data-ai-feed aria-label="AI videos and news"></aside></div>')}
 
     ${sheet('agent', agentPage(SIGN))}
 

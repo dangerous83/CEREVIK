@@ -50,7 +50,7 @@ function head(page, r) {
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="${(page.mediaOrigin ? CSP.replace("media-src 'self' blob:", `media-src 'self' blob: ${page.mediaOrigin}`) : CSP).replace('frame-src ', `frame-src ${page.frameOrigin ? `${page.frameOrigin} ` : ''}`)}">
+<meta http-equiv="Content-Security-Policy" content="${(page.mediaOrigin ? CSP.replace("media-src 'self' blob:", `media-src 'self' blob: ${page.mediaOrigin}`) : CSP).replace('frame-src ', `frame-src ${page.frameOrigin ? `${page.frameOrigin} ` : ''}`).replace("img-src 'self' ", `img-src 'self' ${page.imageOrigin ? `${page.imageOrigin} ` : ''}`)}">
 ${page.path === 'index.html' ? '<meta name="business-profile-verification" content="YcCLkIPedBJchR_gZr-Y4rvo2S57pYX3WAmDqnaKxiA">\n' : ''}<meta name="referrer" content="strict-origin-when-cross-origin">
 ${hasArabic(page) || page.englishOnly ? `<!-- Google Tag Manager: GTM-TCFV9DXW -->
 <script src="${r}${asset('js/google-tag-manager.js')}" data-gtm-id="GTM-TCFV9DXW"></script>` : ''}

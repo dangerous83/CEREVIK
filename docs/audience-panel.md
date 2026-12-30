@@ -26,6 +26,7 @@ A private panel that shows who is on the website, how many people came on each d
 | Rules for strong and weak pages, and all notification texts | `assets/js/admin-signals.js` |
 | The pages of the panel, its menu and the front page | `src/pages/admin.mjs` (`SHEETS`, `MENU`), `assets/js/admin-pages.js`, `assets/css/admin-pages.css` |
 | Team chat (*Team chat*, live, who is online) | `server/team-chat.mjs`, `assets/js/admin-chat.js`, `assets/css/admin-chat.css` |
+| AI videos and AI news beside the Team pages | `server/ai-feed.mjs`, `assets/js/admin-feed.js`, `assets/css/admin-feed.css` |
 | Files of the team, one storage for every part of the panel | `server/team-files.mjs`, `assets/js/team-files.js` |
 | Panel, globe, styles | `src/pages/admin.mjs`, `assets/js/admin.js`, `assets/js/admin-globe.js`, `assets/css/admin.css` |
 | Dotted world data (only rebuild it if you want another map) | `tools/admin-map.mjs` → `assets/js/admin-map.js` |
@@ -37,7 +38,7 @@ One page is one job. Never put a second job on a page, and never show two pages 
 | Page | Address | Parts |
 |---|---|---|
 | Home | `/admin#home` | The dashboard of whoever is signed in (picture, own tasks, newest posts of the team), then what to do first, the next steps, five real numbers |
-| Team pages | `#team` | The posts of everybody. One page for each member (`#team/connie`) |
+| Team pages | `#team` | The posts of everybody. One page for each member (`#team/connie`). Beside them popular AI videos, AI news and a player |
 | AI agent | `#agent` | The talk, its voice (ElevenLabs), what it knows. On every other page it waits behind the green button at the corner |
 | Team chat | `#chat` | One room for every member, with files and videos, and who is online |
 | Messages | `#messages` | Inbox, Trash, Save a copy |
@@ -79,6 +80,19 @@ The owner's wish, 28 December 2026: each member has a dashboard and a page of th
 - **A deleted member** is not shown any more: the names come from the list of the sign-in. What they wrote stays in the database.
 - **Places for other parts** on Home: `data-dash-slot="time"` (working hours) and `data-dash-slot="chat"`. An empty one is not shown. `CEREVIK.people.face(name)` gives the picture of a member as it is now, and the event `cerevik:people` says when it changed.
 - A new member needs a line in `DOOR` and `TEAM`, like for the sign-in.
+
+## AI videos and AI news beside the Team pages
+
+The owner's wish, 30 December 2026: something to look at about Higgsfield, Seedance and the other AI models, so that the page feels like Facebook. Three boxes: *Popular AI videos* (most views, last 30 days, at most two of one channel), *AI news*, and *Watch*, a player that goes on to the next video by itself. The rule "no news" of Trends does not count here: this page has news on purpose, but only about AI.
+
+- **Where it comes from** (`SOURCES` in `server/ai-feed.mjs`): the public lists (RSS) of YouTube channels and magazines, without a key. A new channel is one line there. Its number stands in the source of its YouTube page, next to `channel_id`.
+- **YouTube's lists fail now and then for hours.** So everything stays in the database (videos 60 days, news 30), a good list is asked again after two hours and a failed one after 20 minutes. `feed_sources.note` says how the last try went, and `/api/pulse` gives the two numbers `feed.videos` and `feed.news`.
+- **Refresh:** at most six lists at a time, started by somebody opening Team pages or by `/api/pulse`.
+- **The buttons of the models** (`MODELS`) follow the title of a video, or its channel. A button without videos is not shown.
+- **Upright short films** are left out, except those of Higgsfield about films or pictures.
+- **Safety:** titles are only ever written as text. Pictures of articles pass through our server (`?picture=`), only for saved articles and only when the first bytes are those of a picture. Small pictures of videos come from `i.ytimg.com`, which only `/admin` allows (`_headers`, `functions/_middleware.js` and `imageOrigin` in `src/pages/admin.mjs`, all three). YouTube's player is loaded only after a press on play.
+- **The player** stands outside of what `admin-people.js` draws again, so a like or a new post does not stop a video. It stops when another page of the panel is opened.
+- **Check:** `node tools/check-ai-feed.mjs`.
 
 ## Sales tasks and Sales report
 
