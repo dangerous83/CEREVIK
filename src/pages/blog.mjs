@@ -34,7 +34,10 @@ export const blog = {
   path: 'blog.html', title: 'Blog', crumb: 'Blog', nav: 'about', bodyClass: 'page-guide page-blog', blogPosts: POSTS,
   description: 'Practical articles from CEREVIK about AI video, advertising, websites and digital platforms, with our latest posts from Instagram.',
   styles: ['film-cards.css', 'films.css', 'blog.css'], scripts: ['blog.js'], card: 'assets/img/editorial/storyboard.webp',
-  body: r => `
+  body: r => list(r, POSTS), bodyAr: r => list(r, POSTS.filter(p => !p.englishOnly)) // The Arabic page names only what can be read in Arabic.
+};
+
+const list = (r, posts) => `
 <header class="guide__head is-dark"><div class="container">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${r}index.html">Home</a></li><li><a href="${r}about.html">About</a></li><li><span aria-current="page">Blog</span></li></ol></nav>
   ${label('Blog')}
@@ -45,10 +48,9 @@ export const blog = {
 <section class="blog-part" aria-labelledby="articles"><div class="container">
   <h2 class="h2" id="articles">Latest articles</h2>
   <ul class="post-grid">
-      ${POSTS.map((p, i) => card(p, r, i === 0)).join('\n      ')}
+      ${posts.map((p, i) => card(p, r, i === 0)).join('\n      ')}
   </ul>
 </div></section>
 ${instagram()}
 ${ctaBand(r)}
-`
-};
+`;

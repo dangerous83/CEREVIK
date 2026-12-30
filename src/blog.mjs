@@ -3,7 +3,8 @@ import { icon, esc, label } from './helpers.mjs';
 import { ctaBand } from './components.mjs';
 import { AR } from './locales/ar.mjs';
 
-/* The articles of the Blog. Each is two text files in src/blog: name.md in English and name.ar.md in Arabic. The build finds them by itself and
+/* The articles of the Blog. Each is a text file in src/blog, name.md, in English (the owner's wish, 30 December 2026). With a second file, name.ar.md,
+   it also gets an Arabic page; without one the language button leads to the Arabic Blog page. The build finds them by itself and
    puts them on the Blog page, in the sitemap and in the search. How to write one: docs/blog.md. A file there is public after the next push,
    so an article comes here only after the owner has read it and said yes. */
 const FOLDER = new URL('./blog/', import.meta.url), ROOT = new URL('../', import.meta.url);
@@ -61,15 +62,14 @@ ${ctaBand(r, { interest: topic })}`;
 };
 
 export const articles = readdirSync(FOLDER).filter(f => /^[a-z0-9-]+\.md$/.test(f)).map(file => {
-  const slug = file.slice(0, -3); if (!existsSync(new URL(`${slug}.ar.md`, FOLDER))) throw new Error(`src/blog/${slug}.ar.md is missing: every article is in English and Arabic`);
-  const en = read(file, 'en'), ar = read(`${slug}.ar.md`, 'ar'), { date, topic } = en;
+  const slug = file.slice(0, -3), en = read(file, 'en'), ar = existsSync(new URL(`${slug}.ar.md`, FOLDER)) ? read(`${slug}.ar.md`, 'ar') : null, { date, topic } = en;
   if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw new Error(`src/blog/${file}: write the date as 2026-12-30`);
   if (!TOPICS[topic]) throw new Error(`src/blog/${file}: the topic is one of ${Object.keys(TOPICS).join(', ')}`);
   if (!existsSync(new URL(en.picture, ROOT))) throw new Error(`src/blog/${file}: there is no picture ${en.picture}`);
-  for (const key of ['title', 'headline', 'lead']) AR[en[key]] ??= ar[key];
+  if (ar) for (const key of ['title', 'headline', 'lead']) AR[en[key]] ??= ar[key];
   return {
     path: `blog/${slug}.html`, title: en.title, crumb: en.title, nav: 'about', description: en.description, bodyClass: 'page-guide', styles: ['film-cards.css', 'films.css', 'blog.css'], scripts: ['films.js'], card: en.picture,
-    guide: { headline: en.headline, lead: en.lead, seo: { title: en.seo_title, description: en.description }, seoAr: { title: ar.seo_title, description: ar.description }, parent: ['Blog', 'blog.html'], topics: [TOPICS[topic]], interest: topic, published: date },
-    body: r => page(en, r, date, topic), bodyAr: r => page(ar, r, date, topic)
+    guide: { headline: en.headline, lead: en.lead, seo: { title: en.seo_title, description: en.description }, ...(ar ? { seoAr: { title: ar.seo_title, description: ar.description } } : {}), parent: ['Blog', 'blog.html'], topics: [TOPICS[topic]], interest: topic, published: date },
+    body: r => page(en, r, date, topic), ...(ar ? { bodyAr: r => page(ar, r, date, topic) } : { englishOnly: true, arabicInstead: 'blog.html' })
   };
 });

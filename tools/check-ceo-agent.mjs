@@ -194,7 +194,7 @@ async function test() {
   disallow=true; assert.equal((await publish(undo.draft.id)).status,401);
   assert.equal(moves,1);
   let n=0;
-  for (const p of CATALOGUE.filter(p=>p.kind!=='legal')) for (const lang of p.path.startsWith('/guides/')?['']:['','ar/']) {
+  for (const p of CATALOGUE.filter(p=>p.kind!=='legal')) for (const lang of /^\/(?:guides|blog)\//.test(p.path)?['']:['','ar/']) {
     const html=read(lang+(p.path.slice(1)||'index')+'.html'), copy=inspectCopy(html);
     const changed=applyCopy(html,{title:{from:copy.title,to:'A title & quote " with $1'},description:{from:copy.description,to:'A new description & more from CEREVIK.'}});
     assert.equal(inspectCopy(changed).title,'A title & quote " with $1'); n++;

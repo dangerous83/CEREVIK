@@ -418,7 +418,7 @@ export function schemaFor(page, seo) {
   if (page.blogPosts) {
     const say = t => lang === 'ar' ? translate(t) : t;
     graph.push({ '@type': 'Blog', '@id': `${url}#blog`, name: seo.title, description: seo.description, url, inLanguage: lang, publisher: { '@id': ORG },
-      blogPost: page.blogPosts.map(p => ({ '@type': 'BlogPosting', '@id': `${U(p.path)}#article`, headline: say(p.guide.headline), url: U(p.path), datePublished: p.guide.published, image: `${SITE.url}/${p.card}`, author: maker })) });
+      blogPost: page.blogPosts.filter(p => lang !== 'ar' || !p.englishOnly).map(p => ({ '@type': 'BlogPosting', '@id': `${U(p.path)}#article`, headline: say(p.guide.headline), url: U(p.path), datePublished: p.guide.published, image: `${SITE.url}/${p.card}`, author: maker })) });
     webpage.mainEntity = { '@id': `${url}#blog` };
   }
   if (page.path.startsWith('services/') && !page.filmService) {

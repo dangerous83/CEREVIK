@@ -184,7 +184,7 @@ export async function siteAction(ctx,db,now,route) {
     return registration(db,session,now);
   }
   const app = await appOf(db), item = await pending(db,session,now);
-  if (request.method === 'GET') return {pages:PAGES.map(({path,name})=>({path,name,englishOnly:path.startsWith('/guides/')})),managed:!!env.OPENAI_API_KEY,engine:await apiKey(env,db)?'GPT-6.3 Astra · High':'Cloudflare AI',
+  if (request.method === 'GET') return {pages:PAGES.map(({path,name})=>({path,name,englishOnly:/^\/(?:guides|blog)\//.test(path)})),managed:!!env.OPENAI_API_KEY,engine:await apiKey(env,db)?'GPT-6.3 Astra · High':'Cloudflare AI',
     install:app ? install(app) : '', draft:item && preview(item),history:await historyOf(db)};
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new SiteError('Expected JSON.');
   const bytes = await readUpTo(request,2048);

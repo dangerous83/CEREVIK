@@ -235,6 +235,8 @@ function aboutDrop(r) {
 }
 
 function languageSwitch(page, r) {
+  // An English article of the Blog has no Arabic page of its own, so the button leads to the Arabic Blog.
+  if (page.arabicInstead) return `<a class="language-switch" data-language-switch href="${r}ar/${page.arabicInstead}" hreflang="ar" lang="ar" aria-label="التبديل إلى العربية">العربية</a>`;
   if (!hasArabic(page)) return '';
   const arabic = page.lang === 'ar';
   return `<a class="language-switch" data-language-switch href="${r}${arabic ? '' : 'ar/'}${page.sourcePath || page.path}" hreflang="${arabic ? 'en' : 'ar'}" lang="${arabic ? 'en' : 'ar'}" aria-label="${arabic ? 'Switch to English' : 'التبديل إلى العربية'}">${arabic ? 'English' : 'العربية'}</a>`;

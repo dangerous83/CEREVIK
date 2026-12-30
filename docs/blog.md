@@ -1,8 +1,9 @@
 # The Blog (`/blog`)
 
-- **Articles** are text files in `src/blog/`: `name.md` in English and `name.ar.md` in Arabic. The name becomes the address: `/blog/name`. After `node tools/build.mjs` an article stands on the Blog page, in the sitemap, in the search and in the structured data by itself, the newest first. The five guides (`/guides/...`) are listed there too and keep their addresses.
+- **Articles** are text files in `src/blog/`: `name.md`, in English only (the owner's wish, 30 December 2026: no Arabic until a visitor presses the language button). The name becomes the address: `/blog/name`. After `node tools/build.mjs` an article stands on the Blog page, in the sitemap, in the search and in the structured data by itself, the newest first. The five guides (`/guides/...`) are listed there too and keep their addresses.
+- On an English article the language button leads to `/ar/blog`, and the Arabic Blog does not list it. If he ever wants an article in Arabic too, add `name.ar.md` beside it (`title`, `headline`, `seo_title`, `description`, `lead` and the text): it gets its Arabic page by itself.
 - **A file in `src/blog/` is public after the next push to `main`.** The owner reads every article first and says yes. Drafts never go into this repository.
-- The Arabic file needs only `title`, `headline`, `seo_title`, `description`, `lead` and the text. The build stops and says what is missing.
+- The build stops and says what is missing.
 
 ```
 ---
