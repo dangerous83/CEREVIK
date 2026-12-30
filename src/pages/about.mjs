@@ -23,10 +23,12 @@ const framing = {
 };
 const photoAttrs = (p, i) => {
   if (!i) return 'sizes="(max-width: 760px) 94vw, (max-width: 1200px) 60vw, 480px"';
-  const [x, y, zoom] = framing[p.photo] ?? [50, 35, 1];
+  const [x, y, originalZoom] = framing[p.photo] ?? [50, 35, 1];
+  const zoom = originalZoom * 0.85;
+  // Reduce the portraits by 15%, preserving their headroom and horizontal centering.
   // Scale both axes equally. Physical offsets keep the same crop in Arabic.
-  const scale = Math.round(zoom * 100);
-  const left = (50 - x * zoom).toFixed(2), top = (35 - y * zoom).toFixed(2);
+  const scale = +(zoom * 100).toFixed(2);
+  const left = (50 - x * zoom).toFixed(2), top = ((35 - y * originalZoom) * 0.85).toFixed(2);
   const sizes = `(max-width: 760px) ${Math.ceil(44 * zoom)}vw, (max-width: 1560px) ${Math.ceil(31 * zoom)}vw, (max-width: 2299px) ${Math.ceil(460 * zoom)}px, ${Math.ceil(600 * zoom)}px`;
   return `sizes="${sizes}" style="max-width:none;width:${scale}%;height:${scale}%;inset:${top}% auto auto ${left}%"`;
 };
