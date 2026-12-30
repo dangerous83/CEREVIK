@@ -13,6 +13,10 @@ const SHOWN = 12, PARTS = 10, AT_ONCE = 8, TRIES = 3; // Posts on the page, pict
 const EVERY = 55 * MINUTE, SOON = 2 * MINUTE, LIMIT = { jpg: 8 * MB, mp4: 95 * MB }, SHELF = 700 * MB;
 const KEY = 'blog:posts', LOOK = 'blog:look', FORM = 2; // A higher FORM has every post read again after a change here.
 
+/** Posts the owner took off the Blog. They stay on Instagram. By their number at Buffer and by the end of their Instagram address, so none comes back under a new number. */
+const OFF = new Set(['6b2d91fc799bc4be8f3ff3cb', 'DhWw-HuC7Tu']); // 25 December 2026, "How do you show what your brand feels like?": a double, off since 30 December 2026.
+const isOff = (id, link) => OFF.has(id) || OFF.has(String(link || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]+)/)?.[1]);
+
 /** From where files may come: Buffer's storage and the picture servers of Instagram. */
 const from = src => { try { const u = new URL(src); return u.protocol === 'https:' && (u.hostname === 'images.buffer.com' || /^buffer-[a-z0-9-]+\.s3\.amazonaws\.com$/.test(u.hostname) || /\.(?:cdninstagram\.com|fbcdn\.net)$/.test(u.hostname)) ? u : null; } catch { return null; } };
 /** The contact lines and the hashtags belong to Instagram. The website has its own. */
@@ -20,7 +24,7 @@ export const words = text => String(text || '').replace(/\r\n?/g, '\n').split('\
 
 /** What Buffer says → the posts of the page. `old` keeps what is copied already. */
 export function sort(nodes, old = []) {
-  return nodes.filter(p => p.status === 'sent' && p.metadata?.type && p.metadata.type !== 'story' && !(p.schedulingType === 'notification' && p.notificationStatus !== 'markedAsPublished') && /^[\w-]{6,60}$/.test(p.id) && p.assets?.length)
+  return nodes.filter(p => !isOff(p.id, p.externalLink) && p.status === 'sent' && p.metadata?.type && p.metadata.type !== 'story' && !(p.schedulingType === 'notification' && p.notificationStatus !== 'markedAsPublished') && /^[\w-]{6,60}$/.test(p.id) && p.assets?.length)
     .map(p => {
       const before = old.find(o => o.id === p.id), files = p.assets.slice(0, PARTS).flatMap(a => /^video/.test(a.mimeType || '') ? [['jpg', a.thumbnail], ['mp4', a.source]] : /^image/.test(a.mimeType || '') ? [['jpg', a.source || a.thumbnail]] : []);
       return { id: p.id, text: words(p.text), at: Date.parse(p.sentAt || p.dueAt) || 0, link: /^https:\/\/www\.instagram\.com\/[^\s"<>]+$/.test(p.externalLink || '') ? p.externalLink : '', files: files.map(([type, src], i) => { const had = before?.files[i]; return { type, src: String(src || ''), done: had?.type === type && had.done ? had.done : 0, tries: had?.src === src ? had?.tries || 0 : 0 }; }) };
@@ -67,7 +71,7 @@ export async function handleBlog(context) {
   context.waitUntil(blogDue(env, db, Date.now()).catch(e => console.error('blog', e.message)));
   try {
     const state = JSON.parse(await meta(db, KEY) || 'null');
-    return say({ posts: (state?.posts || []).map(p => ({ text: p.text, at: p.at, link: p.link, files: p.files.map((f, i) => f.done ? `/media/${name(p, i)}` : '') })).filter(p => p.files[0]) }, state?.posts?.length ? 120 : 10);
+    return say({ posts: (state?.posts || []).filter(p => !isOff(p.id, p.link)).map(p => ({ text: p.text, at: p.at, link: p.link, files: p.files.map((f, i) => f.done ? `/media/${name(p, i)}` : '') })).filter(p => p.files[0]) }, state?.posts?.length ? 120 : 10);
   } catch { return say({ posts: [] }, 10); }
 }
 

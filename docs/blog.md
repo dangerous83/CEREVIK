@@ -38,6 +38,6 @@ The words between `![` and `]` are read to people who can't see the picture, and
 
 ## The posts of Instagram
 
-`server/blog-feed.mjs` asks Buffer once an hour (soon after the planner has sent a post) what is online at cerevik.art, copies the pictures and videos into the film bucket under `blog/`, and `/api/blog` tells the page. The 12 newest posts and reels are shown. Never shown: stories, drafts, planned posts, reminders. Contact lines and hashtags are left off.
+`server/blog-feed.mjs` asks Buffer once an hour (soon after the planner has sent a post) what is online at cerevik.art, copies the pictures and videos into the film bucket under `blog/`, and `/api/blog` tells the page. The 12 newest posts and reels are shown. Never shown: stories, drafts, planned posts, reminders. Contact lines and hashtags are left off. Three stand in a row on a computer, two on a phone. To take one post off the Blog and leave it on Instagram, put the end of its Instagram address into `OFF` in `server/blog-feed.mjs`.
 
 Buffer learns of a post made in Instagram itself about once a day. A post sent through the planner or Buffer is there at once.
