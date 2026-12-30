@@ -6,7 +6,7 @@ description: Plan an AI video ad for Saudi Arabia: start in Arabic, choose one m
 lead: A film made for Dubai does not simply move to Riyadh. Plan it for the Kingdom from the first line of the script, and it will feel like it belongs there.
 date: 2026-12-30
 topic: ai-video
-picture: assets/img/scenes/ai-video.webp
+picture: assets/img/blog/ai-video-for-saudi-businesses-riyadh.webp
 ---
 ## Write the Arabic first
 
