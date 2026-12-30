@@ -16,6 +16,8 @@ Turn it around. Write the Arabic script first, then time the shots to it. Arabic
 
 Ask one person in your company, a native speaker, to approve the final wording. One name is enough.
 
+![A microphone, headphones and six sketched storyboard cards on a desk, with the lights of Riyadh at night in the window](assets/img/blog/ai-video-for-saudi-businesses-riyadh.webp "Picture made with AI for this article")
+
 ## Choose one message
 
 A short ad can carry one idea. Before anyone makes a picture, finish this sentence: "After watching, people should..."
@@ -30,6 +32,8 @@ If you have three messages, plan three short films. With AI, they can share the 
 AI film is strong when the scene is hard or costly to shoot: a building that is not finished yet, a product seen from the inside, or a city at the exact minute of sunset.
 
 It is weaker when every detail must be exact. A watch dial, a car badge or a uniform needs good reference photographs and a careful check. Send those with your brief.
+
+![One building at sunset, half still under construction with a crane and half finished with palms and a pool](assets/img/blog/ai-video-for-saudi-businesses-building.webp "Picture made with AI for this article")
 
 ## Check the rules before you publish
 
@@ -46,6 +50,8 @@ Rules change, so ask your legal adviser to look at the final film.
 Two dates matter for almost every brand in the Kingdom: Founding Day on 22 February and National Day on 23 September. Ramadan and the two Eids move every year.
 
 Start early. The idea, the Arabic script and the approvals need time, even when the pictures are made with AI.
+
+![Twelve blank cards laid out as a year plan, four marked with brass discs, beside a coffee pot, dates and a lantern](assets/img/blog/ai-video-for-saudi-businesses-year.webp "Picture made with AI for this article")
 
 ## What to send us
 

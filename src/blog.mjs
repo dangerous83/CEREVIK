@@ -26,13 +26,15 @@ const inline = (text, r) => esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</str
   const [path, part] = href.slice(1).replace(/\/$/, '').split('#');
   return `<a href="${r}${path || 'index'}.html${part ? `#${part}` : ''}">${words}</a>`;
 });
-/** A picture on a line of its own: ![what it shows](assets/img/blog/name.webp "Words under it"). It is 1280 by 720 with a small one, name-sm.webp, beside it (tools/blog-picture.py makes both). */
+/** A picture on a line of its own: ![what it shows](assets/img/blog/name.webp "Words under it"). It is 16:9 and 1024 to 1280 wide, with a small one, name-sm.webp, beside it (tools/blog-picture.py makes both). */
+const widthOf = path => { const b = readFileSync(new URL(path, ROOT)), kind = b.toString('latin1', 12, 16); if (kind === 'VP8 ') return b.readUInt16LE(26) & 0x3fff; if (kind === 'VP8X') return b.readUIntLE(24, 3) + 1; throw new Error(`${path}: make this picture with tools/blog-picture.py`); };
 const PICTURE = /^!\[([^\]]*)\]\((assets\/img\/[a-z0-9/-]+)\.webp(?: "([^"]+)")?\)$/;
 const picture = (line, r) => {
   const [, alt, path, words] = line.match(PICTURE) ?? []; if (!path) throw new Error(`src/blog: this picture line is not right: ${line}`);
   if (alt.trim().length < 12) throw new Error(`src/blog: say what the picture shows, between ![ and ]: ${line}`);
   for (const end of ['', '-sm']) if (!existsSync(new URL(`${path}${end}.webp`, ROOT))) throw new Error(`src/blog: there is no picture ${path}${end}.webp`);
-  return `<figure class="post-pic"><img src="${r}${path}.webp" srcset="${r}${path}-sm.webp 640w, ${r}${path}.webp 1280w" sizes="(max-width: 860px) 92vw, 780px" alt="${esc(alt)}" width="1280" height="720" loading="lazy" decoding="async">${words ? `<figcaption>${esc(words)}</figcaption>` : ''}</figure>`;
+  const wide = widthOf(`${path}.webp`);
+  return `<figure class="post-pic"><img src="${r}${path}.webp" srcset="${r}${path}-sm.webp 640w, ${r}${path}.webp ${wide}w" sizes="(max-width: 860px) 92vw, 780px" alt="${esc(alt)}" width="${wide}" height="${wide * 9 / 16}" loading="lazy" decoding="async">${words ? `<figcaption>${esc(words)}</figcaption>` : ''}</figure>`;
 };
 function body(blocks, r) {
   const sections = [[]], titles = []; let n = 0;

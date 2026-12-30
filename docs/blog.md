@@ -27,7 +27,7 @@ A paragraph with **strong words** and a [link to our page](/services/ai-video) o
 
 ### Pictures inside an article
 
-1. `python3 tools/blog-picture.py source.png name` makes `assets/img/blog/name.webp` and `name-sm.webp`: 16:9, light, in two sizes.
+1. `python3 tools/blog-picture.py source.png name` makes `assets/img/blog/name.webp` and `name-sm.webp`: 16:9, light, in two sizes. The source is 1024 by 576 or larger; it is never enlarged.
 2. Put this on a line of its own, with an empty line before and after:
 
 ```
