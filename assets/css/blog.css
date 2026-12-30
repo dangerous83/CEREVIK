@@ -22,6 +22,8 @@
 .post-list { display: grid; gap: 12px; margin: 18px 0 0; padding-inline-start: 22px; } ul.post-list { list-style: disc; } ol.post-list { list-style: decimal; } .post-list li::marker { color: var(--accent-ink); }
 .guide__body section > p a:not(.link-arrow), .post-list a { color: var(--ink); border-bottom: 1px solid var(--accent-line); }
 
+.post-pic { margin: 30px 0 0; } .post-pic img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); background: var(--bg-2); } .post-pic figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-3); } .guide__body .post-pic + p { margin-top: 26px; }
+
 /* The posts of Instagram */
 .insta-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 14px 40px; } .insta-head .h2 { margin-bottom: 0; } .insta-head .link-arrow { min-height: 32px; font-size: 16px; }
 .insta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); margin: clamp(26px, 3.2vw, 46px) 0 0; padding: 0; list-style: none; } .insta-grid[hidden] { display: none; }
