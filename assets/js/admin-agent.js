@@ -10,6 +10,9 @@
   /* Asking is for the whole team. The page with the website editor is for whoever may open it, and the voice for the CEO (server/rights.mjs). */
   const inside = () => ops.dataset.state === 'open', owner = () => inside() && window.CEREVIK.pages.owner();
   const editor = window.CEREVIK.website;
+  // The address of this file comes from its content. A server of Cloudflare kept the script from before under the address of the one that opened
+  // the agent for the team (30 December 2026). This line gives it a new address.
+  box.dataset.edition = '2';
   const dock = $('[data-agent-dock]'), opener = $('[data-agent-open]'), dockSeat = $('[data-agent-dock-seat]'), pageSeat = $('[data-agent-seat]'), face = $('[data-agent-face]'), field = $('#ag-question'), keys = $$('[data-agent-do]', box);
   const show = (name, text = '') => { const n = $(`[data-agent-${name}]`, box); n.hidden = !text; n.textContent = text; return n; };
 
