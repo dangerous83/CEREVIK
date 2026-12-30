@@ -51,7 +51,7 @@ export const PUBLIC_TEAM = [
   { name: 'Alvin Jampazar', photo: 'alvin-jampazar', role: 'CEO', roleAr: 'الرئيس التنفيذي', words: 'ceo chief executive boss owner founder رئيس مدير مؤسس صاحب مالك' },
   { name: 'Francis Jampazar', photo: 'francis-jampazar', role: 'Graphic design and UI/UX', roleAr: 'التصميم الجرافيكي وواجهات الاستخدام', words: 'design designer graphic ui ux مصمم تصميم واجهات' },
   { name: 'Connie Jampazar', photo: 'connie-jampazar', role: 'Finance manager', roleAr: 'الإدارة المالية', words: 'finance financial accounting accounts invoice billing payment مالية محاسبة فواتير' },
-  { name: 'Mechaela Jadena', photo: 'mechaela-jadena', publicOnly: true, role: 'Sales Manager', roleAr: 'مديرة المبيعات', words: 'sales manager sales management sales enquiries مديرة المبيعات إدارة المبيعات' },
+  { name: 'Rona Mae Jadena', photo: 'mechaela-jadena', publicOnly: true, role: 'Sales Manager', roleAr: 'مديرة المبيعات', words: 'sales manager sales management sales enquiries مديرة المبيعات إدارة المبيعات' },
   { name: 'Joe Marie Balais', photo: 'joe-marie-balais', role: 'Social media analysis', roleAr: 'تحليل وسائل التواصل الاجتماعي', words: 'social media analysis analyst analytics insights تحليل تواصل اجتماعي سوشيال' },
   { name: 'Ronnie Balonon', photo: 'ronnie-balonon', role: 'AI Web Developer', roleAr: 'تطوير المواقع بالذكاء الاصطناعي', words: 'web developer development website websites programmer coding code مطور مبرمج برمجة تطوير مواقع' },
   { name: 'Darwin Villaflor', photo: 'darwin-villaflor', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },

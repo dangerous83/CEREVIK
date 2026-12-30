@@ -1874,7 +1874,7 @@ Object.assign(AR, {
  'Graphic design and UI/UX':'التصميم الجرافيكي وواجهات الاستخدام',
  'Sales and marketing':'المبيعات والتسويق',
  'Finance manager':'الإدارة المالية',
- 'Sales Manager':'مديرة المبيعات','Portrait of Mechaela Jadena':'صورة شخصية: Mechaela Jadena',
+ 'Sales Manager':'مديرة المبيعات','Portrait of Rona Mae Jadena':'صورة شخصية: Rona Mae Jadena',
  'CEREVIK Admin':'الشؤون الإدارية في CEREVIK',
 });
 
