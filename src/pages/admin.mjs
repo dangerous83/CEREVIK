@@ -419,7 +419,7 @@ export const admin = {
         </section>
         <section class="wag__link" aria-labelledby="wag-link"><h3 id="wag-link">Your number</h3><div data-wag-link></div><p class="ops-notify__say" role="status" aria-live="polite" data-wag-say></p></section>
       </div>` })}`)}
-    ${leaf('security', `${panel({ id: 'access', title: 'Who opened this admin', body: '<dl class="ops-facts" data-access-facts></dl><ol class="ops-log" data-access-log></ol><button type="button" class="ops-button" data-logout-all>Sign out on every device</button>' })}`)}`)}
+    ${leaf('security', `${panel({ id: 'access', title: 'Who opened this admin', body: '<dl class="ops-facts" data-access-facts></dl><div class="ops-access-tools" data-access-tools><div class="ops-seg" role="group" aria-label="Login history view"><button type="button" data-access-view="recent" aria-pressed="true">History</button><button type="button" data-access-view="archive" aria-pressed="false">Archive</button></div><div class="ops-access-actions"><label class="ops-access-all"><input type="checkbox" data-access-all> Select all</label><button type="button" class="ops-button ops-button--bad" data-access-action disabled>Delete selected</button></div><p class="ops-note" data-access-note>Deleted entries move to Archive. Security records stay intact.</p><p class="ops-note" role="status" data-access-status></p></div><ol class="ops-log" data-access-log></ol><button type="button" class="ops-button" data-logout-all>Sign out on every device</button>' })}`)}`)}
 
     <footer class="cr-foot"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
     </div>

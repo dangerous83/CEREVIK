@@ -442,11 +442,44 @@
     });
   });
 
+  let accessView = 'recent', accessMember = '', accessBusy = false;
+  const accessSelected = new Set(), accessKey = e => `${e.id}:${e.ts}`;
+  const accessRows = () => accessView === 'archive' ? (data?.access?.archived || []) : (data?.access?.log || []);
+  function accessButtons() {
+    const rows = accessRows(), check = $('[data-access-all]'), action = $('[data-access-action]'), inputs = $$('[data-access-log] input');
+    check.disabled = accessBusy || !rows.length; check.checked = Boolean(rows.length && rows.every(e => accessSelected.has(accessKey(e)))); check.indeterminate = !check.checked && rows.some(e => accessSelected.has(accessKey(e)));
+    action.disabled = accessBusy || !accessSelected.size;
+    action.classList.toggle('ops-button--bad', accessView !== 'archive');
+    action.textContent = accessView === 'archive' ? 'Restore selected' : 'Delete selected';
+    inputs.forEach(input => { input.checked = accessSelected.has(input.dataset.accessId); input.disabled = accessBusy; });
+    $$('[data-access-view]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.accessView === accessView)); b.disabled = accessBusy; });
+  }
   function renderAccess() {
     const a = data.access, words = { opened: ['Opened', 'check'], refused: ['Wrong password', 'down'], code: ['Wrong code', 'down'], phone: ['Phone connected', 'check'], removed: ['Login deleted', 'off'], locked: ['Locked for 15 minutes', 'off'] };
+    if (accessMember !== a.member) { accessMember = a.member; accessView = 'recent'; accessSelected.clear(); $('[data-access-status]').textContent = ''; }
     fill($('[data-access-facts]'), [['Signed in now', one(a.sessions, 'device')], ['Refused, last 24 hours', count(a.refused)], ...(a.member ? [['You are', a.member]] : []), ['Your session ends', stamp(a.expires)]].map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
-    fill($('[data-access-log]'), a.log.length ? a.log.map(e => el('li', { 'data-result': e.result }, icon(words[e.result]?.[1] || 'dot'), el('b', { text: `${words[e.result]?.[0] || e.result}${e.member ? (e.result === 'opened' ? ' by ' : ' for ') + e.member : ''}` }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }))) : el('li', { class: 'ops-empty', text: 'Sign-ins are listed here from now on.' }));
+    $('[data-access-tools]').hidden = !a.may?.includes('settings');
+    const rows = accessRows(); for (const id of accessSelected) if (!rows.some(e => accessKey(e) === id)) accessSelected.delete(id);
+    fill($('[data-access-log]'), rows.length ? rows.map(e => {
+      const label = `${words[e.result]?.[0] || e.result}${e.member ? (e.result === 'opened' ? ' by ' : ' for ') + e.member : ''}`, id = accessKey(e);
+      return el('li', { 'data-result': e.result }, el('input', { type: 'checkbox', 'data-access-id': id, 'aria-label': `Select ${label}, ${stamp(e.ts)}`, onchange: event => { event.target.checked ? accessSelected.add(id) : accessSelected.delete(id); accessButtons(); } }), icon(words[e.result]?.[1] || 'dot'), el('b', { text: label }), el('span', { text: `${country(e.country)}, ${e.device}` }), el('time', { text: stamp(e.ts) }));
+    }) : el('li', { class: 'ops-empty', text: accessView === 'archive' ? 'No archived entries.' : 'No recent entries to show.' }));
+    $('[data-access-note]').textContent = accessView === 'archive' ? 'Restore selected entries to History. Security records stay intact.' : 'Deleted entries move to Archive. Security records stay intact.';
+    accessButtons();
   }
+  $$('[data-access-view]').forEach(b => b.addEventListener('click', () => { accessView = b.dataset.accessView; accessSelected.clear(); $('[data-access-status]').textContent = ''; if (data) renderAccess(); }));
+  $('[data-access-all]').addEventListener('change', e => { accessSelected.clear(); if (e.target.checked) accessRows().forEach(row => accessSelected.add(accessKey(row))); accessButtons(); });
+  $('[data-access-action]').addEventListener('click', async () => {
+    if (accessBusy || !accessSelected.size || !data) return;
+    const member = data.access.member, action = accessView === 'archive' ? 'restore' : 'archive', ids = accessRows().filter(e => accessSelected.has(accessKey(e))).map(({ id, ts }) => ({ id, ts })), say = $('[data-access-status]');
+    accessBusy = true; say.textContent = ''; accessButtons();
+    try {
+      const next = await api('access-view', { action, ids });
+      if (!data || data.access.member !== member) return;
+      data.access = next; accessSelected.clear(); say.textContent = action === 'archive' ? 'Moved to Archive. The security log is unchanged.' : 'Selected entries restored.';
+    } catch (e) { if (e.status === 401) fail(e); else say.textContent = e.message; }
+    finally { accessBusy = false; if (data) renderAccess(); }
+  });
 
   // ── The visitors of one day, one line each, the newest first ──
   let guests = null, guestDay = '', guestMost = 25, guestAsk = 0, guestKey = '', spot = ''; const unfolded = new Set(), LINE = 8;

@@ -253,3 +253,23 @@
 @media (max-width: 460px) { .ops-bar__brand span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ops *, .ops *::before, .ops *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .ops-bars__track i, .ops-funnel__bar, .ops-spark i { background: Highlight; } .ops-chart .bar { fill: Highlight; } }
+
+/* Security history: archive is a view only; keep its controls usable on a phone. */
+.ops-access-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 12px 0 8px; }
+.ops-access-tools[hidden] { display: none; }
+.ops-access-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ops-access-all { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 40px; }
+.ops-access-tools .ops-note { flex-basis: 100%; margin: 0; }
+.ops-access-tools [role=status]:empty { display: none; }
+[data-access-log] li:not(.ops-empty) { grid-template-columns: 25px 18px minmax(0,1fr) auto; gap: 0 8px; }
+[data-access-log] input, .ops-access-all input { width: 20px; height: 20px; accent-color: var(--mint); cursor: pointer; }
+[data-access-log] input { grid-area: 1 / 1 / 3; }
+[data-access-log] .ico { grid-area: 1 / 2; }
+[data-access-log] b { grid-column: 3; }
+[data-access-log] span { grid-column: 3; }
+[data-access-log] time { grid-area: 1 / 4 / 3; }
+@media (max-width: 450px) {
+  .ops-access-actions { width: 100%; justify-content: space-between; }
+  [data-access-log] li:not(.ops-empty) { grid-template-columns: 25px 18px minmax(0,1fr); }
+  [data-access-log] time { grid-area: 3 / 3; margin-top: 4px; }
+}

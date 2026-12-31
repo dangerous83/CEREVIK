@@ -35,7 +35,7 @@ const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own', PASS = '__Hos
    It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
    message); everybody else is "cannot tell", and a cookie from before is taken away. */
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
-const SCHEMA_VERSION = '10';
+const SCHEMA_VERSION = '11';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -43,6 +43,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS analytics_daily (day TEXT PRIMARY KEY, audience INTEGER NOT NULL, visits INTEGER NOT NULL, views INTEGER NOT NULL, enquiries INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS admin_access (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, result TEXT NOT NULL, country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '')`,
+  `CREATE TABLE IF NOT EXISTS admin_access_archive (viewer TEXT NOT NULL, access_id INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (viewer, access_id, ts))`,
   `CREATE TABLE IF NOT EXISTS analytics_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS analytics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   PUSH_SCHEMA, ALERTS_SCHEMA, ...SOCIAL_SCHEMA,
@@ -323,18 +324,23 @@ async function removeMember(request, env, db, now, later) {
 async function access(db, now, expires, member) {
   const may = await mayOpen(db, member);
   // Who signed in, and from where, stands under Settings. It does not leave the server for anybody else.
-  if (!may.includes('settings')) return { log: [], sessions: 0, refused: 0, expires, member, may };
-  const [log, counts] = await db.batch([
-    db.prepare('SELECT ts, result, country, device, member FROM admin_access ORDER BY ts DESC LIMIT 12'),
+  if (!may.includes('settings')) return { log: [], archived: [], sessions: 0, refused: 0, expires, member, may };
+  const [recent, archive, counts] = await db.batch([
+    db.prepare(`SELECT a.id, a.ts, a.result, a.country, a.device, a.member,
+      EXISTS(SELECT 1 FROM admin_access_archive h WHERE h.viewer = ? AND h.access_id = a.id AND h.ts = a.ts) AS archived
+      FROM admin_access a ORDER BY a.ts DESC, a.id DESC LIMIT 12`).bind(member),
+    db.prepare(`SELECT a.id, a.ts, a.result, a.country, a.device, a.member
+      FROM admin_access a JOIN admin_access_archive h ON h.access_id = a.id AND h.ts = a.ts
+      WHERE h.viewer = ? ORDER BY a.ts DESC, a.id DESC LIMIT 12`).bind(member),
     db.prepare("SELECT (SELECT COUNT(*) FROM admin_sessions WHERE expires > ?1) AS sessions, (SELECT COUNT(*) FROM admin_access WHERE result NOT IN ('opened', 'phone', 'removed') AND ts > ?2) AS refused").bind(now, now - DAY)
   ]);
-  return { log: log.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member, may };
+  return { log: recent.results.filter(e => !e.archived), archived: archive.results, sessions: Number(counts.results[0].sessions), refused: Number(counts.results[0].refused), expires, member, may };
 }
 
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/admin/access-view', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -354,6 +360,7 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM analytics_events WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare("DELETE FROM analytics_meta WHERE key LIKE 'visitor:%' AND key < ?").bind(`visitor:${dayOf(now)}`),
         db.prepare('DELETE FROM admin_access WHERE ts < ?').bind(now - 90 * DAY),
+        db.prepare('DELETE FROM admin_access_archive WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
       ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), whatsappCare(db, now), hoursCare(db, now)])).catch(() => {}));
@@ -386,6 +393,21 @@ export async function handleAnalytics(context) {
       if (await memberOf(request, db, now) !== CEO) return json({ error: `Only ${CEO} can open this.` }, 403);
       const done = request.method === 'GET' ? await ticks(db) : await tick(db, await bodyJSON(request));
       return json(done, done.error ? 400 : 200);
+    }
+    // This only changes the signed-in owner's view. The audit log, refusal counts, alerts and session records are untouched.
+    if (route === '/api/admin/access-view') {
+      const no = await shut('settings'); if (no) return no;
+      const member = await memberOf(request, db, now), expires = await authenticated(request, db, now);
+      if (request.method === 'GET') return json(await access(db, now, expires, member));
+      const body = await bodyJSON(request), action = body.action;
+      if (!['archive', 'restore'].includes(action) || !Array.isArray(body.ids) || !body.ids.length || body.ids.length > 12 ||
+          body.ids.some(e => !e || !Number.isSafeInteger(e.id) || !Number.isSafeInteger(e.ts) || e.id <= 0 || e.ts <= 0)) return json({ error: 'Choose up to 12 login entries.' }, 400);
+      const current = await access(db, now, expires, member), available = action === 'archive' ? current.log : current.archived;
+      const entries = body.ids.filter((e, i, all) => all.findIndex(v => v.id === e.id && v.ts === e.ts) === i && available.some(v => v.id === e.id && v.ts === e.ts));
+      if (entries.length) await db.batch(entries.map(e => action === 'archive'
+        ? db.prepare('INSERT OR IGNORE INTO admin_access_archive (viewer, access_id, ts) VALUES (?, ?, ?)').bind(member, e.id, e.ts)
+        : db.prepare('DELETE FROM admin_access_archive WHERE viewer = ? AND access_id = ? AND ts = ?').bind(member, e.id, e.ts)));
+      return json(await access(db, now, expires, member));
     }
     if (route === '/api/admin/alerts') {
       const no = await shut('settings'); if (no) return no;
