@@ -1,0 +1,29 @@
+/* A tall film beside the words that explain it (src/talk-film.mjs). The picture stays as it was designed: the light is only around it. */
+.tf { padding-block: clamp(64px, 7vw, 130px); background: radial-gradient(52% 60% at 74% 50%, #05533f70, transparent 74%), #010f0b; color: #fff; overflow: clip; }
+[dir="rtl"] .tf { background: radial-gradient(52% 60% at 26% 50%, #05533f70, transparent 74%), #010f0b; }
+.tf__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 7vw, 120px); }
+.tf__words .section-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2vw, 30px); margin-bottom: clamp(24px, 2.6vw, 40px); } .tf__words .section-head .lead { max-width: 36ch; margin: 0; justify-self: start; }
+.tf__acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.tf__film { position: relative; width: min(440px, 36vw, calc((100svh - 170px) * 9 / 16)); min-width: 264px; margin-bottom: 38px; }
+.tf__screen { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 28px; background: #000; box-shadow: 0 0 0 1px #99efd62e, 0 0 90px -18px #51d9b866, 0 40px 110px -34px #000; transition: transform .7s var(--ease-out), box-shadow .7s; }
+.tf__screen :is(video, .tf__cover) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; } .tf__cover { transition: transform 1.1s var(--ease-out), opacity .4s; }
+.tf__film:not(.is-ready) .tf__cover, .tf__film.is-on .tf__cover { opacity: 0; pointer-events: none; } .tf__film:not(.is-on) .tf__screen { cursor: pointer; }
+
+.tf__play { display: none; } .is-ready .tf__play {
+  position: absolute; z-index: 2; left: 50%; bottom: 0; translate: -50% 50%; display: inline-flex; align-items: center; gap: 14px; padding: 9px 28px 9px 9px; border: 0; border-radius: 99px; white-space: nowrap;
+  background: #51d9b8; color: #010f0b; font: inherit; text-align: start; cursor: pointer; box-shadow: 0 0 0 7px #010f0b, 0 18px 60px -6px #51d9b859; transition: background-color .3s, transform .5s var(--ease-out), opacity .3s;
+} [dir="rtl"] .is-ready .tf__play { padding: 9px 9px 9px 28px; }
+.tf__ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #010f0b; color: #99efd6; } .tf__ico .ico { width: 21px; height: 21px; }
+.tf__say { display: grid; gap: 2px; line-height: 1.15; } .tf__say b { font-size: 18px; font-weight: 700; } .tf__say small { font-size: 14px; opacity: .78; }
+.tf__play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; } .is-on .tf__play { opacity: 0; visibility: hidden; pointer-events: none; }
+.tf__status { position: absolute; inset: calc(100% + 12px) 0 auto; margin: 0; font-size: 14px; text-align: center; }
+
+@media (hover: hover) and (pointer: fine) {
+  .tf__film:not(.is-on):hover .tf__cover { transform: scale(1.05); } .tf__film:not(.is-on):hover .tf__play { background: #99efd6; transform: scale(1.045); }
+  .tf__film:not(.is-on):hover .tf__screen { transform: translateY(-8px) rotate(-.8deg); box-shadow: 0 0 0 1px #99efd66b, 0 0 130px -10px #51d9b899, 0 54px 120px -34px #000; }
+}
+@media (max-width: 860px) {
+  .tf__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tf__words { display: contents; } .tf__words .section-head { margin: 0; } .tf__acts { order: 3; } .tf__acts .btn { flex: 1 1 100%; justify-content: space-between; }
+  .tf__film { order: 2; width: min(100%, 400px, calc((100svh - 130px) * 9 / 16)); justify-self: center; } .tf__screen { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .tf__screen, .tf__cover, .tf__play { transition: none; transform: none !important; } }

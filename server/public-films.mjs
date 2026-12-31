@@ -61,7 +61,15 @@ async function pieces(request, env, name, size) {
   return new Response(out.readable, { status: range ? 206 : 200, headers });
 }
 
-export async function handlePublicFilm({ request, env, params }) {
+/* Films that came to the storage with a post of ours (blog-feed.mjs) and stay on a page for good. The Blog clears its own copies when a post is no longer shown,
+   so the first visit makes a copy under public/, and from then on the film doesn't need the post any more. */
+const KEPT = { 'villa-not-built.mp4': 'blog/6b3671e55871fb99d5ebf2e4-1.mp4', 'real-or-ai.mp4': 'blog/6b33e5630b7a09ebb58530f9-1.mp4' }, copying = new Set();
+async function keep(bucket, from, to) {
+  if (copying.has(to)) return; copying.add(to);
+  try { const film = await bucket.get(from); if (film) await bucket.put(to, film.body, { httpMetadata: { contentType: 'video/mp4' } }); } finally { copying.delete(to); }
+}
+
+export async function handlePublicFilm({ request, env, params, waitUntil }) {
   const name = [].concat(params.path || []).join('/');
   if (name.startsWith('blog/')) return blogFile(request, env, name);
   if (name.startsWith('post/')) return postFile(request, env, name);
@@ -70,7 +78,8 @@ export async function handlePublicFilm({ request, env, params }) {
   if (!env.FILM_BUCKET) return no(503, 'This film is being prepared.');
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   if (!NAME.test(name)) return no(404, 'Not found.');
-  const key = `public/${name}`, meta = await env.FILM_BUCKET.head(key);
+  let key = `public/${name}`, meta = await env.FILM_BUCKET.head(key);
+  if (!meta && Object.hasOwn(KEPT, name)) { const lasting = key; key = KEPT[name]; meta = await env.FILM_BUCKET.head(key); if (meta) waitUntil(keep(env.FILM_BUCKET, key, lasting).catch(e => console.error('film', e.message))); }
   if (!meta) return no(404, 'Not found.');
   const headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: meta.httpEtag, 'Last-Modified': meta.uploaded.toUTCString(), 'X-Content-Type-Options': 'nosniff' });
   if (request.headers.get('If-None-Match') === meta.httpEtag) return new Response(null, { status: 304, headers });

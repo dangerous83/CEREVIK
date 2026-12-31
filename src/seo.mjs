@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { BRAND_FILM, brandFilmData } from './brand-film.mjs';
+import { talkFilmEntry } from './talk-film.mjs';
 import { SERVICE_AR_FLOW, FAQ_AR_REGION } from './locales/ar-services.mjs';
 import { SERVICE_AR, SERVICE_DETAILS } from './locales/ar.mjs';
 import { translate, pageURL } from './i18n.mjs';
@@ -403,6 +404,10 @@ export function schemaFor(page, seo) {
     webpage.mainEntity = list.length > 1 ? list.map(v => ({ '@id': v['@id'] })) : { '@id': list[0]['@id'] };
   }
   if (page.brandFilm) graph.push({ ...brandFilmData(), publisher: { '@id': ORG }, creator: { '@id': ORG }, ...(lang === 'ar' ? { name: translate(BRAND_FILM.title), description: translate(BRAND_FILM.description) } : {}) });
+  if (page.talk) graph.push(...page.talk.map(talkFilmEntry).map(v => ({
+    '@type': 'VideoObject', '@id': `${v.file}#video`, name: lang === 'ar' ? translate(v.name) : v.name, description: lang === 'ar' ? translate(v.description) : v.description, thumbnailUrl: v.thumbnail, uploadDate: v.published, duration: `PT${v.seconds}S`,
+    contentUrl: v.file, encodingFormat: 'video/mp4', width: 1080, height: 1920, inLanguage: 'en', publisher: { '@id': ORG }, creator: { '@id': ORG }
+  })));
   if (page.posts) graph.push(...page.films.map(v => ({
     '@type': 'VideoObject', '@id': `${v.file}#video`, name: lang === 'ar' ? translate(v.name) : v.name, description: lang === 'ar' ? translate(v.description) : v.description, thumbnailUrl: v.thumbnail, uploadDate: v.published, duration: `PT${v.seconds}S`,
     contentUrl: v.file, encodingFormat: 'video/mp4', width: 1080, height: 1350, inLanguage: 'en', publisher: { '@id': ORG }, creator: { '@id': ORG }

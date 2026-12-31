@@ -153,6 +153,8 @@ export const ALT = {
   'films/cut-twice': ['Twice logo in a cream circle on a dark red background', 'شعار Twice في دائرة بلون الكريم على خلفية حمراء داكنة'],
   'films/social-1': ['CEREVIK story with film frames joined by lines and the words “Every frame, connected to your story”', 'قصة من CEREVIK بلقطات فيلم تصلها خطوط وعبارة “Every frame, connected to your story”'],
   'films/social-3': ['CEREVIK story with a website design and the words “Your website is your first impression”', 'قصة من CEREVIK بتصميم موقع وعبارة “Your website is your first impression”'],
+  'talk/villa-not-built': ['Villa by the water at dusk, half finished and half drawn in green lines above its floor plan, with the words “This villa doesn’t exist”', 'فيلا على الماء وقت الغروب، نصفها مكتمل ونصفها مرسوم بخطوط خضراء فوق مخططها، مع عبارة “This villa doesn’t exist”'],
+  'talk/real-or-ai': ['Film clapperboard turning into points of green light, with the words “Real or AI?”', 'لوح تصوير سينمائي يتحول إلى نقاط من الضوء الأخضر، مع عبارة “Real or AI?”'],
   'motion-stories/ai-film': ['Film frames joined by lines of light, with the words “Every frame, connected to your story”', 'لقطات فيلم تصلها خطوط من الضوء، مع عبارة “Every frame, connected to your story”'],
   'motion-stories/websites': ['Dark green website design with the words “Your website is your first impression”', 'تصميم موقع أخضر داكن مع عبارة “Your website is your first impression”'],
   'motion-stories/ideas': ['Three cards with the words “Brand thinking, creative design, intelligent production”', 'ثلاث بطاقات بعبارات “Brand thinking” و“creative design” و“intelligent production”'],
