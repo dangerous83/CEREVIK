@@ -245,8 +245,8 @@
   const square = m => { const s = ownCover(m) || (m.still ||= {}); s.sx ??= .5; s.sy ??= .5; return s; };
   const shift = (m, c) => { const s = square(m), [w, h] = partOf(shapeOf(m)); return onProfile() ? [Math.round((1 - w) * c.width * (.5 - s.sx)), Math.round((1 - h) * c.height * (.5 - s.sy))] : [0, 0]; };
   const moved = m => shift(m, { width: 1080, height: 1080 / shapeOf(m) }).some(Boolean);
-  /** What has to be put on the first frame: an own picture, or a frame that is another one or whose square was moved. `asIs`: this browser cannot do it. */
-  const inFilm = m => m && (ownCover(m) || (moved(m) || m.at > 0 && !m.asIs ? m.still ||= {} : null)), recipeOf = m => { const o = ownCover(m), s = square(m); return `${o ? cutOf(o) : `at ${m.at}`}${moved(m) ? ` ${s.sx.toFixed(3)} ${s.sy.toFixed(3)}` : ''}`; };
+  /** What has to be put on the first frame: an own picture, or a frame that is another one or whose square was moved. */
+  const inFilm = m => m && (ownCover(m) || (moved(m) || m.at > 0 ? m.still ||= {} : null)), recipeOf = m => { const o = ownCover(m), s = square(m); return `${o ? cutOf(o) : `at ${m.at}`}${moved(m) ? ` ${s.sx.toFixed(3)} ${s.sy.toFixed(3)}` : ''}`; };
   const exact = ms => `${Math.floor(ms / 60000)}:${pad(Math.floor(ms / 1000) % 60)}.${Math.floor(ms / 100) % 10}`;
   let wanted = -1, reached = -1, posterSoon = 0;
   /** The cover as it is now, for the small pictures, the preview and "Your Instagram". */
@@ -332,13 +332,23 @@
     try { const ready = wait(v, 'loadeddata', 30000); v.src = address(m); await ready; const there = wait(v, 'seeked', 20000); v.currentTime = Math.max(0, Math.min(m.at / 1000, v.duration - .02)) + .001; await there; return asItem(shoot(v, 1920)); }
     catch { throw new Error('The frame for the cover could not be read. Please choose another moment and try again.'); } finally { v.removeAttribute('src'); v.load(); }
   }
+  /** Opens the new video and looks: its first frame has to be the cover, and it has to be as long as before. Otherwise nothing goes out. */
+  async function proven(blob, m, painted) {
+    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), url = URL.createObjectURL(blob), look = (from, w, h) => { const c = canvasOf(32, 32), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(from, 0, 0, w, h, 0, 0, 32, 32); return x.getImageData(0, 0, 32, 32).data; };
+    try {
+      const ready = wait(v, 'loadeddata', 30000); v.src = url; await ready; const there = wait(v, 'seeked', 20000); v.currentTime = .001; await there;
+      const want = canvasOf(540, 540 / shapeOf(m)); painted(want); const a = look(v, v.videoWidth, v.videoHeight), b = look(want, want.width, want.height); let off = 0; for (let i = 0; i < a.length; i++) if (i % 4 < 3) off += Math.abs(a[i] - b[i]); off /= 3072;
+      if (off > 16 || m.seconds && Math.abs(v.duration - m.seconds) > .5) throw new Error('wrong');
+    } catch { throw new Error('This browser did not get your cover onto the first frame. Nothing was posted. Please try again, or use Chrome on a computer.'); } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
+  }
   /** Puts a cover into the video and sends that video. What was made before and still fits is used again. */
   async function film() {
     const m = covers(), o = inFilm(m), own = ownCover(m); if (!o) return; if (own) await wakeCover(own); const now = `first ${m.id} ${recipeOf(m)}`; if (o.film && o.made === now) return;
     const tellHow = p => say(`Putting your cover into the video… ${Math.round(p * 100)}%. Please keep this page open.`); tellHow(0);
     const { coverFilm } = await import(new URL(box.dataset.coverFilm, document.baseURI).href).catch(() => { throw new Error('The part that writes the video did not load. Please press Save draft, reload this page and try again.'); });
     const whole = m.blob || await fetch(address(m)).then(r => { if (!r.ok) throw new Error('The video of this post is not here any more. Please add it again.'); return r.blob(); });
-    const item = own || await still(m), made = await coverFilm({ film: whole, paint: c => paint(c, item, Boolean(own?.fit), shift(m, c)), progress: tellHow }).catch(e => { if (!own && !moved(m)) { m.asIs = true; return null; } throw new Error(own ? e.message : e.message.replace('choose a frame of the video', 'put the square back in the middle')); }); if (!made) return; say('Sending the video with your cover…');
+    const item = own || await still(m), made = await coverFilm({ film: whole, paint: c => paint(c, item, Boolean(own?.fit), shift(m, c)), progress: tellHow }).catch(e => { throw new Error(`${e.message.replace('choose a frame of the video', 'export the video with the cover as its first frame')} Nothing was posted.`); });
+    await proven(made.blob, m, c => paint(c, item, Boolean(own?.fit), shift(m, c))); say('Sending the video with your cover…');
     o.film = await send({ type: 'video', key: m.key || m.id, blob: made.blob }); o.at = made.at; o.made = now;
   }
   field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });
