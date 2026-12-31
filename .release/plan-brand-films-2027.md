@@ -4,7 +4,7 @@ headline: One message for 2027: how to plan your brand's films this year
 seo_title: AI Video Dubai: Brand Video Plan for 2027
 description: Plan your brand's AI videos in Dubai for 2027: choose one message, mark the dates that matter in the UAE and Asia, and prepare each film before the rush.
 lead: Happy New Year from Cerevik Media Advertising. Before the calendar fills up, answer one question: what is the one thing people should remember about your brand in 2027?
-date: 2027-01-01
+date: 2026-12-31
 topic: ai-video
 picture: assets/img/blog/plan-brand-films-2027-midnight.webp
 ---
@@ -15,7 +15,7 @@ Many yearly plans begin with a list of posts. Begin with a sentence instead: "In
 - **Clear:** the clinic that explains everything before you decide.
 - **Too wide:** quality, service, innovation and trust.
 
-Write it down and show it to someone outside your company. If they can repeat it the next day, you have your message. Every film this year can then say it in a different way.
+Write it down and show it to someone outside your company. If they can repeat it the next day, you have your message. Every film in 2027 can then say it in a different way.
 
 ![A blank sheet of paper and a pen under a desk lamp at night, with fireworks over a city by the water in the window](assets/img/blog/plan-brand-films-2027-midnight.webp "Picture made with AI for this article")
 

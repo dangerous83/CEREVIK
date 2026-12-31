@@ -1,4 +1,4 @@
-# Holds the New Year article that the owner approved, and puts it on main at 10:00 PM Manila, 1 January 2027 (14:00 UTC). AT is the only thing to change for another moment; the article's date follows it.
+# Holds the New Year article that the owner approved, and puts it on main at 10:00 PM Manila, 31 December 2026 (14:00 UTC). AT is the only thing to change for another moment; the article's date follows it.
 # It lives only on the branch release-new-year. A newer push to this branch replaces the waiting run. To stop it, cancel the run in Actions.
 name: Release the New Year article
 on:
@@ -10,7 +10,7 @@ concurrency:
   group: release-new-year
   cancel-in-progress: true
 env:
-  AT: '2027-01-01T14:00:05Z'
+  AT: '2026-12-31T14:00:05Z'
 jobs:
   ready:
     runs-on: ubuntu-latest
