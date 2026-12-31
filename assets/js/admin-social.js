@@ -134,11 +134,11 @@
   }
   function video(file) {
     return new Promise((ok, no) => {
-      const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), url = URL.createObjectURL(file), fail = text => { clearTimeout(timer); URL.revokeObjectURL(url); no(new Error(text)); }, timer = setTimeout(() => finish(''), 12000);
-      const finish = thumb => { clearTimeout(timer); ok({ type: 'video', blob: file, thumb, at: usually(v.duration), ratio: v.videoWidth ? v.videoWidth / v.videoHeight : 0, seconds: Number.isFinite(v.duration) ? v.duration : 0, url }); };
+      let at = 0, looked = false; const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }), url = URL.createObjectURL(file), fail = text => { clearTimeout(timer); URL.revokeObjectURL(url); no(new Error(text)); }, timer = setTimeout(() => finish(''), 12000);
+      const finish = thumb => { clearTimeout(timer); ok({ type: 'video', blob: file, thumb, at, ratio: v.videoWidth ? v.videoWidth / v.videoHeight : 0, seconds: Number.isFinite(v.duration) ? v.duration : 0, url }); };
       v.onerror = () => fail(`${file.name} could not be opened. Please export it as MP4.`);
-      v.onloadedmetadata = () => { if (v.duration < 3) return fail('A video needs at least 3 seconds.'); v.currentTime = usually(v.duration) / 1000; };
-      v.onseeked = () => { try { finish(small(v, v.videoWidth, v.videoHeight)); } catch { finish(''); } };
+      v.onloadedmetadata = () => { if (v.duration < 3) return fail('A video needs at least 3 seconds.'); v.currentTime = .001; };
+      v.onseeked = () => { try { if (!looked && black(v)) { looked = true; at = usually(v.duration); v.currentTime = at / 1000; return; } finish(small(v, v.videoWidth, v.videoHeight)); } catch { finish(''); } };
       v.src = url;
     });
   }
@@ -225,15 +225,18 @@
   }
 
   // ── The cover of a video ──
-  /* As in Instagram: a moment of the video, or a picture of one's own. Instagram and TikTok let another program choose only a moment. So an own picture
-     becomes the last 0.2 seconds of the video, made in this browser (src/cover-film.mjs) when the post is planned.
+  /* As in Instagram: a moment of the video, or a picture of one's own. No place takes a picture from another program, and Facebook and LinkedIn take not
+     even a moment. The first frame is the one that shows for sure on Instagram. So every other cover is put on the first frame of the video, made in this
+     browser (src/cover-film.mjs) when the post is planned, and that video goes to every place.
      The square is what the profile shows. Instagram always takes the middle of a cover, 3:4, and lets no other program say anything else. So when the owner
      drags the square, the cover itself is moved until the square stands in its middle, also when it is a frame of the video (`still`). */
   const coverBox = $('[data-post-cover]'), faceBox = $('[data-cover-face]'), sheet = $('canvas', faceBox), probe = $('video', faceBox), strip = $('[data-cover-strip] div');
-  /** The moment a new video starts with: one second in, because the first frame is often black. */
+  /** The moment a new video starts with when its first frame is black: one second in. Otherwise the first frame is the cover. */
   function usually(seconds) { return Math.round(1000 * Math.min(1, (seconds || 0) / 3)); }
+  function black(v) { const c = canvasOf(24, 24), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; return sum / (3 * 576) < 14; }
+  /** Where Buffer can set a cover. */
   const takes = t => t.c.service === 'instagram' && t.type !== 'story' || t.c.service === 'tiktok';
-  const covers = () => media.length === 1 && media[0].type === 'video' && (!channels().length || open4().some(takes)) ? media[0] : null;
+  const covers = () => media.length === 1 && media[0].type === 'video' && (!channels().length || open4().some(t => t.type !== 'story')) ? media[0] : null;
   const ownCover = m => m?.from === 'own' && m.cover ? m.cover : null, cutOf = o => `${o.pic} ${o.fit ? 'whole' : `${o.x.toFixed(3)} ${o.y.toFixed(3)} ${o.z.toFixed(2)}`}`;
   const onProfile = () => !channels().length || open4().some(t => takes(t) && t.c.service === 'instagram'), shapeOf = m => m.ratio || 9 / 16;
   /** The part of the cover that the profile shows, to the side and up: 1 is all of it. */
@@ -242,8 +245,8 @@
   const square = m => { const s = ownCover(m) || (m.still ||= {}); s.sx ??= .5; s.sy ??= .5; return s; };
   const shift = (m, c) => { const s = square(m), [w, h] = partOf(shapeOf(m)); return onProfile() ? [Math.round((1 - w) * c.width * (.5 - s.sx)), Math.round((1 - h) * c.height * (.5 - s.sy))] : [0, 0]; };
   const moved = m => shift(m, { width: 1080, height: 1080 / shapeOf(m) }).some(Boolean);
-  /** What has to be put into the video: an own picture, or a frame whose square was moved. Otherwise the moment alone is enough. */
-  const inFilm = m => m && (ownCover(m) || (moved(m) ? m.still : null)), recipeOf = m => { const o = ownCover(m), s = square(m); return `${o ? cutOf(o) : `at ${m.at}`}${moved(m) ? ` ${s.sx.toFixed(3)} ${s.sy.toFixed(3)}` : ''}`; };
+  /** What has to be put on the first frame: an own picture, or a frame that is another one or whose square was moved. `asIs`: this browser cannot do it. */
+  const inFilm = m => m && (ownCover(m) || (moved(m) || m.at > 0 && !m.asIs ? m.still ||= {} : null)), recipeOf = m => { const o = ownCover(m), s = square(m); return `${o ? cutOf(o) : `at ${m.at}`}${moved(m) ? ` ${s.sx.toFixed(3)} ${s.sy.toFixed(3)}` : ''}`; };
   const exact = ms => `${Math.floor(ms / 60000)}:${pad(Math.floor(ms / 1000) % 60)}.${Math.floor(ms / 100) % 10}`;
   let wanted = -1, reached = -1, posterSoon = 0;
   /** The cover as it is now, for the small pictures, the preview and "Your Instagram". */
@@ -271,8 +274,8 @@
   function poster(v, m) { if (!v || !m.view || v.dataset.face === m.faceKey) return; v.dataset.face = m.faceKey; clearTimeout(posterSoon); posterSoon = setTimeout(() => { v.poster = m.view.toDataURL('image/jpeg', .8); if (v.paused) v.load(); }, v.poster ? 300 : 0); }
   function cover() {
     const m = covers(); coverBox.hidden = !m; if (!m) { if (probe.dataset.of) { delete probe.dataset.of; probe.removeAttribute('src'); probe.load(); } return; }
-    m.from ||= m.cover ? 'own' : 'film'; if (!(m.at >= 0)) m.at = usually(m.seconds);
-    const own = m.from === 'own', o = ownCover(m), r = shapeOf(m), high = m.seconds * 1000 || 1, others = [...new Set(open4().filter(t => !takes(t)).map(t => t.type === 'story' ? `${netOf(t.c)} story` : netOf(t.c)))], ig = onProfile();
+    m.from ||= m.cover ? 'own' : 'film'; if (!(m.at >= 0)) m.at = 0;
+    const own = m.from === 'own', o = ownCover(m), r = shapeOf(m), high = m.seconds * 1000 || 1, names = (some, end) => [...new Set(open4().filter(some).map(t => netOf(t.c) + end))], free4 = names(t => t.type !== 'story' && !takes(t), ''), tales = names(t => t.type === 'story', ' story'), ig = onProfile();
     if (probe.dataset.of !== address(m)) { probe.dataset.of = address(m); reached = -1; probe.src = address(m); } wanted = m.at; seek(); if (m.strip && strip.firstChild !== m.strip[0]) strip.replaceChildren(...m.strip); else if (!m.strip) strip.replaceChildren();
     for (const b of $$('[data-cover-from]')) b.setAttribute('aria-pressed', String(b.dataset.coverFrom === m.from));
     $('[data-cover-film]').hidden = own; $('[data-cover-own]').hidden = !own; $('[data-cover-move]').hidden = !o; $('[data-cover-file] span').textContent = o ? 'Choose another picture' : 'Choose a picture';
@@ -288,8 +291,8 @@
     $('[data-cover-say]').replaceChildren(...[
       own ? !o ? 'JPG or PNG, best 1080 × 1920 pixels. Until you choose one, the frame stays the cover.' : o.fit ? 'The whole picture shows, on a soft copy of itself.' : loose ? free && ig ? 'To move the picture itself, drag it outside the square.' : 'Drag the picture to choose what shows.' : '' : 'Slide to the moment you want. People see it before the video plays.',
       ig && (!free ? 'The lines mark what your profile shows. The Reels tab shows all of it.' : !off ? 'Drag the square to choose what your profile shows. The Reels tab shows all of it.' : 'Your profile shows the square. Instagram always takes the middle, so the whole cover moves with it, and a soft edge fills the gap.'), soft && 'This picture is small, so the cover may look soft. 1080 × 1920 pixels are best.',
-      (o || off) && 'It becomes the last 0.2 seconds of the video, because Instagram lets other apps choose only a moment of the video, not a separate picture.',
-      others.length > 0 && `${others.join(' and ')}: the cover cannot be set there.`].filter(Boolean).map(text => el('span', { text })));
+      inFilm(m) && 'It becomes the very first frame of the video, for a blink. That is where Instagram takes the cover from.',
+      free4.length > 0 && `${free4.join(' and ')}: Buffer cannot set the cover there, so another frame may show. To be sure of it, post this video there by hand and choose the cover.`, tales.length > 0 && `${tales.join(' and ')}: a story has no cover.`].filter(Boolean).map(text => el('span', { text })));
   }
   const wakeCover = o => o.image ? Promise.resolve() : o.waking ||= fetch(`/media/post/${o.pic}.jpg`).then(r => { if (!r.ok) throw new Error('The picture of the cover is not here any more. Please choose it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(o, p); }).finally(() => { o.waking = null; });
   for (const b of $$('[data-cover-from]')) b.addEventListener('click', () => { const m = covers(); if (!m) return; m.from = b.dataset.coverFrom; draw(); if (m.from === 'own' && !m.cover) $('[data-cover-file] input').click(); });
@@ -331,11 +334,11 @@
   }
   /** Puts a cover into the video and sends that video. What was made before and still fits is used again. */
   async function film() {
-    const m = covers(), o = inFilm(m), own = ownCover(m); if (!o) return; if (own) await wakeCover(own); const now = `${m.id} ${recipeOf(m)}`; if (o.film && o.made === now) return;
+    const m = covers(), o = inFilm(m), own = ownCover(m); if (!o) return; if (own) await wakeCover(own); const now = `first ${m.id} ${recipeOf(m)}`; if (o.film && o.made === now) return;
     const tellHow = p => say(`Putting your cover into the video… ${Math.round(p * 100)}%. Please keep this page open.`); tellHow(0);
     const { coverFilm } = await import(new URL(box.dataset.coverFilm, document.baseURI).href).catch(() => { throw new Error('The part that writes the video did not load. Please press Save draft, reload this page and try again.'); });
     const whole = m.blob || await fetch(address(m)).then(r => { if (!r.ok) throw new Error('The video of this post is not here any more. Please add it again.'); return r.blob(); });
-    const item = own || await still(m), made = await coverFilm({ film: whole, paint: c => paint(c, item, Boolean(own?.fit), shift(m, c)), progress: tellHow }).catch(e => { throw new Error(own ? e.message : e.message.replace('choose a frame of the video', 'put the square back in the middle')); }); say('Sending the video with your cover…');
+    const item = own || await still(m), made = await coverFilm({ film: whole, paint: c => paint(c, item, Boolean(own?.fit), shift(m, c)), progress: tellHow }).catch(e => { if (!own && !moved(m)) { m.asIs = true; return null; } throw new Error(own ? e.message : e.message.replace('choose a frame of the video', 'put the square back in the middle')); }); if (!made) return; say('Sending the video with your cover…');
     o.film = await send({ type: 'video', key: m.key || m.id, blob: made.blob }); o.at = made.at; o.made = now;
   }
   field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });

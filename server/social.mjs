@@ -389,7 +389,7 @@ function refuse(c, type, text, media) {
 }
 const number = (value, low, high, other) => Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : other;
 /** Files as the panel sends them: the finished file, the whole picture it was cut from, and how it was cut. A video has the moment of its cover
-    (`at`, in milliseconds). With an uploaded cover it also has `cover`: that picture, how it was cut, and `film`, the video that holds it at the end.
+    (`at`, in milliseconds). With an uploaded cover it also has `cover`: that picture, how it was cut, and `film`, the video that holds it on its first frame.
     `sx` and `sy` say where the owner put the square that the profile shows. Without `pic` the cover is the frame at `at`, moved for that square. */
 async function filesOf(db, wanted) {
   const files = [], known = async id => uuid(id) ? db.prepare('SELECT id, type FROM social_media WHERE id = ?').bind(id).first() : null;
@@ -402,14 +402,16 @@ async function filesOf(db, wanted) {
 const moment = value => Number.isFinite(value) && value >= 0 && value < DAY ? Math.round(value) : -1; // -1: none was chosen, and the network takes the first frame.
 async function coverOf(w, known) {
   const pic = await known(w.pic), film = await known(w.film), sx = number(w.sx, 0, 1, .5), sy = number(w.sy, 0, 1, .5); if (w.pic !== '' && pic?.type !== 'image') return null;
-  return { pic: pic?.id || '', x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, ...(sx === .5 && sy === .5 ? {} : { sx, sy }), ...(film?.type === 'video' && moment(w.at) > 0 ? { film: film.id, at: moment(w.at), made: clean(w.made, 160) } : {}) };
+  return { pic: pic?.id || '', x: number(w.x, 0, 1, .5), y: number(w.y, 0, 1, .5), z: number(w.z, 1, 4, 1), fit: w.fit === true, ...(sx === .5 && sy === .5 ? {} : { sx, sy }), ...(film?.type === 'video' && w.at === 0 ? { film: film.id, at: 0, made: clean(w.made, 160) } : {}) };
 }
 /* The cover of a video (the owner's wish, 30 December 2026). Buffer takes only a moment of the video, on Instagram and TikTok, and refuses a picture of
-   its own. So the panel puts an uploaded picture into the video as its last moment (src/cover-film.mjs). That video goes only where the cover can be
-   set; every other place gets the video as it is, and chooses the cover itself. A story has no cover. */
-const covered = (t, media) => media.length === 1 && media[0].type === 'video' && NETS[t.c.service].cover === true && t.type !== 'story';
+   its own. So the panel puts the cover on the first frame of the video (src/cover-film.mjs), and that video goes to every place: Facebook and LinkedIn
+   choose their cover themselves, and there the first frame is the best chance. At the end of the video, where the cover stood until 31 December 2026,
+   Instagram did not show it, so a video made that way (`at` over 0) is not taken any more. A story has no cover and gets the video as it is. */
+const filmed = (t, media) => media.length === 1 && media[0].type === 'video' && t.type !== 'story';
+const covered = (t, media) => filmed(t, media) && NETS[t.c.service].cover === true;
 /** Which file goes to this place, and which moment of it is the cover. */
-const sends = (t, m, media) => covered(t, media) ? m.cover?.film ? { id: m.cover.film, type: 'video', at: m.cover.at } : { id: m.id, type: m.type, at: m.at } : { id: m.id, type: m.type, at: -1 };
+const sends = (t, m, media) => { const film = filmed(t, media) && m.cover?.film; return { id: film || m.id, type: m.type, at: !covered(t, media) ? -1 : film ? 0 : m.at }; };
 async function save(env, db, now, data) {
   const old = uuid(data.id) ? await db.prepare('SELECT * FROM social_posts WHERE id = ?').bind(data.id).first() : null;
   if (data.id && !old) return { error: GONE };
@@ -424,7 +426,7 @@ async function save(env, db, now, data) {
     if (!mine) return { error: 'Save your Buffer key first. You can keep this as a draft until then.' };
     if (!targets.length) return { error: 'Tick where this post should go.' };
     const no = targets.map(t => refuse(t.c, t.type, caption, media)).filter(Boolean); if (no.length) return { error: no.join(' ') };
-    if (media[0]?.cover && !media[0].cover.film && targets.some(t => covered(t, media))) return { error: 'Your cover is not in the video yet. Please try again.' };
+    if (media[0]?.cover && !media[0].cover.film && targets.some(t => filmed(t, media))) return { error: 'Your cover is not in the video yet. Please press Save draft, reload this page and try again.' };
     if (data.as === 'schedule' && due < now + 60000) return { error: 'Choose a time that is still ahead.' };
   } else if (!captionOf({ ...post, contact: 0 }) && !media.length) return { error: 'There is nothing to save yet.' };
   const id = old?.id || own || crypto.randomUUID(), row = { ...post, media: JSON.stringify(media), due, updated: now, tries: 0, error: '' };

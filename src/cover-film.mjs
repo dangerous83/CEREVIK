@@ -1,12 +1,14 @@
-/* Puts a picture into a video as its last moment, in the browser, so that Instagram can take it as the cover.
+/* Puts a picture into a video as its very first moment, in the browser, so that it becomes the cover.
    Instagram and TikTok let another program choose only a frame of the video, and Buffer refuses a cover that comes as a file of its own
-   (VideoAssetInput.thumbnailUrl in developers.buffer.com). So the picture becomes a frame: it stands for a fifth of a second after the end.
+   (VideoAssetInput.thumbnailUrl in developers.buffer.com). So the picture becomes a frame. It takes the place of the first two frames or so:
+   the video keeps its length and its sound stays in time. Until 31 December 2026 it stood after the end. Instagram did not show it from there,
+   while covers on the first frame showed in every post.
    The picture is made anew at a high rate (Instagram makes its own, smaller copy anyway) and the sound is copied as it is.
    Mediabunny (mediabunny.dev, Mozilla Public License 2.0) reads and writes the MP4. The panel loads this file only when somebody uploads a cover.
    `node tools/make-cover-film.mjs` makes assets/js/cover-film.min.js from this. */
-import { BlobSource, BufferTarget, Conversion, EncodedPacketSink, Input, Mp4OutputFormat, MP4, Output, QTFF, VideoSample } from 'mediabunny';
+import { BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, MP4, Output, QTFF, VideoSample } from 'mediabunny';
 
-const HOLD = .2, MB = 1048576, LONG = 1920; // Instagram takes no side over 1920.
+const HOLD = .06, MB = 1048576, LONG = 1920; // Instagram takes no side over 1920.
 const even = n => Math.max(2, 2 * Math.round(n / 2));
 export const can = () => typeof VideoEncoder === 'function' && typeof VideoDecoder === 'function';
 
@@ -19,31 +21,28 @@ export async function coverFilm({ film, paint, most = 95 * MB, progress = () => 
     const sound = await input.getPrimaryAudioTrack(), stats = await track.computePacketStats(), first = await track.getFirstTimestamp(), end = await track.computeDuration(), heardTo = sound ? await sound.computeDuration() : 0, long = Math.max(end, heardTo) - Math.max(0, first), hdr = await track.hasHighDynamicRange();
     const [w, h] = [await track.getDisplayWidth(), await track.getDisplayHeight()], k = Math.min(1, LONG / Math.max(w, h)), width = even(w * k), height = even(h * k), rate = Math.min(60, Math.max(10, stats.averagePacketRate || 30));
     // At least as many bits as the video has, and never a file that is too big to send.
-    const heard = sound ? 200000 : 0, room = most * 8 * .92 / (long + HOLD) - heard, wish = Math.max(stats.averageBitrate * 1.3 * k, width * height * rate * .16); let bits = Math.round(Math.min(room, wish, 40e6));
+    const heard = sound ? 200000 : 0, room = most * 8 * .92 / long - heard, wish = Math.max(stats.averageBitrate * 1.3 * k, width * height * rate * .16); let bits = Math.round(Math.min(room, wish, 40e6));
     const face = Object.assign(document.createElement('canvas'), { width, height }); face.getContext('2d', { willReadFrequently: true }); paint(face);
     for (let go = 0; go < 2; go++) {
-      const { buffer, at } = await write(bits, go); if (buffer.byteLength <= most) return { blob: new Blob([buffer], { type: 'video/mp4' }), at, seconds: at / 1000 + HOLD / 2, ratio: width / height };
+      const buffer = await write(bits); if (buffer.byteLength <= most) return { blob: new Blob([buffer], { type: 'video/mp4' }), at: 0, seconds: long, ratio: width / height };
       bits = Math.round(bits * .7 * most / buffer.byteLength);
     }
     throw new Error('With this cover the video gets over 95 MB. Please export it a little smaller, or choose a frame of the video.');
 
-    async function write(bitrate, go) {
-      const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() }), last = (await lastPacket(track)).timestamp; let start = -1, done = false;
+    async function write(bitrate) {
+      const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() }); let start = -1, put = 0;
       const conversion = await Conversion.init({ input, output, showWarnings: false,
         video: t => t !== track && t.id !== track.id ? { discard: true } : { codec: 'avc', bitrate, width, height, fit: 'fill', allowRotationMetadata: false, forceTranscode: true, keyFrameInterval: 2, process: sample => {
           if (hdr) sample = flat(sample);
-          if (done || sample.timestamp < last - Math.max(0, first) - .5 / rate) return sample;
-          // The cover comes after the last frame, and after the last of the sound: otherwise it would stand there until the sound is over.
-          done = true; const from = Math.max(sample.timestamp + (sample.duration || 1 / rate), heardTo - Math.max(0, first)), n = Math.max(3, Math.round(HOLD * rate)), step = HOLD / n; start = from;
-          const one = still(face, sample);
-          return [sample, ...Array.from({ length: n }, (_, i) => one({ timestamp: from + i * step, duration: step, encodeOptions: { keyFrame: i === 0 } }))];
+          if (!put) start = sample.timestamp; if (put && sample.timestamp >= start + HOLD) return sample;
+          return still(face, sample)({ timestamp: sample.timestamp, duration: sample.duration, encodeOptions: { keyFrame: !put++ } });
         } },
         audio: t => sound && t.id === sound.id ? { codec: 'aac' } : { discard: true } });
       if (!conversion.isValid || sound && !conversion.utilizedTracks.some(t => t.type === 'audio')) throw new Error('This browser cannot write this video. Please use Chrome, Edge or Safari on a computer, or choose a frame of the video.');
       conversion.onProgress = p => progress(Math.min(1, p)); const stop = () => conversion.cancel(); signal?.addEventListener('abort', stop, { once: true });
       try { await conversion.execute(); } finally { signal?.removeEventListener('abort', stop); }
-      if (start < 0) throw new Error('The cover did not get into the video. Please try again, or choose a frame of the video.');
-      return { buffer: output.target.buffer, at: Math.round((start + HOLD / 2) * 1000), go };
+      if (!put) throw new Error('The cover did not get into the video. Please try again, or choose a frame of the video.');
+      return output.target.buffer;
     }
   } finally { input.dispose?.(); }
 }
@@ -64,8 +63,4 @@ let sheet = null;
 function flat(sample) {
   const w = sample.displayWidth, h = sample.displayHeight; if (sheet?.width !== w || sheet?.height !== h) sheet = new OffscreenCanvas(w, h);
   sample.draw(sheet.getContext('2d'), 0, 0, w, h); return new VideoSample(sheet, { timestamp: sample.timestamp, duration: sample.duration });
-}
-/** The packet that is shown last. With B-frames that is not always the last one in the file. */
-async function lastPacket(track) {
-  const sink = new EncodedPacketSink(track), end = await track.computeDuration(); return await sink.getPacket(end, { metadataOnly: true });
 }
