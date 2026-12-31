@@ -3,6 +3,7 @@ import { PRICES, LANDING_PRICES, SITE, CLIENT_SITES, LOGO_DECKS, INTERACTIVE_PRO
 import { MOTIONS, MOTION_FILMS, chip, motionBack, motionFront } from './landing-motion.mjs';
 import { PLATFORM_TYPES, PLATFORM_PLANS, platformStage, platformCard, platformProof } from './landing-platform.mjs';
 import { WA_SIGN } from '../wa-sign.mjs';
+import { talkFilm, talkFilmEntry, TALK_FILMS } from '../talk-film.mjs';
 import { campaigns } from './campaigns/index.mjs';
 import { PLACES_ON_GLASS, SCREEN_PAGES, REAL_SCREENS, kiosk } from './landing-screen.mjs';
 
@@ -96,6 +97,7 @@ const SITE_TILES = ['uhud', 'inow', 'creaiva', 'mts', 'arcane', 'fph', 'kangen',
 const PAGES = [
   {
     id: 'film', path: 'ai-video-film.html', panel: 'AI video film', plans: 'ai-video', what: 'AI video', service: 'AI video production',
+    styles: ['talk-film.css'], scripts: ['talk-film.js'], talk: { film: TALK_FILMS.real, id: 'real-or-ai', title: 'Real or AI? Look closer.', lead: 'This film was created with artificial intelligence. We handle yours from the first script to the final cut, and it stays true to your brand.' },
     before: 'An AI film for', act: 'Get my film', ask: 'I would like an AI video', stage: filmStage, hint: 'and see it in the headline', last: 'trip',
     picks: { name: 'Scenes', list: SCENES.map(s => ({ label: s.label, pic: `landing/${s.id}-xs.webp`, word: s.word, line: s.line })) },
     size: p => [p.name], formTitle: 'Get your film',
@@ -331,8 +333,8 @@ const last = (r, l) => `<section class="ld-last ld-last--${l.id}" aria-labelledb
 export const landings = [...PAGES.map(l => ({
   path: l.path, title: l.panel, crumb: l.panel, description: l.faqs[0][1], nav: '',
   landing: { id: l.id, name: l.panel, before: l.before, act: l.act, service: l.service, source: `Landing page: ${l.panel}`, plans: plansOf(l.plans).map(p => ({ name: [p.name, p.size].filter(Boolean).join(', '), ...(l.quote ? {} : { aed: p.aed }) })), quote: l.quote === true, from: l.quote ? null : money(plansOf(l.plans)[0].aed), countries: MARKETS.map(m => m.name) },
-  faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css', ...(l.styles || [])], scripts: ['landing.js', ...(l.scripts || [])],
-  body: r => `${hero(r, l)}
+  faqs: l.faqs, card: l.card, bodyClass: `page-land page-land--${l.id}`, styles: ['landing.css', ...(l.styles || [])], scripts: ['landing.js', ...(l.scripts || [])], ...(l.talk ? { talk: [l.talk.film], films: [talkFilmEntry(l.talk.film)] } : {}),
+  body: r => `${hero(r, l)}${l.talk ? `\n${talkFilm(r, l.talk.film, { ...l.talk, act: l.act })}` : ''}
 ${packages(r, l)}
 ${proof(r, l)}
 ${steps(l)}

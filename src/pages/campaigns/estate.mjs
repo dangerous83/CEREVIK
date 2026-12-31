@@ -1,5 +1,6 @@
 import { ask, brand, calls, choice, FACTS, field, head, icon, nameBox, page, pic, picks, questions, scopeChoice, scopes, two, WHO, words } from './parts.mjs';
 import { onto } from './onto.mjs';
+import { talkFilm, talkFilmEntry, TALK_FILMS } from '../../talk-film.mjs';
 
 /* AI real estate video. One place, one camera, three times: the drawing, the finished building by day, the same building at night. The
    visitor chooses the kind of property and moves the time; the name of the project stands on the sign in front of it. */
@@ -64,6 +65,7 @@ l.body = r => `<section class="ld-hero cp-hero ce-hero" data-ld-hero aria-labell
   </div>
   <p class="cp-concept">Conceptual visualization</p>
 </section>
+${talkFilm(r, TALK_FILMS.villa, { id: 'villa-film', title: 'See what we do with your plans.', lead: 'Send us your architectural plans. We turn them into a cinematic video that lets buyers walk through their future home before the first stone is laid.', act: l.act })}
 ${films(r)}
 ${process(r)}
 ${needs()}
@@ -76,4 +78,5 @@ ${ask(r, l, { title: 'Show them what is coming.', text: 'Tell us about the prope
     field({ id: 'have', label: 'What do you have already?', brief: 'Available materials', type: 'ticks', list: ['Floor plans', 'Renders', '3D model', 'Site photos', 'Nothing yet'] }),
     field({ id: 'message', name: 'message', label: 'About the project (optional)', type: 'area', max: 900 })
   ] })}`;
-export default page(l);
+const made = page(l);
+export default { ...made, talk: [TALK_FILMS.villa], films: [talkFilmEntry(TALK_FILMS.villa)], styles: [...made.styles, 'talk-film.css'], scripts: [...made.scripts, 'talk-film.js'] };

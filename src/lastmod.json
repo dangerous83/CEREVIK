@@ -1,7 +1,7 @@
 {
  "index.html": {
-  "hash": "3363cd35b76763a6",
-  "date": "2027-01-01"
+  "hash": "4bace84347a83722",
+  "date": "2026-12-31"
  },
  "services.html": {
   "hash": "7bf42d7a3a938d89",
@@ -36,8 +36,8 @@
   "date": "2026-12-31"
  },
  "services/ai-video.html": {
-  "hash": "132e6a1fd9f43b67",
-  "date": "2027-01-01"
+  "hash": "a64bff40545fbb75",
+  "date": "2026-12-31"
  },
  "services/ai-brand-films.html": {
   "hash": "4ed7c1dfdf683618",
@@ -160,8 +160,8 @@
   "date": "2026-12-23"
  },
  "ar/index.html": {
-  "hash": "ddbf213241b0bdfa",
-  "date": "2027-01-01"
+  "hash": "f09f3496ffd73888",
+  "date": "2026-12-31"
  },
  "ar/services.html": {
   "hash": "742b5bb36518a9e2",
@@ -196,8 +196,8 @@
   "date": "2026-12-31"
  },
  "ar/services/ai-video.html": {
-  "hash": "d832c14c148f2076",
-  "date": "2027-01-01"
+  "hash": "c50574df1e38d26d",
+  "date": "2026-12-31"
  },
  "ar/services/ai-brand-films.html": {
   "hash": "ea5ea2e62c7365c0",
@@ -336,8 +336,8 @@
   "date": "2026-12-31"
  },
  "ai-video-film.html": {
-  "hash": "b05aa344e5f0db60",
-  "date": "2026-12-31"
+  "hash": "5ec9ed0a95d36499",
+  "date": "2027-01-01"
  },
  "website-design.html": {
   "hash": "e04db035f24baf7a",
@@ -348,8 +348,8 @@
   "date": "2026-12-31"
  },
  "ar/ai-video-film.html": {
-  "hash": "3f8273d617fa1e1f",
-  "date": "2026-12-31"
+  "hash": "8787d1fc98ec1734",
+  "date": "2027-01-01"
  },
  "ar/website-design.html": {
   "hash": "8e73a18022f851e3",
@@ -416,12 +416,12 @@
   "date": "2026-12-30"
  },
  "ai-real-estate-video.html": {
-  "hash": "aa08baf8d4c33ef2",
-  "date": "2026-12-31"
+  "hash": "a81ab37ed91014d1",
+  "date": "2027-01-01"
  },
  "ar/ai-real-estate-video.html": {
-  "hash": "1adb6e2a09cc81df",
-  "date": "2026-12-31"
+  "hash": "2dc191fec255fe7c",
+  "date": "2027-01-01"
  },
  "business-partnership.html": {
   "hash": "7852c3e091138be5",

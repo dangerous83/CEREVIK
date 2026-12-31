@@ -1,4 +1,3 @@
-import { talkFilm, talkFilmEntry, TALK_FILMS } from '../talk-film.mjs';
 import { castHero, screeningRoom, filmWall, filmDoors, developing } from '../ai-video.mjs';
 import { landingLinks } from '../landing-links.mjs';
 import { qualitySection } from '../film-services.mjs';
@@ -92,7 +91,7 @@ export function servicePage(s) {
     description: `${s.title} by CEREVIK — ${s.intro}`.slice(0, 158),
     nav: 'services',
     bodyClass: `page-service page-${s.slug}`,
-    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css', 'film-cards.css', 'films.css', 'talk-film.css'], talk: [TALK_FILMS.real], films: [talkFilmEntry(TALK_FILMS.real)], scripts: ['ai-projects.js', 'talk-film.js', 'private-films.js', 'living.js', 'cast-slides.js', 'ai-video.js', 'films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
+    ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css', 'film-cards.css', 'films.css'], scripts: ['ai-projects.js', 'private-films.js', 'living.js', 'cast-slides.js', 'ai-video.js', 'films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css', 'worlds.css'], scripts: ['web-design.js'] } : {}),
     ...(craft ? { styles: [...craft.styles, 'worlds.css'], scripts: craft.scripts, ...(craft.films ? { films: craft.films, posts: true } : {}) } : {}),
     card: s.slug === 'ai-video' ? 'assets/img/film-stills/people.webp' : `assets/img/scenes/${s.slug}.webp`,
@@ -102,12 +101,6 @@ export function servicePage(s) {
 ${craft ? craft.top(s, group, r) : s.slug === 'ai-video' ? `${castHero(s, r)}
 
 ${screeningRoom(r)}
-
-${talkFilm(r, TALK_FILMS.real, {
-  id: 'real-or-ai', label: 'AI film production', title: 'Real or AI? Look closer.',
-  lead: 'This film was created with artificial intelligence. We handle yours from the first script to the final cut, and it stays true to your brand.',
-  action: { href: `${r}contact.html?interest=ai-video`, text: 'Start your AI film' }, more: { href: '#ai-projects', text: 'See more AI films', ico: 'film' }
-})}
 
 ${filmDoors(r)}
 

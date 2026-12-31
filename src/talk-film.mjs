@@ -1,8 +1,9 @@
-import { sectionHead, btn, icon, esc } from './helpers.mjs';
+import { icon, esc } from './helpers.mjs';
 import { SITE } from './site.mjs';
 
 /* Two tall films (9:16) in which a presenter explains what CEREVIK does, beside the words that sell it.
-   Boss Alvin's choice (Dec 31): the villa film on the home page, "Real or AI?" on the AI Video page.
+   Boss Alvin's choice (Dec 31): only on his landing pages, right under the first screen. The villa film on /ai-real-estate-video, "Real or AI?" on
+   /ai-video-film. Not on the home page and not on services/ai-video.
    Nothing of a film loads before a press. It then plays with sound, on the page itself (assets/js/talk-film.js).
    The files stream from /media/<file>.mp4 (KEPT in server/public-films.mjs says where they come from). */
 export const TALK_FILMS = {
@@ -19,13 +20,13 @@ export const TALK_FILMS = {
 /** For the site map and the structured data. */
 export const talkFilmEntry = f => ({ name: f.title, description: f.description, seconds: f.seconds, published: '2027-01-01T00:00:00+08:00', thumbnail: `${SITE.url}/assets/img/talk/${f.file}.webp`, file: `${SITE.url}/media/${f.file}.mp4` });
 
-export function talkFilm(r, f, { id, label, title, lead, action, more }) {
+export function talkFilm(r, f, { id, title, lead, act }) {
   const pic = `${r}assets/img/talk/${f.file}`;
-  return `<section class="section tf is-dark" id="${id}" aria-labelledby="${id}-title">
-  <div class="container tf__grid">
+  return `<section class="tf" id="${id}" aria-labelledby="${id}-title">
+  <div class="ld-wrap tf__grid">
     <div class="tf__words">
-      ${sectionHead({ label, title: `<span id="${id}-title">${title}</span>`, lead })}
-      <div class="tf__acts" data-reveal>${btn(action)}${btn({ variant: 'ghost', ...more })}</div>
+      <header class="ld-head" data-reveal><h2 id="${id}-title">${title}</h2><p>${lead}</p></header>
+      <div class="tf__acts" data-reveal><a class="ld-btn" href="#start" data-ld-go><span>${act}</span>${icon('arrowRight')}</a></div>
     </div>
     <div class="tf__film" data-tf data-reveal>
       <div class="tf__screen">

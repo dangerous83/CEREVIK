@@ -7,6 +7,7 @@ import { fixture } from './check-ceo-agent.mjs';
 import { onRequestPost } from '../functions/api/forms.js';
 import { BRIEF, briefOf } from '../server/brief.mjs';
 import { CATALOGUE } from '../server/catalogue.mjs';
+import { TALK_FILMS } from '../src/talk-film.mjs';
 import { PARTNER_SOURCE } from '../server/partners.mjs';
 import { relayFor } from '../server/enquiries.mjs';
 import { panelNow } from '../server/agent-knowledge.mjs';
@@ -23,7 +24,7 @@ const size = file => { const b = readFileSync(at(file)); if (b.toString('latin1'
 const wordsOf = f => { const w = {}; new Function('window', read(f))(w); return w.CEREVIK_AR; }, AR = wordsOf('assets/js/arabic-campaign.js'); assert(!wordsOf('assets/js/arabic-copy.js')['Name of your restaurant'] && AR['Name of your restaurant'] === undefined, 'What is only read, not said by a script, travels in no word file');
 for (const m of read('functions/api/forms.js').matchAll(/error:'([^']+)'/g)) if (!/Invalid/.test(m[1])) assert(AR[m[1]], `The answer "${m[1]}" has its Arabic`);
 for (const file of readdirSync(at('assets/js')).filter(f => /^campaign[^.]*\.js$/.test(f))) for (const m of read(`assets/js/${file}`).matchAll(/(?:say|refuse)\((['"])((?:(?!\1).)+)\1/g)) assert(AR[m[2].replace(/\\/g, '')], `${file}: "${m[2]}" has its Arabic`);
-const sitemap = read('sitemap.xml'), shown = readdirSync(at('films')).filter(f => f.endsWith('.html')).map(f => read(`films/${f}`)).join(''), titles = new Map(), texts = new Map(), forms = [];
+const sitemap = read('sitemap.xml'), shown = readdirSync(at('films')).filter(f => f.endsWith('.html')).map(f => read(`films/${f}`)).join('') + Object.values(TALK_FILMS).map(f => `${f.file}.mp4 `).join(''), titles = new Map(), texts = new Map(), forms = [];
 for (const slug of [...OLD, ...Object.keys(PAGES)]) {
   assert(existsSync(at(`${slug}.html`)) && existsSync(at(`ar/${slug}.html`)), `${slug}: both languages are there`);
   assert(sitemap.includes(`<loc>${HOME}/${slug}</loc>`) && sitemap.includes(`<loc>${HOME}/ar/${slug}</loc>`), `${slug}: both languages are in the sitemap`);

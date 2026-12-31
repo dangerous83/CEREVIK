@@ -8,7 +8,6 @@ import { watchCard, PICKS } from '../films.mjs';
 import { playerDialog } from '../ai-projects.mjs';
 import { SERVICE_LINKS } from '../film-services.mjs';
 import { brandFilm, brandFilmEntry } from '../brand-film.mjs';
-import { talkFilm, talkFilmEntry, TALK_FILMS } from '../talk-film.mjs';
 
 // Boss Alvin's choice of films for the home page (Dec 25). They play in the window on this page.
 const HOME_FILMS = [PICKS.services, PICKS.cyber, PICKS.alcon];
@@ -97,7 +96,7 @@ function studioHero(r) {
       <button class="studio__audio" type="button" data-song-quick aria-pressed="false" aria-label="Play or pause the CEREVIK theme song" aria-keyshortcuts="M">
         <span class="song__eq song__eq--sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-song-label>Play our theme song</span>
       </button>
-      <a class="studio__scroll" href="#villa-film" data-next>
+      <a class="studio__scroll" href="#brand-film" data-next>
         <span class="studio__dial">${icon('arrowUp')}<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1" data-progress-ring/></svg></span>
         <span data-cue>Scroll to explore</span>
       </a>
@@ -112,11 +111,11 @@ function studioHero(r) {
 
 export default {
   path: 'index.html',
-  brandFilm: true, talk: [TALK_FILMS.villa], films: [brandFilmEntry, talkFilmEntry(TALK_FILMS.villa)],
-  styles: ['studio.css'], lateStyles: ['brand-film.css', 'talk-film.css', 'film-cards.css', 'ai-projects.css', ...WORLD_FILES.styles],
+  brandFilm: true, films: [brandFilmEntry],
+  styles: ['studio.css'], lateStyles: ['brand-film.css', 'film-cards.css', 'ai-projects.css', ...WORLD_FILES.styles],
   // The opening engine is heavy. wait.js brings it when somebody is there; until then a light recording of it plays.
   engine: ['prism.js', 'journey.js', 'field.js', 'stage-gl.js', 'stage-2d.js', 'studio.js'],
-  scripts: ['petal-sound.js', 'wait.js', 'brand-film.js', 'talk-film.js', 'clocks.js', 'films.js', 'ai-projects.js', ...WORLD_FILES.scripts],
+  scripts: ['petal-sound.js', 'wait.js', 'brand-film.js', 'clocks.js', 'films.js', 'ai-projects.js', ...WORLD_FILES.scripts],
   faqs: HOME_FAQ,
   title: 'Intelligent Brand Experiences | AI Film, Design & Digital Platforms',
   description: 'CEREVIK is an AI advertising specialist media studio for AI video and film, graphic design, brand identity, websites and digital platforms. Intelligent brand experiences.',
@@ -125,12 +124,6 @@ export default {
   body: r => `
 ${studioHero(r)}
 <!-- late styles -->
-
-${talkFilm(r, TALK_FILMS.villa, {
-  id: 'villa-film', label: 'AI real estate film', title: 'Sell the home before it is built.',
-  lead: 'Send us your architectural plans. We turn them into a cinematic video that lets buyers walk through their future home before the first stone is laid.',
-  action: { href: `${r}contact.html?interest=ai-video`, text: 'Show us your project' }, more: { href: `${r}services/ai-video.html`, text: 'See our AI video service', ico: 'film' }
-})}
 
 ${brandFilm(r, { label: 'The CEREVIK film', title: 'We make the things that stay.', lead: 'One minute about your brand, our work, and why people remember. Best with the sound on.' })}
 

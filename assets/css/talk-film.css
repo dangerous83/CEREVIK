@@ -2,8 +2,8 @@
 .tf { padding-block: clamp(64px, 7vw, 130px); background: radial-gradient(52% 60% at 74% 50%, #05533f70, transparent 74%), #010f0b; color: #fff; overflow: clip; }
 [dir="rtl"] .tf { background: radial-gradient(52% 60% at 26% 50%, #05533f70, transparent 74%), #010f0b; }
 .tf__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(32px, 7vw, 120px); }
-.tf__words .section-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2vw, 30px); margin-bottom: clamp(24px, 2.6vw, 40px); } .tf__words .section-head .lead { max-width: 36ch; margin: 0; justify-self: start; }
-.tf__acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.tf__words .ld-head { gap: clamp(18px, 2vw, 30px); margin-block-end: clamp(24px, 2.6vw, 40px); } .tf__words .ld-head h2 { color: #fff; } .tf__words .ld-head p { max-width: 38ch; margin: 0; color: #cdefe3; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.55; }
+.tf__acts { display: flex; flex-wrap: wrap; gap: 12px; } .tf__acts .ld-btn { flex: 0 0 auto; width: auto; padding-inline: 32px; }
 .tf__film { position: relative; width: min(440px, 36vw, calc((100svh - 170px) * 9 / 16)); min-width: 264px; margin-bottom: 38px; }
 .tf__screen { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 28px; background: #000; box-shadow: 0 0 0 1px #99efd62e, 0 0 90px -18px #51d9b866, 0 40px 110px -34px #000; transition: transform .7s var(--ease-out), box-shadow .7s; }
 .tf__screen :is(video, .tf__cover) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; } .tf__cover { transition: transform 1.1s var(--ease-out), opacity .4s; }
@@ -23,7 +23,7 @@
   .tf__film:not(.is-on):hover .tf__screen { transform: translateY(-8px) rotate(-.8deg); box-shadow: 0 0 0 1px #99efd66b, 0 0 130px -10px #51d9b899, 0 54px 120px -34px #000; }
 }
 @media (max-width: 860px) {
-  .tf__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tf__words { display: contents; } .tf__words .section-head { margin: 0; } .tf__acts { order: 3; } .tf__acts .btn { flex: 1 1 100%; justify-content: space-between; }
+  .tf__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tf__words { display: contents; } .tf__words .ld-head { margin: 0; } .tf__acts { order: 3; } .tf__acts .ld-btn { flex: 1 1 100%; }
   .tf__film { order: 2; width: min(100%, 400px, calc((100svh - 130px) * 9 / 16)); justify-self: center; } .tf__screen { border-radius: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .tf__screen, .tf__cover, .tf__play { transition: none; transform: none !important; } }
