@@ -17,7 +17,7 @@ Many yearly plans begin with a list of posts. Begin with a sentence instead: "In
 
 Write it down and show it to someone outside your company. If they can repeat it the next day, you have your message. Every film this year can then say it in a different way.
 
-![A single blank card lit by a small lamp on a desk at midnight, with fireworks over a city by the sea in the window](assets/img/blog/plan-brand-films-2027-midnight.webp "Picture made with AI for this article")
+![A blank sheet of paper and a pen under a desk lamp at night, with fireworks over a city by the water in the window](assets/img/blog/plan-brand-films-2027-midnight.webp "Picture made with AI for this article")
 
 ## Mark the dates that matter to your customers
 
@@ -42,7 +42,7 @@ Four good films, one for each part of the year, can do more for a brand than a n
 
 This is where AI film helps. Once the look of your world is settled, the next film can return to the same place in another season, without a new trip or a new set.
 
-![Four miniature film sets in a row, showing the same small house in four seasons](assets/img/blog/plan-brand-films-2027-seasons.webp "Picture made with AI for this article")
+![Four small models of the same white cottage on a workbench, in spring, summer, autumn and winter, with a film light behind them](assets/img/blog/plan-brand-films-2027-seasons.webp "Picture made with AI for this article")
 
 ## Plan every shape from the first day
 
@@ -50,7 +50,7 @@ One film will be seen on a website, in a feed and on a phone held upright. A wid
 
 Decide at the start which shapes you need: widescreen, square or vertical. Do the same with languages. If you need Arabic and English, write both scripts before production.
 
-![The same small sailing boat on a wide, a square and a tall screen, placed well in each](assets/img/blog/plan-brand-films-2027-shapes.webp "Picture made with AI for this article")
+![The same sailing boat shown on a monitor, a tablet and a phone, in a wide, a square and a tall picture](assets/img/blog/plan-brand-films-2027-shapes.webp "Picture made with AI for this article")
 
 ## Your first week of January
 
