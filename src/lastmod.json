@@ -480,7 +480,7 @@
   "date": "2026-12-30"
  },
  "blog.html": {
-  "hash": "b12cd580c7d521ba",
+  "hash": "2496f25ad3aebd66",
   "date": "2026-12-31"
  },
  "ar/blog.html": {
@@ -490,5 +490,9 @@
  "blog/ai-video-for-saudi-businesses.html": {
   "hash": "c245cc915a8df038",
   "date": "2026-12-30"
+ },
+ "blog/plan-brand-films-2027.html": {
+  "hash": "d5279eb72dc58b80",
+  "date": "2026-12-31"
  }
 }
