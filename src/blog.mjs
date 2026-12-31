@@ -71,14 +71,19 @@ const page = (a, r, date, topic) => {
 ${ctaBand(r, { interest: topic })}`;
 };
 
+/** The words of the picture at the top, for the card on the Blog page: the article says them already. */
+const cardWords = a => a.blocks.find(b => b.startsWith('![') && b.includes(`](${a.picture}`))?.match(/^!\[([^\]]*)\]/)[1] || '';
+
 export const articles = readdirSync(FOLDER).filter(f => /^[a-z0-9-]+\.md$/.test(f)).map(file => {
   const slug = file.slice(0, -3), en = read(file, 'en'), ar = existsSync(new URL(`${slug}.ar.md`, FOLDER)) ? read(`${slug}.ar.md`, 'ar') : null, { date, topic } = en;
   if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw new Error(`src/blog/${file}: write the date as 2026-12-30`);
   if (!TOPICS[topic]) throw new Error(`src/blog/${file}: the topic is one of ${Object.keys(TOPICS).join(', ')}`);
   if (!existsSync(new URL(en.picture, ROOT))) throw new Error(`src/blog/${file}: there is no picture ${en.picture}`);
   if (ar) for (const key of ['title', 'headline', 'lead']) AR[en[key]] ??= ar[key];
+  const cardAlt = cardWords(en);
+  if (ar && cardAlt) AR[cardAlt] ??= cardWords({ ...ar, picture: en.picture }) || cardAlt;
   return {
-    path: `blog/${slug}.html`, title: en.title, crumb: en.title, nav: 'about', description: en.description, bodyClass: 'page-guide', styles: ['film-cards.css', 'films.css', 'blog.css'], scripts: ['films.js'], card: en.picture,
+    path: `blog/${slug}.html`, title: en.title, crumb: en.title, nav: 'about', description: en.description, bodyClass: 'page-guide', styles: ['film-cards.css', 'films.css', 'blog.css'], scripts: ['films.js'], card: en.picture, cardAlt,
     guide: { headline: en.headline, lead: en.lead, seo: { title: en.seo_title, description: en.description }, ...(ar ? { seoAr: { title: ar.seo_title, description: ar.description } } : {}), parent: ['Blog', 'blog.html'], topics: [TOPICS[topic]], interest: topic, published: date },
     body: r => page(en, r, date, topic), ...(ar ? { bodyAr: r => page(ar, r, date, topic) } : { englishOnly: true, arabicInstead: 'blog.html' })
   };

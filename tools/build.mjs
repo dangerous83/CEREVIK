@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { applyCopy, dateText } from '../server/site-copy.mjs';
 import { seoFor, socialImageFor } from '../src/seo.mjs';
 import { completeSchema, picturesOf } from '../src/schema-page.mjs';
+import { describe } from '../src/alt-texts.mjs';
 import { SITE, SERVICES, PLATFORMS, MARKETS } from '../src/site.mjs';
 import { arabicPage } from '../src/arabic.mjs';
 import { setLocalizedPaths, pageURL, translations } from '../src/i18n.mjs';
@@ -105,7 +106,7 @@ function dateOf(path, html) {
 }
 
 let bytes = 0;
-const reading = [], pictures = new Map();
+const reading = [], pictures = new Map(), wordless = new Set();
 const socialCards = [];
 for (const page of pages) {
   const html = renderPage(page);
@@ -113,7 +114,8 @@ for (const page of pages) {
   mkdirSync(dirname(out), { recursive: true });
   // The headings get their addresses last, so the dates in the sitemap still follow the texts alone.
   const original = completeSchema(tidy(stamp(html)), page);
-  const done = edits[page.path] ? applyCopy(original, edits[page.path]) : original, open = !page.noindex && page.path !== '404.html';
+  // Pictures without words get theirs from src/alt-texts.mjs, in the language of the page.
+  const texted = edits[page.path] ? applyCopy(original, edits[page.path]) : original, done = page.noindex ? texted : describe(texted, page.lang, wordless), open = !page.noindex && page.path !== '404.html';
   const version = edits[page.path] && !page.minimal ? anchor(done) : done;
   const dated = open ? version.replaceAll('"LAST-CHANGE"', `"${dateOf(page.path, version)}"`) : done;
   const full = page.minimal || edits[page.path] ? dated : anchor(dated);
@@ -164,3 +166,4 @@ mkdirSync(join(ROOT, 'server/handbook'), { recursive: true });
 for (const [lang, book] of Object.entries(handbook(codeOf))) writeFileSync(join(ROOT, `server/handbook/${lang}.json`), JSON.stringify(book));
 
 console.log(`\nBuilt ${pages.length} pages (${(bytes / 1024).toFixed(0)} KB) + sitemap.xml + robots.txt`);
+if (wordless.size) console.warn(`\n! ${wordless.size} pictures have no alt text yet. Add it in src/alt-texts.mjs:\n  ${[...wordless].join('\n  ')}`);

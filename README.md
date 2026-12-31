@@ -128,6 +128,8 @@ Every empty frame is a placeholder `<figure class="ph">` that shows its intended
 </figure>
 ```
 
+**Every new picture gets alt text (the owner's rule).** Write it in the `alt` of the `<img>`, or add a line with English and Arabic to `src/alt-texts.mjs`; the build then puts it on every page that shows the picture with an empty `alt`. At its end the build names each picture that has no words yet. Only pure backgrounds and small icons beside a word that says the same stay empty (`PLAIN` in that file).
+
 Suggested folder: `assets/img/`. Export to **WebP** at about 2× the displayed size. Keep showreel files as MP4 (H.264) with a poster image.
 
 Brand artwork lives in `assets/brand/`. The untouched originals are in `assets/brand/original/`.

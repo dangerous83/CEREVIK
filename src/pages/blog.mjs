@@ -12,7 +12,7 @@ export const POSTS = [...articles, ...guides, ...buyerGuides].map((p, i) => [p, 
 const topicOf = p => TOPICS[p.guide.interest || 'ai-video'];
 
 const card = (p, r, first) => `<li class="post-card${first ? ' post-card--first' : ''}"><a href="${r}${p.path}">
-        <span class="post-card__pic"><img src="${r}${p.card}" alt="" width="1280" height="720"${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span>
+        <span class="post-card__pic"><img src="${r}${p.card}" alt="${esc(p.cardAlt || '')}" width="1280" height="720"${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></span>
         <span class="post-card__text"><span class="post-card__meta"><span>${topicOf(p)}</span> · <time datetime="${p.guide.published}">${dayWords(p.guide.published)}</time></span>
           <strong>${esc(p.guide.headline)}</strong>
           <span class="post-card__lead">${esc(p.guide.lead)}</span>
