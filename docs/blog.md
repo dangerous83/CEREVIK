@@ -38,6 +38,10 @@ The words between `![` and `]` are read to people who can't see the picture, and
 
 ## The posts of Instagram
 
-`server/blog-feed.mjs` asks Buffer once an hour (soon after the planner has sent a post) what is online at cerevik.art, copies the pictures and videos into the film bucket under `blog/`, and `/api/blog` tells the page. The 12 newest posts and reels are shown. Never shown: stories, drafts, planned posts, reminders. Contact lines and hashtags are left off. Three stand in a row on a computer, two on a phone. To take one post off the Blog and leave it on Instagram, put its Buffer number and the end of its Instagram address into `TWICE` in `server/blog-feed.mjs`. (`OFF` there also takes it out of the panel's picture of the profile.)
+`server/blog-feed.mjs` asks Buffer once an hour (soon after the planner has sent a post) what is online at cerevik.art, copies the pictures and videos into the film bucket under `blog/`, and `/api/blog` tells the page. The 12 newest posts and reels are shown. Never shown: stories, drafts, planned posts, reminders. Contact lines and hashtags are left off. Three stand in a row on a computer, two on a phone.
+
+A video or picture that is posted twice shows once, the newest (`server/blog-twins.mjs`; `/api/blog` says how many posts were `compared` and how many `repeats` are left off). It compares how heavy each moment of the two videos is, a few minutes after the copy is here. Where it isn't certain it shows both. Not caught: a copy pressed much smaller, cut to another length or with other words on the screen, a video under 14 seconds, and a picture saved again. Not told apart: the same film with only another voice (unless one caption is Arabic). Nothing changes on Instagram or in Buffer.
+
+To take one post off the Blog and leave it on Instagram, put its Buffer number and the end of its Instagram address into `TWICE` in `server/blog-feed.mjs`. (`OFF` there also takes it out of the panel's picture of the profile.)
 
 Buffer learns of a post made in Instagram itself about once a day. A post sent through the planner or Buffer is there at once.

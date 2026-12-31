@@ -7,9 +7,10 @@
 import { meta, setMeta } from './mail.mjs';
 import { byteRange } from './films.mjs';
 import { account, buffer } from './social.mjs';
+import { mark, repeats } from './blog-twins.mjs';
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, MB = 1048576;
-const SHOWN = 12, PARTS = 10, AT_ONCE = 8, TRIES = 3; // Posts on the page, pictures of one post, copies in one go (a free Worker may ask 50 times), tries for each file.
+const SHOWN = 12, PARTS = 10, AT_ONCE = 8, TRIES = 3, LOOKS = 4; // Posts on the page, pictures of one post, copies in one go (a free Worker may ask 50 times), tries for each file, posts compared in one go.
 const EVERY = 55 * MINUTE, SOON = 2 * MINUTE, LIMIT = { jpg: 8 * MB, mp4: 95 * MB }, SHELF = 700 * MB;
 const KEY = 'blog:posts', LOOK = 'blog:look', FORM = 2; // A higher FORM has every post read again after a change here.
 
@@ -17,7 +18,7 @@ const KEY = 'blog:posts', LOOK = 'blog:look', FORM = 2; // A higher FORM has eve
 const OFF = new Set(['6b2d91fc799bc4be8f3ff3cb', 'DhWw-HuC7Tu']); // 25 December 2026, "How do you show what your brand feels like?": a double, off since 30 December 2026.
 const inside = (list, id, link) => list.has(id) || list.has(String(link || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]+)/)?.[1]);
 export const isOff = (id, link) => inside(OFF, id, link);
-/** The same video posted twice: the older copy is left off the Blog only. It is still on Instagram, so the panel (server/social.mjs) goes on showing it. */
+/** The same video posted twice: the older copy is left off the Blog only. New ones are found by themselves (blog-twins.mjs); this list is for what that can't see. It is still on Instagram, so the panel (server/social.mjs) goes on showing it. */
 const TWICE = new Set([
   '6b3571c32d966fc1e3d38975', 'DhllCq8NXlA', // 30 December 2026, "3 Countries. One AI Ad.", the older of two.
   '6b35714b897ea29066b684e1', 'DhlkyTQonOu'  // 30 December 2026, "Can customers find you on Google?", the older of two.
@@ -29,13 +30,14 @@ const from = src => { try { const u = new URL(src); return u.protocol === 'https
 /** The contact lines and the hashtags belong to Instagram. The website has its own. */
 export const words = text => String(text || '').replace(/\r\n?/g, '\n').split('\n').filter(l => !/[\w.]+@[\w-]+\.\w|\+\d[\d\s]{7,}|\bwww\./u.test(l) && !/^\s*(?:#[\p{L}\p{N}_]+\s*)+$/u.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2200);
 
-/** What Buffer says → the posts of the page. `old` keeps what is copied already. */
+/** What Buffer says → the posts of the page. `old` keeps what is copied already. A post that repeats a newer one is kept as well, but takes no place on the page. */
 export function sort(nodes, old = []) {
-  return nodes.filter(p => !offBlog(p.id, p.externalLink) && p.status === 'sent' && p.metadata?.type && p.metadata.type !== 'story' && !(p.schedulingType === 'notification' && p.notificationStatus !== 'markedAsPublished') && /^[\w-]{6,60}$/.test(p.id) && p.assets?.length)
+  const all = nodes.filter(p => !offBlog(p.id, p.externalLink) && p.status === 'sent' && p.metadata?.type && p.metadata.type !== 'story' && !(p.schedulingType === 'notification' && p.notificationStatus !== 'markedAsPublished') && /^[\w-]{6,60}$/.test(p.id) && p.assets?.length)
     .map(p => {
       const before = old.find(o => o.id === p.id), files = p.assets.slice(0, PARTS).flatMap(a => /^video/.test(a.mimeType || '') ? [['jpg', a.thumbnail], ['mp4', a.source]] : /^image/.test(a.mimeType || '') ? [['jpg', a.source || a.thumbnail]] : []);
-      return { id: p.id, text: words(p.text), at: Date.parse(p.sentAt || p.dueAt) || 0, link: /^https:\/\/www\.instagram\.com\/[^\s"<>]+$/.test(p.externalLink || '') ? p.externalLink : '', files: files.map(([type, src], i) => { const had = before?.files[i]; return { type, src: String(src || ''), done: had?.type === type && had.done ? had.done : 0, tries: had?.src === src ? had?.tries || 0 : 0 }; }) };
-    }).filter(p => p.files.length).sort((a, b) => b.at - a.at).slice(0, SHOWN);
+      return { id: p.id, text: words(p.text), at: Date.parse(p.sentAt || p.dueAt) || 0, link: /^https:\/\/www\.instagram\.com\/[^\s"<>]+$/.test(p.externalLink || '') ? p.externalLink : '', files: files.map(([type, src], i) => { const had = before?.files[i]; return { type, src: String(src || ''), done: had?.type === type && had.done ? had.done : 0, tries: had?.src === src ? had?.tries || 0 : 0 }; }), marks: before?.marks, looked: before?.looked };
+    }).filter(p => p.files.length).sort((a, b) => b.at - a.at), twice = repeats(all); let places = SHOWN;
+  return all.filter(p => places > 0 && (twice.has(p.id) || places--));
 }
 const name = (p, i) => `blog/${p.id}-${i}.${p.files[i].type}`;
 /** Our own copies for the panel (Social media, Your Instagram): number at Buffer → addresses, in the order of `files`. A video stands after its picture. */
@@ -48,13 +50,21 @@ async function copy(env, p, i, room) {
   if (!r?.ok || !fits || size > Math.min(LIMIT[f.type], room)) { r?.body?.cancel().catch(() => {}); return; }
   let data = r.body; if (!size) { data = await r.arrayBuffer(); if (!data.byteLength || data.byteLength > Math.min(LIMIT[f.type], room)) return; }
   await env.FILM_BUCKET.put(name(p, i), data, { httpMetadata: { contentType: f.type === 'mp4' ? 'video/mp4' : type.startsWith('image/') ? type : 'image/jpeg' } });
-  f.done = size || data.byteLength;
+  f.done = size || data.byteLength; delete p.marks; p.looked = 0;
+}
+
+/** Is this post still to be compared with the others? Only when its files are here, or will not come. */
+const unseen = p => !p.marks && (p.looked || 0) < TRIES && p.files.every(f => f.done || f.tries >= TRIES);
+/** Notes what each picture or video of a post is known by. The still picture of a video doesn't count: covers differ, and different films can share one. */
+async function look(env, p) {
+  p.looked = (p.looked || 0) + 1; const own = p.files.map((f, i) => ({ f, i })).filter(({ i }) => p.files[i + 1]?.type !== 'mp4');
+  p.marks = own.every(({ f }) => f.done) ? await Promise.all(own.map(({ i }) => mark(env.FILM_BUCKET, name(p, i)))) : [];
 }
 
 /** Looks for new posts, once an hour, or soon after the planner has sent one. Started by the Blog page and by /api/pulse. */
 export async function blogDue(env, db, now) {
   if (!env.FILM_BUCKET) return;
-  const kept = JSON.parse(await meta(db, KEY) || 'null'), open = (kept?.posts || []).some(p => p.files.some(f => !f.done && f.tries < TRIES));
+  const kept = JSON.parse(await meta(db, KEY) || 'null'), open = (kept?.posts || []).some(p => unseen(p) || p.files.some(f => !f.done && f.tries < TRIES));
   const sent = Number((await db.prepare('SELECT MAX(published) AS at FROM social_posts').first().catch(() => null))?.at || 0), fresh = kept?.form !== FORM, gap = open || fresh || sent > (kept?.seen || 0) ? SOON : EVERY;
   const mark = await db.prepare('INSERT INTO analytics_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE CAST(value AS INTEGER) < ?3').bind(LOOK, String(now), now - gap).run(); if (!mark.meta?.changes) return;
   let state = kept || { seen: 0, posts: [] };
@@ -66,9 +76,11 @@ export async function blogDue(env, db, now) {
     if (gone.length) await env.FILM_BUCKET.delete(gone);
   }
   // The pictures first, so a new post shows at once. The videos follow, the newest first.
-  const jobs = state.posts.flatMap(p => p.files.map((f, i) => ({ p, i, f }))).filter(j => !j.f.done && j.f.tries < TRIES).sort((a, b) => (a.f.type === 'mp4') - (b.f.type === 'mp4')).slice(0, AT_ONCE); if (!jobs.length) return;
+  const jobs = state.posts.flatMap(p => p.files.map((f, i) => ({ p, i, f }))).filter(j => !j.f.done && j.f.tries < TRIES).sort((a, b) => (a.f.type === 'mp4') - (b.f.type === 'mp4')).slice(0, AT_ONCE);
   let used = state.posts.flatMap(p => p.files).reduce((n, f) => n + f.done, 0);
   for (const { p, i, f } of jobs) { await copy(env, p, i, SHELF - used).catch(() => {}); used += f.done; await setMeta(db, KEY, JSON.stringify(state)); }
+  if (jobs.length > 2) return; const next = state.posts.filter(unseen).slice(0, LOOKS); if (!next.length) return;
+  for (const p of next) await look(env, p).catch(() => {}); await setMeta(db, KEY, JSON.stringify(state));
 }
 
 /** /api/blog: what the page shows. A post stands there as soon as its picture is here. */
@@ -79,8 +91,8 @@ export async function handleBlog(context) {
   const db = env.ANALYTICS_DB; if (!db) return say({ posts: [] });
   context.waitUntil(blogDue(env, db, Date.now()).catch(e => console.error('blog', e.message)));
   try {
-    const state = JSON.parse(await meta(db, KEY) || 'null');
-    return say({ posts: (state?.posts || []).filter(p => !offBlog(p.id, p.link)).map(p => ({ text: p.text, at: p.at, link: p.link, files: p.files.map((f, i) => f.done ? `/media/${name(p, i)}` : '') })).filter(p => p.files[0]) }, state?.posts?.length ? 120 : 10);
+    const state = JSON.parse(await meta(db, KEY) || 'null'), posts = (state?.posts || []).filter(p => !offBlog(p.id, p.link)), twice = repeats(posts);
+    return say({ compared: posts.filter(p => p.marks?.some(Boolean)).length, repeats: twice.size, posts: posts.filter(p => !twice.has(p.id)).map(p => ({ text: p.text, at: p.at, link: p.link, files: p.files.map((f, i) => f.done ? `/media/${name(p, i)}` : '') })).filter(p => p.files[0]) }, state?.posts?.length ? 120 : 10);
   } catch { return say({ posts: [] }, 10); }
 }
 
