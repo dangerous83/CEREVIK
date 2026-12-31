@@ -1,0 +1,92 @@
+# Holds the New Year article that the owner approved, and puts it on main at 10:00 PM Manila, 1 January 2027 (14:00 UTC). AT is the only thing to change for another moment; the article's date follows it.
+# It lives only on the branch release-new-year. A newer push to this branch replaces the waiting run. To stop it, cancel the run in Actions.
+name: Release the New Year article
+on:
+  push:
+    branches: [release-new-year]
+permissions:
+  contents: write
+concurrency:
+  group: release-new-year
+  cancel-in-progress: true
+env:
+  AT: '2027-01-01T14:00:05Z'
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: May this job write to main? Nothing is sent.
+        run: git push --dry-run origin HEAD:main
+  wait1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); m=21000; [ $l -gt 0 ] && sleep $(( l < m ? l : m )) || true'
+  wait2:
+    needs: wait1
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); m=21000; [ $l -gt 0 ] && sleep $(( l < m ? l : m )) || true'
+  wait3:
+    needs: wait2
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); m=21000; [ $l -gt 0 ] && sleep $(( l < m ? l : m )) || true'
+  wait4:
+    needs: wait3
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); m=21000; [ $l -gt 0 ] && sleep $(( l < m ? l : m )) || true'
+  wait5:
+    needs: wait4
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); m=21000; [ $l -gt 0 ] && sleep $(( l < m ? l : m )) || true'
+  wait6:
+    needs: wait5
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); m=21000; [ $l -gt 0 ] && sleep $(( l < m ? l : m )) || true'
+  publish:
+    needs: wait6
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: held }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Wait for 10:00 PM in Manila
+        run: 'l=$(( $(date -d "$AT" +%s) - $(date +%s) )); [ $l -gt 0 ] && sleep $l || true'
+      - name: Put the article on the website
+        working-directory: site
+        run: |
+          [ "$(date +%s)" -ge "$(date -d "$AT" +%s)" ] || { echo "too early"; exit 1; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          checks() { for f in tools/check-*.mjs; do node "$f" >/tmp/out 2>&1 || { echo "$f"; tail -20 /tmp/out >&2; }; done; }
+          for try in 1 2 3; do
+            git fetch origin main; git reset --hard origin/main; git clean -fdq
+            checks > /tmp/before
+            cp ../held/.release/*.md src/blog/; sed -i "s/^date: .*/date: $(TZ=Asia/Manila date -d "$AT" +%F)/" src/blog/plan-brand-films-2027.md; cp ../held/.release/*.webp assets/img/blog/
+            node tools/build.mjs
+            checks > /tmp/after
+            if comm -13 <(sort /tmp/before) <(sort /tmp/after) | grep .; then echo "a check fails because of the article"; exit 1; fi
+            git add -A; git commit -m "Blog: New Year article, approved by the owner"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Is it on the website?
+        run: |
+          for i in $(seq 40); do curl -sf https://www.cerevik.com/blog/plan-brand-films-2027 | grep -q 'Cerevik Media Advertising' && { echo "live at $(date -u)"; exit 0; }; sleep 15; done
+          exit 1
