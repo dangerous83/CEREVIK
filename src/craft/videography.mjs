@@ -34,7 +34,8 @@ export function day(s) {
 </section>`;
 }
 
-/* Films from about 4 to 6 years ago (one shows September 2022). A name stands here only when the film itself shows it, as the film spells it. Covers: frames of the films, cropped and graded.
+/* The films play from our own copies (assets/film-pieces/videography-*, sizes in server/public-films.mjs), because Google's player showed some visitors a download screen. The id is the original in Drive.
+   Films from about 4 to 6 years ago (one shows September 2022). A name stands here only when the film itself shows it, as the film spells it. Covers: frames of the films, cropped and graded.
    The film of the Sheikha shows her full name. The page leaves it out, so nobody reads the film as her recommendation. */
 const FILMS = [
   ['sheikha', '1YpsnJBB2Ypx7Fub-3x8PvLwBHpAMi6L-', 60, 'A Sheikha Visits the Exhibition', 'Event film', 'She meets the exhibitors and stops beside a car in turquoise.'],
@@ -47,7 +48,7 @@ const FILMS = [
 ];
 export const films = r => handmadeFilms(r, {
   label: 'Films from our archive', title: ['Live moments.', 'No second take.'], id: 'films', look: ' vg-films', folder: 'videography-films',
-  films: FILMS.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })),
+  films: FILMS.map(([file, id, seconds, title, place, line]) => ({ file, id, media: `/media/videography-${file}.mp4`, seconds, title, place, line })),
   lead: 'A runway does not wait for the camera. These seven films show how we follow a fashion show, an event and a talk in the studio.',
   keys: [[WHEN[0], 'About 4 to 6 years ago'], ['What we filmed', 'Fashion shows, events and a studio talk'], ['Length', 'About one minute each']],
   work: 'Press a film to watch it right here, with sound.',

@@ -7,11 +7,11 @@ import { playerDialog, watchAttrs } from '../ai-projects.mjs';
 export const WHEN = ['When we made them', 'About 5 to 6 years ago'], HOW = ['How we made them', 'By hand, in After Effects'], NO_AI = ['AI used', 'None. It was before AI'];
 export const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
-/* One wide 16:9 film with its cover. `wide` says which cards take half of the row. */
-export const filmCard = (r, folder, wide) => ({ file, id, seconds, title, line, place }, i) => {
+/* One wide 16:9 film with its cover. `media` is our own copy (/media/<name>.mp4) and plays without Google; without it the film plays in Drive's player. `wide` says which cards take half of the row. */
+export const filmCard = (r, folder, wide) => ({ file, id, media, seconds, title, line, place }, i) => {
   const pic = `${r}assets/img/${folder}/${file}`;
   return `<li class="hm-card" data-reveal>
-        <a class="hm-card__link" ${watchAttrs({ id: file, type: 'drive', url: `https://drive.google.com/file/d/${id}/view`, title })} aria-label="Watch ${esc(title)}">
+        <a class="hm-card__link" ${watchAttrs({ id: file, ...(media ? { type: 'site', url: media } : { type: 'drive', url: `https://drive.google.com/file/d/${id}/view` }), title })} aria-label="Watch ${esc(title)}">
           <span class="hm-card__pic"><img src="${pic}.webp" srcset="${pic}-sm.webp 640w, ${pic}.webp 1200w" sizes="(max-width: 700px) 92vw, ${wide(i) ? '48vw' : '31vw'}" alt="" width="1200" height="675" loading="lazy" decoding="async"><span class="hm-card__play">${icon('play')}</span><span class="hm-card__time">${clock(seconds)}</span></span>
           <span class="hm-card__place">${place}</span>
           <strong>${esc(title)}</strong>

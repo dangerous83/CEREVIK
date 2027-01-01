@@ -33,7 +33,8 @@ async function clip(request, env, name) {
 
 /* A long film of our own, kept with the site in pieces of 8 MB (a site file may hold 25 MB at most): assets/film-pieces/<name>/00.bin, 01.bin ...
    Visitors get one film; a jump in the film only touches the pieces it needs. */
-const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp4': 73314027 };
+const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp4': 73314027,
+  'videography-sheikha.mp4': 14649911, 'videography-gulf-bride.mp4': 14847031, 'videography-the-gulf-bride.mp4': 14799313, 'videography-nada-fayyad.mp4': 13902967, 'videography-dar-leliam.mp4': 14801574, 'videography-louzan.mp4': 14285157, 'videography-social-plan.mp4': 38572823 };
 async function pieces(request, env, name, size) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
