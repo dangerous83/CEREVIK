@@ -376,7 +376,6 @@ ${cookies(r)}
           ${aboutDrop(r)}
         </li>
         <li class="nav__item${a('pricing')}"><a class="nav__link" href="${r}pricing.html"${cur('pricing')}>Pricing</a></li>
-        <li class="nav__item${a('work')}"><a class="nav__link" href="${r}work.html"${cur('work')}>${page.lang === 'ar' ? 'أعمالنا' : 'Our Work'}</a></li>
       </ul>
       <div class="nav__actions">
         <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website">${icon('search')}</button>
@@ -414,7 +413,6 @@ function drawer(page, r) {
       ${acc('client-websites.html', 'Client Websites', CLIENT_SITES.map(c => ln(c.url, c.name, true)).join('') + ln(`${r}client-websites.html`, 'All client websites →'))}
       ${acc('about.html', 'About', ln(`${r}about.html`, 'About CEREVIK') + ln(`${r}work.html`, 'Our work') + ln(`${r}case-studies.html`, 'Case studies') + ln(`${r}blog.html`, 'Blog') + ln(`${r}where-we-work.html`, 'Where we work'))}
       <a class="drawer__link" href="${r}pricing.html">Pricing</a>
-      <a class="drawer__link" href="${r}work.html">${page.lang === 'ar' ? 'أعمالنا' : 'Our Work'}</a>
     </nav>
     <div class="drawer__foot">
       ${partnerButton('partner-btn partner-btn--block')}
