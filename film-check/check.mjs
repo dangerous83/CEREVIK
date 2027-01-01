@@ -11,13 +11,13 @@ const playFile = async url => {
   const r = await p.evaluate(async url => {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; document.body.replaceChildren(v); v.src = url; const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
     const moves = async () => { const a = v.currentTime; for (let i = 0; i < 100; i++) { await wait(200); if (v.error) return false; if (v.ended || v.currentTime > a + .5) return true; } return false; };
-    v.play().catch(() => {}); const start = await moves(), first = Math.round(performance.now() - t0); let mid = null, end = null, light = null;
+    v.play().catch(() => {}); const start = await moves(), first = Math.round(performance.now() - t0); let endMs = 0, state = null, mid = null, end = null, light = null;
     if (start && v.duration > 4) {
       v.currentTime = v.duration / 2; v.play().catch(() => {}); mid = await moves();
       try { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = c.getContext('2d'); g.drawImage(v, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let lo = 255, hi = 0; for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; lo = Math.min(lo, l); hi = Math.max(hi, l); } light = Math.round(hi - lo); } catch { light = 'n/a'; }
-      v.currentTime = Math.max(0, v.duration - 2); v.play().catch(() => {}); end = await moves();
+      v.currentTime = Math.max(0, v.duration - 2); v.play().catch(() => {}); const te = performance.now(); end = await moves(); endMs = Math.round(performance.now() - te); state = [v.readyState, v.networkState, v.currentTime, v.seeking, v.buffered.length && v.buffered.end(v.buffered.length - 1)];
     }
-    return { start, first, mid, end, light, w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration), sound: v.webkitAudioDecodedByteCount > 0, err: v.error && v.error.code + ' ' + v.error.message };
+    return { start, first, mid, end, endMs, state: end ? undefined : state, light, w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration), sound: v.webkitAudioDecodedByteCount > 0, err: v.error && v.error.code + ' ' + v.error.message };
   }, url);
   out.files.push({ url: url.replace(B, ''), ...r }); await p.close();
 };
@@ -47,7 +47,7 @@ const page = async path => {
   }
   rec.bad = [...bad]; out.pages.push(rec); await p.close();
 };
-const t = Date.now(); await pool(plan.files.filter(f => !only || only.test(f)), 5, playFile); console.log('files', (Date.now() - t) / 1000 | 0, 's');
+const t = Date.now(); await pool([...plan.files.filter(f => !only || only.test(f)), ...(process.env.ONLY?.includes('father') ? Array(5).fill(B + 'media/ai-father-s-day-tribute.mp4') : [])], 5, playFile); console.log('files', (Date.now() - t) / 1000 | 0, 's');
 await pool(plan.pages.filter(f => !only || only.test('/' + f)), 5, page); console.log('all', (Date.now() - t) / 1000 | 0, 's');
 // Two pictures of windows that are new, for the eye.
 for (const [path, sel, name] of [['logo-branding', 'button[data-film]', 'brand'], ['', '[data-reel-open]', 'reel'], ['services/social-media', '[data-ai-project]', 'tall']]) { try { const p = await ctx.newPage(); await p.goto(B + path, { waitUntil: 'load' }); await p.waitForTimeout(3000); await p.evaluate(s => document.querySelector(s).click(), sel); await p.waitForTimeout(6000); await p.screenshot({ path: `out/${name}.jpg`, type: 'jpeg', quality: 70 }); await p.close(); } catch (e) { console.log(name, String(e).slice(0, 200)); } }
