@@ -1,0 +1,18 @@
+# Plays every video of the live site and writes what it saw. Only on this branch.
+name: Check the videos
+on: { push: { branches: [film-check], paths: ['film-check/go.txt'] } }
+permissions: { contents: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site, filter: 'blob:none', sparse-checkout: "/*.html\n/ar/\n/services/\n/films/\n/guides/\n/blog/\n/platforms/\n/assets/film-clips/\n", sparse-checkout-cone-mode: false }
+      - run: python3 film-check/plan.py
+      - run: npm i --no-save --ignore-scripts playwright-core
+      - run: ONLY="$(sed -n 2p film-check/go.txt)" node film-check/check.mjs
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp out/* film-check/; git add film-check; git commit -qm "Videos: what the check saw"; git push -q
