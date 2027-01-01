@@ -51,5 +51,5 @@ for(const file of everyone){
  if(/^(ar\/)?guides\/(ai-video-production-cost|ai-film-brief)\.html$/.test(path)){assert(html.includes('hreflang="ar"'),path);
   if(path.startsWith('ar/'))for(const [,text]of html.match(/<article class="guide">[\s\S]*?<\/article>/)[0].replace(/<svg\b[\s\S]*?<\/svg>/g,'').matchAll(/>([^<>]*[A-Za-z]{2}[^<>]*)</g))assert(/[\u0600-\u06ff]/.test(text),`${path}: no Arabic for "${text.trim()}"`);}
 }
-assert.equal(everyone.length,ALL);assert.equal(films,30);
+assert.equal(everyone.length,ALL);assert.equal(films,32);
 console.log(`PASS: ${arabic.length} language pairs, canonical/hreflang reciprocity, contact schema, local links, media counts and sitemap.`);

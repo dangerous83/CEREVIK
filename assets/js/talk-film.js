@@ -23,6 +23,9 @@
     const failed = () => { if (!on) return; C.song?.guest?.(key, false); rest(); status.textContent = say('This film could not load. Please try again in a moment.'); };
     video.addEventListener('error', failed); video.querySelector('source').addEventListener('error', failed);
     new IntersectionObserver(([e]) => { if (!e.isIntersecting && !video.paused && d.fullscreenElement !== video && d.pictureInPictureElement !== video) video.pause(); }).observe(root);
+    // One sound at a time: another video with sound, or a window that opens over the page, stops this film, and this film stops the others.
+    d.addEventListener('play', e => { if (e.target === video) d.querySelectorAll('video').forEach(v => { if (v !== video && !v.paused && !v.muted) v.pause(); }); else if (e.target.tagName === 'VIDEO' && !e.target.muted && !video.paused) video.pause(); }, true);
+    d.addEventListener('click', () => setTimeout(() => { if (!video.paused && d.querySelector('dialog[open]')) video.pause(); }, 60));
     d.addEventListener('cerevik:film', e => { if (e.detail.action === 'start' && e.detail.film !== video.dataset.film && !video.paused) video.pause(); });
   });
 })();
