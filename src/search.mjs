@@ -61,7 +61,7 @@ export function anchor(html) {
 const there = file => existsSync(new URL(`../${file}`, import.meta.url)), small = (...names) => names.map(n => `assets/img/work/${n}.webp`).find(there) || 'none';
 
 // What a press opens in a window of the page, and the kind of thing it is.
-const film = n => (n.a['data-title'] || n.a['data-film-title'] || n.a['data-op-src']) && ('data-ai-project' in n.a || 'data-private-film' in n.a || 'data-op-src' in n.a || (/^https:\/\/drive\.google\.com/.test(n.a['data-film'] || '')));
+const film = n => (n.a['data-title'] || n.a['data-film-title'] || n.a['data-op-src']) && ('data-ai-project' in n.a || 'data-private-film' in n.a || 'data-op-src' in n.a || (n.tag === 'button' && /^\/media\//.test(n.a['data-film'] || '')));
 const MEDIA = [
   [film, n => ({ group: 'film', title: n.a['data-title'] || n.a['data-film-title'], hash: 'data-ai-project' in n.a ? n.a.href.slice(1) : `show-${key(n.a['data-private-film'] || n.a['data-op-src'] || n.a['data-film'])}`, same: key(n.a['data-film-url'] || n.a['data-private-film'] || n.a['data-op-src'] || n.a['data-film']) })],
   [n => n.tag === 'video' && n.a['data-film-title'], n => ({ group: 'film', title: n.a['data-film-title'], hash: climb(n, e => e.a.id)?.a.id || '', same: n.a['data-film'] })],

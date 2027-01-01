@@ -40,7 +40,8 @@ const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp
   'motion-ai-film.mp4': 14118478, 'motion-ideas.mp4': 11970101, 'motion-websites.mp4': 10480318,
   'vertical-ai-war.mp4': 36878839, 'vertical-blockchain.mp4': 7253504, 'vertical-dream-big.mp4': 8890683, 'vertical-idea-with-a-heart.mp4': 17415355, 'vertical-sharpened.mp4': 7679378, 'vertical-wall-noticed.mp4': 17120464,
   'ai-asin-band-rock-group.mp4': 104013155, 'ai-bishop-palanca.mp4': 273820565, 'ai-cinematic-light-trail-video.mp4': 9644171, 'ai-cinematic-storyboard-video.mp4': 4167683, 'ai-creative-video-reel.mp4': 15143451, 'ai-elleza-palanca.mp4': 207996753, 'ai-father-s-day-tribute.mp4': 501845576, 'ai-motion-visual-storytelling.mp4': 2696147, 'ai-neural-network-animation.mp4': 15085989, 'ai-storyboard-reel-production.mp4': 9876273,
-  'brand-mac-millan-trust-1.mp4': 108885730, 'brand-mac-millan-trust-2.mp4': 92515398 };
+  'brand-mac-millan-trust-1.mp4': 108885730, 'brand-mac-millan-trust-2.mp4': 92515398,
+  'showreel-2026.mp4': 90144231 };
 async function pieces(request, env, name, size) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });

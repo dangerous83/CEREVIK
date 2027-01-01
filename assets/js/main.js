@@ -527,15 +527,16 @@
   const reel = $('[data-reel]');
   if (reel && typeof reel.showModal === 'function') {
     let lastFocus = null;
-    const frame = $('[data-reel-frame]', reel);
+    const film = $('[data-reel-film]', reel);
     $$('[data-reel-open]').forEach(b => b.addEventListener('click', () => {
       lastFocus = d.activeElement; reel.showModal();
-      if (frame && frame.dataset.src && frame.getAttribute('src') !== frame.dataset.src) frame.src = frame.dataset.src;
-      const v = $('video', reel); if (v) v.play().catch(() => {});
+      if (!film) return;
+      if (!film.getAttribute('src')) film.src = film.dataset.src;
+      film.play().catch(() => {});
     }));
-    // Unloading the iframe on close stops the Drive player.
-    reel.addEventListener('close', () => { if (frame) frame.removeAttribute('src'); });
-    const close = () => { const v = $('video', reel); if (v) v.pause(); reel.close(); };
+    // Esc closes the window too, so the film stops with the window.
+    reel.addEventListener('close', () => { if (film) film.pause(); });
+    const close = () => reel.close();
     $('[data-reel-close]', reel).addEventListener('click', close);
     reel.addEventListener('click', e => { if (e.target === reel) close(); });
     reel.addEventListener('close', () => { if (lastFocus) lastFocus.focus(); });

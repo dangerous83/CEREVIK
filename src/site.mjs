@@ -30,8 +30,8 @@ export const SITE = {
   // The AI agent on WhatsApp (server/whatsapp.mjs). true adds its paragraph to the privacy notice and lets the switch in the panel work,
   // so change it only after the owner has read and approved those words.
   whatsappAgent: false,
-  // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
-  showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
+  // Showreel: our own web version (assets/film-pieces/showreel-2026). The original is 1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF in the owner's Drive. Cover image: assets/img/showreel-cover.webp.
+  showreel: '/media/showreel-2026.mp4',
   clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere
   social: {                              // ← REPLACE each '#'
     instagram: 'https://www.instagram.com/cerevik.art/',
