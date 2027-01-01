@@ -36,7 +36,6 @@ const HOME_FAQ = [
 ];
 
 // Real client names from the live websites and logo projects, leaving out our own products.
-const CLIENT_NAMES = ['INOW', 'CREAIVA', 'ITSEC', 'SecureVisa', 'Malath', 'Global Harvest', 'UHUD', 'ILS', 'Koll', 'MTS GmbH', 'Arcane', 'Habit Mahshi', 'Bake Point', 'Al Masar'];
 
 // Real work. A piece opens in the hand on the Work page; a photo collection opens on its own page.
 const workCard = (p, r) => `<a class="work-card work-card--rail" href="${r}${p.open === 'page' ? p.url : `work.html#${p.id}`}">
@@ -329,13 +328,6 @@ ${marquee(['Brand Identity', 'Web UI/UX Design', 'SEO', 'Graphic Design', 'White
     </div>
   </div>
   <div class="container center-actions">${btn({ href: `${r}client-websites.html`, text: 'View all client websites', variant: 'ghost', cls: 'btn--magnetic' })}</div>
-</section>
-
-<section class="section section--tight logos">
-  <div class="container"><div class="logos__label">${label('Brands we have worked with')}</div></div>
-  <div class="marquee marquee--logos" data-marquee role="group" aria-label="Client names">
-    <div class="marquee__track">${['', ' aria-hidden="true"'].map(a => `<div class="marquee__row"${a}>${CLIENT_NAMES.map(n => `<span class="logo-slot">${petalMark()}${esc(n)}</span>`).join('')}</div>`).join('')}</div>
-  </div>
 </section>
 
 <section class="section markets" aria-labelledby="markets-title">

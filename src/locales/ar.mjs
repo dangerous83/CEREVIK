@@ -133,7 +133,7 @@ Object.assign(AR, {
  'Working software, from AI tools to business apps.':'برمجيات جاهزة، من أدوات الذكاء الاصطناعي إلى تطبيقات الأعمال.',
  'Film, identity, campaign and web work in one place.':'أعمال الأفلام والهويات والحملات والمواقع في مكان واحد.',
  'Send a short brief. We reply within one business day.':'أرسل موجزاً قصيراً ونرد خلال يوم عمل واحد.',
- 'Brands we have worked with':'علامات عملنا معها','Client names':'أسماء العملاء',
+ 
  'One studio, five countries.':'استوديو واحد وخمس دول.','Explore the studio':'استكشف الاستوديو','Scroll to unfold':'مرر للمتابعة',
  'We work remotely from the Philippines with brands in the UAE, Singapore, Australia, Canada and the United States.':'نعمل عن بُعد من الفلبين مع علامات في الإمارات وسنغافورة وأستراليا وكندا والولايات المتحدة.',
  'Where we work':'أين نعمل','Where We Work':'أين نعمل','UAE, Singapore, Australia, Canada and USA.':'الإمارات وسنغافورة وأستراليا وكندا وأمريكا.',
