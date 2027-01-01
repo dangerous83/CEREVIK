@@ -1886,3 +1886,12 @@ html[dir="rtl"] .partner__eyebrow { letter-spacing: 0; font-size: 14px; }
 .adminbox.is-bad .adminbox__word { border-color: #ff9d8a; }
 .adminbox__says { min-height: 22px; margin: 10px 0 14px; color: #ffb3a4; font-size: 14px; }
 .adminbox__says p { margin: 0; }
+
+/* "Start a project" in the menu: a comet of light runs around the button without end, and the whole ring lights up under the hand. Three strokes with one head make the tail fade. */
+.beam { --beam: #0db487; --beam-head: #05916f; --beam-ring: rgba(5, 145, 111, .2); position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); max-width: none; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 4px rgba(13, 180, 135, .55)); }
+:is([data-theme="dark"], .is-dark) .beam { --beam: #51d9b8; --beam-head: #ffffff; --beam-ring: rgba(153, 239, 214, .2); filter: drop-shadow(0 0 4px #2fe0ae); }
+.beam rect { --from: 0px; x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); rx: 26px; fill: none; stroke: var(--beam); stroke-width: 2; stroke-linecap: round; stroke-dashoffset: calc(var(--from) * -1); animation: beam 3.6s linear infinite; transition: stroke-dasharray .6s var(--ease-out); } .btn--block .beam rect { rx: 30px; }
+.beam rect:nth-child(1) { stroke: var(--beam-ring); animation: none; } .beam rect:nth-child(2) { stroke-dasharray: 34 66; opacity: .35; } .beam rect:nth-child(3) { --from: 13px; stroke-dasharray: 21 79; opacity: .8; } .beam rect:nth-child(4) { --from: 26px; stroke: var(--beam-head); stroke-dasharray: 8 92; }
+.btn:is(:hover, :focus-visible) .beam rect:nth-child(3) { stroke-dasharray: 100 0; }
+@keyframes beam { to { stroke-dashoffset: calc(-100px - var(--from)); } }
+@media (prefers-reduced-motion: reduce) { .beam rect { animation: none; } .beam rect:nth-child(3) { stroke-dasharray: none; } .beam rect:nth-child(4) { display: none; } }

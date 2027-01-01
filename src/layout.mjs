@@ -333,6 +333,9 @@ const topbar = () => `<div class="topbar">
     </div>
   </div>`;
 
+// The light that runs around "Start a project" in the menu (styles: .beam in main.css).
+const BEAM = `<svg class="beam" aria-hidden="true">${'<rect pathLength="100"/>'.repeat(4)}</svg>`;
+
 // "Start a project" carries the service of the page with it, so the form opens with it already chosen.
 function briefLink(page, r) {
   const path = page.sourcePath || page.path, service = path.match(/^services\/([\w-]+)\.html$/)?.[1];
@@ -378,7 +381,7 @@ ${cookies(r)}
         <button class="icon-btn nav__find" type="button" data-find-open aria-haspopup="dialog" aria-label="Search this website">${icon('search')}</button>
 ${languageSwitch(page, r)}
         <a class="icon-btn admin-dots" href="${r}admin.html" rel="nofollow" data-admin-open aria-haspopup="dialog" aria-label="Admin panel" title="Admin panel"><span class="admin-dots__row" aria-hidden="true"><i></i><i></i><i></i></span></a>
-        <a class="btn btn--primary btn--sm nav__cta" href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
+        <a class="btn btn--primary btn--sm nav__cta" href="${briefLink(page, r)}">${BEAM}<span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
         <button class="icon-btn nav__burger" type="button" data-drawer-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
           <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
@@ -402,7 +405,7 @@ function drawer(page, r) {
   const ln = (href, t, ext = false) => `<a href="${href}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(t)}</a>`;
   return `<div class="drawer" id="drawer" data-nosnippet data-drawer aria-label="Menu" hidden>
   <div class="drawer__inner">
-    <a class="btn btn--primary btn--block" href="${briefLink(page, r)}"><span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
+    <a class="btn btn--primary btn--block" href="${briefLink(page, r)}">${BEAM}<span class="btn__text">Start a project</span><span class="btn__ico">${icon('arrowRight')}</span></a>
     <nav class="drawer__nav" aria-label="Mobile">
       <a class="drawer__link" href="${r}services/ai-video.html">AI Video</a>
       ${acc('services.html', 'Services', featuredFirst(SERVICES).map(s => s.featured ? `<a class="is-star" href="${r}services/${s.slug}.html">${esc(s.title)} <em class="badge badge--new">${esc(s.badge)}</em></a>${FILM_LINKS.map(([h, t]) => `<a class="is-sub" href="${r}${h}">${t}</a>`).join('')}` : ln(`${r}services/${s.slug}.html`, s.title)).join('') + ln(`${r}logo-branding.html`, 'Logo Branding') + ln(`${r}interactive-screens.html`, 'Interactive Screens') + ln(`${r}services.html`, 'All services →'))}
