@@ -1,2 +1,2 @@
-1798791555
-^/(ar/)?services/social-media$|fathers-day
+1798791943
+^/(ar/)?work$|^/services/ai-video$
