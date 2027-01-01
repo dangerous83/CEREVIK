@@ -35,13 +35,13 @@ const page = async path => {
     const r = await p.evaluate(async ([S, i, reel]) => {
       const t = document.querySelectorAll(S)[i], wait = ms => new Promise(r => setTimeout(r, ms)); if (!t) return null; const isReel = t.matches('[data-reel-open]'); if (isReel && reel) return null;
       if (t.closest('[data-insta-list]') && t.querySelector('.insta-card__play')?.hidden) return null;
-      const name = t.dataset.title || t.dataset.filmTitle || (isReel ? 'Showreel' : t.textContent.trim().slice(0, 50)); t.click(); await wait(300);
+      const name = t.dataset.title || t.dataset.filmTitle || (isReel ? 'Showreel' : t.textContent.trim().slice(0, 50)); t.click(); await wait(300); const shut = d => new Promise(r => { d.addEventListener('close', () => setTimeout(r, 400), { once: true }); d.close(); setTimeout(r, 3000); });
       if (t.matches('[data-private-film]')) { document.querySelector('[data-screening-play]').click(); await wait(200); }
       const d = [...document.querySelectorAll('dialog[open]')].pop(); if (!d) return { name, ok: false, why: 'no window', isReel };
-      const f = d.querySelector('iframe'); if (f && !d.querySelector('video')) { d.close(); return { name, google: f.src, isReel }; }
-      const v = d.querySelector('video'); if (!v) { d.close(); return { name, ok: false, why: 'no video', isReel }; } v.muted = true;
+      const f = d.querySelector('iframe'); if (f && !d.querySelector('video')) { await shut(d); return { name, google: f.src, isReel }; }
+      const v = d.querySelector('video'); if (!v) { await shut(d); return { name, ok: false, why: 'no video', isReel }; } v.muted = true;
       let ok = false; for (let k = 0; k < 75; k++) { await wait(200); if (v.error) break; if (v.currentTime > .5) { ok = true; break; } }
-      const box = v.getBoundingClientRect(), res = { name, ok, src: v.currentSrc.replace(location.origin, ''), size: `${v.videoWidth}x${v.videoHeight}`, box: `${Math.round(box.width)}x${Math.round(box.height)}`, err: v.error?.message, isReel }; d.close(); await wait(100); return res;
+      const box = v.getBoundingClientRect(), res = { name, ok, src: v.currentSrc.replace(location.origin, ''), size: `${v.videoWidth}x${v.videoHeight}`, box: `${Math.round(box.width)}x${Math.round(box.height)}`, err: v.error?.message, isReel }; await shut(d); return res;
     }, [S, i, reel]);
     if (r) { if (r.isReel) reel = true; rec.presses.push(r); }
   }

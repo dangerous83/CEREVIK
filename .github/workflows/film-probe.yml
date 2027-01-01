@@ -1,0 +1,12 @@
+name: Where two films are
+on: { push: { branches: [film-check], paths: ['film-check/probe.txt'] } }
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          while read -r u; do echo "== $u"; curl -sS -L -r 0-99 -o /tmp/x -D - -w 'FINAL %{url_effective} %{http_code} %{content_type}\n' "$u" | grep -iE '^(HTTP|location|content-|FINAL)'; file /tmp/x; done < film-check/probe.txt > /tmp/o 2>&1 || true
+          cat /tmp/o; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp /tmp/o film-check/probe-out.txt; git add film-check; git commit -qm "Probe"; git push -q
