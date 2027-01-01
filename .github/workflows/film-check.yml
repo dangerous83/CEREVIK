@@ -15,4 +15,4 @@ jobs:
       - run: ONLY="$(sed -n 2p film-check/go.txt)" node film-check/check.mjs
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp out/* film-check/; git add film-check; git commit -qm "Videos: what the check saw"; git push -q
+          cp out/* film-check/; git add film-check; git commit -qm "Videos: what the check saw"; git pull -q --rebase; git push -q; cat film-check/result.json | head -c 60000
