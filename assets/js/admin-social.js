@@ -167,6 +167,16 @@
     }
     if (!looked && media.length > had) look();
   }
+  /** Files from the Assets (admin-library.js). Each comes as a copy and goes the same way as a file from this device, with its cover and all checks. */
+  async function stored(list) {
+    const files = []; busy++; buttons();
+    for (const f of list) {
+      say(`Opening ${f.name} from your Assets…`);
+      try { const r = await fetch(window.CEREVIK.teamFiles.link(f.id)); if (!r.ok) throw 0; files.push(new File([await r.blob()], f.name, { type: f.type })); } catch { busy--; buttons(); say(`${f.name} could not be opened. Please try again.`, 'bad'); return; }
+    }
+    busy--; await add(files);
+  }
+  window.CEREVIK.planner = { stored, room: () => 10 - media.length };
   const drop = $('[data-post-drop]'), pick = $('[data-post-files]');
   pick.addEventListener('change', () => { add([...pick.files]); pick.value = ''; });
   for (const name of ['dragenter', 'dragover']) drop.addEventListener(name, e => { e.preventDefault(); drop.classList.add('is-over'); });

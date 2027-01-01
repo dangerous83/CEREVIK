@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="assets/css/admin-agent.min.css?v=4e632731cc3a">
 <link rel="stylesheet" href="assets/css/admin-chat.min.css?v=d6ab0cfcc67a">
 <link rel="stylesheet" href="assets/css/admin-seo.min.css?v=ef3691910fa2">
+<link rel="stylesheet" href="assets/css/admin-library.css?v=b6754cb9be45">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.cerevik.com/#organization","name":"CEREVIK","alternateName":["Cerevik","CEREVIK AI Advertising Specialist Media"],"slogan":"Intelligent Brand Experiences","description":"CEREVIK is an AI advertising specialist media studio offering brand identity, web UI/UX design, graphic design, white label websites, motion design, 2D and 3D animation, AI video, social media, videography, photography, video editing and digital platforms.","url":"https://www.cerevik.com","logo":{"@type":"ImageObject","url":"https://www.cerevik.com/assets/brand/cerevik-logo-horizontal-light.png","width":1046,"height":276},"image":"https://www.cerevik.com/assets/img/og/index.jpg","email":"info@cerevik.com","telephone":"+639678798809","address":{"@type":"PostalAddress","addressCountry":"PH"},"areaServed":[{"@type":"City","name":"Dubai"},{"@type":"Country","name":"United Arab Emirates"},{"@type":"Country","name":"Saudi Arabia"},{"@type":"Country","name":"Qatar"},{"@type":"Country","name":"Singapore"},{"@type":"Country","name":"Australia"},{"@type":"Country","name":"New Zealand"},{"@type":"Country","name":"Canada"},{"@type":"Country","name":"United States"},{"@type":"Country","name":"Spain"},{"@type":"Country","name":"Philippines"}],"knowsAbout":["AI advertising","AI video production","Brand identity design","Web UI/UX design","Graphic design","Motion design","2D animation","3D animation","Videography","Photography","Video editing","Social media marketing","Digital platform development"],"contactPoint":[{"@type":"ContactPoint","contactType":"sales","email":"info@cerevik.com","telephone":"+639678798809","availableLanguage":["en","ar"],"areaServed":"PH"},{"@type":"ContactPoint","contactType":"sales","email":"info@cerevik.com","telephone":"+971561643886","availableLanguage":["en","ar"],"areaServed":"AE"}],"sameAs":["https://www.instagram.com/cerevik.art/","https://www.facebook.com/profile.php?id=61597720340205","https://www.linkedin.com/in/cerevik-design-9597a7457/","https://www.youtube.com/channel/UCOq42Zd5_ujpG2Jmtu_D8vQ","https://www.tiktok.com/@cerevik.art"],"founder":{"@type":"Person","@id":"https://www.cerevik.com/about#alvin-jampazar","name":"Alvin Jampazar","jobTitle":"CEO","url":"https://www.cerevik.com/about"}},{"@type":"WebSite","@id":"https://www.cerevik.com/#website","url":"https://www.cerevik.com/","name":"CEREVIK","alternateName":["Cerevik","cerevik.com"],"description":"AI Advertising Specialist Media","inLanguage":["en","ar"],"publisher":{"@id":"https://www.cerevik.com/#organization"}},{"@type":"WebPage","@id":"https://www.cerevik.com/admin#webpage","url":"https://www.cerevik.com/admin","name":"Admin | CEREVIK","description":"Private CEREVIK analytics workspace.","inLanguage":"en","isPartOf":{"@id":"https://www.cerevik.com/#website"},"about":{"@id":"https://www.cerevik.com/#organization"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://www.cerevik.com/assets/img/og/index.jpg","width":1200,"height":630},"breadcrumb":{"@id":"https://www.cerevik.com/admin#breadcrumb"},"publisher":{"@id":"https://www.cerevik.com/#organization"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.cerevik.com/"},{"@type":"ListItem","position":2,"name":"Admin","item":"https://www.cerevik.com/admin"}],"@id":"https://www.cerevik.com/admin#breadcrumb"}]}</script>
 </head>
@@ -339,10 +340,10 @@
       <div class="dk" data-desk="report"><p class="cr-wait"><span></span>Opening the report</p></div>
     </div>
 
-    <div class="cr-sheet" data-sheet="social" data-name="Social media" data-parts="write posts" hidden>
+    <div class="cr-sheet" data-sheet="social" data-name="Social media" data-parts="write posts assets" hidden>
       <p class="cr-lead">Write a post, choose where and when, and it goes out by itself.</p>
       <p class="cr-who" data-rights-now="social" hidden></p>
-      <nav class="cr-parts" aria-label="Parts of Social media"><a href="#social/write" data-part="write">Write a post</a><a href="#social/posts" data-part="posts">Your posts</a></nav>
+      <nav class="cr-parts" aria-label="Parts of Social media"><a href="#social/write" data-part="write">Write a post</a><a href="#social/posts" data-part="posts">Your posts</a><a href="#social/assets" data-part="assets">Assets</a></nav>
       <section class="ops-panel ops-post" id="instagram" aria-labelledby="instagram-title">
       <header class="ops-panel__head"><h2 id="instagram-title">Post planner</h2><div class="ops-panel__tools"><span class="ops-post__account" data-post-account>Checking</span></div></header>
       <div data-post data-cover-film="assets/js/cover-film.min.js?v=fcc97486efcc" data-contact="📩 info@cerevik.com&#10;📞 PH: +63 967 879 8809&#10;📞 UAE: +971 56 164 3886&#10;🌐 www.cerevik.com">
@@ -353,6 +354,7 @@
           <form class="ops-post__write" data-post-form>
             <div class="ops-post__row"><h3 data-post-mode>New post</h3><button type="button" class="ops-link" data-post-new hidden>Start empty</button></div>
             <div class="ops-post__drop" data-post-drop><ul data-post-media></ul><label><input type="file" data-post-files accept="image/*,video/mp4,video/quicktime" multiple><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span><b>Add pictures or a video</b><i>Up to 10 files. Videos up to 95 MB.</i></span></label></div>
+            <button type="button" class="ops-button lb-from" data-library-pick><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5 20"/></svg>Choose from your Assets</button>
             <div class="ops-post__where" data-post-where hidden><h4>Where it goes</h4><ul></ul></div>
             <div class="ops-post__cut" data-post-cut hidden><div class="ops-post__shapes" role="group" aria-label="Shape of the pictures" data-post-shapes></div>
               <div class="ops-post__zoom" data-post-zoom hidden><label for="ops-post-zoom">Closer</label><input id="ops-post-zoom" name="zoom" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="fit"><span>Show the whole picture</span></label></div><p data-post-film></p></div>
@@ -397,6 +399,15 @@
         <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
       </div>
     </section>
+      <section class="lb" data-leaf="assets" data-library aria-label="Assets" hidden>
+        <label class="lb-drop" data-library-drop><input type="file" data-library-files accept="image/*,video/mp4,video/quicktime,video/webm" multiple><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span><b>Add pictures and videos</b><i>Up to 200 MB each. Only people who can open this page see them.</i></span></label>
+        <ul class="lb-way" data-library-way aria-live="polite"></ul>
+        <div class="lb-tools"><label class="lb-find"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" data-library-find placeholder="Find by name" aria-label="Find by name" autocomplete="off" spellcheck="false"></label>
+          <div class="ops-post__types" role="group" aria-label="What to show"><button type="button" data-library-kind="" aria-pressed="true">All</button><button type="button" data-library-kind="image" aria-pressed="false">Pictures</button><button type="button" data-library-kind="video" aria-pressed="false">Videos</button></div>
+          <p class="lb-space" data-library-space></p></div>
+        <p class="ops-notify__say" role="status" aria-live="polite" data-library-say></p>
+        <ol class="lb-grid" data-library-grid></ol>
+      </section>
     </div>
 
     <div class="cr-sheet" data-sheet="trends" data-name="Trends" data-parts="now team" hidden>
@@ -856,7 +867,7 @@
 <script src="assets/js/admin-signals.min.js?v=0e38c0d02d4f" defer></script>
 <script src="assets/js/admin.min.js?v=f5efeb45b861" defer></script>
 <script src="assets/js/admin-alerts.min.js?v=02a7da22041f" defer></script>
-<script src="assets/js/admin-social.js?v=8704e415b7a2" defer></script>
+<script src="assets/js/admin-social.js?v=a9b42c38a5d1" defer></script>
 <script src="assets/js/admin-centre.min.js?v=20e17e573689" defer></script>
 <script src="assets/js/admin-campaigns.min.js?v=034a6ed12729" defer></script>
 <script src="assets/js/trends.min.js?v=5df75604a803" defer></script>
@@ -865,7 +876,8 @@
 <script src="assets/js/admin-desk.min.js?v=ba90d9227c0b" defer></script>
 <script src="assets/js/admin-hours.min.js?v=1a7bcbd26857" defer></script>
 <script src="assets/js/admin-partners.min.js?v=9da6cc0015ae" defer></script>
-<script src="assets/js/team-files.min.js?v=5bacaca5e2d6" defer></script>
+<script src="assets/js/team-files.js?v=922f23581bf9" defer></script>
+<script src="assets/js/admin-library.js?v=1aef548bbc0c" defer></script>
 <script src="assets/js/admin-people.min.js?v=428be32069db" defer></script>
 <script src="assets/js/admin-feed.min.js?v=35f98c4b5d83" defer></script>
 <script src="assets/js/admin-rights.min.js?v=e23089189179" defer></script>

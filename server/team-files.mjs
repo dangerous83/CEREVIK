@@ -9,10 +9,13 @@ import { kindOf, nameOf, readUpTo, SHOWN } from './files.mjs';
 import { soundOf } from './desk.mjs';
 import { byteRange } from './films.mjs';
 import { meta, setMeta } from './mail.mjs';
+import { mayOpen } from './rights.mjs';
 
 const MB = 1048576, HOUR = 3600000, DAY = 24 * HOUR;
 /* The size of a piece and of a file stand in assets/js/team-files.js too. `waiting` is what one member may have on the way at once. */
 export const LIMITS = { part: 8 * MB, file: 200 * MB, waiting: 30 }, STORE = 9000 * MB;
+/* `SHELF` is what planned posts may take (social.mjs). The library of Social media (library.mjs) leaves that much free, so a full library never stops a post. */
+export const SHELF = 1000 * MB, LIBRARY = 'library:';
 const ENDINGS = new Set('jpg jpeg png gif webp heic heif avif svg bmp tif tiff mp4 mov m4v webm mkv avi 3gp mp3 m4a wav ogg oga opus aac amr flac pdf doc docx xls xlsx csv ppt pptx txt rtf odt ods odp pages numbers key zip rar 7z psd ai eps indd fig sketch xd ttf otf woff woff2 srt vtt'.split(' '));
 const TYPES = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac', flac: 'audio/flac' };
 const SCHEMA = [
@@ -49,8 +52,13 @@ async function used(env, db, now) {
     const waiting = await db.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM team_files WHERE stored = 0').first();
     kept = { at: now, size: size + Number(waiting.n) }; await setMeta(db, 'team:store', JSON.stringify(kept));
   }
-  const since = await db.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM team_files WHERE created > ?').bind(kept.at).first();
+  const since = await db.prepare('SELECT (SELECT COALESCE(SUM(size), 0) FROM team_files WHERE created > ?1) + (SELECT COALESCE(SUM(size), 0) FROM social_media WHERE created > ?1) AS n').bind(kept.at).first();
   return kept.size + Number(since.n);
+}
+/** What the library of Social media may still take. */
+export async function roomFor(env, db, now) {
+  const posts = Number((await db.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM social_media').first()).n);
+  return Math.max(0, STORE - await used(env, db, now) - Math.max(0, SHELF - posts));
 }
 
 async function remove(env, db, rows) {
@@ -88,6 +96,7 @@ async function start(env, db, now, member, data) {
   if (before) return before.member === member && before.size === size ? { ok: true } : no('Please choose the file again.', 409);
   await remove(env, db, (await db.prepare("SELECT id, upload, stored FROM team_files WHERE owner = '' AND created < ? LIMIT 20").bind(now - DAY).all()).results);
   if (await used(env, db, now) + size > STORE) return no('The storage is full. Alvin can delete old files in the chat to make room.', 413);
+  if (data.use === 'library' && size > await roomFor(env, db, now)) return no('There is not enough space left for this file. Remove some files you no longer need first.', 413);
   const upload = size > LIMITS.part ? (await env.FILM_BUCKET.createMultipartUpload(place(id), { httpMetadata: { contentType: 'application/octet-stream' } })).uploadId : '';
   const taken = await db.prepare(`INSERT OR IGNORE INTO team_files (id, member, name, size, created, upload) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE (SELECT COUNT(*) FROM team_files WHERE member = ?2 AND owner = '') < ?7`)
     .bind(id, member, nameOf(encodeURIComponent(given), ending), size, now, upload, LIMITS.waiting).run();
@@ -121,8 +130,9 @@ const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Polic
   // The browser may keep a picture, but asks every time whether it may still show it. After signing out the answer is no.
   'Cache-Control': 'private, no-cache', Vary: 'Cookie' };
 async function hand(request, env, db, member, url) {
-  const id = url.searchParams.get('id'), file = uuid(id) && await db.prepare("SELECT name, type, size FROM team_files WHERE id = ? AND stored = 1 AND (owner <> '' OR member = ?)").bind(id, member).first();
-  if (!file) return no('This file is not here any more.', 404);
+  const id = url.searchParams.get('id'), file = uuid(id) && await db.prepare("SELECT name, type, size, owner FROM team_files WHERE id = ? AND stored = 1 AND (owner <> '' OR member = ?)").bind(id, member).first();
+  // The library belongs to Social media, so its files open only for whoever may open that page.
+  if (!file || file.owner.startsWith(LIBRARY) && !(await mayOpen(db, member)).includes('social')) return no('This file is not here any more.', 404);
   const etag = `"${id}"`; if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ...SAFE, ETag: etag } });
   const asked = request.headers.get('If-Range'); let range = null;
   try { range = byteRange(!asked || asked === etag ? request.headers.get('Range') : null, file.size); } catch { return new Response(null, { status: 416, headers: { ...SAFE, 'Content-Range': `bytes */${file.size}` } }); }

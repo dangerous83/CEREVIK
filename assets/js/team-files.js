@@ -20,11 +20,12 @@
   async function again(work, now) {
     for (let turn = 0; ; turn++) { if (now.stopped) throw wrong('Stopped.', -1); try { return await work(); } catch (e) { if (now.stopped || turn === 4 || e.status > 0 && e.status < 500 || e.status === -1) throw e; await pause(1000 * 2 ** turn); } }
   }
-  function send(file, progress = () => {}) {
+  /** `use` says what the file is for, when that part has less room than the whole storage ('library'). */
+  function send(file, progress = () => {}, use = '') {
     const id = crypto.randomUUID(), now = { stopped: false, request: null };
     const done = (async () => {
       if (!file.size) throw wrong('This file is empty.', 400); if (file.size > MOST) throw wrong('This file is larger than 200 MB.', 413);
-      const { name, size } = file; await again(() => tell({ action: 'start', id, name, size }), now);
+      const { name, size } = file; await again(() => tell({ action: 'start', id, name, size, ...(use ? { use } : {}) }), now);
       for (let part = 1, at = 0; at < size; part++, at += PART) await again(() => piece(id, part, file.slice(at, at + PART), n => progress(Math.min(1, (at + n) / size)), now), now);
       progress(1); return { id, name, size };
     })();

@@ -57,7 +57,7 @@ const SHEETS = {
   handbook: { name: 'Sales handbook', icon: 'book', lead: 'Everything a new colleague needs to know about our services.', deep: true, parts: HANDBOOK_PARTS },
   tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished, and it moves to Finished.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished'], ['trash', 'Trash']] },
   report: { name: 'Sales report', icon: 'report', lead: 'What the team tells the CEO: open work, discounts, unpaid clients, invoices and quotations.', badge: 'data-report-badge', parts: [['all', 'Everything open'], ['work', 'Pending work'], ['discount', 'Discount requests'], ['unpaid', 'Not paid'], ['papers', 'Invoices and quotations'], ['closed', 'Settled']] },
-  social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
+  social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts'], ['assets', 'Assets']] },
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
   landing: { name: 'Landing pages', icon: 'window', lead: `${landings.length} pages that ask visitors for one thing: to write to you. Your website links to them only at the end of the service pages that fit.` },
@@ -111,7 +111,7 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-library.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -261,6 +261,7 @@ export const admin = {
           <form class="ops-post__write" data-post-form>
             <div class="ops-post__row"><h3 data-post-mode>New post</h3><button type="button" class="ops-link" data-post-new hidden>Start empty</button></div>
             <div class="ops-post__drop" data-post-drop><ul data-post-media></ul><label><input type="file" data-post-files accept="image/*,video/mp4,video/quicktime" multiple>${icon('plus')}<span><b>Add pictures or a video</b><i>Up to 10 files. Videos up to 95 MB.</i></span></label></div>
+            <button type="button" class="ops-button lb-from" data-library-pick>${icon('image')}Choose from your Assets</button>
             <div class="ops-post__where" data-post-where hidden><h4>Where it goes</h4><ul></ul></div>
             <div class="ops-post__cut" data-post-cut hidden><div class="ops-post__shapes" role="group" aria-label="Shape of the pictures" data-post-shapes></div>
               <div class="ops-post__zoom" data-post-zoom hidden><label for="ops-post-zoom">Closer</label><input id="ops-post-zoom" name="zoom" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="fit"><span>Show the whole picture</span></label></div><p data-post-film></p></div>
@@ -300,7 +301,16 @@ export const admin = {
         </div>
         <p class="ops-post__owner" data-post-owner hidden></p>
         <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
-      </div>` })}`)}
+      </div>` })}
+      <section class="lb" data-leaf="assets" data-library aria-label="Assets" hidden>
+        <label class="lb-drop" data-library-drop><input type="file" data-library-files accept="image/*,video/mp4,video/quicktime,video/webm" multiple>${icon('plus')}<span><b>Add pictures and videos</b><i>Up to 200 MB each. Only people who can open this page see them.</i></span></label>
+        <ul class="lb-way" data-library-way aria-live="polite"></ul>
+        <div class="lb-tools"><label class="lb-find">${icon('search')}<input type="search" data-library-find placeholder="Find by name" aria-label="Find by name" autocomplete="off" spellcheck="false"></label>
+          <div class="ops-post__types" role="group" aria-label="What to show"><button type="button" data-library-kind="" aria-pressed="true">All</button><button type="button" data-library-kind="image" aria-pressed="false">Pictures</button><button type="button" data-library-kind="video" aria-pressed="false">Videos</button></div>
+          <p class="lb-space" data-library-space></p></div>
+        <p class="ops-notify__say" role="status" aria-live="polite" data-library-say></p>
+        <ol class="lb-grid" data-library-grid></ol>
+      </section>`)}
 
     ${sheet('trends', `${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', body: trendsBlock(true) })}`)}
 

@@ -6,6 +6,8 @@ import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
 import { byteRange } from './films.mjs';
 import { copies, isOff } from './blog-feed.mjs';
+import { library, libraryAdd, libraryRemove, libraryThumb } from './library.mjs';
+import { SHELF } from './team-files.mjs';
 import { CONTACT, watch, write } from './words.mjs';
 
 export const SOCIAL_SCHEMA = [
@@ -19,7 +21,7 @@ export const SOCIAL_SCHEMA = [
    place, with its number in Buffer. `parts` says which file became which asset there. `state` of the row sums the places up. */
 const BUFFER = 'https://api.buffer.com', UPLOADS = 'https://uploads.buffer.com/uploads';
 const MINUTE = 60000, HOUR = 3600000, DAY = 86400000;
-const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: 1000 * MB }; // The free storage has about 2 GB left beside the films. Buffer takes 100 MB in one go.
+const MB = 1048576, LIMIT = { image: 8 * MB, video: 95 * MB, shelf: SHELF }; // The free storage has about 2 GB left beside the films. Buffer takes 100 MB in one go.
 /* A day. Looking takes about 42 neurons for the pictures and 47 for each minute of sound, writing about 12 for each try (three at most):
    under 4,000 on the fullest day. The free 10,000 are shared with the assistant (server/chat.mjs), which takes about 5,300 on its fullest day. */
 const SUGGESTIONS = 30, WATCHES = 25;
@@ -553,13 +555,15 @@ async function body(request, most) {
   return data;
 }
 /** Called only for somebody who is signed in to the panel (see analytics.mjs). */
-export async function handleSocial({ request, env, waitUntil, owner }, db, now, route) {
+export async function handleSocial({ request, env, waitUntil, owner, member }, db, now, route) {
   if (route === '/api/admin/social/file') return request.method === 'POST' ? upload(request, env, db, now, new URL(request.url).searchParams) : { error: 'Invalid request' };
   if (request.method === 'GET') {
     const q = new URL(request.url).searchParams;
     if (q.has('wall')) return wall(db, now, q.get('wall') === 'new' ? 2 * MINUTE : 3 * HOUR);
     if (q.has('pic')) return await smallPicture((await wallPart(db, q, 'pic'))?.pic, 9e6) || { error: 'No picture.' };
     if (q.has('film')) return await wallFilm(request, (await wallPart(db, q, 'film'))?.src) || { error: 'No video.' };
+    if (q.has('library')) return library(env, db, now);
+    if (q.has('thumb')) return await libraryThumb(request, db, q.get('thumb')) || { error: 'No picture.' };
     const data = await state(env, db, now, new URL(request.url).searchParams.has('fresh'));
     return owner ? data : { ...data, ai: false, left: 0 };
   }
@@ -573,5 +577,7 @@ export async function handleSocial({ request, env, waitUntil, owner }, db, now, 
   if (data.action === 'remove') return remove(env, db, now, data.id);
   if (data.action === 'repair') return repair(env, db, now, data.id);
   if (data.action === 'save') return save(env, db, now, data);
+  if (data.action === 'library-add') return libraryAdd(db, now, member, data);
+  if (data.action === 'library-remove') return libraryRemove(env, db, member, owner, data.id);
   return { error: 'Unknown action.' };
 }
