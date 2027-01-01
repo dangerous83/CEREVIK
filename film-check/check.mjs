@@ -7,7 +7,7 @@ const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
 await ctx.route(/\/api\/collect|googletagmanager|google-analytics|cloudflareinsights/, r => r.abort());
 const out = { files: [], pages: [] }, pool = async (list, n, f) => { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const x = q.shift(); try { await f(x); } catch (e) { out.pages.push({ page: String(x), crash: String(e).slice(0, 200) }); } } })); };
 const playFile = async url => {
-  const p = await ctx.newPage(); await p.goto(B + 'privacy', { waitUntil: 'domcontentloaded' });
+  const p = await ctx.newPage(); await p.goto(B + (url.includes('alvinjampazar') ? 'services/ai-video' : 'privacy'), { waitUntil: 'domcontentloaded' });
   const r = await p.evaluate(async url => {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; document.body.replaceChildren(v); v.src = url; const t0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
     const moves = async () => { const a = v.currentTime; for (let i = 0; i < 100; i++) { await wait(200); if (v.error) return false; if (v.ended || v.currentTime > a + .5) return true; } return false; };
