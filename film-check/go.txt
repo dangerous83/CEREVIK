@@ -1,2 +1,2 @@
-1798788686
-2d-
+1798789289
+/(3d|motion|vertical)-[a-z-]+\.mp4|services/(3d-animation|motion-design|social-media)
