@@ -27,20 +27,14 @@
 .crew { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
 @media (min-width: 761px) {
   .crew--nine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .crew--nine .crew__card--join { display: none; }
 }
 .crew__card { display: grid; align-content: start; gap: 16px; padding: 10px 10px 20px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); }
 .crew__card > div { padding-inline: 8px; }
 .crew__name { font-size: 18px; font-weight: 500; color: var(--ink); }
 .crew__role { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
 .crew__card:hover .who__petals, .lead-card:hover .who__petals { transform: translate(var(--px, 18%), var(--py, -12%)) rotate(calc(var(--lean, 0deg) + 14deg)); }
-/* The free place in the last row: the way to the careers part. */
-.crew__card--join { background: none; border-style: dashed; border-color: var(--line-2); transition: border-color .3s, background-color .3s; }
-.crew__card--join a { display: grid; align-content: start; color: inherit; text-decoration: none; } .crew__card--join a > :is(.crew__name, .crew__role) { padding-inline: 8px; } .crew__card--join .crew__name { margin-top: 16px; }
-.crew__card--join .who { background: linear-gradient(160deg, #04160F, #010A07 78%); } .crew__card--join .who__petals { opacity: .55; } .who__plus { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--mint); background: rgba(1, 15, 11, .55); transition: background-color .3s, color .3s; } .who__plus .ico { width: 22px; height: 22px; }
-.crew__card--join:is(:hover, :focus-within) { border-color: var(--mint); } .crew__card--join a:is(:hover, :focus-visible) .who__plus { background: var(--mint); color: #010F0B; }
 
-@media (max-width: 1100px) { .crew { gap: 12px; margin-top: 12px; } .crew__card { gap: 12px; padding: 8px 8px 16px; } .crew__card > div, .crew__card--join a > :is(.crew__name, .crew__role) { padding-inline: 4px; } .crew__card--join .crew__name { margin-top: 12px; } .crew__name { font-size: 16px; } .crew__role { font-size: 13px; } .crew__card .who { border-radius: 13px; } }
+@media (max-width: 1100px) { .crew { gap: 12px; margin-top: 12px; } .crew__card { gap: 12px; padding: 8px 8px 16px; } .crew__card > div { padding-inline: 4px; } .crew__name { font-size: 16px; } .crew__role { font-size: 13px; } .crew__card .who { border-radius: 13px; } }
 @media (max-width: 1200px) { .lead-card .who { align-self: stretch; aspect-ratio: auto; } .lead-card__facts { grid-template-columns: 1fr; gap: 18px; } .lead-card__facts dd { margin-top: 2px; } }
 @media (max-width: 760px) {
   .lead-card { grid-template-columns: 1fr; gap: 8px; padding: 10px; }
@@ -50,6 +44,8 @@
   .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   /* Pair Francis with Joe so Connie and Mechaela stay together on the second row. */
   .crew--nine > :nth-child(4) { grid-area: 1 / 2; }
+  /* The ninth portrait stands alone in the last row, so it goes in the middle. */
+  .crew--nine > :last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
   .crew__card { gap: 12px; padding: 8px 8px 16px; }
   .crew__card > div { padding-inline: 4px; }
   .crew__name { font-size: 16px; }

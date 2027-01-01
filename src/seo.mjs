@@ -70,7 +70,7 @@ const PAGE_SEO = {
   'about.html': {
     title: 'About CEREVIK: An AI Advertising & Film Studio',
     description: 'About CEREVIK, an AI advertising specialist media studio. Our name, our symbol, our approach and the people who direct the intelligence.',
-    keywords: ['about CEREVIK', 'AI creative studio', 'AI advertising specialist media', 'brand story', 'creative team', 'creative careers']
+    keywords: ['about CEREVIK', 'AI creative studio', 'AI advertising specialist media', 'brand story', 'creative team']
   },
   'partnerships.html': { title: 'Creative Partnerships & Investment – Dubai & GCC', description: 'Explore agency production partnerships, commercial collaboration and strategic growth conversations with CEREVIK, serving Dubai, the UAE and the GCC.', keywords: ['creative production partner Dubai', 'AI creative agency collaboration UAE', 'strategic partnerships GCC', 'creative technology studio'] },
   'films.html': { title: 'AI Film Portfolio: Brand Films, Ads & Short Films', description: 'Watch AI films by CEREVIK in full: presenter ads for SecureVisa Group, product ads for ITSEC, a cinematic concept film and an action short.', keywords: [] },

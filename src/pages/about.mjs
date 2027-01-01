@@ -36,9 +36,6 @@ const portrait = (p, i, r) => `<figure class="who who--${i}">${p.photo
   ? `<img src="${r}assets/img/team/${p.photo}.webp" srcset="${r}assets/img/team/${p.photo}-480.webp 480w, ${r}assets/img/team/${p.photo}.webp ${p.photoWidth || 1000}w${i ? '' : `, ${r}assets/img/team/${p.photo}-1600.webp 1600w`}" ${photoAttrs(p, i)} alt="Portrait of ${esc(p.name)}" width="${p.photoWidth || 1000}" height="${(p.photoWidth || 1000) * 1.25}" loading="lazy" decoding="async">`
   : `<span class="who__petals" aria-hidden="true">${petalMark()}</span><span class="who__initials" aria-hidden="true" data-no-translate>${initials(p.name)}</span>`}</figure>`;
 const [lead, ...crew] = TEAM;
-// Nine portraits make three full rows. On phones the careers link fills the last space.
-const join = `
-      <li class="crew__card crew__card--join" data-reveal><a href="#careers"><span class="who" aria-hidden="true"><span class="who__petals">${petalMark()}</span><span class="who__plus">${icon('plus')}</span></span><span class="crew__name">Join the team</span><span class="crew__role">Send your portfolio</span></a></li>`;
 // The button in the CEO's card opens Alvin's own film in a window on this page.
 const ceoFilm = r => watchAttrs({ id: 'alvin', type: 'site', url: '/media/ceo-film-2.mp4', title: 'Alvin Jampazar', poster: `${r}assets/img/films/door-my-services.webp` }).replace(/^href="[^"]*" /, '');
 const people = r => `<section class="section people" id="team">
@@ -58,7 +55,7 @@ const people = r => `<section class="section people" id="team">
       </div>
     </article>
     <ul class="crew${crew.length === 9 ? ' crew--nine' : ''}" data-stagger>
-      ${crew.map((p, i) => `<li class="crew__card" data-reveal>${portrait(p, i + 1, r)}<div><h3 class="crew__name" data-no-translate>${esc(p.name)}</h3><p class="crew__role">${esc(p.role)}</p></div></li>`).join('\n      ')}${crew.length % 2 ? join : ''}
+      ${crew.map((p, i) => `<li class="crew__card" data-reveal>${portrait(p, i + 1, r)}<div><h3 class="crew__name" data-no-translate>${esc(p.name)}</h3><p class="crew__role">${esc(p.role)}</p></div></li>`).join('\n      ')}
     </ul>
   </div>
 </section>`;
@@ -97,7 +94,7 @@ ${pageHero({
   r, artwork: 'agency-team', crumbs: [['', 'About']], label: 'About CEREVIK',
   title: 'Intelligence expressed through creativity.',
   lead: 'CEREVIK connects advertising thinking, design and intelligent production to build brand experiences that feel clear, distinctive and relevant.',
-  actions: `${btn({ href: `${r}contact.html`, text: 'Work with us' })}${btn({ href: '#careers', text: 'Join the team', variant: 'ghost', ico: 'arrowRight' })}`
+  actions: `${btn({ href: `${r}contact.html`, text: 'Start a project' })}`
 })}
 
 ${profile(r)}
@@ -173,21 +170,6 @@ ${people(r)}
       ${[['Creative Direction', 'Strategy & ideas', 'strategy'], ['AI Production', 'Directed intelligence', 'editing'], ['Brand & Design', 'Distinctive by design', 'brand'], ['Technology', 'Digital experiences', 'web']]
         .map(([role, n, artwork]) => `<article class="member" data-reveal data-tilt>${ph({ r, artwork, label: role, ratio: '4x5', size: '1000 × 1250' })}<h3 class="member__name">${n}</h3><p class="member__role">${role}</p></article>`).join('\n      ')}
     </div>
-  </div>
-</section>
-
-<section class="section is-dark careers" id="careers">
-  <div class="container careers__grid">
-    <div>
-      <div data-reveal>${label('Careers', '08')}</div>
-      <h2 class="h2" data-reveal="words">Build the future of creative work.</h2>
-      <p class="lead" data-reveal>We are always happy to meet talented people who combine craft with curiosity about intelligent tools.</p>
-      <div data-reveal>${btn({ href: `mailto:${SITE.email}?subject=${encodeURIComponent('Portfolio for CEREVIK careers')}`, text: 'Send your portfolio', ico: 'mail' })}</div>
-    </div>
-    <ul class="disciplines" data-stagger>
-      ${['AI video & film direction', 'Motion design & 3D', 'Graphic & brand design', 'Creative strategy & copy', 'Front-end & platform engineering', 'Production & account leadership']
-        .map(d => `<li data-reveal>${icon('sparkles')}<span>${d}</span>${icon('arrowUpRight')}</li>`).join('\n      ')}
-    </ul>
   </div>
 </section>
 

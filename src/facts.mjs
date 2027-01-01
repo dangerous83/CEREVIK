@@ -13,7 +13,7 @@ CEREVIK, ${SITE.descriptor}. Tagline: ${SITE.tagline}. A remote-first studio in 
 Website in English and Arabic. Email ${SITE.email}. Phone and WhatsApp: ${SITE.phones.map(p => `${p.label} ${p.number}`).join(', ')}. Project brief: the Contact page, about two minutes, answered within one business day.
 Prices (the Pricing page, cerevik.com/pricing, shows all of them except motion design). ${[...PRICES, ...LANDING_PRICES].map(g => `${g.title}: ${g.plans.map(p => `${p.name}${p.size ? ` (${p.size})` : ''} AED ${money(p.aed)}${p.per ? ` ${p.per}` : ''} (about USD ${inUsd(p.aed)}): ${[...p.gives, ...(p.not || [])].join(', ')}`).join('; ')}.`).join(' ')} Extra languages are quoted separately. The written proposal confirms scope, price and delivery date.
 Timing: first AI concepts often arrive within days; campaigns, identities and websites run over a few weeks; the proposal confirms the schedule.
-An NDA can be agreed before confidential details are shared. Careers: send a portfolio by email.
+An NDA can be agreed before confidential details are shared. This website lists no job openings and does not ask for CVs or portfolios.
 
 TEAM
 ${TEAM.map(p => `${p.name}: ${p.role}`).join('\n')}
