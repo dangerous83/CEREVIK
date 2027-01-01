@@ -34,7 +34,8 @@ async function clip(request, env, name) {
 /* A long film of our own, kept with the site in pieces of 8 MB (a site file may hold 25 MB at most): assets/film-pieces/<name>/00.bin, 01.bin ...
    Visitors get one film; a jump in the film only touches the pieces it needs. */
 const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp4': 73314027,
-  'videography-sheikha.mp4': 14649911, 'videography-gulf-bride.mp4': 14847031, 'videography-the-gulf-bride.mp4': 14799313, 'videography-nada-fayyad.mp4': 13902967, 'videography-dar-leliam.mp4': 14801574, 'videography-louzan.mp4': 14285157, 'videography-social-plan.mp4': 38572823 };
+  'videography-sheikha.mp4': 14649911, 'videography-gulf-bride.mp4': 14847031, 'videography-the-gulf-bride.mp4': 14799313, 'videography-nada-fayyad.mp4': 13902967, 'videography-dar-leliam.mp4': 14801574, 'videography-louzan.mp4': 14285157, 'videography-social-plan.mp4': 38572823,
+  '2d-ants.mp4': 15435027, '2d-covid.mp4': 11503366, '2d-dominica.mp4': 26829347, '2d-dubai-awaits.mp4': 6220456, '2d-farm-sketch.mp4': 23325972, '2d-first-aid.mp4': 8569101, '2d-furniture.mp4': 15874632, '2d-pest-adventures.mp4': 44504016, '2d-pesticides.mp4': 12196527, '2d-pests-at-home.mp4': 24204569, '2d-recycling.mp4': 11187172, '2d-road-safety.mp4': 13592267, '2d-twice.mp4': 2667636, '2d-waste.mp4': 10121536, '2d-work-safety.mp4': 70645950 };
 async function pieces(request, env, name, size) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
