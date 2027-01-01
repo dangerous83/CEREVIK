@@ -4,44 +4,46 @@ content-length: 1145576
 content-range: bytes 500700000-501845575/501845576
 cf-cache-status: MISS
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
-FINAL 206 got 0 in 4.596508 first 0.281743
+FINAL 206 got 0 in 19.466609 first 0.537293
 == 500700000-500800000
 HTTP/2 206 
 content-length: 100001
 content-range: bytes 500700000-500800000/501845576
 cf-cache-status: MISS
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
-FINAL 206 got 0 in 4.159118 first 0.090783
+FINAL 206 got 0 in 9.789913 first 0.367185
 == 494000000-
 HTTP/2 206 
 content-length: 7845576
 content-range: bytes 494000000-501845575/501845576
 cf-cache-status: MISS
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
-FINAL 206 got 0 in 4.098993 first 0.065870
+FINAL 206 got 0 in 7.659610 first 0.163999
 == 450000000-
 HTTP/2 206 
 content-length: 51845576
 content-range: bytes 450000000-501845575/501845576
 cf-cache-status: MISS
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
-FINAL 206 got 0 in 4.069723 first 0.080248
+FINAL 206 got 0 in 7.731370 first 0.369289
 == 300000000-
 HTTP/2 206 
 content-length: 201845576
 content-range: bytes 300000000-501845575/501845576
 cf-cache-status: MISS
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
-FINAL 206 got 92298496 in 3.929041 first 0.089289
+FINAL 206 got 113073408 in 8.049517 first 0.170696
 == 440000000-440100000
 HTTP/2 206 
 content-length: 100001
 content-range: bytes 440000000-440100000/501845576
 cf-cache-status: MISS
 curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
-FINAL 206 got 0 in 4.132017 first 0.082507
-piece 53 200 8388608
-piece 54 200 8388608
-piece 55 200 8388608
-piece 58 200 8388608
-piece 59 200 6917704
+FINAL 206 got 0 in 8.672610 first 0.167879
+== 445000000-445100000
+HTTP/2 206 
+content-length: 100001
+content-range: bytes 445000000-445100000/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 0 in 7.671556 first 0.137256
