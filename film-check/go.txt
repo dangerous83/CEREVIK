@@ -1,2 +1,2 @@
-1798791943
-^/(ar/)?work$|^/services/ai-video$
+1798792478
+^/privacy$
