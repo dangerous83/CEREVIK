@@ -35,7 +35,10 @@ async function clip(request, env, name) {
    Visitors get one film; a jump in the film only touches the pieces it needs. */
 const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp4': 73314027,
   'videography-sheikha.mp4': 14649911, 'videography-gulf-bride.mp4': 14847031, 'videography-the-gulf-bride.mp4': 14799313, 'videography-nada-fayyad.mp4': 13902967, 'videography-dar-leliam.mp4': 14801574, 'videography-louzan.mp4': 14285157, 'videography-social-plan.mp4': 38572823,
-  '2d-ants.mp4': 15435027, '2d-covid.mp4': 11503366, '2d-dominica.mp4': 26829347, '2d-dubai-awaits.mp4': 6220456, '2d-farm-sketch.mp4': 23325972, '2d-first-aid.mp4': 8569101, '2d-furniture.mp4': 15874632, '2d-pest-adventures.mp4': 44504016, '2d-pesticides.mp4': 12196527, '2d-pests-at-home.mp4': 24204569, '2d-recycling.mp4': 11187172, '2d-road-safety.mp4': 13592267, '2d-twice.mp4': 2667636, '2d-waste.mp4': 10121536, '2d-work-safety.mp4': 70645950 };
+  '2d-ants.mp4': 15435027, '2d-covid.mp4': 11503366, '2d-dominica.mp4': 26829347, '2d-dubai-awaits.mp4': 6220456, '2d-farm-sketch.mp4': 23325972, '2d-first-aid.mp4': 8569101, '2d-furniture.mp4': 15874632, '2d-pest-adventures.mp4': 44504016, '2d-pesticides.mp4': 12196527, '2d-pests-at-home.mp4': 24204569, '2d-recycling.mp4': 11187172, '2d-road-safety.mp4': 13592267, '2d-twice.mp4': 2667636, '2d-waste.mp4': 10121536, '2d-work-safety.mp4': 70645950,
+  '3d-agency.mp4': 50031355, '3d-dubai.mp4': 13782869, '3d-environment.mp4': 97479973, '3d-event-hall.mp4': 55890107, '3d-media-office.mp4': 14798884, '3d-myth.mp4': 51268914, '3d-privo.mp4': 35076013, '3d-salam.mp4': 10634367, '3d-visitors.mp4': 56935710,
+  'motion-ai-film.mp4': 14118478, 'motion-ideas.mp4': 11970101, 'motion-websites.mp4': 10480318,
+  'vertical-ai-war.mp4': 36878839, 'vertical-blockchain.mp4': 7253504, 'vertical-dream-big.mp4': 8890683, 'vertical-idea-with-a-heart.mp4': 17415355, 'vertical-sharpened.mp4': 7679378, 'vertical-wall-noticed.mp4': 17120464 };
 async function pieces(request, env, name, size) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });

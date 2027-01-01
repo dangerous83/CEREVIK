@@ -24,16 +24,16 @@
   "date": "2026-12-31"
  },
  "services/motion-design.html": {
-  "hash": "5c71b6184e2c747a",
-  "date": "2026-12-31"
+  "hash": "6836bce47edd6e2e",
+  "date": "2027-01-01"
  },
  "services/2d-animation.html": {
   "hash": "6268f9417e15416d",
   "date": "2027-01-01"
  },
  "services/3d-animation.html": {
-  "hash": "200ca7ac94b0bf5a",
-  "date": "2026-12-31"
+  "hash": "7754cc4c73fb2ac0",
+  "date": "2027-01-01"
  },
  "services/ai-video.html": {
   "hash": "a64bff40545fbb75",
@@ -52,7 +52,7 @@
   "date": "2026-12-31"
  },
  "services/social-media.html": {
-  "hash": "d8101595fd46ca06",
+  "hash": "fede13860d463727",
   "date": "2027-01-01"
  },
  "services/videography.html": {
@@ -184,16 +184,16 @@
   "date": "2026-12-31"
  },
  "ar/services/motion-design.html": {
-  "hash": "bbecce104fa6490e",
-  "date": "2026-12-31"
+  "hash": "f16710b8c8e441be",
+  "date": "2027-01-01"
  },
  "ar/services/2d-animation.html": {
   "hash": "eaf63fb9ac2c47a1",
   "date": "2027-01-01"
  },
  "ar/services/3d-animation.html": {
-  "hash": "f07f5613fe15fd09",
-  "date": "2026-12-31"
+  "hash": "0364670ae9af0fb2",
+  "date": "2027-01-01"
  },
  "ar/services/ai-video.html": {
   "hash": "c50574df1e38d26d",
@@ -212,7 +212,7 @@
   "date": "2026-12-31"
  },
  "ar/services/social-media.html": {
-  "hash": "22feb5ff00f4b9a2",
+  "hash": "9124d5920bd3edfa",
   "date": "2027-01-01"
  },
  "ar/services/videography.html": {
