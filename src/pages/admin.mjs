@@ -40,7 +40,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
 /* The menu: what is opened all day stands alone, the rest folds into three groups. One group is open at a time (admin-pages.js), so the menu
    fits the screen without scrolling. */
-const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'agent', 'settings'];
+const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'agent', 'settings'];
 const SHEETS = {
   // The dashboard of whoever is signed in. Its two slots (data-dash-slot) belong to the work time and the team chat; an empty one is not shown.
   home: { name: 'Home', icon: 'home', lead: '' },
@@ -57,7 +57,8 @@ const SHEETS = {
   handbook: { name: 'Sales handbook', icon: 'book', lead: 'Everything a new colleague needs to know about our services.', deep: true, parts: HANDBOOK_PARTS },
   tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished, and it moves to Finished.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished'], ['trash', 'Trash']] },
   report: { name: 'Sales report', icon: 'report', lead: 'What the team tells the CEO: open work, discounts, unpaid clients, invoices and quotations.', badge: 'data-report-badge', parts: [['all', 'Everything open'], ['work', 'Pending work'], ['discount', 'Discount requests'], ['unpaid', 'Not paid'], ['papers', 'Invoices and quotations'], ['closed', 'Settled']] },
-  social: { name: 'Social media', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts'], ['assets', 'Assets']] },
+  social: { name: 'Buffer Account 1 · Instagram, Facebook & LinkedIn', icon: 'calendar', lead: 'Write a post, choose where and when, and it goes out by itself.', parts: [['write', 'Write a post'], ['posts', 'Your posts'], ['assets', 'Assets']] },
+  social2: { name: 'Buffer Account 2 · TikTok & YouTube', icon: 'calendar', lead: 'CEO only. Independent Gmail Buffer account for TikTok and YouTube.', parts: [['write', 'Write a post'], ['posts', 'Your posts']] },
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
   landing: { name: 'Landing pages', icon: 'window', lead: `${landings.length} pages that ask visitors for one thing: to write to you. Your website links to them only at the end of the service pages that fit.` },
@@ -110,6 +111,73 @@ const landingCard = ({ path, landing: l }) => { const slug = path.replace('.html
         <div class="cr-land__result" data-landing-result></div>
         <div class="cr-land__google" data-landing-google></div>
       </article>`; };
+
+// The two planners share markup and styling, not account data or request routes.
+const postPlanner = second => {
+  const body = `<div data-post data-cover-film="${asset('js/cover-film.min.js')}" data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
+        <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
+          <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
+            <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
+        <div class="ops-post__grid">
+          <form class="ops-post__write" data-post-form>
+            <div class="ops-post__row"><h3 data-post-mode>New post</h3><button type="button" class="ops-link" data-post-new hidden>Start empty</button></div>
+            <div class="ops-post__drop" data-post-drop><ul data-post-media></ul><label><input type="file" data-post-files accept="image/*,video/mp4,video/quicktime" multiple>${icon('plus')}<span><b>Add pictures or a video</b><i>Up to 10 files. Videos up to 95 MB.</i></span></label></div>
+            <button type="button" class="ops-button lb-from" data-library-pick>${icon('image')}Choose from your Assets</button>
+            <div class="ops-post__where" data-post-where hidden><h4>Where it goes</h4><ul></ul></div>
+            <div class="ops-post__cut" data-post-cut hidden><div class="ops-post__shapes" role="group" aria-label="Shape of the pictures" data-post-shapes></div>
+              <div class="ops-post__zoom" data-post-zoom hidden><label for="ops-post-zoom">Closer</label><input id="ops-post-zoom" name="zoom" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="fit"><span>Show the whole picture</span></label></div><p data-post-film></p></div>
+            <section class="ops-post__cover" data-post-cover aria-label="Cover of the video" hidden>
+              <div class="ops-post__coverhead"><h4>Cover of the video</h4><div class="ops-post__types" role="group" aria-label="Where the cover comes from"><button type="button" data-cover-from="film">Choose a frame</button><button type="button" data-cover-from="own">Upload a picture</button></div></div>
+              <div class="ops-post__face" data-cover-face><video muted playsinline preload="auto" aria-label="The frame that becomes the cover"></video><canvas role="img" aria-label="Your cover. Move it with the arrow keys." hidden></canvas><span class="ops-post__square" role="slider" tabindex="0" data-cover-lines aria-label="What your profile shows. Drag it, or use the arrow keys." aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></span></div>
+              <div class="ops-post__coverset">
+                <div data-cover-film><div class="ops-post__strip" data-cover-strip><div aria-hidden="true"></div><input type="range" name="at" min="0" max="1000" step="10" value="0" aria-label="The moment of the video that becomes the cover"></div>
+                  <p class="ops-post__moment"><button type="button" class="ops-icon ops-icon--sm" data-cover-step="-1" aria-label="One frame back"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><span data-cover-time></span><button type="button" class="ops-icon ops-icon--sm" data-cover-step="1" aria-label="One frame on"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></p></div>
+                <div data-cover-own hidden><p class="ops-post__own"><label class="ops-button" data-cover-file><input type="file" accept="image/*"><span>Choose a picture</span></label></p>
+                  <div data-cover-move><div class="ops-post__zoom"><label for="ops-post-closer">Closer</label><input id="ops-post-closer" name="closer" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="coverfit"><span>Show the whole picture</span></label></div><button type="button" class="ops-link" data-cover-drop>Remove this picture</button></div></div>
+                <button type="button" class="ops-link" data-cover-middle hidden>Square back to the middle</button><p class="ops-post__coversay" data-cover-say aria-live="polite"></p></div></section>
+            <ul class="ops-post__notes" data-post-notes aria-live="polite"></ul>
+            <div class="ops-post__ai" data-post-think hidden><label for="ops-post-topic">What is this post about?</label><textarea id="ops-post-topic" name="topic" rows="2" maxlength="600" placeholder="Add a picture or a video. The AI looks at all of it and says here what the post is for. You can correct it in one line."></textarea>
+              <div class="ops-post__types ops-post__lang" role="group" aria-label="Language of the words"><button type="button" data-post-lang="en">English</button><button type="button" data-post-lang="tl">Taglish</button><button type="button" data-post-lang="ar">Arabic</button></div>
+              <p><button type="button" class="ops-button" data-post-suggest>${icon('sparkles')}Suggest the words</button><small data-post-left></small></p>
+              <p class="ops-post__state" role="status" aria-live="polite" data-post-state hidden></p><p class="ops-notify__say" role="status" aria-live="polite" data-post-ai-say></p><button type="button" class="ops-link" data-post-undo hidden>Undo</button>
+              <div class="ops-post__sure" data-post-offer hidden><b></b><button type="button" class="ops-button" data-post-offer-yes>Replace it</button><button type="button" class="ops-button" data-post-offer-no>Keep mine</button></div></div>
+            ${[['hook', 'hook', 'Hook title', '<input id="ops-post-hook" name="hook" maxlength="300" placeholder="The first line that makes people stop">'], ['body', 'body', 'Description', '<textarea id="ops-post-body" name="body" rows="4" maxlength="4500"></textarea>'], ['cta', 'cta', 'Call to action', '<input id="ops-post-cta" name="cta" maxlength="400" placeholder="What should people do next?">'], ['tags', 'tags', 'Hashtags', '<input id="ops-post-tags" name="tags" maxlength="600" placeholder="#cerevik">']].map(([id, key, name, control]) => `<div class="ops-post__field"><label for="ops-post-${id}">${name}</label><button type="button" class="ops-link" data-post-again="${key}" hidden aria-label="Another idea for: ${name}">Try another</button></div>${control}${key === 'cta' ? `<label class="ops-post__check ops-post__contact"><input type="checkbox" name="contact" checked><span>Add our contacts under every post<small>${CONTACT.split('\n').map(line => line.replace(/^\P{L}+/u, '')).join('<br>')}</small></span></label>` : ''}`).join('\n            ')}
+            <p class="ops-post__count" data-post-count></p>
+            <div class="ops-post__time"><span><label for="ops-post-day">Day</label><input id="ops-post-day" name="day" type="date" required></span><span><label for="ops-post-time">Time</label><input id="ops-post-time" name="time" type="time" required></span><p data-post-when></p></div>
+            <label class="ops-post__check" data-post-ai><input type="checkbox" name="ai"><span>Tell Instagram that this was made with AI</span></label>
+            <div class="ops-post__go"><button type="button" class="ops-button ops-button--main" data-post-as="schedule">${icon('clock')}Schedule</button><button type="button" class="ops-button" data-post-as="draft">Save draft</button><button type="button" class="ops-button" data-post-as="now">Post now</button></div>
+            <div class="ops-post__sure" data-post-sure hidden><b></b><button type="button" class="ops-button ops-button--main" data-post-as="now">Yes, post now</button><button type="button" class="ops-button" data-post-sure-no>Not yet</button></div>
+            <p class="ops-notify__say" role="status" aria-live="polite" data-post-say="form"></p>
+          </form>
+          <figure class="ops-post__look" aria-label="How the post will look"><figcaption class="ops-label">How it will look</figcaption><div class="ops-post__tabs" role="group" aria-label="Look at it on" data-post-tabs hidden></div><div class="ops-post__phone"><p>${symbol}<b data-post-name></b></p><div class="ops-post__stage" data-post-stage></div><div class="ops-post__dots" data-post-dots hidden></div><div class="ops-post__caption" data-post-caption></div></div></figure>
+          <section class="ops-post__wall" aria-labelledby="ops-wall-title" data-wall hidden>
+            <div class="ops-post__wallhead"><h3 class="ops-label" id="ops-wall-title">Your Instagram</h3><div class="ops-post__types" role="group" aria-label="What to show"><button type="button" data-wall-view="live" aria-pressed="true">Live now</button><button type="button" data-wall-view="plan" aria-pressed="false">Planned</button></div><button type="button" class="ops-icon ops-icon--sm" data-wall-new aria-label="Read Instagram again">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button></div>
+            <div class="ops-post__profile" data-wall-box><p>${symbol}<span><b data-wall-name>${SITE.social.instagram.split('/')[3]}</b><small data-wall-sum></small></span><a class="ops-icon ops-icon--sm" href="${SITE.social.instagram}" target="_blank" rel="noopener noreferrer" aria-label="Open the profile on Instagram">${icon('arrowUpRight')}</a></p><ol data-wall-tiles></ol></div>
+            <p class="ops-post__walltip" data-wall-tip></p>
+            <p class="ops-notify__say" role="status" aria-live="polite" data-wall-say></p>
+          </section>
+          <div class="ops-post__plan"><div class="ops-post__row"><h3 data-post-month></h3><span class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-post-step="-1" aria-label="Month before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><button type="button" class="ops-icon ops-icon--sm" data-post-step="1" aria-label="Month after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></span></div>
+            <p class="ops-post__week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p><ol class="ops-post__days" data-post-days></ol>
+            <h3 class="ops-post__next">Your posts</h3><p class="ops-notify__say" role="status" aria-live="polite" data-post-say="list"></p><ol class="ops-post__list" data-post-list></ol></div>
+        </div>
+        <p class="ops-post__owner" data-post-owner hidden></p>
+        <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
+      </div>`;
+  const extra = '<fieldset data-youtube-fields class="ops-post__yt"><legend>YouTube video settings</legend><label for="ops-post-yt-title">YouTube title</label><input id="ops-post-yt-title" name="yt_title" maxlength="100"><label for="ops-post-yt-type">Format</label><select id="ops-post-yt-type" name="yt_type"><option value="short">Short</option><option value="regularVideo">Regular video</option></select><label for="ops-post-yt-category">Category</label><select id="ops-post-yt-category" name="yt_category"><option value="22">People &amp; Blogs</option><option value="1">Film &amp; Animation</option><option value="24">Entertainment</option><option value="26">How-to &amp; Style</option><option value="27">Education</option><option value="28">Science &amp; Technology</option></select><label for="ops-post-yt-privacy">Visibility</label><select id="ops-post-yt-privacy" name="yt_privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select><label class="ops-post__check"><input type="checkbox" name="yt_kids"><span>Made for kids</span></label></fieldset>';
+  const isolated = second ? body
+    .replace('<div data-post ', '<div data-post="2" ')
+    .replace(/(id|for)="ops-post-/g, '$1="ops-post2-')
+    .replace(/^[ \t]*<button type="button" class="ops-button lb-from"[^>]*>[\s\S]*?<\/button>\n/m, '')
+    .replace(/^[ \t]*<section class="ops-post__wall"[\s\S]*?<\/section>\n/m, '')
+    .replace('Add pictures or a video', 'Add one video')
+    .replace('Up to 10 files. Videos up to 95 MB.', 'MP4 video up to 95 MB.')
+    .replace('accept="image/*,video/mp4,video/quicktime" multiple', 'accept="video/mp4"')
+    .replace('Tell Instagram that this was made with AI', 'Disclose AI-generated content')
+    .replace('<p data-post-when>', '<label for="ops-post2-zone">Schedule timezone</label><select id="ops-post2-zone" name="timezone"><option value="Asia/Manila">Philippines (UTC+8)</option><option value="Asia/Dubai">UAE (UTC+4)</option><option value="Asia/Riyadh">Saudi Arabia (UTC+3)</option><option value="Asia/Singapore">Singapore (UTC+8)</option><option value="UTC">UTC</option></select><p data-post-when>')
+    .replace('<p class="ops-post__count"', extra.replace(/(id|for)="ops-post-/g, '$1="ops-post2-') + '<p class="ops-post__count"')
+    : body;
+  return panel({ id: second ? 'buffer2' : 'instagram', cls: 'ops-post', title: second ? 'Buffer Account 2' : 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: isolated });
+};
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
@@ -255,55 +323,7 @@ export const admin = {
 
     ${sheet('report', '<div class="dk" data-desk="report"><p class="cr-wait"><span></span>Opening the report</p></div>')}
 
-    ${sheet('social', `${panel({ id: 'instagram', cls: 'ops-post', title: 'Post planner', tools: '<span class="ops-post__account" data-post-account>Checking</span>', body: `<div data-post data-cover-film="${asset('js/cover-film.min.js')}" data-contact="${CONTACT.replace(/\n/g, '&#10;')}">
-        <div class="ops-post__link" data-post-link hidden><div><h3 data-post-link-title>Buffer is not connected yet</h3><p>You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.</p></div>
-          <div><form class="ops-notify__key" data-post-key><label for="ops-post-key">Buffer key (only once)</label><span><input id="ops-post-key" type="password" autocomplete="off" spellcheck="false" maxlength="500" required><button type="submit" class="ops-button">Save</button></span><a class="ops-link" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get the key in Buffer${icon('arrowUpRight')}</a></form>
-            <p class="ops-notify__say" role="status" aria-live="polite" data-post-link-say></p></div></div>
-        <div class="ops-post__grid">
-          <form class="ops-post__write" data-post-form>
-            <div class="ops-post__row"><h3 data-post-mode>New post</h3><button type="button" class="ops-link" data-post-new hidden>Start empty</button></div>
-            <div class="ops-post__drop" data-post-drop><ul data-post-media></ul><label><input type="file" data-post-files accept="image/*,video/mp4,video/quicktime" multiple>${icon('plus')}<span><b>Add pictures or a video</b><i>Up to 10 files. Videos up to 95 MB.</i></span></label></div>
-            <button type="button" class="ops-button lb-from" data-library-pick>${icon('image')}Choose from your Assets</button>
-            <div class="ops-post__where" data-post-where hidden><h4>Where it goes</h4><ul></ul></div>
-            <div class="ops-post__cut" data-post-cut hidden><div class="ops-post__shapes" role="group" aria-label="Shape of the pictures" data-post-shapes></div>
-              <div class="ops-post__zoom" data-post-zoom hidden><label for="ops-post-zoom">Closer</label><input id="ops-post-zoom" name="zoom" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="fit"><span>Show the whole picture</span></label></div><p data-post-film></p></div>
-            <section class="ops-post__cover" data-post-cover aria-label="Cover of the video" hidden>
-              <div class="ops-post__coverhead"><h4>Cover of the video</h4><div class="ops-post__types" role="group" aria-label="Where the cover comes from"><button type="button" data-cover-from="film">Choose a frame</button><button type="button" data-cover-from="own">Upload a picture</button></div></div>
-              <div class="ops-post__face" data-cover-face><video muted playsinline preload="auto" aria-label="The frame that becomes the cover"></video><canvas role="img" aria-label="Your cover. Move it with the arrow keys." hidden></canvas><span class="ops-post__square" role="slider" tabindex="0" data-cover-lines aria-label="What your profile shows. Drag it, or use the arrow keys." aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg></span></div>
-              <div class="ops-post__coverset">
-                <div data-cover-film><div class="ops-post__strip" data-cover-strip><div aria-hidden="true"></div><input type="range" name="at" min="0" max="1000" step="10" value="0" aria-label="The moment of the video that becomes the cover"></div>
-                  <p class="ops-post__moment"><button type="button" class="ops-icon ops-icon--sm" data-cover-step="-1" aria-label="One frame back"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><span data-cover-time></span><button type="button" class="ops-icon ops-icon--sm" data-cover-step="1" aria-label="One frame on"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></p></div>
-                <div data-cover-own hidden><p class="ops-post__own"><label class="ops-button" data-cover-file><input type="file" accept="image/*"><span>Choose a picture</span></label></p>
-                  <div data-cover-move><div class="ops-post__zoom"><label for="ops-post-closer">Closer</label><input id="ops-post-closer" name="closer" type="range" min="1" max="3" step="0.02" value="1"><label class="ops-post__check"><input type="checkbox" name="coverfit"><span>Show the whole picture</span></label></div><button type="button" class="ops-link" data-cover-drop>Remove this picture</button></div></div>
-                <button type="button" class="ops-link" data-cover-middle hidden>Square back to the middle</button><p class="ops-post__coversay" data-cover-say aria-live="polite"></p></div></section>
-            <ul class="ops-post__notes" data-post-notes aria-live="polite"></ul>
-            <div class="ops-post__ai" data-post-think hidden><label for="ops-post-topic">What is this post about?</label><textarea id="ops-post-topic" name="topic" rows="2" maxlength="600" placeholder="Add a picture or a video. The AI looks at all of it and says here what the post is for. You can correct it in one line."></textarea>
-              <div class="ops-post__types ops-post__lang" role="group" aria-label="Language of the words"><button type="button" data-post-lang="en">English</button><button type="button" data-post-lang="tl">Taglish</button><button type="button" data-post-lang="ar">Arabic</button></div>
-              <p><button type="button" class="ops-button" data-post-suggest>${icon('sparkles')}Suggest the words</button><small data-post-left></small></p>
-              <p class="ops-post__state" role="status" aria-live="polite" data-post-state hidden></p><p class="ops-notify__say" role="status" aria-live="polite" data-post-ai-say></p><button type="button" class="ops-link" data-post-undo hidden>Undo</button>
-              <div class="ops-post__sure" data-post-offer hidden><b></b><button type="button" class="ops-button" data-post-offer-yes>Replace it</button><button type="button" class="ops-button" data-post-offer-no>Keep mine</button></div></div>
-            ${[['hook', 'hook', 'Hook title', '<input id="ops-post-hook" name="hook" maxlength="300" placeholder="The first line that makes people stop">'], ['body', 'body', 'Description', '<textarea id="ops-post-body" name="body" rows="4" maxlength="4500"></textarea>'], ['cta', 'cta', 'Call to action', '<input id="ops-post-cta" name="cta" maxlength="400" placeholder="What should people do next?">'], ['tags', 'tags', 'Hashtags', '<input id="ops-post-tags" name="tags" maxlength="600" placeholder="#cerevik">']].map(([id, key, name, control]) => `<div class="ops-post__field"><label for="ops-post-${id}">${name}</label><button type="button" class="ops-link" data-post-again="${key}" hidden aria-label="Another idea for: ${name}">Try another</button></div>${control}${key === 'cta' ? `<label class="ops-post__check ops-post__contact"><input type="checkbox" name="contact" checked><span>Add our contacts under every post<small>${CONTACT.split('\n').map(line => line.replace(/^\P{L}+/u, '')).join('<br>')}</small></span></label>` : ''}`).join('\n            ')}
-            <p class="ops-post__count" data-post-count></p>
-            <div class="ops-post__time"><span><label for="ops-post-day">Day</label><input id="ops-post-day" name="day" type="date" required></span><span><label for="ops-post-time">Time</label><input id="ops-post-time" name="time" type="time" required></span><p data-post-when></p></div>
-            <label class="ops-post__check" data-post-ai><input type="checkbox" name="ai"><span>Tell Instagram that this was made with AI</span></label>
-            <div class="ops-post__go"><button type="button" class="ops-button ops-button--main" data-post-as="schedule">${icon('clock')}Schedule</button><button type="button" class="ops-button" data-post-as="draft">Save draft</button><button type="button" class="ops-button" data-post-as="now">Post now</button></div>
-            <div class="ops-post__sure" data-post-sure hidden><b></b><button type="button" class="ops-button ops-button--main" data-post-as="now">Yes, post now</button><button type="button" class="ops-button" data-post-sure-no>Not yet</button></div>
-            <p class="ops-notify__say" role="status" aria-live="polite" data-post-say="form"></p>
-          </form>
-          <figure class="ops-post__look" aria-label="How the post will look"><figcaption class="ops-label">How it will look</figcaption><div class="ops-post__tabs" role="group" aria-label="Look at it on" data-post-tabs hidden></div><div class="ops-post__phone"><p>${symbol}<b data-post-name></b></p><div class="ops-post__stage" data-post-stage></div><div class="ops-post__dots" data-post-dots hidden></div><div class="ops-post__caption" data-post-caption></div></div></figure>
-          <section class="ops-post__wall" aria-labelledby="ops-wall-title" data-wall hidden>
-            <div class="ops-post__wallhead"><h3 class="ops-label" id="ops-wall-title">Your Instagram</h3><div class="ops-post__types" role="group" aria-label="What to show"><button type="button" data-wall-view="live" aria-pressed="true">Live now</button><button type="button" data-wall-view="plan" aria-pressed="false">Planned</button></div><button type="button" class="ops-icon ops-icon--sm" data-wall-new aria-label="Read Instagram again">${line('M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15')}</button></div>
-            <div class="ops-post__profile" data-wall-box><p>${symbol}<span><b data-wall-name>${SITE.social.instagram.split('/')[3]}</b><small data-wall-sum></small></span><a class="ops-icon ops-icon--sm" href="${SITE.social.instagram}" target="_blank" rel="noopener noreferrer" aria-label="Open the profile on Instagram">${icon('arrowUpRight')}</a></p><ol data-wall-tiles></ol></div>
-            <p class="ops-post__walltip" data-wall-tip></p>
-            <p class="ops-notify__say" role="status" aria-live="polite" data-wall-say></p>
-          </section>
-          <div class="ops-post__plan"><div class="ops-post__row"><h3 data-post-month></h3><span class="ops-daypick"><button type="button" class="ops-icon ops-icon--sm" data-post-step="-1" aria-label="Month before"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button><button type="button" class="ops-icon ops-icon--sm" data-post-step="1" aria-label="Month after"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></span></div>
-            <p class="ops-post__week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></p><ol class="ops-post__days" data-post-days></ol>
-            <h3 class="ops-post__next">Your posts</h3><p class="ops-notify__say" role="status" aria-live="polite" data-post-say="list"></p><ol class="ops-post__list" data-post-list></ol></div>
-        </div>
-        <p class="ops-post__owner" data-post-owner hidden></p>
-        <button type="button" class="ops-link" data-post-off hidden>Disconnect Buffer</button>
-      </div>` })}
+    ${sheet('social', `${postPlanner(false)}
       <section class="lb" data-leaf="assets" data-library aria-label="Assets" hidden>
         <label class="lb-drop" data-library-drop><input type="file" data-library-files accept="image/*,video/mp4,video/quicktime,video/webm" multiple>${icon('plus')}<span><b>Add pictures and videos</b><i>Up to 200 MB each. Only people who can open this page see them.</i></span></label>
         <ul class="lb-way" data-library-way aria-live="polite"></ul>
@@ -316,6 +336,8 @@ export const admin = {
         <div class="lb-wall" data-library-grid></div>
         <template data-library-sign>${BIN}</template>
       </section>`)}
+
+    ${sheet('social2', postPlanner(true))}
 
     ${sheet('trends', `${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', body: trendsBlock(true) })}`)}
 

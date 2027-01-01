@@ -12,6 +12,7 @@ import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { blogDue } from './blog-feed.mjs';
 import { libraryCare } from './library.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
+import { SOCIAL2_SCHEMA, handleSocial2, social2Care, social2Due } from './social2.mjs';
 import { handleCampaigns } from './campaigns.mjs';
 import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
 import { AD_SOURCE, CATALOGUE } from './catalogue.mjs';
@@ -36,7 +37,7 @@ const COOKIE = '__Host-cerevik_admin', OWN = '__Host-cerevik_own', PASS = '__Hos
    It leaves 90 days after the last visit. It is set only after a yes to the cookie question (assets/js/cookies.js, "agreed" in each
    message); everybody else is "cannot tell", and a cookie from before is taken away. */
 const SEEN = '__Host-cerevik_seen', SEEN_DAYS = 90;
-const SCHEMA_VERSION = '11';
+const SCHEMA_VERSION = '12';
 const SCHEMA = [
   ENQUIRIES_SCHEMA,
   `CREATE TABLE IF NOT EXISTS analytics_events (id TEXT PRIMARY KEY, ts INTEGER NOT NULL, event TEXT NOT NULL, session TEXT NOT NULL, path TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', device TEXT NOT NULL)`,
@@ -47,7 +48,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS admin_access_archive (viewer TEXT NOT NULL, access_id INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (viewer, access_id, ts))`,
   `CREATE TABLE IF NOT EXISTS analytics_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS analytics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
-  PUSH_SCHEMA, ALERTS_SCHEMA, ...SOCIAL_SCHEMA,
+  PUSH_SCHEMA, ALERTS_SCHEMA, ...SOCIAL_SCHEMA, ...SOCIAL2_SCHEMA,
   `INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('installed_at', datetime('now'))`
 ];
 // Added after the first release: who (a daily code), time on the page, how far down, the last check-in, whether a person
@@ -341,7 +342,7 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/admin/access-view', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/admin/access-view', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/social2', '/api/admin/social2/file', '/api/admin/social2/media', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -364,19 +365,20 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM admin_access_archive WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
-      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), libraryCare(env, db, now), whatsappCare(db, now), hoursCare(db, now)])).catch(() => {}));
+      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), social2Care(env, db, now), libraryCare(env, db, now), whatsappCare(db, now), hoursCare(db, now)])).catch(() => {}));
     }
     if (schemaReady.get(db).careHour !== Math.floor(now / 3600000)) { schemaReady.get(db).careHour = Math.floor(now / 3600000); context.waitUntil(careForEnquiries(env, db, now).catch(() => {})); }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).
     context.waitUntil(runDue(env, db, now).catch(() => {}));
     context.waitUntil(whatsappDue(env, db, now).catch(() => {}));
     if (route === '/api/pulse' && request.method === 'GET') {
-      await socialDue(env, db, now).catch(() => {});
+      await Promise.allSettled([socialDue(env, db, now), social2Due(env, db, now)]);
       context.waitUntil(trendsDue(env, db, now).catch(() => {})); // Collects the AI videos and the AI news too.
       context.waitUntil(blogDue(env, db, now).catch(() => {}));
       return json({ ok: true, feed: await feedCount(db).catch(() => null) });
     }
     context.waitUntil(socialDue(env, db, now).catch(() => {}));
+    context.waitUntil(social2Due(env, db, now).catch(() => {}));
     if (route === '/api/collect' && request.method === 'POST') return await collect({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now);
     if (route === '/api/admin/login' && request.method === 'POST') return await login(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
     if (route === '/api/admin/credentials' && request.method === 'POST') return await credentials(request, env, db, now, promise => context.waitUntil(promise.catch(() => {})));
@@ -421,6 +423,12 @@ export async function handleAnalytics(context) {
       const sales = route.startsWith('/api/sales'), tools = { json, cookieValue, digest, random, bodyJSON, limit: (key, maximum, expires) => limit(db, key, maximum, expires), count: (key, expires) => count(db, key, expires),
         guessed: found => context.waitUntil(guessingAlert(env, db, now, { ...found, door: sales ? 'sales' : 'team', country: countryOf(request), device: deviceOf(request) }).catch(() => {})), address: networkOf(request), owner: await authenticated(request, db, now) > 0 };
       return sales ? await handleSales({ request, env, url }, db, now, route, tools) : await handleTrends({ request, env, waitUntil: promise => context.waitUntil(promise) }, db, now, route, tools);
+    }
+    if (['/api/admin/social2', '/api/admin/social2/file', '/api/admin/social2/media'].includes(route)) {
+      if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
+      if (await memberOf(request, db, now) !== CEO) return json({ error: 'Only Alvin can open Buffer Account 2.' }, 403);
+      const done = await handleSocial2({ request, env, owner: true }, db, now, route);
+      return done instanceof Response ? done : json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/social' || route === '/api/admin/social/file') {
       const no = await shut('social'); if (no) return no;
