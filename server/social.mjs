@@ -291,6 +291,7 @@ export async function socialCare(env, db, now) {
 }
 
 // ── Files ──
+export { upload as uploadReachPost, save as saveReachPost };
 async function upload(request, env, db, now, params) {
   // The storage has to know the size before the first byte. Some ways in lose the length, so the panel says it as well.
   const type = params.get('type'), told = Number(request.headers.get('Content-Length')), size = told || Number(params.get('size'));

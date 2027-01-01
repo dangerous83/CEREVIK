@@ -40,7 +40,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
 /* The menu: what is opened all day stands alone, the rest folds into three groups. One group is open at a time (admin-pages.js), so the menu
    fits the screen without scrolling. */
-const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'cyber', 'agent', 'settings'];
+const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['reach', 'social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'cyber', 'agent', 'settings'];
 const SHEETS = {
   // The dashboard of whoever is signed in. Its two slots (data-dash-slot) belong to the work time and the team chat; an empty one is not shown.
   home: { name: 'Home', icon: 'home', lead: '' },
@@ -62,6 +62,7 @@ const SHEETS = {
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
   landing: { name: 'Landing pages', icon: 'window', lead: `${landings.length} pages that ask visitors for one thing: to write to you. Your website links to them only at the end of the service pages that fit.` },
+  reach: { name: 'Ads Intelligence', icon: 'megaphone', lead: '' },
   cyber: { name: 'Cyber Intelligence', icon: 'cyber', lead: '' },
   seo: { name: 'SEO Intelligence', icon: 'seo', lead: '' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
@@ -80,7 +81,7 @@ const fold = ({ id, name, icon: sign, pages }) => `<div class="cr-fold" data-fol
 for (const address of Object.keys(PAGES)) { const [id, part] = address.split('/'); if (!SHEETS[id] || part && !SHEETS[id].parts?.some(([k]) => k === part)) throw new Error(`server/agent-pages.mjs: the panel has no page ${address}`); }
 for (const id of Object.keys(SHEETS)) if (!PAGES[id]) throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
 const sheet = (id, body) => { const { name, lead, parts, deep, faces } = SHEETS[id];
-  if (id === 'cyber') return `<div class="cr-sheet" data-sheet="cyber" data-name="${name}" hidden>${body}</div>`;
+  if (id === 'cyber' || id === 'reach') return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}" hidden>${body}</div>`;
   return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
       ${lead ? `<p class="cr-lead">${lead}</p>` : ''}${GIVEN.includes(id) ? `
       <p class="cr-who" data-rights-now="${id}" hidden></p>` : ''}
@@ -184,7 +185,7 @@ const postPlanner = second => {
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-cyber.css', 'admin-library.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js', 'admin-cyber.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-cyber.css', 'admin-reach.css', 'admin-library.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js', 'admin-cyber.js', 'admin-reach.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -309,6 +310,7 @@ export const admin = {
 
     ${sheet('team', '<div class="pp-room"><div class="pp" data-people><p class="cr-wait"><span></span>Opening the pages of the team</p></div><aside class="pf" data-ai-feed aria-label="AI videos and news"></aside></div>')}
 
+    ${sheet('reach', '<div data-reach></div>')}
     ${sheet('cyber', '<div data-cyber></div>')}
     ${sheet('seo', '<div data-seo-studio></div>')}
 

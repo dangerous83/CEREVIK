@@ -5,7 +5,7 @@ export const PAGES = {
   tasks: 'Sales tasks', 'tasks/done': 'Finished tasks', 'tasks/trash': 'Trash of the tasks',
   report: 'Sales report', 'report/work': 'Pending work', 'report/discount': 'Discount requests', 'report/unpaid': 'Not paid', 'report/papers': 'Invoices and quotations', 'report/closed': 'Settled reports',
   social: 'Buffer Account 1', social2: 'Buffer Account 2', 'social2/posts': 'Account 2 posts', 'social/posts': 'Your posts', 'social/assets': 'Assets', trends: 'Trends', 'trends/team': 'From your team',
-  ads: 'Paid ads', landing: 'Landing pages', seo: 'SEO Intelligence', cyber: 'Cyber Intelligence', analytics: 'Analytics', 'analytics/days': 'Day by day', 'analytics/countries': 'Countries', 'analytics/pages': 'Your pages', 'analytics/activity': 'Live activity',
+  ads: 'Paid ads', landing: 'Landing pages', seo: 'SEO Intelligence', reach: 'Ads Intelligence', cyber: 'Cyber Intelligence', analytics: 'Analytics', 'analytics/days': 'Day by day', 'analytics/countries': 'Countries', 'analytics/pages': 'Your pages', 'analytics/activity': 'Live activity',
   settings: 'Settings', 'settings/alerts': 'Alerts and email', 'settings/whatsapp': 'WhatsApp agent', 'settings/security': 'Sign-ins'
 };
 /** What each page is for. The agent reads this with every question, so it can explain the panel and lead people to the right place. */
@@ -23,6 +23,7 @@ export const GUIDE = `Every page of the panel, with its address for the PAGE lin
 - social2 (Buffer Account 2): CEO-only separate TikTok and YouTube planner. Its key, media, drafts and schedules are independent of social.
 - trends (Trends): the AI videos people watch most now, with pictures and a player: short films, ads, animation, music videos and effects made with Higgsfield, Seedance, Kling and other AI models, short upright ones for Reels and TikTok, and how they are made. No news. Buttons choose a model or a kind. Links lead to AI videos on TikTok, Instagram, Reddit and X. trends/team has what the team sent, and the password for the page of the team.
 - ads (Paid ads): only Alvin and the members he gives it to can open it. It prepares ads for Google, Instagram, Facebook, LinkedIn, TikTok and email. Nothing is published or paid there; paying happens in the account at each platform.
+- reach (Ads Intelligence): only Alvin can open this in Marketing. He can upload an MP4, select a cover, write English and Arabic watch pages, approve each publication and share through connected Buffer channels. Account 2 supports TikTok and YouTube. A manual YouTube kit is also available. No paid spend.
 - landing (Landing pages): the pages for ads and links, each with "Copy link", and what each of them brought.
 - analytics (Analytics): at the top every visitor of one day: country, time on the website, the pages they opened in order, where they left, and whether they opened the AI agent or WhatsApp. Below it the visitors of a longer time, then analytics/days, analytics/countries, analytics/pages (which pages are strong and which need work), analytics/activity (what people do right now).
 - seo (SEO Intelligence): only Alvin and the members he gives it to can open it. It checks a website for technical faults, suggests keywords, shows the numbers of Google Search and compares competitors. You do not see its results.

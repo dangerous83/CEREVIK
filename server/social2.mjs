@@ -234,6 +234,12 @@ export async function social2Care(env, db, now) {
 }
 
 // ── Files ──
+// List destinations only. The second account's credentials stay inside this planner.
+export async function secondDestinations(env,db) {
+  const mine=await account(env,db).catch(()=>null);
+  return mine&&!mine.broken?mine.channels.filter(c=>NETS[c.service]&&!c.problem).map(({id,name,service})=>({id,name,service})):[];
+}
+export { upload as uploadReachPost2, save as saveReachPost2 };
 async function upload(request, env, db, now, params) {
   // The storage has to know the size before the first byte. Some ways in lose the length, so the panel says it as well.
   const type = params.get('type'), told = Number(request.headers.get('Content-Length')), size = told || Number(params.get('size'));

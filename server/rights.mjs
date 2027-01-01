@@ -11,14 +11,14 @@ import { CEO, memberNames } from './lock.mjs';
 
 /** The pages the CEO can give to a member. */
 export const GIVEN = ['social', 'ads', 'seo', 'agent'];
-export const CLOSED = [...GIVEN, 'settings', 'partnerships', 'cyber', 'social2'];
+export const CLOSED = [...GIVEN, 'settings', 'partnerships', 'cyber', 'social2', 'reach'];
 const line = (page, member) => `may:${page}:${member}`;
 
 /** The closed pages this member may open: all of them for the CEO, for everybody else those he has given. */
 export async function mayOpen(db, member, session = '') {
   if (member === CEO) {
     const proof = session && await db.prepare('SELECT 1 AS ok FROM analytics_limits WHERE key = ? AND expires > ?').bind('cyber:owner:' + session, Date.now()).first();
-    return proof ? CLOSED : CLOSED.filter(page => page !== 'cyber');
+    return proof ? CLOSED : CLOSED.filter(page => page !== 'cyber' && page !== 'reach');
   }
   if (!member) return [];
   const given = new Set((await db.prepare(`SELECT key FROM analytics_meta WHERE key IN (${GIVEN.map(() => '?').join(', ')})`).bind(...GIVEN.map(page => line(page, member))).all()).results.map(r => r.key));

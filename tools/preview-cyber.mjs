@@ -1,4 +1,6 @@
 // Local-only preview and test harness. Never imported by Pages. No provider or production bindings.
+import { memoryBucket } from './reach-bucket.mjs';
+import { reachPublic } from '../server/reach-public.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes,createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -46,8 +48,9 @@ export async function sandbox(persist=false){
   return {db,migrate,session,env:{ANALYTICS_DB:db,CYBER_LOCAL:true},close:()=>sql.close()};
 }
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg'};
-export async function preview(persist=false){
+export async function preview(persist=false,reach=false){
   const harness=await sandbox(persist),{env,session}=harness;
+  if(reach)Object.assign(env,{FILM_BUCKET:memoryBucket(),REACH_PREVIEW:true});
   let ticket=random(),login='',url;
   const server=createServer(async(req,res)=>{
     try{
@@ -58,12 +61,20 @@ export async function preview(persist=false){
       res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
       if(ticket&&u.pathname==='/'+ticket){
         ticket='';login=await session('Alvin',true);
-        res.writeHead(303,{'Set-Cookie':'cyber_preview='+login+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800',Location:'/admin#cyber'});return res.end();
+        res.writeHead(303,{'Set-Cookie':'cyber_preview='+login+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800',Location:reach?'/admin#reach':'/admin#cyber'});return res.end();
       }
-      if(!login||!req.headers.cookie?.split(/; */).includes('cyber_preview='+login)){res.writeHead(401);return res.end('Open the one-time local preview link from the terminal.');}
+      const event=reach&&/^\/(ar\/)?watch\/[a-z0-9-]+\/event$/.test(u.pathname)&&req.headers.origin===url&&req.headers['x-watch']==='1'&&req.method==='POST';
+      if(!login||(!event&&!req.headers.cookie?.split(/; */).includes('cyber_preview='+login))){res.writeHead(401);return res.end('Open the one-time local preview link from the terminal.');}
+      if(reach){
+        const reqData=new Request(u,{method:req.method,headers:req.headers});
+        const answer=await reachPublic(reqData,env);
+        if(answer){
+          res.writeHead(answer.status,Object.fromEntries(answer.headers));return res.end(Buffer.from(await answer.arrayBuffer()));
+        }
+      }
       if(u.pathname.startsWith('/api/')){
         const api=u.pathname.slice('/api/admin/'.length);
-        if(!u.pathname.startsWith('/api/admin/')||!['session','summary','enquiries','live','cyber','logout','day'].includes(api)){
+        if(!u.pathname.startsWith('/api/admin/')||!['session','summary','enquiries','live',reach?'reach':'cyber','logout','day'].includes(api)){
           res.writeHead(404,{'Content-Type':'application/json'});return res.end('{}');
         }
         const headers=new Headers(req.headers);
@@ -75,7 +86,7 @@ export async function preview(persist=false){
       const path=u.pathname==='/admin'?'/admin.html':u.pathname;
       if(path!=='/admin.html'&&!/^\/assets\/[a-z0-9_./-]+$/i.test(path)||path.includes('..')||!types[extname(path)])throw Error();
       const bytes=asset(path.slice(1));
-      res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+      res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self'; media-src 'self' blob:; form-action 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
       res.setHeader('Content-Type',types[extname(path)]);res.end(bytes);
     }catch{res.writeHead(404);res.end();}
   });
@@ -84,7 +95,8 @@ export async function preview(persist=false){
   return {url:url+'/'+ticket,close:async()=>{server.close();await harness.close();}};
 }
 if(import.meta.main){
-  const app=await preview(true);
+  const reach=process.argv.includes('--reach');
+  const app=await preview(!reach,reach);
   console.log('Local SQLite preview · synthetic owner session · keep this one-time link private\n'+app.url);
   process.once('SIGINT',async()=>{await app.close();process.exit(0);});
 }

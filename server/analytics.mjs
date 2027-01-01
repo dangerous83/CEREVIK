@@ -18,6 +18,7 @@ import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
 import { AD_SOURCE, CATALOGUE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
+import { handleReach } from './reach.mjs';
 import { handleCyber } from './cyber/index.mjs';
 import { handleSEO } from './seo.mjs';
 import { SiteError } from './agent-repository.mjs';
@@ -346,7 +347,7 @@ async function access(request, db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
-  if (route === '/api/admin/cyber') {
+  if (route === '/api/admin/cyber' || route === '/api/admin/reach') {
     const db = env.ANALYTICS_DB;
     if (!db) return json({error:'STORAGE'},503);
     try {
@@ -356,6 +357,7 @@ export async function handleAnalytics(context) {
         const proof = await db.prepare('SELECT 1 AS ok FROM analytics_limits WHERE key = ? AND expires > ?').bind('cyber:owner:' + session, Date.now()).first();
         return proof && await memberOf(request, db, Date.now()) === CEO ? 0 : 403;
       };
+      if (route === '/api/admin/reach') return await handleReach({request, env, db, owner, session, json});
       return await handleCyber({request, env, db, owner, session, json});
     } catch { return json({error:'STORAGE'},503); }
   }

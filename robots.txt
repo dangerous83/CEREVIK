@@ -3,3 +3,4 @@ Disallow: /api/
 Disallow: /go/
 
 Sitemap: https://www.cerevik.com/sitemap.xml
+Sitemap: https://www.cerevik.com/video-sitemap.xml

@@ -159,7 +159,7 @@ writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 for (const path of Object.keys(dates)) if (!pages.some(p => p.path === path)) delete dates[path];
 writeFileSync(DATES, JSON.stringify(dates, null, 1) + '\n');
 // The panel answers with "noindex", and a search engine can only read that if it may open the page. The door itself is the password.
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /api/\nDisallow: /go/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /api/\nDisallow: /go/\n\nSitemap: ${SITE.url}/sitemap.xml\nSitemap: ${SITE.url}/video-sitemap.xml\n`);
 
 // The sales handbook of the panel, in English and Tagalog. Not a page: the server hands it out after the login (server/handbook.mjs).
 mkdirSync(join(ROOT, 'server/handbook'), { recursive: true });

@@ -1,6 +1,7 @@
 /* One address for every page. Pictures, styles and scripts pass by without this step (see _routes.json).
    cerevik.com and the Cloudflare address send visitors and search engines to www.cerevik.com,
    and the workshop files of the repository are not part of the website. */
+import { reachPublic, filmLinks } from '../server/reach-public.mjs';
 import { handleAnalytics } from '../server/analytics.mjs';
 import { isGoogle, noteGoogle } from '../server/crawlers.mjs';
 
@@ -57,15 +58,20 @@ export async function onRequest(context) {
   const preview = url.hostname.endsWith('.cerevik.pages.dev') || /(^|\.)cerevik-cyber-preview\.pages\.dev$/.test(url.hostname);
   if (preview && /^\/(?:api|media)(?:\/|$)/i.test(plain(url.pathname))) {
     const binding = context.env.CYBER_PREVIEW_DB;
-    if (!binding || !/^\/api\/admin\/(?:lock|door|login|session|summary|enquiries|live|day|logout|cyber)$/.test(url.pathname)) {
+    if (!binding || !/^\/api\/admin\/(?:lock|door|login|session|summary|enquiries|live|day|logout|cyber|reach)$/.test(url.pathname)) {
       return guard(Response.json({ error: binding ? 'Unavailable in preview.' : 'Isolated preview database required.' },
         { status: binding ? 404 : 503, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } }));
     }
-    const env = { ANALYTICS_DB: binding, CYBER_CF_ZONE_ID: context.env.CYBER_PREVIEW_CF_ZONE_ID,
+    const env = { ANALYTICS_DB: binding, REACH_PREVIEW: true, FILM_BUCKET: context.env.REACH_PREVIEW_BUCKET, CYBER_CF_ZONE_ID: context.env.CYBER_PREVIEW_CF_ZONE_ID,
       CYBER_CF_READ_TOKEN: context.env.CYBER_PREVIEW_CF_READ_TOKEN };
     return guard(await handleAnalytics({ request, env, waitUntil: promise => context.waitUntil(promise) }));
   }
-  const page = guard(await context.next(), ownRules(url.pathname));
+  const reachEnv = preview ? { ANALYTICS_DB: context.env.CYBER_PREVIEW_DB, FILM_BUCKET: context.env.REACH_PREVIEW_BUCKET } : context.env;
+  const watch = await reachPublic(request, reachEnv);
+  if (watch) return guard(watch, preview ? { 'X-Robots-Tag': 'noindex' } : null);
+  let page = guard(await context.next(), ownRules(url.pathname));
+  if (page.ok && request.method === 'GET' && /^\/(ar\/)?films\/?$/.test(url.pathname) && reachEnv.ANALYTICS_DB)
+    page = await filmLinks(page, reachEnv.ANALYTICS_DB, url.pathname.startsWith('/ar/'));
   // Google on a landing page: the panel shows when it was there. Whatever goes wrong here, the page itself is already on its way.
   if (!preview && context.env.ANALYTICS_DB && page.status < 400 && isGoogle(request, url.pathname)) context.waitUntil(noteGoogle(context.env.ANALYTICS_DB, url.pathname, Date.now()).catch(() => {}));
   return page;
