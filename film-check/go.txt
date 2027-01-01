@@ -1,2 +1,2 @@
-1798791438
+1798791555
 ^/(ar/)?services/social-media$|fathers-day
