@@ -1,2 +1,2 @@
-1798789612
-/(ai|brand)-[a-z0-9-]+\.mp4|alvinjampazar|^/(ar/)?(work|logo-branding|services/ai-video)$
+1798789812
+father|ai-bishop|ai-elleza
