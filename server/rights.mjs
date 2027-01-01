@@ -11,7 +11,7 @@ import { CEO, memberNames } from './lock.mjs';
 
 /** The pages the CEO can give to a member. */
 export const GIVEN = ['social', 'ads', 'seo', 'agent'];
-export const CLOSED = [...GIVEN, 'settings', 'partnerships', 'cyber'];
+export const CLOSED = [...GIVEN, 'settings', 'partnerships', 'cyber', 'social2'];
 const line = (page, member) => `may:${page}:${member}`;
 
 /** The closed pages this member may open: all of them for the CEO, for everybody else those he has given. */

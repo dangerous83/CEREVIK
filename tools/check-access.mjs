@@ -15,7 +15,7 @@ const status = async (...args) => (await call(...args)).status, may = async as =
 
 // Nobody has one of the four pages at the start, and only Alvin gives them.
 const DOORS = { social: ['social'], ads: ['campaigns'], seo: ['seo', { action: 'init' }], agent: ['agent'] };
-assert.deepEqual(await may('Team'), []); assert.deepEqual((await may('Alvin')).sort(), ['ads', 'agent', 'partnerships', 'seo', 'settings', 'social']);
+assert.deepEqual(await may('Team'), []); assert.deepEqual((await may('Alvin')).sort(), ['ads', 'agent', 'partnerships', 'seo', 'settings', 'social', 'social2']);
 for (const [page, door] of Object.entries(DOORS)) { assert.equal(await status('Team', ...door), 403, page); assert.equal(await status('Alvin', ...door), 200, page); assert.equal(await status('Anonymous', ...door), 401, page); }
 for (const body of [undefined, { member: 'Team', page: 'ads', on: true }]) { assert.equal(await status('Team', 'rights', body), 403); assert.equal(await status('Anonymous', 'rights', body), 401); }
 assert.deepEqual((await (await call('Alvin', 'rights')).json()).members, [{ name: 'Team', may: [] }, { name: 'Connie', may: [] }]);
@@ -55,7 +55,7 @@ const ask = async (as, question = 'What do we know about Zubair of Falconhouse?'
 assert.equal(await status('Anonymous', 'agent/ask', { question: 'Hi' }), 401); assert.equal(await status('Expired', 'agent/ask', { question: 'Hi' }), 401);
 const boss = await ask('Alvin'); assert(boss.end); assert.equal(boss.end.page, 'ads'); for (const word of ['Secret winter ad', 'Zubair Partnerman', 'Zubair Clientman', 'SIGN-INS', 'Alvin Jampazar, the owner, is signed in']) assert(boss.text.includes(word), word);
 const mate = await ask('Team'); assert(mate.end, JSON.stringify(mate.said)); assert.equal(mate.end.page, undefined, 'It does not lead to a closed page');
-assert(mate.text.includes('Zubair Clientman')); assert(mate.text.includes('Team, a member of the team, is signed in')); assert(mate.text.includes('cannot open Social media, Paid ads, SEO Intelligence, AI agent, Settings, Partnerships'));
+assert(mate.text.includes('Zubair Clientman')); assert(mate.text.includes('Team, a member of the team, is signed in')); assert(mate.text.includes('cannot open Buffer Account 1, Paid ads, SEO Intelligence, AI agent, Settings, Partnerships, Cyber Intelligence, Buffer Account 2'));
 for (const word of ['Secret winter ad', 'Partnerman', 'SIGN-INS', 'SOCIAL MEDIA:', 'PAID ADS:', 'SETTINGS:']) assert(!mate.text.includes(word), `A member must not hear: ${word}`);
 assert.deepEqual(mate.said.filter(e => e.t === 'note'), [{ t: 'note', code: 'member', text: 'I speak with the voice of this device for now.' }]);
 await call('Alvin', 'rights', { member: 'Team', page: 'ads', on: true }); const given = await ask('Team'); assert(given.text.includes('Secret winter ad')); assert.equal(given.end.page, 'ads'); await call('Alvin', 'rights', { member: 'Team', page: 'ads', on: false });

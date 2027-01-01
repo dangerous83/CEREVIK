@@ -1,11 +1,11 @@
 /* The post planner of the panel: write a post, let the AI suggest the words, tick where it goes, and plan the day and time.
    Pictures are cut to the chosen shape in this browser, before they are sent. The whole picture is kept, so the cut can still be moved later. */
-(() => {
+document.querySelectorAll('[data-post]').forEach(box => {
   'use strict';
-  const box = document.querySelector('[data-post]'); if (!box) return;
+  const second = box.dataset.post === '2', page = second ? 'social2' : 'social', api = `/api/admin/${page}`, mediaPath = name => second ? `${api}/media?name=${encodeURIComponent(name)}` : `/media/post/${name}`;
   const $ = (s, c = box) => c.querySelector(s), $$ = (s, c = box) => [...c.querySelectorAll(s)];
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === false || v === undefined || v === null) continue; if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter(Boolean)); return n; };
-  const ask = async (data, path = '') => { const r = await fetch(`/api/admin/social${path}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' }), result = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? 'Your session ended. Please sign in again.' : result.error || 'Please try again.'); return result; };
+  const ask = async (data, path = '') => { const r = await fetch(`${api}${path}`, data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : { cache: 'no-store' }), result = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? 'Your session ended. Please sign in again.' : result.error || 'Please try again.'); return result; };
   /** Answers stand where the eye is: under the buttons of the form, or above the list. */
   const say = (text, tone = '', where = 'form') => { for (const line of $$('[data-post-say]')) { const here = line.dataset.postSay === where; line.textContent = here ? text : ''; line.dataset.tone = tone; if (here && text && tone === 'bad') { const r = line.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) line.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } };
   /** About the connection: beside the key, where the eye is, and below as well, for when that box closes. */
@@ -14,9 +14,10 @@
 
   // ── Time: everything is planned in Philippine time (UTC+8, no summer time) ──
   const HOUR = 3600000, DAY = 24 * HOUR, HOME = 8 * HOUR, pad = n => String(n).padStart(2, '0');
-  const dayOf = ts => new Date(ts + HOME).toISOString().slice(0, 10), timeOf = ts => new Date(ts + HOME).toISOString().slice(11, 16), toTime = (day, time) => /^\d{4}-\d\d-\d\d$/.test(day) && /^\d\d:\d\d/.test(time) ? Date.parse(`${day}T${time.slice(0, 5)}:00+08:00`) : 0;
+  const zoneOffset = () => second ? ({'Asia/Manila':8,'Asia/Dubai':4,'Asia/Riyadh':3,'Asia/Singapore':8,UTC:0}[field('timezone').value] ?? 8) * HOUR : HOME;
+  const dayOf = ts => new Date(ts + zoneOffset()).toISOString().slice(0, 10), timeOf = ts => new Date(ts + zoneOffset()).toISOString().slice(11, 16), toTime = (day, time) => /^\d{4}-\d\d-\d\d$/.test(day) && /^\d\d:\d\d/.test(time) ? Date.parse(`${day}T${time.slice(0, 5)}:00Z`) - zoneOffset() : 0;
   const words = (options, zone = 'Asia/Manila') => { const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, ...options }); return ts => f.format(ts); };
-  const dayName = words({ weekday: 'short', day: 'numeric', month: 'short' }), monthName = words({ month: 'long', year: 'numeric' }), hour = words({ hour: '2-digit', minute: '2-digit' }), dubai = words({ weekday: 'short', hour: '2-digit', minute: '2-digit' }, 'Asia/Dubai');
+  const zone = () => second ? field('timezone').value : 'Asia/Manila', dayName = ts => words({ weekday: 'short', day: 'numeric', month: 'short' }, zone())(ts), monthName = words({ month: 'long', year: 'numeric' }, 'UTC'), hour = ts => words({ hour: '2-digit', minute: '2-digit' }, zone())(ts), dubai = words({ weekday: 'short', hour: '2-digit', minute: '2-digit' }, 'Asia/Dubai');
 
   let state = null, media = [], editing = '', month = dayOf(Date.now()).slice(0, 7), busy = 0, seen = '', to = null, shape = '', picked = false, view = '', locked = new Set();
 
@@ -26,12 +27,13 @@
     instagram: { name: 'Instagram', types: ['post', 'reel', 'story'], text: 2200, count: t => t.length + (t.match(/\n/g) || []).length }, facebook: { name: 'Facebook', types: ['post', 'reel', 'story'], text: 5000, count: plain, above: true },
     linkedin: { name: 'LinkedIn', text: 3000, count: t => t.replace(/https?:\/\/\S+/g, 'x'.repeat(24)).length, above: true }, threads: { name: 'Threads', text: 500, count: points, above: true }, bluesky: { name: 'Bluesky', text: 300, count: points, above: true }, tiktok: { name: 'TikTok', text: 2200, count: plain }, twitter: { name: 'X', text: 25000, count: plain, above: true }
   };
+  if (second) NETS.youtube = { name: 'YouTube', text: 5000, count: plain };
   const TYPES = { post: 'Post', reel: 'Reel', story: 'Story' };
   const OTHER = { googlebusiness: 'Google Business', youtube: 'YouTube', pinterest: 'Pinterest', mastodon: 'Mastodon' };
   const channels = () => state?.account?.channels || [], netOf = c => NETS[c?.service]?.name || OTHER[c?.service] || c?.service || 'Buffer', first = c => NETS[c.service]?.types ? 'post' : '';
   const targets = () => channels().filter(c => to && c.id in to).map(c => ({ c, type: to[c.id] })), open4 = () => targets().filter(t => !locked.has(t.c.id));
   /** A new post goes to Instagram. Every other place is ticked by hand. */
-  const usual = () => { if (!channels().length) return null; const c = channels().find(c => c.service === 'instagram' && !c.problem); return c ? { [c.id]: 'post' } : {}; };
+  const usual = () => { if (!channels().length) return null; const c = channels().find(c => c.service === (second ? 'tiktok' : 'instagram') && !c.problem); return c ? { [c.id]: second ? '' : 'post' } : {}; };
   const waiting = c => (state?.posts || []).filter(p => p.id !== editing && p.to.some(t => t.channel === c.id && t.state === 'scheduled')).length;
   function places() {
     const all = channels(), where = $('[data-post-where]'); where.hidden = !all.length; if (all.length && !to) to = usual();
@@ -63,6 +65,8 @@
     const list = [], films = media.filter(m => m.type === 'video'), alone = media.length === 1 && films.length === 1, add = (tone, t, text) => list.push({ tone, text: `${netOf(t.c)}: ${text}` });
     for (const t of open4()) {
       const { service } = t.c, kind = t.type, bad = text => add('bad', t, text), note = text => add('', t, text), most = kind === 'story' && service === 'instagram' ? 60 : service === 'instagram' ? 900 : service === 'facebook' ? kind === 'reel' ? 90 : kind === 'story' ? 60 : 14400 : service === 'linkedin' ? 1800 : 0;
+      if (second && !alone) bad('add exactly one MP4 video.');
+      if (second && service === 'youtube' && !field('yt_title').value.trim()) bad('enter a YouTube title.');
       if (kind === 'reel' && media.length && !alone) bad('a reel is one video, without pictures.');
       if (kind === 'story' && service === 'facebook' && media.length > 1) bad('a story takes one picture or one video.');
       if (['facebook', 'linkedin', 'bluesky', 'tiktok'].includes(service) && kind !== 'reel' && kind !== 'story' && films.length && media.length > 1) bad('pictures or one video, not both in one post.');
@@ -120,10 +124,10 @@
     return { image: c, own: c.width / c.height };
   }
   /** The whole picture of a post that was saved before. */
-  const wake = m => m.type !== 'image' || m.image ? Promise.resolve() : m.waking ||= fetch(`/media/post/${m.src || m.id}.jpg`).then(r => { if (!r.ok) throw new Error('A picture of this post is not here any more. Please add it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(m, p); draw(); }).finally(() => { m.waking = null; });
+  const wake = m => m.type !== 'image' || m.image ? Promise.resolve() : m.waking ||= fetch(mediaPath(`${m.src || m.id}.jpg`)).then(r => { if (!r.ok) throw new Error('A picture of this post is not here any more. Please add it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(m, p); draw(); }).finally(() => { m.waking = null; });
   /** Makes the files that go out. Only pictures that were changed are made and sent again. A draft needs no video with a cover in it yet. */
   async function finish(as) {
-    if (as !== 'draft') await film();
+    if (!second && as !== 'draft') await film();
     for (const m of media) {
       if (m.type !== 'image') continue; await wake(m); const now = `${recipe(m)} b`, r = target(); if (m.made === now && m.id) continue;
       const { width: w, height: h } = m.image, need = whole(m) ? Math.max(w, h * r) : Math.min(w, h * r) / m.z, wide = Math.min(r < .7 ? 1080 : 1440, Math.max(640, need)), size = Math.round(wide / 4) * 4;
@@ -144,7 +148,7 @@
   }
   function send(item) {
     return new Promise((ok, no) => {
-      const x = new XMLHttpRequest(); x.open('POST', `/api/admin/social/file?type=${item.type}&size=${item.blob.size}`); x.setRequestHeader('Content-Type', item.type === 'video' ? 'video/mp4' : 'image/jpeg');
+      const x = new XMLHttpRequest(); x.open('POST', `${api}/file?type=${item.type}&size=${item.blob.size}`); x.setRequestHeader('Content-Type', item.type === 'video' ? 'video/mp4' : 'image/jpeg');
       x.upload.onprogress = e => { item.part = e.loaded / e.total; const bar = $(`[data-file="${item.key}"] i`); if (bar) bar.style.setProperty('--v', item.part); };
       x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch { /* not our answer */ } x.status === 200 && r.id ? ok(r.id) : no(new Error(r.error || 'The file did not arrive. Please try again.')); };
       x.onerror = () => no(new Error('The file did not arrive. Please check your connection.')); x.send(item.blob);
@@ -153,8 +157,9 @@
   async function add(files) {
     let looked = false; const had = media.length;
     for (const [n, file] of files.entries()) {
-      if (media.length >= 10) { say('One post takes ten pictures or videos.', 'bad'); break; }
+      if (media.length >= (second ? 1 : 10)) { say(second ? 'Account 2 takes one video per post.' : 'One post takes ten pictures or videos.', 'bad'); break; }
       const moving = file.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(file.name);
+      if (second && (!moving || !/\.mp4$/i.test(file.name))) { say('Account 2 accepts MP4 video only.', 'bad'); continue; }
       if (!moving && !file.type.startsWith('image/')) { say(`${file.name} is not a picture or a video.`, 'bad'); continue; }
       if (moving && file.size > 95 * 1048576) { say(`${file.name} is over 95 MB. Please export it a little smaller.`, 'bad'); continue; }
       busy++; say('Getting the file ready…'); buttons(); let item;
@@ -176,7 +181,7 @@
     }
     busy--; await add(files);
   }
-  window.CEREVIK.planner = { stored, room: () => 10 - media.length };
+  if (!second) window.CEREVIK.planner = { stored, room: () => 10 - media.length };
   const drop = $('[data-post-drop]'), pick = $('[data-post-files]');
   pick.addEventListener('change', () => { add([...pick.files]); pick.value = ''; });
   for (const name of ['dragenter', 'dragover']) drop.addEventListener(name, e => { e.preventDefault(); drop.classList.add('is-over'); });
@@ -187,16 +192,16 @@
   const CONTACT = box.dataset.contact, own = () => ['hook', 'body', 'cta', 'tags'].map(n => field(n).value.trim());
   /** The contact lines stand above the hashtags, unless they are switched off or already written by hand. Alone they are no post. */
   const caption = () => { const [hook, body, cta, tags] = own(), any = [hook, body, cta, tags].some(Boolean); return [hook, body, cta, any && field('contact').checked && !/info@cerevik\.com/i.test([hook, body, cta, tags].join(' ')) ? CONTACT : '', tags].filter(Boolean).join('\n\n'); };
-  const address = m => m.url || `/media/post/${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`;
+  const address = m => m.url || mediaPath(`${m.id}.${m.type === 'video' ? 'mp4' : 'jpg'}`);
   let shown = 0, frame = null;
   function draw() {
-    places(); cover(); const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, all = targets(), worded = all.filter(t => t.type !== 'story' && NETS[t.c.service]);
+    places(); cover(); if (second) $('[data-youtube-fields]').hidden = !targets().some(t => t.c.service === 'youtube') && channels().length > 0; const due = toTime(field('day').value, field('time').value), text = caption(), tags = (text.match(/#[\p{L}\p{N}_]+/gu) || []).length, all = targets(), worded = all.filter(t => t.type !== 'story' && NETS[t.c.service]);
     $('[data-post-media]').replaceChildren(...media.map((m, i) => el('li', { 'data-file': m.key || m.id, class: i === shown && media.length > 1 ? 'is-on' : '' }, m.thumb ? el('img', { src: m.thumb, alt: '' }) : m.type === 'image' ? el('img', { src: address(m), alt: '' }) : el('span', { text: 'Video' }), !m.id && el('i', {}), el('button', { type: 'button', 'aria-label': 'Remove this file', text: '×', onclick: () => { media = media.filter(x => x !== m); shown = 0; draw(); } }))));
     drop.classList.toggle('has-files', media.length > 0);
     const sizes = worded.map(t => [netOf(t.c), NETS[t.c.service].count(text), NETS[t.c.service].text]), many = tags > 5 && all.some(t => t.c.service === 'instagram' && t.type !== 'story');
     $('[data-post-count]').textContent = `${sizes.length ? sizes.map(([n, a, b]) => `${n} ${a.toLocaleString('en')} of ${b.toLocaleString('en')}`).join(' · ') : `${text.length.toLocaleString('en')} characters`}${tags ? ` · ${tags} ${tags === 1 ? 'hashtag' : 'hashtags'}${many ? ', Instagram may count only 5' : ''}` : ''}`; $('[data-post-count]').dataset.tone = many || sizes.some(([, a, b]) => a > b) ? 'bad' : '';
-    $('[data-post-when]').textContent = due ? `${dayName(due)}, ${hour(due)} in the Philippines · ${dubai(due)} in Dubai` : 'Choose a day and a time.';
-    $('[data-post-ai]').hidden = all.length > 0 && !all.some(t => ['instagram', 'tiktok'].includes(t.c.service));
+    $('[data-post-when]').textContent = due ? `${dayName(due)}, ${hour(due)} in ${second ? zone() : 'the Philippines'} · ${dubai(due)} in Dubai` : 'Choose a day and a time.';
+    $('[data-post-ai]').hidden = all.length > 0 && !all.some(t => ['instagram', 'tiktok', 'youtube'].includes(t.c.service));
     shown = Math.min(shown, Math.max(0, media.length - 1)); const m = media[shown];
     // Shapes: only for pictures.
     const cut = $('[data-post-cut]'), pictures = media.some(x => x.type === 'image'); cut.hidden = !media.length; $('[data-post-shapes]').hidden = !pictures;
@@ -220,7 +225,7 @@
     const dots = $('[data-post-dots]'); dots.hidden = media.length < 2; dots.replaceChildren(...media.map((x, i) => el('button', { type: 'button', 'aria-label': `Show file ${i + 1}`, 'aria-pressed': String(i === shown), onclick: () => { shown = i; draw(); } })));
     const name = now?.c.name || 'your account'; $('[data-post-name]').textContent = name;
     $('[data-post-caption]').replaceChildren(...(story ? [el('span', { text: 'A story shows no words under it.' })] : text ? NETS[now?.c.service]?.above ? [text] : [el('b', { text: name }), ` ${text}`] : [el('span', { text: 'Your words appear here.' })]));
-    buttons(); wall();
+    buttons(); if (!second) wall();
   }
   /** Moves the cut with a finger or the mouse, or with the arrow keys. */
   const bound = n => Math.min(1, Math.max(0, n));
@@ -246,9 +251,9 @@
   function black(v) { const c = canvasOf(24, 24), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; return sum / (3 * 576) < 14; }
   /** Where Buffer can set a cover. */
   const takes = t => t.c.service === 'instagram' && t.type !== 'story' || t.c.service === 'tiktok';
-  const covers = () => media.length === 1 && media[0].type === 'video' && (!channels().length || open4().some(t => t.type !== 'story')) ? media[0] : null;
+  const covers = () => media.length === 1 && media[0].type === 'video' && (second ? open4().some(t => t.c.service === 'tiktok') : !channels().length || open4().some(t => t.type !== 'story')) ? media[0] : null;
   const ownCover = m => m?.from === 'own' && m.cover ? m.cover : null, cutOf = o => `${o.pic} ${o.fit ? 'whole' : `${o.x.toFixed(3)} ${o.y.toFixed(3)} ${o.z.toFixed(2)}`}`;
-  const onProfile = () => !channels().length || open4().some(t => takes(t) && t.c.service === 'instagram'), shapeOf = m => m.ratio || 9 / 16;
+  const onProfile = () => !second && (!channels().length || open4().some(t => takes(t) && t.c.service === 'instagram')), shapeOf = m => m.ratio || 9 / 16;
   /** The part of the cover that the profile shows, to the side and up: 1 is all of it. */
   const partOf = r => [Math.min(1, .75 / r), Math.min(1, r / .75)];
   /** The square of the cover that is chosen now. sx and sy: 0 is the left or upper end, .5 the middle, 1 the right or lower end. */
@@ -256,7 +261,7 @@
   const shift = (m, c) => { const s = square(m), [w, h] = partOf(shapeOf(m)); return onProfile() ? [Math.round((1 - w) * c.width * (.5 - s.sx)), Math.round((1 - h) * c.height * (.5 - s.sy))] : [0, 0]; };
   const moved = m => shift(m, { width: 1080, height: 1080 / shapeOf(m) }).some(Boolean);
   /** What has to be put on the first frame: an own picture, or a frame that is another one or whose square was moved. */
-  const inFilm = m => m && (ownCover(m) || (moved(m) || m.at > 0 ? m.still ||= {} : null)), recipeOf = m => { const o = ownCover(m), s = square(m); return `${o ? cutOf(o) : `at ${m.at}`}${moved(m) ? ` ${s.sx.toFixed(3)} ${s.sy.toFixed(3)}` : ''}`; };
+  const inFilm = m => !second && m && (ownCover(m) || (moved(m) || m.at > 0 ? m.still ||= {} : null)), recipeOf = m => { const o = ownCover(m), s = square(m); return `${o ? cutOf(o) : `at ${m.at}`}${moved(m) ? ` ${s.sx.toFixed(3)} ${s.sy.toFixed(3)}` : ''}`; };
   const exact = ms => `${Math.floor(ms / 60000)}:${pad(Math.floor(ms / 1000) % 60)}.${Math.floor(ms / 100) % 10}`;
   let wanted = -1, reached = -1, posterSoon = 0;
   /** The cover as it is now, for the small pictures, the preview and "Your Instagram". */
@@ -304,7 +309,7 @@
       inFilm(m) && 'It becomes the very first frame of the video, for a blink. That is where Instagram takes the cover from.',
       free4.length > 0 && `${free4.join(' and ')}: Buffer cannot set the cover there, so another frame may show. To be sure of it, post this video there by hand and choose the cover.`, tales.length > 0 && `${tales.join(' and ')}: a story has no cover.`].filter(Boolean).map(text => el('span', { text })));
   }
-  const wakeCover = o => o.image ? Promise.resolve() : o.waking ||= fetch(`/media/post/${o.pic}.jpg`).then(r => { if (!r.ok) throw new Error('The picture of the cover is not here any more. Please choose it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(o, p); }).finally(() => { o.waking = null; });
+  const wakeCover = o => o.image ? Promise.resolve() : o.waking ||= fetch(mediaPath(`${o.pic}.jpg`)).then(r => { if (!r.ok) throw new Error('The picture of the cover is not here any more. Please choose it again.'); return r.blob(); }).then(picture).then(p => { Object.assign(o, p); }).finally(() => { o.waking = null; });
   for (const b of $$('[data-cover-from]')) b.addEventListener('click', () => { const m = covers(); if (!m) return; m.from = b.dataset.coverFrom; draw(); if (m.from === 'own' && !m.cover) $('[data-cover-file] input').click(); });
   field('at').addEventListener('input', e => { const m = covers(); if (m) m.at = Math.round(Number(e.target.value)); });
   for (const b of $$('[data-cover-step]')) b.addEventListener('click', () => { const m = covers(); if (!m) return; m.at = Math.round(Math.min(Number(field('at').max), Math.max(0, m.at + Number(b.dataset.coverStep) * 1000 / 25))); draw(); });
@@ -363,13 +368,13 @@
   }
   field('zoom').addEventListener('input', e => { const m = media[shown]; if (m) m.z = Number(e.target.value); }); field('fit').addEventListener('input', e => { const m = media[shown]; if (m) m.fit = e.target.checked; });
   function buttons() { const still = busy > 0 || media.some(m => !m.id); $$('[data-post-as]').forEach(b => { b.disabled = still || b.dataset.wait === '1'; }); $('[data-post-new]').hidden = !editing && !media.length && !caption() && !field('topic').value; $('[data-post-mode]').textContent = editing ? 'Change this post' : 'New post'; lock(); }
-  form.addEventListener('input', () => { $('[data-post-sure]').hidden = true; draw(); }); form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', e => { $('[data-post-sure]').hidden = true; draw(); if (second && e.target.name === 'timezone' && state) { month = dayOf(Date.now()).slice(0,7); planner(); } }); form.addEventListener('submit', e => e.preventDefault());
 
   // ── The words ──
   const WORDS = ['hook', 'body', 'cta', 'tags'], CALLED = { topic: 'What is this post about', hook: 'Hook title', body: 'Description', cta: 'Call to action', tags: 'Hashtags' }, KEYS = { hook: 'hook', body: 'description', cta: 'cta', tags: 'hashtags' };
   /** The fields that hold the owner's own words. The AI never replaces those without a yes. */
   const typed = new Set(); let turn = 0, offer = null, back = null, tongue = 'en';
-  try { tongue = localStorage.getItem('cerevik-post-lang') || 'en'; } catch { /* Private window. */ }
+  try { tongue = localStorage.getItem(second ? 'cerevik-post2-lang' : 'cerevik-post-lang') || 'en'; } catch { /* Private window. */ }
   const tellAI = (text, tone = '') => { const line = $('[data-post-ai-say]'); line.textContent = text; line.dataset.tone = tone; };
   const wait = (node, event, ms = 8000) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('slow')), ms); node.addEventListener(event, () => { clearTimeout(t); ok(); }, { once: true }); node.addEventListener('error', () => { clearTimeout(t); no(new Error('unreadable')); }, { once: true }); });
   /** A small JPEG for the AI. */
@@ -467,7 +472,7 @@
   $('[data-post-offer-no]').addEventListener('click', () => { offer = null; choices(); });
   $('[data-post-undo]').addEventListener('click', () => { if (!back) return; for (const [n, text] of Object.entries(back.was)) put(n, text); back.own.forEach(n => typed.add(n)); back = offer = null; choices(); draw(); tellAI('The words from before are back.'); });
   const tongues = () => $$('[data-post-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.postLang === tongue))); tongues();
-  for (const b of $$('[data-post-lang]')) b.addEventListener('click', () => { tongue = b.dataset.postLang; try { localStorage.setItem('cerevik-post-lang', tongue); } catch { /* Private window. */ } tongues(); });
+  for (const b of $$('[data-post-lang]')) b.addEventListener('click', () => { tongue = b.dataset.postLang; try { localStorage.setItem(second ? 'cerevik-post2-lang' : 'cerevik-post-lang', tongue); } catch { /* Private window. */ } tongues(); });
   form.addEventListener('input', e => { const n = e.target.name; if (n !== 'topic' && !WORDS.includes(n)) return; if (e.target.value.trim()) typed.add(n); else typed.delete(n); lock(); });
   const grow = n => { if (n.tagName !== 'TEXTAREA') return; n.style.height = 'auto'; n.style.height = `${Math.min(340, n.scrollHeight + 2)}px`; };
   form.addEventListener('input', e => grow(e.target));
@@ -484,19 +489,20 @@
   function open(p) {
     calm(); editing = p.id; media = p.media.map((m, i) => ({ x: .5, y: .5, z: 1, ...m, thumb: i ? '' : p.thumb, ...(m.cover?.pic ? { cover: { ...m.cover }, from: 'own' } : m.cover ? { cover: null, still: { ...m.cover }, from: 'film' } : {}) }));
     to = Object.fromEntries(p.to.filter(t => channels().some(c => c.id === t.channel)).map(t => [t.channel, t.type])); if (!Object.keys(to).length && !p.to.length) to = usual(); locked = new Set(p.to.filter(t => t.state === 'published').map(t => t.channel)); shape = SHAPES.some(([id]) => id === p.shape) ? p.shape : ''; picked = true; view = ''; shown = 0; seen = p.hook; field('topic').value = '';
-    for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); if (p[n]) typed.add(n); } field('ai').checked = p.ai; field('contact').checked = p.contact || !WORDS.some(n => p[n]);
+    for (const n of ['hook', 'body', 'cta', 'tags']) { field(n).value = p[n]; grow(field(n)); if (p[n]) typed.add(n); } if (second) { for (const n of ['yt_title','yt_category','yt_type','yt_privacy']) field(n).value = p[n] || field(n).value; field('yt_kids').checked = Boolean(p.yt_kids); } field('ai').checked = p.ai; field('contact').checked = p.contact || !WORDS.some(n => p[n]);
+    if (second) field('timezone').value = p.timezone || 'Asia/Manila';
     if (p.due) { field('day').value = dayOf(p.due); field('time').value = timeOf(p.due); }
-    window.CEREVIK.pages.open('social/write'); draw(); say('Change what you like, then plan it again.');
+    window.CEREVIK.pages.open(page + '/write'); draw(); say('Change what you like, then plan it again.');
   }
   async function save(as, sured) {
     const due = toTime(field('day').value, field('time').value), stop = as === 'draft' ? null : !channels().length ? null : !open4().length ? { text: 'Tick where this post should go.' } : notes().find(n => n.tone === 'bad'); if (stop) { say(stop.text, 'bad'); return; }
     const names = open4().map(t => `${netOf(t.c)}${t.type && t.type !== 'post' ? ` (${t.type})` : ''}`), listing = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
     const sure = $('[data-post-sure]');
-    if (as === 'now' && !sured) { $('b', sure).textContent = `Post it on ${listing || 'Instagram'} right now?`; sure.hidden = false; say(''); $('button', sure).focus(); return; }
+    if (as === 'now' && !sured) { $('b', sure).textContent = `Post it on ${listing || (second ? 'Account 2' : 'Instagram')} right now?`; sure.hidden = false; say(''); $('button', sure).focus(); return; }
     sure.hidden = true; $$('[data-post-as]').forEach(b => { b.dataset.wait = '1'; }); buttons(); say(as === 'now' ? 'Sending it to Buffer…' : as === 'draft' ? 'Saving…' : 'Sending it to Buffer. A video can take a minute.');
     try {
       await finish(as);
-      const r = await ask({ action: 'save', as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, contact: field('contact').checked, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds, at: m.at, cover: covers() === m && inFilm(m) ? (({ pic = '', x, y, z, fit, sx, sy, film, at, made }) => ({ pic, x, y, z, fit, sx, sy, film, at, made }))(inFilm(m)) : undefined } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
+      const r = await ask({ action: 'save', ...(second ? Object.fromEntries(['yt_title','yt_category','yt_type','yt_privacy','yt_kids','timezone'].map(n => [n, n === 'yt_kids' ? field(n).checked : field(n).value])) : {}), as, id: editing || undefined, ref, due, hook: field('hook').value, body: field('body').value, cta: field('cta').value, tags: field('tags').value, contact: field('contact').checked, ai: field('ai').checked, shape, to: targets().map(t => ({ channel: t.c.id, type: t.type })), media: media.map(m => m.type === 'video' ? { id: m.id, ratio: m.ratio, seconds: m.seconds, at: m.at, cover: covers() === m && inFilm(m) ? (({ pic = '', x, y, z, fit, sx, sy, film, at, made }) => ({ pic, x, y, z, fit, sx, sy, film, at, made }))(inFilm(m)) : undefined } : { id: m.id, src: m.src || m.id, ratio: target(), x: m.x, y: m.y, z: m.z, fit: Boolean(m.fit), made: m.made }), thumb: media[0]?.thumb || '' });
       if (due && as !== 'now') month = dayOf(due).slice(0, 7);
       if (r.bad?.length) { empty(); await load(); say(`Not everything is in order. ${r.bad.join(' ')} Look at Your posts.`, 'bad'); return; }
       if (as === 'now') follow = r.id;
@@ -582,10 +588,10 @@
     if (!player.open) player.showModal(); shut.focus({ preventScroll: true }); player.scrollTop = 0; $('video', stage)?.play().catch(() => {});
   }
   const line = d => { const s = sign(d); s.setAttribute('class', 'ico'); for (const [k, v] of Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) s.setAttribute(k, v); return s; };
-  $('[data-wall-new]').addEventListener('click', () => read(true));
+  if (!second) $('[data-wall-new]').addEventListener('click', () => read(true));
   // Another page, Back in the browser or signing out: an open player would lock the whole panel.
   const ops = document.querySelector('[data-ops]'); new MutationObserver(() => { if (ops.dataset.state !== 'open') player?.close(); }).observe(ops, { attributes: true, attributeFilter: ['data-state'] });
-  document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; player?.close(); if (!onSocial) return; if (state && ig()) read(); else wall(); });
+  if (!second) document.addEventListener('cerevik:page', e => { onSocial = e.detail.page === 'social'; player?.close(); if (!onSocial) return; if (state && ig()) read(); else wall(); });
 
   // ── The planner ──
   const STATES = { draft: 'Draft', scheduled: 'Goes out by itself', working: 'On its way', published: 'Sent', failed: 'Failed' };
@@ -596,25 +602,25 @@
     $('[data-post-days]').replaceChildren(...Array.from({ length: weeks * 7 }, (_, i) => {
       const day = new Date(start + i * DAY).toISOString().slice(0, 10), posts = state.posts.filter(p => at(p) && dayOf(at(p)) === day).sort((a, b) => at(a) - at(b));
       return el('li', { class: `${day.slice(0, 7) === month ? '' : 'is-other '}${day === today ? 'is-today ' : ''}${day === chosen ? 'is-chosen' : ''}` },
-        el('button', { type: 'button', class: 'ops-post__day', 'aria-label': `Plan for ${dayName(Date.parse(`${day}T04:00:00Z`))}`, disabled: day < today, onclick: () => { field('day').value = day; draw(); planner(); window.CEREVIK.pages.open('social/write'); } }, el('span', { text: String(Number(day.slice(8))) })),
+        el('button', { type: 'button', class: 'ops-post__day', 'aria-label': `Plan for ${dayName(Date.parse(`${day}T04:00:00Z`))}`, disabled: day < today, onclick: () => { field('day').value = day; draw(); planner(); window.CEREVIK.pages.open(page + '/write'); } }, el('span', { text: String(Number(day.slice(8))) })),
         posts.slice(0, 3).map(p => el('button', { type: 'button', class: 'ops-post__chip', 'data-state': p.state, title: `${STATES[p.state]}: ${p.hook || p.body}`, 'aria-label': `${STATES[p.state]}, ${hour(at(p))}: ${(p.hook || p.body || 'post').slice(0, 60)}`, onclick: () => ['published', 'working'].includes(p.state) ? $(`[data-id="${p.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : open(p) }, p.thumb && el('img', { src: p.thumb, alt: '' }), el('time', { text: hour(at(p)) }))), posts.length > 3 && el('small', { text: `+${posts.length - 3}` }));
     }));
   }
   function listed() {
     const rank = { failed: 0, working: 1, scheduled: 2, draft: 3, published: 4 }, posts = [...state.posts].sort((a, b) => rank[a.state] - rank[b.state] || (a.state === 'published' ? at(b) - at(a) : (at(a) || Infinity) - (at(b) || Infinity))).slice(0, 40);
     $('[data-post-list]').replaceChildren(...(posts.length ? posts.map(p => el('li', { 'data-id': p.id, 'data-state': p.state }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'ops-post__none' }), el('div', {}, el('b', { text: (p.hook || p.body || 'No words yet').split('\n')[0].slice(0, 90) }), el('small', {}, el('em', { text: p.to.some(t => t.hold) ? 'Needs a repair' : STATES[p.state] }), at(p) ? ` · ${dayName(at(p))}, ${hour(at(p))}` : ''), p.error && el('p', { text: p.error }), p.to.map(t => { const c = channels().find(c => c.id === t.channel); return el('p', { class: 'ops-post__at', 'data-state': t.hold || t.state === 'scheduled' && c?.problem ? 'failed' : t.state || 'draft' }, el('b', { text: `${netOf(c)}${t.type && t.type !== 'post' ? ` ${t.type}` : ''}` }), p.state !== 'draft' && ` ${t.hold ? 'Would not go out by itself' : t.state === 'scheduled' && c?.problem ? 'Cannot go out'  : t.state === 'scheduled' && !t.sure ? 'Planned, still to be checked with Buffer' : STATES[t.state || 'draft']}`, t.state === 'scheduled' && c?.problem && el('span', { text: c.problem }), t.link && [' ', el('a', { class: 'ops-link', href: t.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open' })], t.error && el('span', { text: t.error })); })),
-      el('span', { class: 'ops-post__acts' }, p.to.some(t => t.hold) && el('button', { type: 'button', class: 'ops-button', text: 'Repair', onclick: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Repairing…'; try { await ask({ action: 'repair', id: p.id }); await load(); say(`Repaired. It goes out by itself on ${dayName(p.due)} at ${hour(p.due)}.`, 'good', 'list'); } catch (x) { await load(); say(x.message, 'bad', 'list'); } } }), window.CEREVIK.pages.may('ads') && p.to.filter(t => t.state === 'published' && t.id && t.type !== 'story' && ['instagram', 'facebook', 'linkedin', 'tiktok'].includes(channels().find(c => c.id === t.channel)?.service)).map(t => el('button', { type: 'button', class: 'ops-link', text: p.to.length > 1 ? `Boost on ${netOf(channels().find(c => c.id === t.channel))}` : 'Boost', title: 'Prepare an ad from this post. Nothing is paid here.', onclick: () => { document.dispatchEvent(new CustomEvent('cerevik:boost', { detail: t.id })); window.CEREVIK.pages.open('ads/boost'); } })), !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays online.' : p.to.some(t => t.state === 'published') ? 'Removed here and in Buffer. What is already out stays online.' : 'Removed, in Buffer too. It will not go out.', 'good', 'list'); return load(); }).catch(x => say(x.message, 'bad', 'list')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
+      el('span', { class: 'ops-post__acts' }, p.to.some(t => t.hold) && el('button', { type: 'button', class: 'ops-button', text: 'Repair', onclick: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Repairing…'; try { await ask({ action: 'repair', id: p.id }); await load(); say(`Repaired. It goes out by itself on ${dayName(p.due)} at ${hour(p.due)}.`, 'good', 'list'); } catch (x) { await load(); say(x.message, 'bad', 'list'); } } }), !second && window.CEREVIK.pages.may('ads') && p.to.filter(t => t.state === 'published' && t.id && t.type !== 'story' && ['instagram', 'facebook', 'linkedin', 'tiktok'].includes(channels().find(c => c.id === t.channel)?.service)).map(t => el('button', { type: 'button', class: 'ops-link', text: p.to.length > 1 ? `Boost on ${netOf(channels().find(c => c.id === t.channel))}` : 'Boost', title: 'Prepare an ad from this post. Nothing is paid here.', onclick: () => { document.dispatchEvent(new CustomEvent('cerevik:boost', { detail: t.id })); window.CEREVIK.pages.open('ads/boost'); } })), !['published', 'working'].includes(p.state) && el('button', { type: 'button', class: 'ops-link', text: 'Change', onclick: () => open(p) }), p.state !== 'working' && el('button', { type: 'button', class: 'ops-link', text: p.state === 'published' ? 'Hide' : 'Remove', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = p.state === 'published' ? 'Hide' : 'Remove'; } }, 4000); return; } ask({ action: 'remove', id: p.id }).then(() => { if (editing === p.id) empty(); say(p.state === 'published' ? 'Hidden here. It stays online.' : p.to.some(t => t.state === 'published') ? 'Removed here and in Buffer. What is already out stays online.' : 'Removed, in Buffer too. It will not go out.', 'good', 'list'); return load(); }).catch(x => say(x.message, 'bad', 'list')); } })))) : [el('li', { class: 'ops-empty', text: 'Nothing planned yet. Your first post appears here and in the calendar.' })]));
   }
   for (const b of $$('[data-post-step]')) b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + Number(b.dataset.postStep), 1)).toISOString().slice(0, 7); planner(); });
 
   function render(all = true) {
     const a = state.account, link = $('[data-post-link]');
     box.dataset.linked = String(Boolean(a && !a.broken)); link.hidden = Boolean(a && !a.broken); $('[data-post-off]').hidden = !a; $('[data-post-owner]').hidden = !a?.owner; $('[data-post-owner]').textContent = a?.owner ? `Posts go through this Buffer account: ${a.owner}` : '';
-    const chip = document.querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `${a.channels.filter(c => !c.problem).length} connected` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
-    $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Buffer is not connected yet'; $('p', link).textContent = a?.broken || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
+    const chip = box.closest('.ops-post').querySelector('[data-post-account]'); chip.textContent = a ? a.broken ? 'Needs you' : `${a.channels.filter(c => !c.problem).length} connected` : 'Not connected yet'; chip.dataset.tone = a && !a.broken ? 'good' : 'wait';
+    $('[data-post-link-title]').textContent = a?.broken ? 'Buffer needs you' : 'Buffer is not connected yet'; $('p', link).textContent = a?.broken || (second && state.configuration === false ? 'Ask the server administrator to configure BUFFER_SECOND_SECRET before connecting. Drafts remain available.' : '') || 'You can already write, plan and save drafts. Posts go out through your Buffer account, on the minute, once its key is in.';
     $('[data-post-think]').hidden = !window.CEREVIK.pages.owner();
     $('[data-post-left]').textContent = state.ai ? `${state.left} free ${state.left === 1 ? 'idea' : 'ideas'} left today` : 'The AI is not switched on yet. Write the words yourself.'; $$('[data-post-suggest], [data-post-again], .ops-post__lang').forEach(b => { b.hidden = !state.ai; });
-    if (all) { planner(); listed(); front(); }
+    if (all) { planner(); listed(); if (!second) front(); }
   }
   /** What the front page may say about the posts. */
   function front() {
@@ -630,7 +636,8 @@
 
   $('[data-post-key]').addEventListener('submit', async event => { event.preventDefault(); const input = $('input', event.currentTarget), b = $('button', event.currentTarget); b.disabled = true; b.textContent = 'Saving…'; tell('Checking the key with Buffer. This can take a moment.'); try { const r = await ask({ action: 'key', key: input.value }); input.value = ''; await load(); tell(`Connected through Buffer: ${r.names.join(', ')}. Nothing was posted.`, 'good'); } catch (e) { tell(e.message, 'bad'); } finally { b.disabled = false; b.textContent = 'Save'; } });
   $('[data-post-off]').addEventListener('click', async event => { const b = event.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect Buffer'; }, 5000); return; } try { await ask({ action: 'disconnect' }); say('The key is removed here. Posts that are already waiting in Buffer still go out from there.'); await load(); } catch (e) { say(e.message, 'bad'); } });
+  if (second) { $('[data-cover-from=own]').hidden = true; $('[data-cover-lines]').hidden = true; }
   empty(); let opened = false;
-  const start = () => { if (!window.CEREVIK.pages.may('social')) return; if (opened) { load(); return; } opened = true; load(true); setInterval(() => { if (!document.hidden) load(); }, 60000); };
+  const start = () => { if (!window.CEREVIK.pages.may(page)) return; if (opened) { load(); return; } opened = true; load(true); setInterval(() => { if (!document.hidden && window.CEREVIK.pages.may(page)) load(); }, 60000); };
   document.addEventListener('cerevik:panel', start); document.addEventListener('cerevik:may', start);
-})();
+});

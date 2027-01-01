@@ -11,7 +11,7 @@
   let at = '', part = '', more = '';
   /* The closed pages: the server says which of them this member may open (server/rights.mjs), and refuses the others itself. Until it has
      said so, everything is hidden behind the sign-in anyway, and the address stays as it is. */
-  const CLOSED = ['social', 'ads', 'settings', 'agent', 'partnerships', 'seo', 'cyber']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
+  const CLOSED = ['social', 'social2', 'ads', 'settings', 'agent', 'partnerships', 'seo', 'cyber']; let mine = null; const may = id => !CLOSED.includes(id) || Boolean(mine?.includes(id)), shut = id => mine !== null && !may(id);
   /** Settings is for the CEO alone, so whoever may open it is him. */
   const owner = () => may('settings');
 
