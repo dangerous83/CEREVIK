@@ -6,7 +6,7 @@ import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
 import { byteRange } from './films.mjs';
 import { copies, isOff } from './blog-feed.mjs';
-import { library, libraryAdd, libraryRemove, libraryThumb } from './library.mjs';
+import { library, libraryAdd, libraryForever, libraryMove, libraryThumb } from './library.mjs';
 import { SHELF } from './team-files.mjs';
 import { CONTACT, watch, write } from './words.mjs';
 
@@ -562,7 +562,7 @@ export async function handleSocial({ request, env, waitUntil, owner, member }, d
     if (q.has('wall')) return wall(db, now, q.get('wall') === 'new' ? 2 * MINUTE : 3 * HOUR);
     if (q.has('pic')) return await smallPicture((await wallPart(db, q, 'pic'))?.pic, 9e6) || { error: 'No picture.' };
     if (q.has('film')) return await wallFilm(request, (await wallPart(db, q, 'film'))?.src) || { error: 'No video.' };
-    if (q.has('library')) return library(env, db, now);
+    if (q.has('library')) return library(env, db, now, member, owner);
     if (q.has('thumb')) return await libraryThumb(request, db, q.get('thumb')) || { error: 'No picture.' };
     const data = await state(env, db, now, new URL(request.url).searchParams.has('fresh'));
     return owner ? data : { ...data, ai: false, left: 0 };
@@ -578,6 +578,7 @@ export async function handleSocial({ request, env, waitUntil, owner, member }, d
   if (data.action === 'repair') return repair(env, db, now, data.id);
   if (data.action === 'save') return save(env, db, now, data);
   if (data.action === 'library-add') return libraryAdd(db, now, member, data);
-  if (data.action === 'library-remove') return libraryRemove(env, db, member, owner, data.id);
+  if (['library-trash', 'library-restore'].includes(data.action)) return libraryMove(db, now, member, owner, data.id, data.action === 'library-trash');
+  if (data.action === 'library-forever') return libraryForever(env, db, member, owner, data);
   return { error: 'Unknown action.' };
 }

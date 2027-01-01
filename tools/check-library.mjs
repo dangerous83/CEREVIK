@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fixture } from './check-ceo-agent.mjs';
 import { handleAnalytics } from '../server/analytics.mjs';
+import { libraryCare } from '../server/library.mjs';
 import { socialCare } from '../server/social.mjs';
 import { SHELF, STORE } from '../server/team-files.mjs';
 
@@ -32,6 +33,8 @@ if (process.argv[1]?.endsWith('check-library.mjs')) {
     for (let n = 1; (n - 1) * 8 * MB < data.length; n++) { const r = await json(as, `files?id=${id}&part=${n}`, data.slice((n - 1) * 8 * MB, n * 8 * MB)); if (r.error) return { id, ...r }; }
     return { id, ...await json(as, 'social', { action: 'library-add', id, width: 1080, height: 1920, seconds: 8.2, thumb }) };
   }
+  // The table as it was in the first hours, without Trash.
+  sql.exec("CREATE TABLE social_library (file TEXT PRIMARY KEY, member TEXT NOT NULL, created INTEGER NOT NULL, width INTEGER NOT NULL DEFAULT 0, height INTEGER NOT NULL DEFAULT 0, seconds REAL NOT NULL DEFAULT 0, thumb TEXT NOT NULL DEFAULT '')");
   // Two files of Alvin, one of a member who has the page.
   const pic = await send('Alvin', 'villa.jpg', jpg(5000)), film = await send('Alvin', 'villa tall.mp4', mp4(9 * MB)), team = await send('Team', 'team.jpg', jpg(3000)); for (const r of [pic, film, team]) assert(r.ok, JSON.stringify(r));
   let all = await json('Alvin', 'social?library'); assert.equal(all.files.length, 3); assert.equal(all.used, 8000 + 9 * MB); const f = all.files.find(x => x.id === film.id); assert.deepEqual([f.name, f.type, f.video, f.post, f.width, f.height, f.seconds, f.thumb, f.member], ['villa tall.mp4', 'video/mp4', true, true, 1080, 1920, 8.2, true, 'Alvin']);
@@ -40,7 +43,7 @@ if (process.argv[1]?.endsWith('check-library.mjs')) {
   assert.equal((await (await call('Team', `files?id=${film.id}`)).arrayBuffer()).byteLength, 9 * MB); const part = await call('Alvin', `files?id=${film.id}`, null, { Range: 'bytes=0-99' }); assert.equal(part.status, 206); assert.equal((await part.arrayBuffer()).byteLength, 100);
   const small = await call('Alvin', `social?thumb=${pic.id}`); assert.equal(small.headers.get('Content-Type'), 'image/jpeg'); assert.equal((await small.arrayBuffer()).byteLength, 50);
   for (const route of ['social?library', `social?thumb=${pic.id}`]) { assert.equal((await call('Other', route)).status, 403); assert.equal((await call('', route)).status, 401); } assert.equal((await call('Other', `files?id=${pic.id}`)).status, 404); assert.equal((await call('', `files?id=${pic.id}`)).status, 401);
-  for (const action of ['library-add', 'library-remove']) assert.equal((await call('Other', 'social', { action, id: pic.id })).status, 403);
+  for (const action of ['library-add', 'library-trash']) assert.equal((await call('Other', 'social', { action, id: pic.id })).status, 403);
   // What is refused: other kinds of files, somebody else's file, a file that never came.
   assert.match((await send('Alvin', 'list.pdf', new Uint8Array(Buffer.from('%PDF-1.7 and more words here')))).error, /Only pictures/); assert.match((await json('Alvin', 'social', { action: 'library-add', id: crypto.randomUUID() })).error, /did not arrive/);
   // The daily clean-up, a long time later, and a post made from a copy.
@@ -51,8 +54,16 @@ if (process.argv[1]?.endsWith('check-library.mjs')) {
   // Full: the room for planned posts stays free.
   const forget = () => sql.prepare("DELETE FROM analytics_meta WHERE key = 'team:store'").run(), held = () => [...R2.held.values()].reduce((n, d) => n + d.length, 0); R2.extra = STORE - SHELF - held() - 1000; forget();
   assert.equal((await json('Alvin', 'social?library')).free, 1000); assert.match((await send('Alvin', 'big.jpg', jpg(1001))).error, /not enough space/); assert((await send('Alvin', 'fits.jpg', jpg(1000))).ok); assert.equal((await json('Alvin', 'social?library')).free, 0);
-  // Removing: a member only their own, the CEO everything, and then the space is back.
-  assert.match((await json('Team', 'social', { action: 'library-remove', id: film.id })).error, /Only Alvin/); assert((await json('Team', 'social', { action: 'library-remove', id: team.id })).ok); assert((await json('Alvin', 'social', { action: 'library-remove', id: film.id })).ok);
-  assert(!R2.held.has(`team/${film.id}`) && !R2.held.has(`team/${team.id}`)); all = await json('Alvin', 'social?library'); assert(!all.files.some(x => [film.id, team.id].includes(x.id))); assert.equal(all.free, 9 * MB + 3000); assert.equal((await call('Alvin', `files?id=${film.id}`)).status, 404);
+  // Trash: a member only their own, the CEO everything. What lies there still opens, still counts, and can be put back.
+  const act = (as, action, more) => json(as, 'social', { action: `library-${action}`, ...more }), one = async id => (await json('Alvin', 'social?library')).files.find(x => x.id === id), took = (await json('Alvin', 'social?library')).used;
+  assert.match((await act('Team', 'trash', { id: film.id })).error, /Only Alvin/); assert.match((await act('Alvin', 'forever', { id: film.id })).error, /not in Trash/, 'nothing is deleted straight from the library'); assert(R2.held.has(`team/${film.id}`));
+  for (const [as, r] of [['Alvin', film], ['Alvin', pic], ['Team', team]]) assert((await act(as, 'trash', { id: r.id })).ok); all = await json('Alvin', 'social?library'); assert.deepEqual([all.used, all.free], [took, 0]); assert.equal((await one(film.id)).left, 30); assert.equal((await call('Alvin', `files?id=${film.id}`)).status, 200);
+  assert.deepEqual((await json('Team', 'social?library')).files.filter(x => x.trashed && x.mine).map(x => x.id), [team.id]); assert.match((await act('Team', 'restore', { id: film.id })).error, /Only Alvin/); assert.match((await act('Team', 'forever', { id: film.id })).error, /Only Alvin/); for (const action of ['trash', 'restore', 'forever']) assert.equal((await call('Other', 'social', { action: `library-${action}`, id: film.id })).status, 403);
+  assert((await act('Alvin', 'restore', { id: film.id })).ok); assert.equal((await one(film.id)).trashed, 0); assert((await act('Alvin', 'trash', { id: film.id })).ok);
+  // Emptying: a member only their own, and nothing that came after the look.
+  assert.equal((await act('Team', 'forever', { before: Date.now() })).removed, 1); assert(!R2.held.has(`team/${team.id}`) && R2.held.has(`team/${film.id}`)); assert((await act('Alvin', 'forever', { id: film.id })).ok); assert(!R2.held.has(`team/${film.id}`)); assert.equal((await call('Alvin', `files?id=${film.id}`)).status, 404); assert.equal((await json('Alvin', 'social?library')).free, 9 * MB + 3000);
+  sql.prepare('UPDATE social_library SET trashed = ? WHERE file = ?').run(now + DAY, pic.id); assert.equal((await act('Alvin', 'forever', { before: now })).removed, 0); assert.equal((await act('Alvin', 'forever', {})).status, 400); assert(R2.held.has(`team/${pic.id}`));
+  // 30 days: one day before it stays, one day after it is gone, and files outside Trash stay.
+  sql.prepare('UPDATE social_library SET trashed = ? WHERE file = ?').run(now, pic.id); await libraryCare(env, db, now + 29 * DAY); assert(R2.held.has(`team/${pic.id}`)); const rest = sql.prepare('SELECT COUNT(*) AS n FROM social_library').get().n; await libraryCare(env, db, now + 31 * DAY); assert(!R2.held.has(`team/${pic.id}`)); assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM social_library').get().n, rest - 1);
   console.log('The Assets of Social media: everything as it should be.'); process.exit(0);
 }

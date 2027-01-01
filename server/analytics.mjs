@@ -10,6 +10,7 @@ import { AT_LIST, AT_SIGN_IN, begin, checkCode, connected, finish, giveTicket, s
 import { TEAM_COOKIE, handleTrends, trendsDue } from './trends.mjs';
 import { SALES_COOKIE, handleSales } from './sales.mjs';
 import { blogDue } from './blog-feed.mjs';
+import { libraryCare } from './library.mjs';
 import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs';
 import { handleCampaigns } from './campaigns.mjs';
 import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
@@ -363,7 +364,7 @@ export async function handleAnalytics(context) {
         db.prepare('DELETE FROM admin_access_archive WHERE ts < ?').bind(now - 90 * DAY),
         db.prepare('DELETE FROM admin_sessions WHERE expires <= ?').bind(now),
         db.prepare('DELETE FROM analytics_limits WHERE expires <= ?').bind(now)
-      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), whatsappCare(db, now), hoursCare(db, now)])).catch(() => {}));
+      ])).then(() => Promise.allSettled([sweepFiles(env, now), socialCare(env, db, now), libraryCare(env, db, now), whatsappCare(db, now), hoursCare(db, now)])).catch(() => {}));
     }
     if (schemaReady.get(db).careHour !== Math.floor(now / 3600000)) { schemaReady.get(db).careHour = Math.floor(now / 3600000); context.waitUntil(careForEnquiries(env, db, now).catch(() => {})); }
     // A visitor, the open panel or a clock outside: each of them starts what is waiting (the report, emails to try again).

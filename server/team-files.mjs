@@ -68,8 +68,8 @@ async function remove(env, db, rows) {
   const ids = JSON.stringify(rows.map(row => row.id));
   await db.batch([db.prepare('DELETE FROM team_file_parts WHERE file IN (SELECT value FROM json_each(?))').bind(ids), db.prepare('DELETE FROM team_files WHERE id IN (SELECT value FROM json_each(?))').bind(ids), db.prepare("DELETE FROM analytics_meta WHERE key = 'team:store'")]);
 }
-/** Deletes the files of one owner, for good. */
-export async function dropOwned(env, db, owner) { await prepareFiles(db); await remove(env, db, (await db.prepare('SELECT id, upload, stored FROM team_files WHERE owner = ?').bind(owner).all()).results); }
+/** Deletes the files of one owner, or of a list of owners, for good. */
+export async function dropOwned(env, db, owner) { await prepareFiles(db); await remove(env, db, (await db.prepare('SELECT id, upload, stored FROM team_files WHERE owner IN (SELECT value FROM json_each(?))').bind(JSON.stringify([owner].flat())).all()).results); }
 /** Are all of these files here, sent by this member, and not used anywhere yet? */
 export async function mayTie(db, member, ids) {
   if (!ids.length) return true; await prepareFiles(db);

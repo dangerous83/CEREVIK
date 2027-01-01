@@ -66,6 +66,8 @@ const SHEETS = {
   settings: { name: 'Settings', icon: 'gear', lead: 'Who can open what, alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['members', 'Who can open what'], ['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
 };
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+/** A bin whose lid opens when a file falls in (admin-library.css). */
+const BIN = '<svg class="ico lb-can" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7"/><path d="m6.5 7 .8 12.5h9.4L17.5 7M10.3 10.5v5.5M13.7 10.5v5.5"/></svg>';
 const SIGN = { seo: line('M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm5-2 6 6M7 12l2-3 2 2 2-3'), hands: line('m3.5 8 4-2 4.5 1.6L16.5 6l4 2M3.5 8v7l2.4.6 4.3 3.6c.8.6 1.7.4 2.2-.3l5.2-4.6 2.9-.8V8M12 7.6 9 10.4c.9 1.4 2.5 1.2 3.6.2l1-.8 4 4.3'), people: line('M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19.5c.4-3.4 2.8-5.2 6-5.2s5.6 1.8 6 5.2M15.8 5.4a3.2 3.2 0 0 1 0 5.8M17.6 14.6c2 .7 3.2 2.4 3.4 4.9'), agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
 for (const id of Object.keys(SHEETS)) if (MENU.flatMap(m => m.pages || m).filter(x => x === id).length !== 1) throw new Error(`src/pages/admin.mjs: MENU must hold ${id} once`);
 /** One line of the menu. Inside a group only the group has an icon. */
@@ -307,9 +309,12 @@ export const admin = {
         <ul class="lb-way" data-library-way aria-live="polite"></ul>
         <div class="lb-tools"><label class="lb-find">${icon('search')}<input type="search" data-library-find placeholder="Find by name" aria-label="Find by name" autocomplete="off" spellcheck="false"></label>
           <div class="ops-post__types" role="group" aria-label="What to show"><button type="button" data-library-kind="" aria-pressed="true">All</button><button type="button" data-library-kind="image" aria-pressed="false">Pictures</button><button type="button" data-library-kind="video" aria-pressed="false">Videos</button></div>
+          <button type="button" class="ops-button lb-bin" data-library-bin aria-pressed="false">${BIN}<span>Trash</span><b data-library-count hidden></b></button>
           <p class="lb-space" data-library-space></p></div>
         <p class="ops-notify__say" role="status" aria-live="polite" data-library-say></p>
-        <ol class="lb-grid" data-library-grid></ol>
+        <div class="lb-trash" data-library-trash hidden><p></p><button type="button" class="ops-button ops-button--bad" data-library-empty>Empty trash</button></div>
+        <div class="lb-wall" data-library-grid></div>
+        <template data-library-sign>${BIN}</template>
       </section>`)}
 
     ${sheet('trends', `${panel({ id: 'trends', cls: 'ops-trends', title: 'Trends', body: trendsBlock(true) })}`)}
