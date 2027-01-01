@@ -1,0 +1,15 @@
+# One time only: copies the seven Videography films onto the site, on this branch. Never on main.
+name: Copy the Videography films
+on: { push: { branches: [film-copy] } }
+permissions: { contents: write }
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - run: bash film-copy/run.sh
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/film-pieces film-copy/report.txt; git commit -qm "Videography films, copied"; git push -q
