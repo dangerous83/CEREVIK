@@ -14,15 +14,18 @@ const SHOWN = 12, PARTS = 10, AT_ONCE = 8, TRIES = 3, LOOKS = 4; // Posts on the
 const EVERY = 55 * MINUTE, SOON = 2 * MINUTE, LIMIT = { jpg: 8 * MB, mp4: 95 * MB }, SHELF = 700 * MB;
 const KEY = 'blog:posts', LOOK = 'blog:look', FORM = 2; // A higher FORM has every post read again after a change here.
 
-/** Posts the owner took off the Blog. They stay on Instagram. By their number at Buffer and by the end of their Instagram address, so none comes back under a new number. */
-const OFF = new Set(['6b2d91fc799bc4be8f3ff3cb', 'DhWw-HuC7Tu']); // 25 December 2026, "How do you show what your brand feels like?": a double, off since 30 December 2026.
+/** Posts that are gone: deleted in Instagram, or taken off by the owner. Off the Blog and out of the panel's "Your Instagram". By their number at Buffer and by the end of their Instagram address, so none comes back under a new number. */
+const OFF = new Set([
+  '6b2d91fc799bc4be8f3ff3cb', 'DhWw-HuC7Tu', // 25 December 2026, "How do you show what your brand feels like?": a double, off since 30 December 2026.
+  // Deleted in Instagram, seen there on 1 January 2027: the older copies of three films that were posted twice.
+  '6b363a2e2d966fc1e324fe90', 'DhnGqJOh5qO', // 31 December 2026, "This villa doesn't exist".
+  '6b3571c32d966fc1e3d38975', 'DhllCq8NXlA', // 30 December 2026, "3 Countries. One AI Ad."
+  '6b35714b897ea29066b684e1', 'DhlkyTQonOu'  // 30 December 2026, "Can customers find you on Google?"
+]);
 const inside = (list, id, link) => list.has(id) || list.has(String(link || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([\w-]+)/)?.[1]);
 export const isOff = (id, link) => inside(OFF, id, link);
-/** The same video posted twice: the older copy is left off the Blog only. New ones are found by themselves (blog-twins.mjs); this list is for what that can't see. It is still on Instagram, so the panel (server/social.mjs) goes on showing it. */
-const TWICE = new Set([
-  '6b3571c32d966fc1e3d38975', 'DhllCq8NXlA', // 30 December 2026, "3 Countries. One AI Ad.", the older of two.
-  '6b35714b897ea29066b684e1', 'DhlkyTQonOu'  // 30 December 2026, "Can customers find you on Google?", the older of two.
-]);
+/** The same video posted twice: the older copy is left off the Blog only, and the panel (server/social.mjs) goes on showing it while it is still on Instagram. New ones are found by themselves (blog-twins.mjs); this list is for what that can't see. */
+const TWICE = new Set([]);
 const offBlog = (id, link) => isOff(id, link) || inside(TWICE, id, link);
 
 /** From where files may come: Buffer's storage and the picture servers of Instagram. */
