@@ -1,2 +1,2 @@
-1798789289
-/(3d|motion|vertical)-[a-z-]+\.mp4|services/(3d-animation|motion-design|social-media)
+1798789612
+/(ai|brand)-[a-z0-9-]+\.mp4|alvinjampazar|^/(ar/)?(work|logo-branding|services/ai-video)$
