@@ -187,6 +187,8 @@ The separate Miniflare test runs the Functions API on Workers with D1, applies t
 
 ## Production release after approval
 
+> Since the release of 1 January 2027 the production tables need no manual step. `server/cyber/schema.mjs` makes them (only adds) the first time the owner opens the page. Step 2 below is only for a database you prepare by hand.
+
 1. Review the development diff against the current default branch. Reconcile any intervening admin or asset changes in a development checkout, run the build and checks again, and complete an owner review in preview. Keep sandbox credentials, files and configuration out of the release. Confirm the production project, live D1 ID and previous Pages deployment ID. Record a recoverable backup or D1 recovery point under the owner's existing procedure.
 2. In a separately approved maintenance window, apply the additive migration once to the confirmed production database using `npx wrangler d1 execute cerevik-analytics --remote --file=server/cyber/0001.sql`. Verify the 17 new tables and unchanged existing tables. No database copy from preview is needed.
 3. Add only the approved production zone variable and scoped encrypted token. Leaving both unset permits manual reviews. Merge the reviewed change through the normal protected GitHub workflow, then verify the Pages build. Keep all existing authentication seals and bindings. No Cloudflare DNS changes are necessary.

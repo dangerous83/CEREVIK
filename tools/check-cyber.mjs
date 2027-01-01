@@ -6,11 +6,13 @@ import { sandbox, hash } from './preview-cyber.mjs';
 import { handleAnalytics } from '../server/analytics.mjs';
 import { teamSeal } from '../server/lock.mjs';
 import { scopeFor, date, day, clean } from '../server/cyber/store.mjs';
+import { SCHEMA } from '../server/cyber/schema.mjs';
 import { assess, ids, keys, weights, reportTypes, controls } from '../server/cyber/controls.mjs';
 import { syncCloudflare } from '../server/cyber/cloudflare.mjs';
 
 const {db,env,session,close,migrate}=await sandbox(), now=Date.now();
 await migrate();
+assert.deepEqual(SCHEMA,readFileSync('server/cyber/0001.sql','utf8').replace(/^--.*$/gm,'').split(';').map(q=>q.trim()).filter(Boolean),'schema.mjs and 0001.sql');
 for(const c of Object.values(controls))for(const v of [...c.name,...c.impact,...c.action])assert.equal(clean(v),v);
 const home='https://local.test', later=[], secret=randomBytes(32).toString('hex'), privateNote='INTERNAL ONLY';
 globalThis.fetch=async()=>{throw Error('No external calls in tests');};

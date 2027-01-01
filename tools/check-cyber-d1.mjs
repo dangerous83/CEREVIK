@@ -18,7 +18,7 @@ export default {async fetch(request,env,ctx){
      db.prepare("INSERT OR REPLACE INTO admin_sessions VALUES(?, 'Alvin', ?)").bind('${id}',expiry),
      db.prepare("INSERT OR REPLACE INTO analytics_limits VALUES(?, 1, ?)").bind('cyber:owner:${id}',expiry)
    ]);
-   await db.batch(${JSON.stringify(sql)}.map(s=>db.prepare(s)));
+   if(new URL(request.url).searchParams.has('migrate'))await db.batch(${JSON.stringify(sql)}.map(s=>db.prepare(s)));
    return new Response('ready');
  }
  return onRequest({request,env,waitUntil:p=>ctx.waitUntil(p)});
@@ -29,8 +29,8 @@ const mf=new Miniflare({modules:true,host:'127.0.0.1',port:0,script:bundle.outpu
 try{
  const home='http://localhost',url=home+'/api/admin/cyber';
  await mf.ready;
- const migrate=async()=>assert.equal(await(await mf.dispatchFetch(url)).text(),'ready');
- await migrate();
+ const migrate=async()=>assert.equal(await(await mf.dispatchFetch(url+'?migrate')).text(),'ready');
+ await mf.dispatchFetch(url); // sessions only: the page makes its own tables
  async function call(action,auth=true,more={}){
    const r=await mf.dispatchFetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Cerevik-Cyber':'1',Origin:home,
      Cookie:auth?'__Host-cerevik_admin='+cookie:''},
@@ -46,5 +46,5 @@ try{
  await migrate();
  assert.equal((await call('view')).reports[0].id,id);
  assert.equal((await call('download',true,{id})).report.score,score);
- console.log('PASS Workers API, D1 migration twice, session enforcement, demo, review and durable report snapshot');
+ console.log('PASS Workers API, tables made on first opening, migration on top of them, session enforcement, demo, review and durable report snapshot');
 }finally{await mf.dispose();}

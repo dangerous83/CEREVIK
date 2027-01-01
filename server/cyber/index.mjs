@@ -1,5 +1,6 @@
 import { limit } from '../guard.mjs';
 import { check,clean,one,uid,date,day,scopeFor,directory } from './store.mjs';
+import { prepareCyber } from './schema.mjs';
 import { keys,categories,controls,states,risks,packages,reportTypes,assess } from './controls.mjs';
 import { configured } from './cloudflare.mjs';
 import { adminData,seed,review,sync,authorized,gate,defaults } from './review.mjs';
@@ -140,6 +141,7 @@ export async function handleCyber(context) {
   if(request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')==='cross-site'||request.headers.get('X-Cerevik-Cyber')!=='1')return json({error:'ORIGIN'},403);
   if(!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type')||''))return json({error:'INVALID'},415);
   const no=await owner();if(no)return json({error:'SESSION'},no);
+  await prepareCyber(db); // Only the owner gets this far.
   const slot=Math.floor(Date.now()/60000);
   if(!await limit(db,'cyber:'+session+':'+slot,120,(slot+1)*60000))return json({error:'LIMIT'},429);
   const max=32768;
