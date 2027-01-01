@@ -1,2 +1,2 @@
-1798790199
-
+1798790726
+^/(ar/)?(services/social-media|services/3d-animation|services/ai-video|privacy)?$
