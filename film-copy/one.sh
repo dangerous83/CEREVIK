@@ -12,7 +12,8 @@ read -r crf max pre <<< "$(python3 -c "print('20 9000 slow' if $dur<130 else '21
 short="if(gt(iw\,ih)\,-2\,min(1080\,iw)):if(gt(iw\,ih)\,min(1080\,ih)\,-2)"
 enc() { ffmpeg -v error -y -i $W/in.mp4 -map 0:v:0 -map '0:a:0?' -sn -dn -map_metadata -1 -vf "scale=$short:flags=lanczos,format=yuv420p" -c:v libx264 -preset $pre -crf $crf -maxrate ${max}k -bufsize $((max*2))k -g 120 -c:a aac -b:a 192k -movflags +faststart $W/out.mp4 </dev/null; }
 how=encode; clean=0; [[ $codec == h264 && $pix == yuv420p && ( $a == aac || -z $a ) && $w -le 1920 && $h -le 1920 ]] && clean=1
-if [[ $clean == 1 && $rate -le 3000 ]]; then how=copy; else enc; if [[ $clean == 1 && $(stat -c %s $W/out.mp4) -gt $((size*85/100)) ]]; then how=copy; fi; fi
+# The original itself goes up only when a web version would save less than a fifth.
+enc; if [[ $clean == 1 && $(stat -c %s $W/out.mp4) -gt $((size*80/100)) ]]; then how=copy; fi
 if [[ $how == copy ]]; then ffmpeg -v error -y -i $W/in.mp4 -map 0:v:0 -map '0:a:0?' -map_metadata -1 -c copy -movflags +faststart $W/out.mp4 </dev/null; fi
 o=$(p v:0 codec_name,width,height,pix_fmt,r_frame_rate out); IFS=, read -r _ ow oh _ <<< "$o"; odur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $W/out.mp4)
 ssim=1; if [[ $how == encode ]]; then

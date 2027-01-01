@@ -38,5 +38,3 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p film-copy/look; cat got/report/*.txt > film-copy/report.txt; cp got/look/* film-copy/look/ || true
           git add film-copy; git commit -qm "Films: report"; git push -q
-          mkdir -p assets/film-pieces; for d in got/pieces/*; do n=$(basename "$d"); rm -rf "assets/film-pieces/$n"; cp -r "$d" assets/film-pieces/; git add --sparse "assets/film-pieces/$n"; done
-          git commit -qm "Films: web versions"; git push -q

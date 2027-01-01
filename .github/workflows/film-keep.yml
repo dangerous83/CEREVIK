@@ -1,0 +1,19 @@
+# One time only: puts the web versions of a finished run (film-copy/go.txt: run id) on this branch. Never on main.
+name: Keep the films
+on: { push: { branches: [film-copy-46], paths: ['film-copy/go.txt'] } }
+permissions: { contents: write, actions: read }
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film-copy }
+      - id: r
+        run: echo "id=$(head -1 film-copy/go.txt | grep -oE '^[0-9]+$')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { path: got, pattern: 'film-*', merge-multiple: true, run-id: '${{ steps.r.outputs.id }}', github-token: '${{ github.token }}' }
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p assets/film-pieces; for d in got/pieces/*; do n=$(basename "$d"); cp -r "$d" assets/film-pieces/; git add --sparse "assets/film-pieces/$n"; done
+          git commit -qm "Films: web versions"; git push -q
