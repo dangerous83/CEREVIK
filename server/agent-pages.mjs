@@ -5,7 +5,7 @@ export const PAGES = {
   tasks: 'Sales tasks', 'tasks/done': 'Finished tasks', 'tasks/trash': 'Trash of the tasks',
   report: 'Sales report', 'report/work': 'Pending work', 'report/discount': 'Discount requests', 'report/unpaid': 'Not paid', 'report/papers': 'Invoices and quotations', 'report/closed': 'Settled reports',
   social: 'Social media', 'social/posts': 'Your posts', 'social/assets': 'Assets', trends: 'Trends', 'trends/team': 'From your team',
-  ads: 'Paid ads', landing: 'Landing pages', seo: 'SEO Intelligence', analytics: 'Analytics', 'analytics/days': 'Day by day', 'analytics/countries': 'Countries', 'analytics/pages': 'Your pages', 'analytics/activity': 'Live activity',
+  ads: 'Paid ads', landing: 'Landing pages', seo: 'SEO Intelligence', cyber: 'Cyber Intelligence', analytics: 'Analytics', 'analytics/days': 'Day by day', 'analytics/countries': 'Countries', 'analytics/pages': 'Your pages', 'analytics/activity': 'Live activity',
   settings: 'Settings', 'settings/alerts': 'Alerts and email', 'settings/whatsapp': 'WhatsApp agent', 'settings/security': 'Sign-ins'
 };
 /** What each page is for. The agent reads this with every question, so it can explain the panel and lead people to the right place. */

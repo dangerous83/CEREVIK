@@ -17,6 +17,7 @@ import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
 import { AD_SOURCE, CATALOGUE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
+import { handleCyber } from './cyber/index.mjs';
 import { handleSEO } from './seo.mjs';
 import { SiteError } from './agent-repository.mjs';
 import { handleAgent } from './agent.mjs';
@@ -290,6 +291,9 @@ async function login(request, env, db, now, later) {
   if (member === CEO && AT_SIGN_IN && await connected(db)) { const stop = await secondStep(request, env, db, now, later, data.code, log); if (stop) return stop; }
   const token = random(), session = await digest(token), expires = now + 8 * 3600000;
   await db.prepare('INSERT INTO admin_sessions (token, expires, member) VALUES (?, ?, ?)').bind(session, expires, member).run();
+  // The sealed owner's login is the only account with no username. Bind that fact to this session.
+  // Old sessions and failed writes require a fresh sign-in for Cyber Intelligence only.
+  if (!user && member === CEO) await count(db, 'cyber:owner:' + session, expires).catch(() => {});
   await clockIn(request, db, now, { session, member, expires }).catch(() => {}); // The clock never keeps anybody out; the first beat of the page starts it as well.
   later(newPlaceAlert(env, db, now, { country: countryOf(request), device: deviceOf(request) }));
   await log('opened', member); await forgetOwn(request, db, now);
@@ -322,8 +326,8 @@ async function removeMember(request, env, db, now, later) {
   return json({ team: done.team });
 }
 
-async function access(db, now, expires, member) {
-  const may = await mayOpen(db, member);
+async function access(request, db, now, expires, member) {
+  const may = await mayOpen(db, member, await digest(cookieValue(request)));
   // Who signed in, and from where, stands under Settings. It does not leave the server for anybody else.
   if (!may.includes('settings')) return { log: [], archived: [], sessions: 0, refused: 0, expires, member, may };
   const [recent, archive, counts] = await db.batch([
@@ -341,6 +345,19 @@ async function access(db, now, expires, member) {
 export async function handleAnalytics(context) {
   const { request, env } = context;
   const url = new URL(request.url), route = url.pathname;
+  if (route === '/api/admin/cyber') {
+    const db = env.ANALYTICS_DB;
+    if (!db) return json({error:'STORAGE'},503);
+    try {
+      const session = await digest(cookieValue(request));
+      const owner = async () => {
+        if (!await authenticated(request, db, Date.now())) return 401;
+        const proof = await db.prepare('SELECT 1 AS ok FROM analytics_limits WHERE key = ? AND expires > ?').bind('cyber:owner:' + session, Date.now()).first();
+        return proof && await memberOf(request, db, Date.now()) === CEO ? 0 : 403;
+      };
+      return await handleCyber({request, env, db, owner, session, json});
+    } catch { return json({error:'STORAGE'},503); }
+  }
   if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/admin/access-view', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
@@ -399,16 +416,16 @@ export async function handleAnalytics(context) {
     if (route === '/api/admin/access-view') {
       const no = await shut('settings'); if (no) return no;
       const member = await memberOf(request, db, now), expires = await authenticated(request, db, now);
-      if (request.method === 'GET') return json(await access(db, now, expires, member));
+      if (request.method === 'GET') return json(await access(request, db, now, expires, member));
       const body = await bodyJSON(request), action = body.action;
       if (!['archive', 'restore'].includes(action) || !Array.isArray(body.ids) || !body.ids.length || body.ids.length > 12 ||
           body.ids.some(e => !e || !Number.isSafeInteger(e.id) || !Number.isSafeInteger(e.ts) || e.id <= 0 || e.ts <= 0)) return json({ error: 'Choose up to 12 login entries.' }, 400);
-      const current = await access(db, now, expires, member), available = action === 'archive' ? current.log : current.archived;
+      const current = await access(request, db, now, expires, member), available = action === 'archive' ? current.log : current.archived;
       const entries = body.ids.filter((e, i, all) => all.findIndex(v => v.id === e.id && v.ts === e.ts) === i && available.some(v => v.id === e.id && v.ts === e.ts));
       if (entries.length) await db.batch(entries.map(e => action === 'archive'
         ? db.prepare('INSERT OR IGNORE INTO admin_access_archive (viewer, access_id, ts) VALUES (?, ?, ?)').bind(member, e.id, e.ts)
         : db.prepare('DELETE FROM admin_access_archive WHERE viewer = ? AND access_id = ? AND ts = ?').bind(member, e.id, e.ts)));
-      return json(await access(db, now, expires, member));
+      return json(await access(request, db, now, expires, member));
     }
     if (route === '/api/admin/alerts') {
       const no = await shut('settings'); if (no) return no;
@@ -450,7 +467,7 @@ export async function handleAnalytics(context) {
       if (!member) return json({ error: 'Please sign in.' }, 401);
       if (route !== '/api/admin/agent/ask') { const no = await shut('agent'); if (no) return no; }
       const done = await handleAgent({ request, env, waitUntil: promise => context.waitUntil(promise),
-        session: await digest(cookieValue(request)), member, owner: member === CEO, may: await mayOpen(db, member),
+        session: await digest(cookieValue(request)), member, owner: member === CEO, may: await mayOpen(db, member, await digest(cookieValue(request))),
         stillOwner: async () => await memberOf(request, db, Date.now()) === CEO }, db, now, route); if (done instanceof Response) return done;
       const { status = 200, ...said } = done; return json(said, status);
     }
@@ -540,13 +557,13 @@ export async function handleAnalytics(context) {
     if (['/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live'].includes(route) && request.method === 'GET') {
       const expires = await authenticated(request, db, now);
       if (!expires) return json({ error: 'Please sign in.' }, 401);
-      if (route.endsWith('/live')) { const may = await mayOpen(db, await memberOf(request, db, now)); return json({ ...await live(db, now, url.searchParams.get('after'), may.includes('partnerships')), may }); }
+      if (route.endsWith('/live')) { const may = await mayOpen(db, await memberOf(request, db, now), await digest(cookieValue(request))); return json({ ...await live(db, now, url.searchParams.get('after'), may.includes('partnerships')), may }); }
       if (route.endsWith('/day')) { const report = await dayReport(db, now, url.searchParams.get('date')); return report ? json(report) : json({ error: 'That day is not available.' }, 400); }
       if (route.endsWith('/visitors')) { const list = await visitors(db, now, url.searchParams.get('date'), url.searchParams.get('most')); return list ? json(list) : json({ error: 'That day is not available.' }, 400); }
       if (!cookieValue(request, OWN)) await forgetOwn(request, db, now);
       await rollup(db, now);
       const days = Number(url.searchParams.get('days'));
-      const answer = json({ ...await summary(db, now, days), landing: await landings(db, now, days).catch(() => null), access: await access(db, now, expires, await memberOf(request, db, now)) });
+      const answer = json({ ...await summary(db, now, days), landing: await landings(db, now, days).catch(() => null), access: await access(request, db, now, expires, await memberOf(request, db, now)) });
       if (!cookieValue(request, OWN)) answer.headers.append('Set-Cookie', ownDevice);
       return answer;
     }
