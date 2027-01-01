@@ -7,7 +7,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          U=https://www.cerevik.com/media/ai-father-s-day-tribute.mp4
+          U=https://www.cerevik.com/media/ai-fathers-day-tribute.mp4
           for r in $(cat film-check/probe.txt); do echo "== $r"; curl -sS -m 25 -H "Range: bytes=$r" -o /tmp/x -D - -w 'FINAL %{http_code} got %{size_download} in %{time_total} first %{time_starttransfer}\n' "$U" 2>&1 | grep -iE '^(HTTP|content-r|content-l|cf-c|age|FINAL|curl|retry)' | tr -d '\r'; done > film-check/probe-out.txt || true
           probe() { s=$(curl -sS -m 150 "https://www.cerevik.com/media/$1.mp4" 2>/tmp/e.$1 | sha256sum | cut -c1-16); [ "$s" = "$2" ] && echo "same $1" || echo "DIFFERENT $1 $(head -c 150 /tmp/e.$1)"; }; export -f probe
           xargs -P 6 -L 1 bash -c 'probe $0 $1' < film-check/sums.txt > film-check/sums-out.txt 2>&1 || true

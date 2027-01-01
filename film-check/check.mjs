@@ -21,6 +21,7 @@ const playFile = async url => {
   }, url);
   out.files.push({ url: url.replace(B, ''), ...r }); await p.close();
 };
+const seen = {};
 const page = async path => {
   const p = await ctx.newPage(), bad = new Set(), rec = { page: '/' + path, presses: [], inline: [], bad: [] };
   p.on('response', r => { if (r.status() >= 400 && /\.mp4|\/media\/|films\/watch/.test(r.url())) bad.add(r.status() + ' ' + r.url()); });
@@ -31,18 +32,19 @@ const page = async path => {
     for (const v of list) { v.scrollIntoView({ block: 'center', behavior: 'instant' }); v.muted = true; const own = !v.paused, a = v.currentTime; if (!own) v.play().catch(() => {}); let ok = false; for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 200)); if (v.error) break; if (Math.abs(v.currentTime - a) > .3) { ok = true; break; } } res.push({ src: (v.currentSrc || v.src || v.dataset.film || v.dataset.src || v.className).replace(location.origin, ''), ok, own, err: v.error?.message }); v.pause(); }
     return res; });
   const S = '[data-ai-project],button[data-film],button[data-private-film]:not([data-slide-notice]),[data-reel-open],[data-insta-list] button', n = await p.locator(S).count(); let reel = false;
-  for (let i = 0; i < n; i++) {
-    const r = await p.evaluate(async ([S, i, reel]) => {
+  seen[path] = (seen[path] || 0) + 1; const back = only && seen[path] === 2;
+  for (let j = 0; j < n; j++) { const i = back ? n - 1 - j : j;
+    const r = await p.evaluate(async ([S, i, reel, quiet]) => {
       const t = document.querySelectorAll(S)[i], wait = ms => new Promise(r => setTimeout(r, ms)); if (!t) return null; const isReel = t.matches('[data-reel-open]'); if (isReel && reel) return null;
       if (t.closest('[data-insta-list]') && t.querySelector('.insta-card__play')?.hidden) return null;
       const name = t.dataset.title || t.dataset.filmTitle || (isReel ? 'Showreel' : t.textContent.trim().slice(0, 50)); t.click(); await wait(300); const shut = d => new Promise(r => { d.addEventListener('close', () => setTimeout(r, 400), { once: true }); d.close(); setTimeout(r, 3000); });
       if (t.matches('[data-private-film]')) { document.querySelector('[data-screening-play]').click(); await wait(200); }
       const d = [...document.querySelectorAll('dialog[open]')].pop(); if (!d) return { name, ok: false, why: 'no window', isReel };
       const f = d.querySelector('iframe'); if (f && !d.querySelector('video')) { await shut(d); return { name, google: f.src, isReel }; }
-      const v = d.querySelector('video'); if (!v) { await shut(d); return { name, ok: false, why: 'no video', isReel }; } v.muted = true; const t0 = performance.now();
+      const v = d.querySelector('video'); if (!v) { await shut(d); return { name, ok: false, why: 'no video', isReel }; } if (!quiet) v.muted = true; const t0 = performance.now();
       let ok = false; for (let k = 0; k < 75; k++) { await wait(200); if (v.error) break; if (v.currentTime > .5) { ok = true; break; } }
       const box = v.getBoundingClientRect(), res = { name, ok, src: v.currentSrc.replace(location.origin, ''), size: `${v.videoWidth}x${v.videoHeight}`, box: `${Math.round(box.width)}x${Math.round(box.height)}`, err: v.error?.message, isReel, ms: Math.round(performance.now() - t0), paused: v.paused, t: v.currentTime, state: ok ? undefined : [v.readyState, v.networkState, [...Array(v.buffered.length)].map((_, i) => [v.buffered.start(i), v.buffered.end(i)]), v.getVideoPlaybackQuality()?.totalVideoFrames, v.getVideoPlaybackQuality()?.droppedVideoFrames, document.visibilityState] }; await shut(d); return res;
-    }, [S, i, reel]);
+    }, [S, i, reel, !!only]);
     if (r) { if (r.isReel) reel = true; rec.presses.push(r); }
   }
   rec.bad = [...bad]; out.pages.push(rec); await p.close();

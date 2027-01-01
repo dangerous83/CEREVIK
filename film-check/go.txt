@@ -1,2 +1,2 @@
-1798791123
-^/(ar/)?services/social-media$
+1798791438
+^/(ar/)?services/social-media$|fathers-day
