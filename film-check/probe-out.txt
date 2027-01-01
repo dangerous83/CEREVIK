@@ -1,0 +1,16 @@
+== https://www.alvinjampazar.com/__l5e/assets-v1/08c1c0c8-1387-4c25-88f8-28053e8f402f/Story_SecureVisa_VARA_Broker_Dealer.mp4
+HTTP/2 206 
+content-type: video/mp4
+content-length: 100
+content-range: bytes 0-99/39587782
+content-security-policy: default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'
+FINAL https://www.alvinjampazar.com/__l5e/assets-v1/08c1c0c8-1387-4c25-88f8-28053e8f402f/Story_SecureVisa_VARA_Broker_Dealer.mp4 206 video/mp4
+/tmp/x: ISO Media, MP4 v2 [ISO 14496-14]
+== https://www.alvinjampazar.com/__l5e/assets-v1/b8980a29-8939-4bab-beb1-886b7241f98a/uae-flag-day.mp4
+HTTP/2 206 
+content-type: video/mp4
+content-length: 100
+content-range: bytes 0-99/61039937
+content-security-policy: default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'
+FINAL https://www.alvinjampazar.com/__l5e/assets-v1/b8980a29-8939-4bab-beb1-886b7241f98a/uae-flag-day.mp4 206 video/mp4
+/tmp/x: ISO Media, MP4 v2 [ISO 14496-14]
