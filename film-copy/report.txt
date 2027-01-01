@@ -27,6 +27,8 @@ ai-bishop-palanca 273820565 encode from=677395364 kbps=9166 in=h264,1920,1080,yu
 ai-cinematic-light-trail-video 9644171 encode from=18942464 kbps=10092 in=h264,1080,1920,yuv420p,30000/1001 out=h264,1080,1920,yuv420p,30000/1001 audio=aac dur=15.015000/15.018000 ssim=0.993642 sha=377dc06970eb71da
 ai-cinematic-storyboard-video 4167683 encode from=19219785 kbps=10250 in=h264,1080,1920,yuv420p,24/1 out=h264,1080,1920,yuv420p,24/1 audio=aac dur=15.000000/15.018000 ssim=0.997478 sha=2135bf6245abaff0
 ai-creative-video-reel 15143451 encode from=19475778 kbps=10387 in=h264,1080,1920,yuv420p,24/1 out=h264,1080,1920,yuv420p,24/1 audio=aac dur=15.000000/15.018000 ssim=0.989747 sha=c367f30bd3395bb9
+ai-elleza-palanca 207996753 encode from=273857348 kbps=5568 in=h264,1920,1080,yuv420p,24/1 out=h264,1920,1080,yuv420p,24/1 audio=aac dur=393.458333/393.472000 ssim=0.990753 sha=6701eafbc16d42b6
+ai-father-s-day-tribute 501845576 copy from=502235244 kbps=4516 in=h264,1920,1080,yuv420p,24/1 out=h264,1920,1080,yuv420p,24/1 audio=aac dur=889.666667/889.685333 ssim=1 sha=04d9743e942e0a04
 ai-motion-visual-storytelling 2696147 encode from=18637426 kbps=9939 in=h264,1080,1920,yuv420p,24/1 out=h264,1080,1920,yuv420p,24/1 audio=aac dur=15.000000/15.018000 ssim=0.998334 sha=1471267d80bb78f5
 ai-neural-network-animation 15085989 encode from=19616804 kbps=10509 in=h264,1080,1920,yuv420p,30/1 out=h264,1080,1920,yuv420p,30/1 audio=aac dur=14.933333/14.933333 ssim=0.993840 sha=a18d2220c0039c28
 ai-storyboard-reel-production 9876273 encode from=38440264 kbps=20572 in=h264,1080,1920,yuv420p,30000/1001 out=h264,1080,1920,yuv420p,30000/1001 audio=aac dur=14.948271/14.954000 ssim=0.994972 sha=aa767f3813e46376
