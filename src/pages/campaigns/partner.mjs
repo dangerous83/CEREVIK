@@ -28,7 +28,7 @@ const l = {
   headline: 'Let\'s build something bigger together.', formTitle: 'Partnership application', card: 'assets/img/campaign/share-partner.webp', scripts: ['campaign-partner.js'], tag: '',
   choice: { brief: 'Partnership type', label: 'Partnership type', list: TYPES.map(t => t[0]) }, scopes: [],
   faqs: [
-    ['Who can apply for a partnership with CEREVIK?', 'Agencies, studios, consultants, technology companies, business development professionals and strategic partners. You can also apply as a person, without a company.'],
+    ['Who can apply for a partnership with CEREVIK?', 'Companies only: agencies, studios, consultancies, technology companies and strategic partners. We do not accept applications from individuals.'],
     ['What happens after I send the application?', 'We read it and answer by email or on WhatsApp. If there is a fit, we arrange a first conversation about your goals.'],
     ['Does the application create a contract?', 'No. The form only starts a conversation. A partnership begins when both sides have agreed on the terms in writing.'],
     ['Are commissions or terms fixed?', 'No. Every arrangement is discussed and agreed with each partner. We do not publish rates, because they depend on the work.'],
@@ -86,17 +86,17 @@ const STEP = ['You', 'Partnership', 'Your idea', 'Review'];
 const step = (i, title, text, inner) => `<div class="cp-step" data-cp-step${i ? ' hidden' : ''}><header class="is-wide"><h3 tabindex="-1">${title}</h3><p>${text}</p></header>${inner}</div>`;
 const nav = i => `<div class="cp-step__go is-wide">${i ? `<button type="button" class="cp-back" data-cp-back>Back</button>` : ''}<button type="button" class="ld-btn" data-cp-next><span>Continue</span>${icon('arrowRight')}</button></div>`;
 const apply = r => `<section class="cp-ask pt-ask" aria-labelledby="cp-ask-title"><div class="ld-wrap cp-ask__in">
-  <div class="cp-ask__say" data-reveal><h2 id="cp-ask-title">Introduce yourself.</h2><p>Four short steps. We read every application and answer personally.</p><ul>${[['lock', 'Seen only by CEREVIK'], ['users', 'Companies and individuals are welcome'], ['shield', 'No contract until both sides agree in writing']].map(([s, t]) => `<li>${icon(s)}<span>${t}</span></li>`).join('')}</ul><p class="pt-care">Please do not send bank details, identity documents or confidential financial papers.</p></div>
+  <div class="cp-ask__say" data-reveal><h2 id="cp-ask-title">Introduce yourself.</h2><p>Four short steps. We read every application and answer personally.</p><ul>${[['lock', 'Seen only by CEREVIK'], ['users', 'For companies only'], ['shield', 'No contract until both sides agree in writing']].map(([s, t]) => `<li>${icon(s)}<span>${t}</span></li>`).join('')}</ul><p class="pt-care">Please do not send bank details, identity documents or confidential financial papers.</p></div>
   ${formTag(l).replace('data-ask=', 'data-end="Please tell me the next step." data-done="Thank you for your interest in partnering with CEREVIK. Your application has been received for review. Our team will contact you regarding the next appropriate step." data-ask=')}
       <div data-ld-open>
         <h2 class="sr-only" id="ld-form-title">${l.formTitle}</h2>
         <ol class="cp-marks">${STEP.map((t, i) => `<li><button type="button" data-cp-mark><b aria-hidden="true">${i + 1}</b><span>${t}</span></button></li>`).join('')}</ol>
-        ${step(0, 'Who are you?', 'You can apply as a company or as a person.', [
+        ${step(0, 'Your company', 'This form is for companies only.', [
     WHO.name.replace('Your name', 'Full name'), field({ id: 'position', label: 'Position', brief: 'Position', max: 80, need: true, attrs: 'autocomplete="organization-title"' }),
-    WHO.company('Company name').replace('</label>', '<em>empty if you apply as a person</em></label>'), field({ id: 'country', label: 'Country', brief: 'Country', type: 'select', list: COUNTRIES, need: true, attrs: 'autocomplete="country-name"' }),
+    WHO.company('Company name', true), field({ id: 'country', label: 'Country', brief: 'Country', type: 'select', list: COUNTRIES, need: true, attrs: 'autocomplete="country-name"' }),
     WHO.email('Business email'), WHO.phone.replace('WhatsApp or phone', 'WhatsApp or phone, with country code').replace(' aria-describedby', ' required aria-describedby'),
     field({ id: 'city', label: 'City (optional)', brief: 'City', max: 80, attrs: 'autocomplete="address-level2"' }), field({ id: 'site', label: 'Company website (optional)', brief: 'Company website', type: 'url', max: 160, attrs: 'inputmode="url" autocomplete="url" dir="ltr"' }),
-    field({ id: 'linkedin', label: 'LinkedIn page (optional)', brief: 'LinkedIn', type: 'url', max: 160, attrs: 'inputmode="url" dir="ltr"' }), field({ id: 'size', label: 'Company size (optional)', brief: 'Company size', type: 'select', list: ['Just me', '2 to 10 people', '11 to 50 people', '51 to 200 people', 'More than 200 people'] })
+    field({ id: 'linkedin', label: 'LinkedIn page (optional)', brief: 'LinkedIn', type: 'url', max: 160, attrs: 'inputmode="url" dir="ltr"' }), field({ id: 'size', label: 'Company size (optional)', brief: 'Company size', type: 'select', list: ['2 to 10 people', '11 to 50 people', '51 to 200 people', 'More than 200 people'] })
   ].join('') + nav(0))}
         ${step(1, 'What kind of partnership?', 'You can change this later in our conversation.', [
     choice(l), field({ id: 'industry', label: 'Industry', brief: 'Industry', type: 'select', need: true, wide: true, list: ['Advertising and marketing', 'Design and creative', 'Technology and software', 'Consulting', 'Real estate and construction', 'Retail and e-commerce', 'Hospitality and tourism', 'Food and beverage', 'Finance and investment', 'Healthcare', 'Education', 'Media and entertainment', 'Manufacturing and industry', 'Government-related', 'Other industry'] }),
