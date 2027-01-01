@@ -41,14 +41,15 @@ const page = async path => {
       const f = d.querySelector('iframe'); if (f && !d.querySelector('video')) { await shut(d); return { name, google: f.src, isReel }; }
       const v = d.querySelector('video'); if (!v) { await shut(d); return { name, ok: false, why: 'no video', isReel }; } v.muted = true; const t0 = performance.now();
       let ok = false; for (let k = 0; k < 75; k++) { await wait(200); if (v.error) break; if (v.currentTime > .5) { ok = true; break; } }
-      const box = v.getBoundingClientRect(), res = { name, ok, src: v.currentSrc.replace(location.origin, ''), size: `${v.videoWidth}x${v.videoHeight}`, box: `${Math.round(box.width)}x${Math.round(box.height)}`, err: v.error?.message, isReel, ms: Math.round(performance.now() - t0), paused: v.paused, t: v.currentTime }; await shut(d); return res;
+      const box = v.getBoundingClientRect(), res = { name, ok, src: v.currentSrc.replace(location.origin, ''), size: `${v.videoWidth}x${v.videoHeight}`, box: `${Math.round(box.width)}x${Math.round(box.height)}`, err: v.error?.message, isReel, ms: Math.round(performance.now() - t0), paused: v.paused, t: v.currentTime, state: ok ? undefined : [v.readyState, v.networkState, [...Array(v.buffered.length)].map((_, i) => [v.buffered.start(i), v.buffered.end(i)]), v.getVideoPlaybackQuality()?.totalVideoFrames, v.getVideoPlaybackQuality()?.droppedVideoFrames, document.visibilityState] }; await shut(d); return res;
     }, [S, i, reel]);
     if (r) { if (r.isReel) reel = true; rec.presses.push(r); }
   }
   rec.bad = [...bad]; out.pages.push(rec); await p.close();
 };
 const t = Date.now(); await pool([...plan.files.filter(f => !only || only.test(f)), ...(process.env.ONLY?.includes('father') ? Array(5).fill(B + 'media/ai-father-s-day-tribute.mp4') : [])], 5, playFile); console.log('files', (Date.now() - t) / 1000 | 0, 's');
-await pool(plan.pages.filter(f => !only || only.test('/' + f)), only ? 1 : 5, page); console.log('all', (Date.now() - t) / 1000 | 0, 's');
+await pool(plan.pages.filter(f => !only || only.test('/' + f)).flatMap(f => only ? [f, f] : [f]), only ? 1 : 5, page); console.log('all', (Date.now() - t) / 1000 | 0, 's');
+if (only) for (const at of ['', 'ar/']) { const p = await ctx.newPage(); await p.goto(B + at, { waitUntil: 'load' }); await p.waitForTimeout(9000); out.pages.push({ page: '/' + at + ' opening', presses: [], bad: [], inline: await p.evaluate(async () => { const v = document.querySelector('[data-wait]'), a = v.currentTime; await new Promise(r => setTimeout(r, 2500)); return [{ src: v.currentSrc, ok: v.currentTime !== a, own: !v.paused, t: [a, v.currentTime, v.readyState] }]; }) }); await p.close(); }
 // Two pictures of windows that are new, for the eye.
 for (const [path, sel, name] of [['logo-branding', 'button[data-film]', 'brand'], ['', '[data-reel-open]', 'reel'], ['services/social-media', '[data-ai-project]', 'tall']]) { try { const p = await ctx.newPage(); await p.goto(B + path, { waitUntil: 'load' }); await p.waitForTimeout(3000); await p.evaluate(s => document.querySelector(s).click(), sel); await p.waitForTimeout(6000); await p.screenshot({ path: `out/${name}.jpg`, type: 'jpeg', quality: 70 }); await p.close(); } catch (e) { console.log(name, String(e).slice(0, 200)); } }
 writeFileSync('out/result.json', JSON.stringify(out, null, 0)); await b.close();
