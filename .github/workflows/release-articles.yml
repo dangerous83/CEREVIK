@@ -1,0 +1,30 @@
+# Puts the Blog articles that the owner approved on 1 January 2027 on the website, one a day on 4, 6 and 8 January 2027, at about 1 PM Manila (9 AM Dubai).
+# The articles and pictures wait on the branch release-articles, in .release/. The date inside each article is its day. An article that is already on main is never touched, so the later rounds only help if the first one was missed.
+# To stop it, delete this file. After 8 January both the file and the branch can go.
+name: Release approved Blog articles
+on:
+  schedule:
+    - cron: '7,37 5 4,6,8 1 *'
+    - cron: '7 7 4,6,8 1 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-articles
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: release-articles, path: held }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: May this job write to main? Nothing is sent.
+        working-directory: site
+        run: git push --dry-run origin HEAD:main
+      - name: Put the article of the day on the website
+        working-directory: site
+        run: bash ../held/.release/release.sh
