@@ -761,8 +761,8 @@ export const LOGO_DECKS = [
 
 // Logo and brand films (Google Drive videos, played in an in-page dialog)
 export const BRAND_FILMS = [
-  { name: 'Mac Millan Trust', part: 'Direction 1 · Monogram', url: 'https://drive.google.com/file/d/15cRIcXl_4T_yuIQWLERjJsQRiDKz4QtD/view', cover: 'assets/img/brand-films/mac-millan-trust-1.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '7:13' },
-  { name: 'Mac Millan Trust', part: 'Direction 2 · Skyline', url: 'https://drive.google.com/file/d/1TjrZ7dOELt1kYZRN23gnsPFpelrtc4VJ/view', cover: 'assets/img/brand-films/mac-millan-trust-2.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '5:30' }
+  { name: 'Mac Millan Trust', part: 'Direction 1 · Monogram', url: '/media/brand-mac-millan-trust-1.mp4', original: 'https://drive.google.com/file/d/15cRIcXl_4T_yuIQWLERjJsQRiDKz4QtD/view', cover: 'assets/img/brand-films/mac-millan-trust-1.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '7:13' },
+  { name: 'Mac Millan Trust', part: 'Direction 2 · Skyline', url: '/media/brand-mac-millan-trust-2.mp4', original: 'https://drive.google.com/file/d/1TjrZ7dOELt1kYZRN23gnsPFpelrtc4VJ/view', cover: 'assets/img/brand-films/mac-millan-trust-2.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '5:30' }
 ]
 
 export const INTERACTIVE_PROJECTS = [

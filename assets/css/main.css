@@ -571,7 +571,7 @@ html.has-bookview { overflow: hidden; }
 .filmview .bookview__top { grid-template-columns: 1fr auto; }
 .filmview__frame { display: grid; place-items: center; min-height: 0; padding: clamp(12px, 3vw, 36px); }
 /* The top 56 px are cut off: Drive puts a "new tab" button there. The 56 px below the picture hold its controls. */
-.filmview__frame iframe { --w: min(100vw - 2 * clamp(12px, 3vw, 36px), (100dvh - 210px) * 16 / 9); width: var(--w); height: calc(var(--w) * 9 / 16 + 112px); margin-top: -56px; clip-path: inset(56px 0 0 round 14px); border: 0; background: #000; }
+.filmview__frame video { width: min(100%, (100dvh - 150px) * 16 / 9); max-height: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; }
 @media (max-width: 760px) {
   .bookview__top { grid-template-columns: 1fr auto; }
   .bookview__count { grid-column: 1; grid-row: 2; justify-self: start; padding: 4px 10px; font-size: 12px; }

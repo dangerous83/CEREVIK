@@ -147,24 +147,23 @@
   const fFrame = $('[data-fv-frame]', film);
   function openFilm(trigger) {
     let url;
-    try { url = new URL(trigger.dataset.film); } catch { return; }
-    if (url.origin !== 'https://drive.google.com' || !/^\/file\/d\/[\w-]+\/(view|preview)$/.test(url.pathname)) return;
+    try { url = new URL(trigger.dataset.film, location.href); } catch { return; }
+    if (url.origin !== location.origin || !/^\/media\/[a-z0-9-]+\.mp4$/.test(url.pathname)) return;
     $('[data-fv-title]', film).textContent = trigger.dataset.filmTitle || 'Brand film';
     $('[data-fv-kind]', film).textContent = trigger.dataset.filmKind || 'Brand film';
-    const f = document.createElement('iframe');
-    f.src = url.origin + url.pathname.replace(/\/view$/, '/preview');
-    f.title = trigger.dataset.filmTitle || 'Brand film';
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation'); // Drive's own button cannot open another tab
-    f.allow = 'autoplay; fullscreen; encrypted-media';
-    f.allowFullscreen = true;
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
-    fFrame.replaceChildren(f);
+    const v = document.createElement('video'); // our own copy, so nothing of Google's player can get in the way
+    v.controls = true; v.playsInline = true; v.preload = 'auto';
+    v.poster = trigger.querySelector('img')?.currentSrc || '';
+    v.title = trigger.dataset.filmTitle || 'Brand film';
+    v.src = url.href;
+    fFrame.replaceChildren(v);
     lastTrigger = trigger;
     film.showModal();
+    v.play().catch(() => {});
   }
   $('[data-fv-close]', film).addEventListener('click', () => film.close());
   film.addEventListener('click', e => { if (e.target === film) film.close(); });
-  film.addEventListener('close', () => { fFrame.replaceChildren(); if (lastTrigger) lastTrigger.focus({ preventScroll: true }); });
+  film.addEventListener('close', () => { const v = $('video', fFrame); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } fFrame.replaceChildren(); if (lastTrigger) lastTrigger.focus({ preventScroll: true }); });
 
   /* ---------- Triggers ---------- */
   document.addEventListener('click', e => {

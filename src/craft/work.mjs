@@ -103,8 +103,8 @@ export function look(r) {
 }
 
 // ── The written list: every project once, with a real link or button ──
-const ICON = { drive: 'play', video: 'play', private: 'play', book: 'layers', link: 'arrowUpRight', page: 'arrowRight' };
-const VERB = { drive: 'Play', video: 'Play', private: 'Watch', book: 'Page through', link: 'Open', page: 'See' };
+const ICON = { drive: 'play', site: 'play', video: 'play', private: 'play', book: 'layers', link: 'arrowUpRight', page: 'arrowRight' };
+const VERB = { drive: 'Play', site: 'Play', video: 'Play', private: 'Watch', book: 'Page through', link: 'Open', page: 'See' };
 function row(p, r) {
   const inside = `<img src="${r}assets/img/work/${p.id}.webp" alt="${esc(p.alt || `${p.title}: ${p.what}`)}" width="480" height="320" loading="lazy" decoding="async"><span class="wl-title">${esc(p.title)}</span><span class="wl-what">${esc(p.what)}</span><span class="wl-who">${esc(p.who || '')}</span>${icon(p.kind === 'film' ? 'play' : ICON[p.open])}`;
   const film = p.open === 'page' && p.kind === 'film', name = ` aria-label="${film ? 'Watch' : VERB[p.open]} ${esc(p.title)}, ${esc(p.what)}${p.who ? `, ${esc(p.who)}` : ''}"`;
