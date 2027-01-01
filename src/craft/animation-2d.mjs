@@ -29,7 +29,8 @@ export function hero(s, group, r) {
 }
 
 /* Films from before AI, animated by hand in After Effects. Each one was made for a project of Tadweer, the Abu Dhabi Waste Management Center: its name is in every film.
-   The words say what the work was made for, never that the center recommends us. Covers: frames of the films. */
+   The words say what the work was made for, never that the center recommends us. Covers: frames of the films.
+   Each film plays from our own web version (assets/film-pieces/2d-*, sizes in server/public-films.mjs). The id is the original in the owner's Drive. */
 const PLACE = 'Government project · Abu Dhabi, UAE';
 const HANDMADE = [
   ['ants', '11otzRrSvWTnsavYhDBrQFr0tvOTB61sS', 85, 'How to Protect Your House from Ants', 'Two ants bring the music, a pest control team brings the answer.'],
@@ -42,7 +43,7 @@ const HANDMADE = [
   ['work-safety', '1JIK7cnpoaL5wBkLpNk05nrsnfumOtcLR', 298, 'Safety at Work', 'Chemicals, electricity, heavy loads and summer heat, explained for the crew.']
 ];
 export const handmade = r => handmadeFilms(r, {
-  label: 'Handmade animation', folder: 'handmade', films: HANDMADE.map(([file, id, seconds, title, line]) => ({ file, id, seconds, title, line, place: PLACE })),
+  label: 'Handmade animation', folder: 'handmade', films: HANDMADE.map(([file, id, seconds, title, line]) => ({ file, id, media: `/media/2d-${file}.mp4`, seconds, title, line, place: PLACE })),
   lead: 'We set every movement in these eight films ourselves, one keyframe at a time. We use AI today, and we can still make yours completely by hand.',
   keys: [WHEN, HOW, NO_AI],
   work: 'Government project work, mostly in Abu Dhabi, United Arab Emirates.'
@@ -64,11 +65,11 @@ const TALL = [
   ['dubai-awaits', '1zurdXbFRkdWbbYW2hlzww_ow6IvWDxm9', 40, SVG, 'Dubai Awaits', 'Big moving words, for people who want to start a company.']
 ];
 export function moreFilms(r) {
-  const card = tall => ([file, id, seconds, place, title, line], i) => {
+  const card = tall => ([file, , seconds, place, title, line], i) => {
     const pic = `${r}assets/img/motion-films/${file}`, [w, h, sm] = tall ? [720, 1280, 432] : [1200, 675, 640];
     const sizes = tall ? '(max-width: 700px) 45vw, 340px' : `(max-width: 700px) 92vw, ${i < 2 ? '48vw' : '31vw'}`;
     return `<li class="hm-card${tall ? ' hm-card--tall' : ''}" data-reveal>
-        <a class="hm-card__link" ${watchAttrs({ id: file, type: 'drive', shape: tall ? 'tall' : '', url: `https://drive.google.com/file/d/${id}/view`, title })}>
+        <a class="hm-card__link" ${watchAttrs({ id: file, type: 'site', shape: tall ? 'tall' : '', url: `/media/2d-${file}.mp4`, title })}>
           <span class="hm-card__pic"><img src="${pic}.webp" srcset="${pic}-sm.webp ${sm}w, ${pic}.webp ${w}w" sizes="${sizes}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"><span class="hm-card__play">${icon('play')}</span><span class="hm-card__time">${clock(seconds)}</span></span>
           <span class="hm-card__place">${place}</span>
           <strong>${esc(title)}</strong>

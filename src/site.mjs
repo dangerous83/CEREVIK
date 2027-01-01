@@ -30,8 +30,8 @@ export const SITE = {
   // The AI agent on WhatsApp (server/whatsapp.mjs). true adds its paragraph to the privacy notice and lets the switch in the panel work,
   // so change it only after the owner has read and approved those words.
   whatsappAgent: false,
-  // Showreel video on Google Drive (shared as "Anyone with the link"). Cover image: assets/img/showreel-cover.webp.
-  showreelDriveId: '1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF',
+  // Showreel: our own web version (assets/film-pieces/showreel-2026). The original is 1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF in the owner's Drive. Cover image: assets/img/showreel-cover.webp.
+  showreel: '/media/showreel-2026.mp4',
   clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere
   social: {                              // ← REPLACE each '#'
     instagram: 'https://www.instagram.com/cerevik.art/',
@@ -761,8 +761,8 @@ export const LOGO_DECKS = [
 
 // Logo and brand films (Google Drive videos, played in an in-page dialog)
 export const BRAND_FILMS = [
-  { name: 'Mac Millan Trust', part: 'Direction 1 · Monogram', url: 'https://drive.google.com/file/d/15cRIcXl_4T_yuIQWLERjJsQRiDKz4QtD/view', cover: 'assets/img/brand-films/mac-millan-trust-1.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '7:13' },
-  { name: 'Mac Millan Trust', part: 'Direction 2 · Skyline', url: 'https://drive.google.com/file/d/1TjrZ7dOELt1kYZRN23gnsPFpelrtc4VJ/view', cover: 'assets/img/brand-films/mac-millan-trust-2.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '5:30' }
+  { name: 'Mac Millan Trust', part: 'Direction 1 · Monogram', url: '/media/brand-mac-millan-trust-1.mp4', original: 'https://drive.google.com/file/d/15cRIcXl_4T_yuIQWLERjJsQRiDKz4QtD/view', cover: 'assets/img/brand-films/mac-millan-trust-1.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '7:13' },
+  { name: 'Mac Millan Trust', part: 'Direction 2 · Skyline', url: '/media/brand-mac-millan-trust-2.mp4', original: 'https://drive.google.com/file/d/1TjrZ7dOELt1kYZRN23gnsPFpelrtc4VJ/view', cover: 'assets/img/brand-films/mac-millan-trust-2.webp', summary: 'Logo proposal, applications and a 3D brand film.', length: '5:30' }
 ]
 
 export const INTERACTIVE_PROJECTS = [

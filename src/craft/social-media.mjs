@@ -145,7 +145,7 @@ export function stories(r) {
       <p>These videos are tall from the first frame, so they fill the screen in a story or a reel. Press one to watch it here, with sound.</p>
     </div>
     <ul class="st__row" tabindex="0" aria-label="Vertical videos">
-      ${STORIES.map(([file, id, seconds, kind, title, line]) => `<li><a class="st-card" ${watchAttrs({ id: file, type: 'drive', shape: 'tall', url: `https://drive.google.com/file/d/${id}/view`, title })}>
+      ${STORIES.map(([file, , seconds, kind, title, line]) => `<li><a class="st-card" ${watchAttrs({ id: file, type: 'site', shape: 'tall', url: `/media/vertical-${file}.mp4`, title })}>
         <img src="${r}assets/img/stories/${file}.webp" srcset="${r}assets/img/stories/${file}-sm.webp 432w, ${r}assets/img/stories/${file}.webp 720w" sizes="(max-width: 760px) 70vw, 22vw" alt="" width="720" height="1280" loading="lazy" decoding="async" draggable="false">
         <i class="st-card__play" aria-hidden="true">${icon('play')}</i>
         <span class="st-card__text"><small><span>${esc(kind)}</span> · <span dir="ltr">0:${two(seconds)}</span></small><strong>${esc(title)}</strong><span>${esc(line)}</span></span>

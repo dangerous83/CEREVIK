@@ -21,7 +21,7 @@ const nexo = PRIVATE_FILMS.map(f => ({ id: f.id, kind: 'film', title: f.title, w
 const sites = CLIENT_SITES.filter(s => s.shot).map(s => ({ id: `site-${s.shot}`, kind: 'site', title: s.name, what: 'Website', who: s.tags[0], cover: `assets/img/sites/${s.shot}.webp`, url: s.url, open: 'link', domain: s.domain }));
 const books = BRAND_BOOKS.map(b => ({ id: `brand-${b.slug}`, kind: 'brand', title: b.name, what: 'Brand book', who: b.sector, cover: `assets/img/brand-books/${b.slug}.webp`, open: 'book', book: b, label: 'Brand identity guidelines' }));
 const decks = LOGO_DECKS.map(b => ({ id: `logo-${b.slug}`, kind: 'brand', title: b.name, what: 'Logo & identity', who: b.sector, cover: `assets/img/logo-branding/${b.slug}.webp`, open: 'book', book: b, label: 'Logo presentation' }));
-const brandFilms = BRAND_FILMS.map((b, i) => ({ id: `${slug(b.name)}-${i + 1}`, kind: 'brand', title: b.name, what: 'Logo & 3D brand film', who: b.part, cover: b.cover, url: b.url, open: 'drive' }));
+const brandFilms = BRAND_FILMS.map((b, i) => ({ id: `${slug(b.name)}-${i + 1}`, kind: 'brand', title: b.name, what: 'Logo & 3D brand film', who: b.part, cover: b.cover, url: b.url, open: 'site' }));
 const screens = INTERACTIVE_PROJECTS.map(p => ({ id: `screen-${slug(p.name)}`, kind: 'screen', title: p.name, what: 'Interactive screen', who: p.label, cover: `assets/img/screens/${SCREENS[p.name]}.webp`, url: p.url, open: 'link' }));
 
 const S = SAMPLE_PROPOSAL, SOCIAL = { kind: 'social', what: 'Social media post', url: 'services/social-media.html#sample-proposal', open: 'page' };

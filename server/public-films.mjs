@@ -33,7 +33,15 @@ async function clip(request, env, name) {
 
 /* A long film of our own, kept with the site in pieces of 8 MB (a site file may hold 25 MB at most): assets/film-pieces/<name>/00.bin, 01.bin ...
    Visitors get one film; a jump in the film only touches the pieces it needs. */
-const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp4': 73314027 };
+const PIECE = 8388608, IN_PIECES = { 'ceo-film-2.mp4': 115779948, 'nexosphere.mp4': 73314027,
+  'videography-sheikha.mp4': 14649911, 'videography-gulf-bride.mp4': 14847031, 'videography-the-gulf-bride.mp4': 14799313, 'videography-nada-fayyad.mp4': 13902967, 'videography-dar-leliam.mp4': 14801574, 'videography-louzan.mp4': 14285157, 'videography-social-plan.mp4': 38572823,
+  '2d-ants.mp4': 15435027, '2d-covid.mp4': 11503366, '2d-dominica.mp4': 26829347, '2d-dubai-awaits.mp4': 6220456, '2d-farm-sketch.mp4': 23325972, '2d-first-aid.mp4': 8569101, '2d-furniture.mp4': 15874632, '2d-pest-adventures.mp4': 44504016, '2d-pesticides.mp4': 12196527, '2d-pests-at-home.mp4': 24204569, '2d-recycling.mp4': 11187172, '2d-road-safety.mp4': 13592267, '2d-twice.mp4': 2667636, '2d-waste.mp4': 10121536, '2d-work-safety.mp4': 70645950,
+  '3d-agency.mp4': 50031355, '3d-dubai.mp4': 13782869, '3d-environment.mp4': 97479973, '3d-event-hall.mp4': 55890107, '3d-media-office.mp4': 14798884, '3d-myth.mp4': 51268914, '3d-privo.mp4': 35076013, '3d-salam.mp4': 10634367, '3d-visitors.mp4': 56935710,
+  'motion-ai-film.mp4': 14118478, 'motion-ideas.mp4': 11970101, 'motion-websites.mp4': 10480318,
+  'vertical-ai-war.mp4': 36878839, 'vertical-blockchain.mp4': 7253504, 'vertical-dream-big.mp4': 8890683, 'vertical-idea-with-a-heart.mp4': 17415355, 'vertical-sharpened.mp4': 7679378, 'vertical-wall-noticed.mp4': 17120464,
+  'ai-asin-band-rock-group.mp4': 104013155, 'ai-bishop-palanca.mp4': 273820565, 'ai-cinematic-light-trail-video.mp4': 9644171, 'ai-cinematic-storyboard-video.mp4': 4167683, 'ai-creative-video-reel.mp4': 15143451, 'ai-elleza-palanca.mp4': 207996753, 'ai-fathers-day-tribute.mp4': 366803692, 'ai-motion-visual-storytelling.mp4': 2696147, 'ai-neural-network-animation.mp4': 15085989, 'ai-storyboard-reel-production.mp4': 9876273,
+  'brand-mac-millan-trust-1.mp4': 108885730, 'brand-mac-millan-trust-2.mp4': 92515398,
+  'showreel-2026.mp4': 90144231 };
 async function pieces(request, env, name, size) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return no(405, 'Only reading here.');
   const etag = `"${name}-${size}"`, headers = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', ETag: etag, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });

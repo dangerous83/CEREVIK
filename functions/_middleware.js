@@ -1,6 +1,7 @@
 /* One address for every page. Pictures, styles and scripts pass by without this step (see _routes.json).
    cerevik.com and the Cloudflare address send visitors and search engines to www.cerevik.com,
    and the workshop files of the repository are not part of the website. */
+import { handleAnalytics } from '../server/analytics.mjs';
 import { isGoogle, noteGoogle } from '../server/crawlers.mjs';
 
 const HOME = 'www.cerevik.com';
@@ -52,8 +53,20 @@ export async function onRequest(context) {
     const page = await context.env.ASSETS.fetch(new URL('/this-page-is-not-here', url));
     return guard(new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers: page.headers }));
   }
+  // A Pages branch may inherit the project's D1/R2 bindings. Never use them for a Cyber preview.
+  const preview = url.hostname.endsWith('.cerevik.pages.dev') || /(^|\.)cerevik-cyber-preview\.pages\.dev$/.test(url.hostname);
+  if (preview && /^\/(?:api|media)(?:\/|$)/i.test(plain(url.pathname))) {
+    const binding = context.env.CYBER_PREVIEW_DB;
+    if (!binding || !/^\/api\/admin\/(?:lock|door|login|session|summary|enquiries|live|day|logout|cyber)$/.test(url.pathname)) {
+      return guard(Response.json({ error: binding ? 'Unavailable in preview.' : 'Isolated preview database required.' },
+        { status: binding ? 404 : 503, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } }));
+    }
+    const env = { ANALYTICS_DB: binding, CYBER_CF_ZONE_ID: context.env.CYBER_PREVIEW_CF_ZONE_ID,
+      CYBER_CF_READ_TOKEN: context.env.CYBER_PREVIEW_CF_READ_TOKEN };
+    return guard(await handleAnalytics({ request, env, waitUntil: promise => context.waitUntil(promise) }));
+  }
   const page = guard(await context.next(), ownRules(url.pathname));
   // Google on a landing page: the panel shows when it was there. Whatever goes wrong here, the page itself is already on its way.
-  if (context.env.ANALYTICS_DB && page.status < 400 && isGoogle(request, url.pathname)) context.waitUntil(noteGoogle(context.env.ANALYTICS_DB, url.pathname, Date.now()).catch(() => {}));
+  if (!preview && context.env.ANALYTICS_DB && page.status < 400 && isGoogle(request, url.pathname)) context.waitUntil(noteGoogle(context.env.ANALYTICS_DB, url.pathname, Date.now()).catch(() => {}));
   return page;
 }

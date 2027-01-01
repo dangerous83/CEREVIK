@@ -40,7 +40,8 @@ export function story(s, r) {
 }
 
 /* Films from before AI. A name of a client or a studio stands here only when the film itself shows it. Covers: frames of the films.
-   The words say what the work was made for, never that a client or an authority recommends us. */
+   The words say what the work was made for, never that a client or an authority recommends us.
+   Each film plays from our own web version (assets/film-pieces/3d-*, sizes in server/public-films.mjs). The id is the original in the owner's Drive. */
 const GOV = 'Government project · Abu Dhabi, UAE';
 const HANDMADE = [
   ['dubai', '1upvPoSRKxQEkt7dy98w_jBEJ-phUee_r', 60, 'Dubai in 3D', 'Real estate · Dubai, UAE', 'The skyline, the metro and the sea, in a film for 3R Real Estate.'],
@@ -52,7 +53,7 @@ const HANDMADE = [
   ['media-office', '1N45GamoFY7gdD-JkEPGo03tP-aaZXy44', 60, 'Inside a Media Production Office', 'Office tour · Dubai, UAE', 'Cabilo Media Production, one room after another.']
 ];
 export const handmade = r => handmadeFilms(r, {
-  label: 'Handmade 3D', folder: 'handmade-3d', films: HANDMADE.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })),
+  label: 'Handmade 3D', folder: 'handmade-3d', films: HANDMADE.map(([file, id, seconds, title, place, line]) => ({ file, id, media: `/media/3d-${file}.mp4`, seconds, title, place, line })),
   lead: 'We made the storyboards and everything else in these seven films ourselves. Your project can be made the same way: custom, by hand, without depending on AI.',
   keys: [WHEN, HOW, ['Storyboards', 'Made by us, for each project'], NO_AI],
   work: 'Project work for large companies in the United Arab Emirates, mostly government.',
@@ -70,7 +71,7 @@ export const moreFilms = r => `<section class="hm hm--more is-dark" id="more-fil
     ${label('More 3D films')}
     <h2 class="h2" id="more-films-title">A product. A place. All in 3D.</h2>
     <ul class="hm-grid" data-stagger>
-      ${MORE.map(([file, id, seconds, title, place, line]) => ({ file, id, seconds, title, place, line })).map(filmCard(r, 'handmade-3d', () => true)).join('\n      ')}
+      ${MORE.map(([file, id, seconds, title, place, line]) => ({ file, id, media: `/media/3d-${file}.mp4`, seconds, title, place, line })).map(filmCard(r, 'handmade-3d', () => true)).join('\n      ')}
     </ul>
   </div>
 </section>`;

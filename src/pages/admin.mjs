@@ -40,7 +40,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
 /* The menu: what is opened all day stands alone, the rest folds into three groups. One group is open at a time (admin-pages.js), so the menu
    fits the screen without scrolling. */
-const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'agent', 'settings'];
+const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'cyber', 'agent', 'settings'];
 const SHEETS = {
   // The dashboard of whoever is signed in. Its two slots (data-dash-slot) belong to the work time and the team chat; an empty one is not shown.
   home: { name: 'Home', icon: 'home', lead: '' },
@@ -62,6 +62,7 @@ const SHEETS = {
   trends: { name: 'Trends', icon: 'bolt', lead: 'Ideas for your next post.', badge: 'data-trends-badge', parts: [['now', 'Trending now'], ['team', 'From your team']] },
   ads: { name: 'Paid ads', icon: 'megaphone', lead: 'Prepare your ads here. Nothing is published or paid from this page.' },
   landing: { name: 'Landing pages', icon: 'window', lead: `${landings.length} pages that ask visitors for one thing: to write to you. Your website links to them only at the end of the service pages that fit.` },
+  cyber: { name: 'Cyber Intelligence', icon: 'cyber', lead: '' },
   seo: { name: 'SEO Intelligence', icon: 'seo', lead: '' },
   analytics: { name: 'Analytics', icon: 'chart', lead: 'Who visits your website, and what they do there.', parts: [['visitors', 'Visitors'], ['days', 'Day by day'], ['countries', 'Countries'], ['pages', 'Your pages'], ['activity', 'Live activity']] },
   settings: { name: 'Settings', icon: 'gear', lead: 'Who can open what, alerts on your devices, email, your WhatsApp agent, and who signed in.', parts: [['members', 'Who can open what'], ['alerts', 'Alerts and email'], ['whatsapp', 'WhatsApp agent'], ['security', 'Sign-ins']] }
@@ -69,7 +70,7 @@ const SHEETS = {
 const line = d => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 /** A bin whose lid opens when a file falls in (admin-library.css). */
 const BIN = '<svg class="ico lb-can" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7"/><path d="m6.5 7 .8 12.5h9.4L17.5 7M10.3 10.5v5.5M13.7 10.5v5.5"/></svg>';
-const SIGN = { seo: line('M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm5-2 6 6M7 12l2-3 2 2 2-3'), hands: line('m3.5 8 4-2 4.5 1.6L16.5 6l4 2M3.5 8v7l2.4.6 4.3 3.6c.8.6 1.7.4 2.2-.3l5.2-4.6 2.9-.8V8M12 7.6 9 10.4c.9 1.4 2.5 1.2 3.6.2l1-.8 4 4.3'), people: line('M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19.5c.4-3.4 2.8-5.2 6-5.2s5.6 1.8 6 5.2M15.8 5.4a3.2 3.2 0 0 1 0 5.8M17.6 14.6c2 .7 3.2 2.4 3.4 4.9'), agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
+const SIGN = { cyber: line('M12 2 3.5 5.5v6c0 5.1 4.6 8.9 8.5 10.5 3.9-1.6 8.5-5.4 8.5-10.5v-6L12 2zm-4 10 2.8 2.8 5.5-6'), seo: line('M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm5-2 6 6M7 12l2-3 2 2 2-3'), hands: line('m3.5 8 4-2 4.5 1.6L16.5 6l4 2M3.5 8v7l2.4.6 4.3 3.6c.8.6 1.7.4 2.2-.3l5.2-4.6 2.9-.8V8M12 7.6 9 10.4c.9 1.4 2.5 1.2 3.6.2l1-.8 4 4.3'), people: line('M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19.5c.4-3.4 2.8-5.2 6-5.2s5.6 1.8 6 5.2M15.8 5.4a3.2 3.2 0 0 1 0 5.8M17.6 14.6c2 .7 3.2 2.4 3.4 4.9'), agent: MICROPHONE, home: line('M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z'), mail: icon('mail'), clock: icon('clock'), calendar: line('M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4'), talk: line('M4.5 5h15v11H12l-4.5 4v-4h-3zM8.5 9h7M8.5 12h4.5'), bolt: icon('bolt'), megaphone: icon('megaphone'), chart: line('M4.5 19.5h15M7.5 16v-4M12 16V6.5M16.5 16V9.5'), gear: line('M4.5 7.5h8M16.5 7.5h3M4.5 16.5h3M11.5 16.5h8M14.5 5.5v4M9.5 14.5v4'), book: line('M12 7c-1.7-1.4-4-2-7.5-2v12.5c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2V5c-3.5 0-5.8.6-7.5 2zM12 7v12.5'), tasks: line('M4.5 6.5 6 8l2.7-3M4.5 13l1.5 1.5 2.7-3M4.5 19.5 6 21l2.7-3M12 6.5h8M12 13h8M12 19.5h8'), report: line('M6 3.5h8.5L19 8v12.5H6zM14 3.5V8.5h5M9 12.5h7M9 16h4.5'), window: line('M10.5 19h-5A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5V11M4 9h16M13 13l7.5 2.8-3.2 1.5-1.5 3.2z') };
 for (const id of Object.keys(SHEETS)) if (MENU.flatMap(m => m.pages || m).filter(x => x === id).length !== 1) throw new Error(`src/pages/admin.mjs: MENU must hold ${id} once`);
 /** One line of the menu. Inside a group only the group has an icon. */
 const entry = (id, sign) => `<a href="#${id}" data-to="${id}"${CLOSED.includes(id) ? ' hidden' : ''}${id === 'handbook' ? ' class="cr-shine"' : ''}>${sign ? SIGN[SHEETS[id].icon] : ''}<span>${SHEETS[id].name}</span>${SHEETS[id].badge ? `<b ${SHEETS[id].badge} hidden></b>` : ''}</a>`;
@@ -78,7 +79,9 @@ const fold = ({ id, name, icon: sign, pages }) => `<div class="cr-fold" data-fol
 // The AI agent leads people to pages. An address that is not in this menu would lead them to the front page.
 for (const address of Object.keys(PAGES)) { const [id, part] = address.split('/'); if (!SHEETS[id] || part && !SHEETS[id].parts?.some(([k]) => k === part)) throw new Error(`server/agent-pages.mjs: the panel has no page ${address}`); }
 for (const id of Object.keys(SHEETS)) if (!PAGES[id]) throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
-const sheet = (id, body) => { const { name, lead, parts, deep, faces } = SHEETS[id]; return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
+const sheet = (id, body) => { const { name, lead, parts, deep, faces } = SHEETS[id];
+  if (id === 'cyber') return `<div class="cr-sheet" data-sheet="cyber" data-name="${name}" hidden>${body}</div>`;
+  return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
       ${lead ? `<p class="cr-lead">${lead}</p>` : ''}${GIVEN.includes(id) ? `
       <p class="cr-who" data-rights-now="${id}" hidden></p>` : ''}
       ${parts && !faces ? `<nav class="cr-parts" aria-label="Parts of ${name}">${parts.map(([k, t]) => `<a href="#${id}/${k}" data-part="${k}">${t}</a>`).join('')}</nav>` : ''}
@@ -181,7 +184,7 @@ const postPlanner = second => {
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-library.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-cyber.css', 'admin-library.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js', 'admin-cyber.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -306,6 +309,7 @@ export const admin = {
 
     ${sheet('team', '<div class="pp-room"><div class="pp" data-people><p class="cr-wait"><span></span>Opening the pages of the team</p></div><aside class="pf" data-ai-feed aria-label="AI videos and news"></aside></div>')}
 
+    ${sheet('cyber', '<div data-cyber></div>')}
     ${sheet('seo', '<div data-seo-studio></div>')}
 
     ${sheet('agent', agentPage(SIGN))}
