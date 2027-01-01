@@ -30,7 +30,7 @@ const page = async path => {
     const list = [...document.querySelectorAll('video')].filter(v => !v.closest('dialog')), res = [];
     for (const v of list) { v.scrollIntoView({ block: 'center', behavior: 'instant' }); v.muted = true; const own = !v.paused, a = v.currentTime; if (!own) v.play().catch(() => {}); let ok = false; for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 200)); if (v.error) break; if (Math.abs(v.currentTime - a) > .3) { ok = true; break; } } res.push({ src: (v.currentSrc || v.src || v.dataset.film || v.dataset.src || v.className).replace(location.origin, ''), ok, own, err: v.error?.message }); v.pause(); }
     return res; });
-  const S = '[data-ai-project],button[data-film],button[data-private-film],[data-reel-open],[data-insta-list] button', n = await p.locator(S).count(); let reel = false;
+  const S = '[data-ai-project],button[data-film],button[data-private-film]:not([data-slide-notice]),[data-reel-open],[data-insta-list] button', n = await p.locator(S).count(); let reel = false;
   for (let i = 0; i < n; i++) {
     const r = await p.evaluate(async ([S, i, reel]) => {
       const t = document.querySelectorAll(S)[i], wait = ms => new Promise(r => setTimeout(r, ms)); if (!t) return null; const isReel = t.matches('[data-reel-open]'); if (isReel && reel) return null;
