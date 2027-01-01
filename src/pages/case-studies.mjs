@@ -93,7 +93,7 @@ export const caseStudies = {
 </article>
 
 <section class="section section--tight"><div class="container">
-  <h2 class="h2">Work with us in Dubai and the UAE.</h2>
+  <h2 class="h2">Start a project in Dubai and the UAE.</h2>
   <p class="lead">Explore AI video for Dubai businesses, or discuss a creative production partnership.</p>
   <p class="fp-links">${link(`${r}services/ai-video-dubai.html`,'AI video in Dubai and the UAE')} ${link(`${r}partnerships.html`,'Explore partnerships')}</p>
 </div></section>

@@ -742,7 +742,7 @@ export const BRANDING_PROJECTS = [
 // Client brand identity guidelines. Pages are images in /assets/books/<slug>/ (no PDF is published); covers in /assets/img/brand-books
 export const BRAND_BOOKS = [
   { slug: 'idevant', name: 'Idevant', sector: 'Advertising & AI creative', line: 'Every idea takes shape.', pages: 34 },
-  { slug: 'nexosphere', name: 'NexoSphere', sector: 'Careers, commerce & community', line: 'One world. More possibilities.', pages: 38 },
+  { slug: 'nexosphere', name: 'NexoSphere', sector: 'Commerce & community', line: 'One world. More possibilities.', pages: 38 },
   { slug: 'purely-freeze', name: 'Purely Freeze', sector: 'Packaged ice, Dubai', line: 'Clarity. In every detail.', pages: 36 },
   { slug: 'nexo-tv', name: 'Nexo TV', sector: 'AI film streaming', line: 'Cinema, reimagined.', pages: 36 },
   { slug: 'fph', name: 'Fourth Pacific Holdings', short: 'FPH', sector: 'Corporate holding group', line: 'Building businesses. Creating legacies.', pages: 29 }
