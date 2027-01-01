@@ -1,16 +1,47 @@
-== https://www.alvinjampazar.com/__l5e/assets-v1/08c1c0c8-1387-4c25-88f8-28053e8f402f/Story_SecureVisa_VARA_Broker_Dealer.mp4
+== 500700000-
 HTTP/2 206 
-content-type: video/mp4
-content-length: 100
-content-range: bytes 0-99/39587782
-content-security-policy: default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'
-FINAL https://www.alvinjampazar.com/__l5e/assets-v1/08c1c0c8-1387-4c25-88f8-28053e8f402f/Story_SecureVisa_VARA_Broker_Dealer.mp4 206 video/mp4
-/tmp/x: ISO Media, MP4 v2 [ISO 14496-14]
-== https://www.alvinjampazar.com/__l5e/assets-v1/b8980a29-8939-4bab-beb1-886b7241f98a/uae-flag-day.mp4
+content-length: 1145576
+content-range: bytes 500700000-501845575/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 0 in 4.596508 first 0.281743
+== 500700000-500800000
 HTTP/2 206 
-content-type: video/mp4
-content-length: 100
-content-range: bytes 0-99/61039937
-content-security-policy: default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'
-FINAL https://www.alvinjampazar.com/__l5e/assets-v1/b8980a29-8939-4bab-beb1-886b7241f98a/uae-flag-day.mp4 206 video/mp4
-/tmp/x: ISO Media, MP4 v2 [ISO 14496-14]
+content-length: 100001
+content-range: bytes 500700000-500800000/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 0 in 4.159118 first 0.090783
+== 494000000-
+HTTP/2 206 
+content-length: 7845576
+content-range: bytes 494000000-501845575/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 0 in 4.098993 first 0.065870
+== 450000000-
+HTTP/2 206 
+content-length: 51845576
+content-range: bytes 450000000-501845575/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 0 in 4.069723 first 0.080248
+== 300000000-
+HTTP/2 206 
+content-length: 201845576
+content-range: bytes 300000000-501845575/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 92298496 in 3.929041 first 0.089289
+== 440000000-440100000
+HTTP/2 206 
+content-length: 100001
+content-range: bytes 440000000-440100000/501845576
+cf-cache-status: MISS
+curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)
+FINAL 206 got 0 in 4.132017 first 0.082507
+piece 53 200 8388608
+piece 54 200 8388608
+piece 55 200 8388608
+piece 58 200 8388608
+piece 59 200 6917704
