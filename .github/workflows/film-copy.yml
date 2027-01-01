@@ -24,17 +24,3 @@ jobs:
         env: { N: '${{ matrix.film.name }}', I: '${{ matrix.film.id }}' }
       - uses: actions/upload-artifact@v4
         with: { name: 'film-${{ matrix.film.name }}', path: out, retention-days: 3, compression-level: 0 }
-  keep:
-    needs: film
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-        with: { sparse-checkout: film-copy }
-      - uses: actions/download-artifact@v4
-        with: { path: got, pattern: 'film-*', merge-multiple: true }
-      - run: |
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p film-copy/look; cat got/report/*.txt > film-copy/report.txt; cp got/look/* film-copy/look/ || true
-          git add film-copy; git commit -qm "Films: report"; git push -q

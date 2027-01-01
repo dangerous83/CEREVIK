@@ -10,10 +10,14 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: film-copy }
       - id: r
-        run: echo "id=$(head -1 film-copy/go.txt | grep -oE '^[0-9]+$')" >> "$GITHUB_OUTPUT"
+        run: n=0; for i in $(grep -oE '^[0-9]+$' film-copy/go.txt); do n=$((n+1)); echo "id$n=$i" >> "$GITHUB_OUTPUT"; done
       - uses: actions/download-artifact@v4
-        with: { path: got, pattern: 'film-*', merge-multiple: true, run-id: '${{ steps.r.outputs.id }}', github-token: '${{ github.token }}' }
+        with: { path: got, pattern: 'film-*', merge-multiple: true, run-id: '${{ steps.r.outputs.id1 }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        if: steps.r.outputs.id2
+        with: { path: got, pattern: 'film-*', merge-multiple: true, run-id: '${{ steps.r.outputs.id2 }}', github-token: '${{ github.token }}' }
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase; mkdir -p film-copy/look; cat got/report/*.txt > film-copy/report.txt; cp got/look/* film-copy/look/; git add film-copy; git commit -qm "Films: report"; git push -q
           mkdir -p assets/film-pieces; for d in got/pieces/*; do n=$(basename "$d"); cp -r "$d" assets/film-pieces/; git add --sparse "assets/film-pieces/$n"; done
           git commit -qm "Films: web versions"; git push -q

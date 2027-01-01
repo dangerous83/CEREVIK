@@ -2,7 +2,7 @@
 # One film: reads the owner's shared copy, writes a web version (at most 1080p) in pieces of 8 MB, a report line and a few frames beside the original.
 set -euo pipefail
 name=$1 id=$2; W=/tmp/w; mkdir -p $W out/pieces/$name out/report out/look
-curl -fsSL --retry 3 --retry-all-errors -o $W/in.mp4 "https://drive.usercontent.google.com/download?export=download&confirm=t&id=$id"
+curl -fsSL --speed-limit 50000 --speed-time 20 --retry 5 --retry-all-errors -o $W/in.mp4 "https://drive.usercontent.google.com/download?export=download&confirm=t&id=$id"
 p() { ffprobe -v error -select_streams "$1" -show_entries "stream=$2" -of csv=p=0 $W/$3.mp4 | head -1; }
 v=$(p v:0 codec_name,width,height,pix_fmt,r_frame_rate in); a=$(p a:0 codec_name in)
 IFS=, read -r codec w h pix fps <<< "$v"; dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $W/in.mp4)
