@@ -7,6 +7,7 @@ import * as motionDesign from './motion-design.mjs';
 import * as animation2d from './animation-2d.mjs';
 import * as animation3d from './animation-3d.mjs';
 import * as socialMedia from './social-media.mjs';
+import { talkFilm, TALK_FILMS } from '../talk-film.mjs';
 import * as videography from './videography.mjs';
 import * as studio from './photography-studio.mjs';
 import * as videoEditing from './video-editing.mjs';
@@ -60,8 +61,8 @@ ${shelf(r)}
     top: (s, group, r) => `${animation3d.hero(s, group, r)}\n\n${animation3d.handmade(r)}\n\n${animation3d.moreFilms(r)}\n\n${animation3d.story(s, r)}`
   },
   'social-media': {
-    styles: ['craft.css', 'ai-projects.css', 'social-media.css'], scripts: ['kit.js', 'bo.js', 'social-media.js', 'social-posts.js', 'social-proposal.js', 'ai-projects.js', 'social-designs.js'], films: socialMedia.ownPostFilms,
-    top: (s, group, r) => `${socialMedia.hero(s, group, r)}\n\n${socialMedia.ownPosts(r)}\n\n${socialMedia.stories(r)}\n\n${socialMedia.designs(r)}\n\n${socialMedia.planner(s, r)}\n\n${socialMedia.proposal(r)}`
+    styles: ['craft.css', 'ai-projects.css', 'social-media.css', 'talk-film.css'], scripts: ['talk-film.js', 'kit.js', 'bo.js', 'social-media.js', 'social-posts.js', 'social-proposal.js', 'ai-projects.js', 'social-designs.js'], films: socialMedia.ownPostFilms, talk: [TALK_FILMS.villa],
+    top: (s, group, r) => `${socialMedia.hero(s, group, r)}\n\n${socialMedia.ownPosts(r)}\n\n${talkFilm(r, TALK_FILMS.villa, { id: 'villa-film', label: 'Reel for CEREVIK', title: 'This reel shows a villa nobody has built.', lead: 'A presenter explains in 47 seconds how architectural plans become a film. We made it tall, so it fills the whole phone.', action: { href: `${r}contact.html?interest=social-media`, text: 'Plan my content' } })}\n\n${socialMedia.stories(r)}\n\n${socialMedia.designs(r)}\n\n${socialMedia.planner(s, r)}\n\n${socialMedia.proposal(r)}`
   },
   'videography': {
     styles: ['craft.css', 'ai-projects.css', 'videography.css', 'handmade.css'], scripts: ['kit.js', 'people.js', 'videography.js', 'ai-projects.js'],

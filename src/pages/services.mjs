@@ -1,4 +1,5 @@
 import { castHero, screeningRoom, filmWall, filmDoors, developing } from '../ai-video.mjs';
+import { talkFilmEntry } from '../talk-film.mjs';
 import { landingLinks } from '../landing-links.mjs';
 import { qualitySection } from '../film-services.mjs';
 import { explodedHero, playground, siteWall, smallMoments } from '../web-design.mjs';
@@ -93,7 +94,7 @@ export function servicePage(s) {
     bodyClass: `page-service page-${s.slug}`,
     ...(s.slug === 'ai-video' ? { styles: ['ai-projects.css', 'private-films.css', 'ai-video.css', 'worlds.css', 'film-cards.css', 'films.css'], scripts: ['ai-projects.js', 'private-films.js', 'living.js', 'cast-slides.js', 'ai-video.js', 'films.js'], mediaOrigin: 'https://www.alvinjampazar.com' } : {}),
     ...(s.slug === 'web-ui-ux-design' ? { styles: ['web-design.css', 'worlds.css'], scripts: ['web-design.js'] } : {}),
-    ...(craft ? { styles: [...craft.styles, 'worlds.css'], scripts: craft.scripts, ...(craft.films ? { films: craft.films, posts: true } : {}) } : {}),
+    ...(craft ? { styles: [...craft.styles, 'worlds.css'], scripts: craft.scripts, ...(craft.films ? { films: [...craft.films, ...(craft.talk || []).map(talkFilmEntry)], posts: true, ...(craft.talk ? { talk: craft.talk } : {}) } : {}) } : {}),
     card: s.slug === 'ai-video' ? 'assets/img/film-stills/people.webp' : `assets/img/scenes/${s.slug}.webp`,
     ...(!craft && s.slug === 'white-label' ? { styles: ['white-label.css'], scripts: ['white-label.js'] } : {}),
     ...(!craft && s.slug === 'photography' ? { styles: ['photography.css'], scripts: ['photography.js'] } : {}),

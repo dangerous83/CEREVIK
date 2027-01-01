@@ -408,7 +408,7 @@ export function schemaFor(page, seo) {
     '@type': 'VideoObject', '@id': `${v.file}#video`, name: lang === 'ar' ? translate(v.name) : v.name, description: lang === 'ar' ? translate(v.description) : v.description, thumbnailUrl: v.thumbnail, uploadDate: v.published, duration: `PT${v.seconds}S`,
     contentUrl: v.file, encodingFormat: 'video/mp4', width: 1080, height: 1920, inLanguage: 'en', publisher: { '@id': ORG }, creator: { '@id': ORG }
   })));
-  if (page.posts) graph.push(...page.films.map(v => ({
+  if (page.posts) graph.push(...page.films.filter(v => !page.talk?.some(t => talkFilmEntry(t).file === v.file)).map(v => ({
     '@type': 'VideoObject', '@id': `${v.file}#video`, name: lang === 'ar' ? translate(v.name) : v.name, description: lang === 'ar' ? translate(v.description) : v.description, thumbnailUrl: v.thumbnail, uploadDate: v.published, duration: `PT${v.seconds}S`,
     contentUrl: v.file, encodingFormat: 'video/mp4', width: 1080, height: 1350, inLanguage: 'en', publisher: { '@id': ORG }, creator: { '@id': ORG }
   })));
