@@ -20,7 +20,7 @@
     el('span', { class: 'lb-pic' }, f.thumb ? el('img', { src: `/api/admin/social?thumb=${f.id}`, alt: '', loading: 'lazy', decoding: 'async' }) : el('em', { text: f.video ? 'Video' : 'Picture' }), f.video && el('i', { text: f.seconds ? `▶ ${clock(f.seconds)}` : '▶' })), el('b', { text: f.name }), el('small', { text: facts(f) })));
   function draw() {
     if (!files) return; const list = files.files.filter(f => match(f, find, kind));
-    $('.lb-tools').hidden = !files.files.length && files.free !== null && !files.used; $('[data-library-grid]').replaceChildren(...(list.length ? list.map(f => tile(f, () => look(f.id))) : [el('li', { class: 'ops-empty', text: files.files.length ? 'Nothing with this name. Try another word.' : 'Nothing stored yet. Add your first picture or video above.' })]));
+    $('[data-library-grid]').replaceChildren(...(list.length ? list.map(f => tile(f, () => look(f.id))) : [el('li', { class: 'ops-empty', text: files.files.length ? 'Nothing with this name. Try another word.' : 'Nothing stored yet. Add your first picture or video above.' })]));
     $('[data-library-space]').textContent = `${files.files.length} ${files.files.length === 1 ? 'file' : 'files'}, ${files.used ? weight(files.used) : '0 MB'} used${files.free === null ? '' : ` · ${weight(files.free)} free`}`; $('[data-library-space]').hidden = false;
   }
   async function load() { try { files = await ask(); draw(); return true; } catch (e) { say(e.message, 'bad'); return false; } }
