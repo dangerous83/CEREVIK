@@ -49,6 +49,23 @@ The CEO explicitly grants CRM access to each sales team member in Sales → CERE
 6. Both numbers remain disconnected by default. No sending from a closed customer service window,
    no templates, unsolicited outreach or bulk messaging.
 
+## The Philippine number that stays in the WhatsApp Business app (switched off)
+Prepared on 2 January 2027 for the owner's own number, which also holds private chats. Meta allows this only through an
+official partner; Kapso forwards Meta's own messages. Kapso takes **one** address per number, so everything arrives at
+`/api/whatsapp` (server/whatsapp.mjs, signature checked there) and is handed to the CRM and to the AI agent, each with its own switch.
+- **Connection:** the CEO pastes the phone number ID, API key and webhook secret once in *Settings, WhatsApp agent, Your current number*.
+  No Cloudflare values are needed. `CRM_PH_*` for a direct line still works and wins over it.
+- **Three locks:** the saved connection, `SITE.crmPhilippines` in `src/site.mjs` (it also shows the privacy paragraph, so only after the CEO
+  approved it) and the CEO's switch *Save new clients in the CRM*. The switch reads his contacts and chats at Kapso first and refuses without them.
+- **Private chats stay out:** contacts, older chats, people he wrote to first and hidden numbers are never stored. Somebody else is a lead, day and
+  night, and stays one. Only a scrambled form of known numbers is kept (`wa_known`). If a friend with an unknown number slips in, *This is private,
+  remove it* (CEO) deletes the lead for good and keeps that person out.
+- **Limits:** a person he wrote to first is not captured when they answer; add such a lead by hand. Clients who write while the switch is off count as
+  known later. Older chats with unsaved numbers are only known if he shared his chat history with Kapso, so save those contacts first.
+- **Replies from the phone app** show under the lead as *Phone app* and do not count toward the reply cap. Answers of the AI agent show as *AI assistant*.
+  After a reply from the CRM or the phone the agent stays out of that chat.
+- Checks: `node tools/check-crm-philippines.mjs` (invented data only).
+
 ## Future work, not represented as finished
 File/media inbox with secure retrieval, WhatsApp app echo synchronization if officially eligible,
 true separate company/contact records and richer relationship histories, PDF quotation generation,

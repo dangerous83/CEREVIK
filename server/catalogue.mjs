@@ -5,3 +5,5 @@ export const TARGETS = [{"code":"AE","name":"United Arab Emirates"},{"code":"SA"
 export const AD_SOURCE = false;
 /** May the WhatsApp agent answer? SITE.whatsappAgent in src/site.mjs. */
 export const WHATSAPP_AGENT = false;
+/** May the CRM keep new chats of the Philippine number? SITE.crmPhilippines in src/site.mjs. */
+export const CRM_PHILIPPINES = false;

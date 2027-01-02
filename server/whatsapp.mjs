@@ -7,7 +7,9 @@ import { ensureEnquiries } from './enquiries.mjs';
 import { keepCopy, removeForever } from './care.mjs';
 import { meta, setMeta } from './mail.mjs';
 import { raise } from './alerts.mjs';
-import { WHATSAPP_AGENT } from './catalogue.mjs';
+import { CRM_PHILIPPINES, WHATSAPP_AGENT } from './catalogue.mjs';
+import { CEO } from './lock.mjs';
+import { crmAnswer, crmDrop, crmShared } from './crm.mjs';
 import { LANGUAGE, TURNS, say, think, wantsStart, wantsStop } from './wa-brain.mjs';
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -18,7 +20,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS wa_chats (id TEXT PRIMARY KEY, user TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT 'en', created INTEGER NOT NULL, last INTEGER NOT NULL, state TEXT NOT NULL DEFAULT '', since INTEGER NOT NULL DEFAULT 0, waiting INTEGER NOT NULL DEFAULT 0, lead TEXT NOT NULL DEFAULT '{}', enquiry TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS wa_messages (id TEXT PRIMARY KEY, chat TEXT NOT NULL, ts INTEGER NOT NULL, who TEXT NOT NULL, text TEXT NOT NULL, failed INTEGER NOT NULL DEFAULT 0)`,
   // People the agent never writes to on the owner's own number. Only a scrambled form of the number is kept, never the number.
-  'CREATE TABLE IF NOT EXISTS wa_private (key TEXT PRIMARY KEY, why TEXT NOT NULL, ts INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS wa_known (key TEXT NOT NULL, why TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (key, why))',
   'CREATE INDEX IF NOT EXISTS wa_messages_chat ON wa_messages(chat, ts)', 'CREATE INDEX IF NOT EXISTS wa_chats_enquiry ON wa_chats(enquiry)',
   'CREATE TABLE IF NOT EXISTS analytics_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)', 'CREATE TABLE IF NOT EXISTS analytics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'
 ];
@@ -50,6 +52,10 @@ const signature = (request, door) => door === 'kapso' ? (request.headers.get('X-
    his contacts, nobody he has a chat with, nobody he ever wrote to himself, nobody who first wrote in the hours he answers himself.
    Their messages are not read, not kept and not sent to the AI. */
 const careful = mine => mine.door === 'kapso' && mine.who !== 'all';
+/** Does the CRM keep new clients of this number? It listens all day; the hours above are only the agent's. */
+export const keeps = mine => CRM_PHILIPPINES && mine?.door === 'kapso' && mine.crm === true;
+/** The CRM sends through the same connection (crm.mjs). */
+export async function sharedLine(db) { const mine = await settings(db); return keeps(mine) && !mine.broken ? { phone: mine.phone, token: mine.token, base: DOORS.kapso.base, shared: true } : null; }
 const bare = id => /^[+\d\s()-]+$/.test(id) ? id.replace(/\D/g, '') : id;
 async function scrambled(db, ids) {
   let salt = await meta(db, 'whatsapp:salt'); if (!salt) { await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('whatsapp:salt', ?)").bind(random(32)).run(); salt = await meta(db, 'whatsapp:salt'); }
@@ -57,12 +63,23 @@ async function scrambled(db, ids) {
   return Promise.all([...new Set(ids.filter(Boolean).map(id => bare(String(id))))].map(async id => [...new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(id)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('')));
 }
 /** Leaves these people alone from now on. Clients the agent is already talking to stay with it, unless the owner himself decides (mine). */
-async function leaveAlone(db, now, ids, why, { mine = false } = {}) {
-  let list = [...new Set(ids.filter(Boolean).map(id => bare(String(id))))]; if (!list.length) return;
+export async function leaveAlone(db, now, ids, why, { mine = false } = {}) {
+  await open(db); let list = [...new Set(ids.filter(Boolean).map(id => bare(String(id))))]; if (!list.length) return;
   if (!mine) { const ours = new Set((await db.prepare('SELECT id, user FROM wa_chats WHERE id IN (SELECT value FROM json_each(?1)) OR user IN (SELECT value FROM json_each(?1))').bind(JSON.stringify(list)).all()).results.flatMap(c => [c.id, c.user])); list = list.filter(id => !ours.has(id)); }
-  await db.prepare('INSERT OR IGNORE INTO wa_private (key, why, ts) SELECT value, ?, ? FROM json_each(?)').bind(why, now, JSON.stringify(await scrambled(db, list))).run();
+  await db.prepare('INSERT OR IGNORE INTO wa_known (key, why, ts) SELECT value, ?, ? FROM json_each(?)').bind(why, now, JSON.stringify(await scrambled(db, list))).run();
 }
-const alone = async (db, ...ids) => Boolean(await db.prepare('SELECT 1 AS yes FROM wa_private WHERE key IN (SELECT value FROM json_each(?)) LIMIT 1').bind(JSON.stringify(await scrambled(db, ids))).first());
+const alone = async (db, ...ids) => Boolean(await db.prepare('SELECT 1 AS yes FROM wa_known WHERE key IN (SELECT value FROM json_each(?)) LIMIT 1').bind(JSON.stringify(await scrambled(db, ids))).first());
+/** For the CRM: somebody who first wrote by day is a new client like any other. */
+const personal = async (db, ...ids) => Boolean(await db.prepare("SELECT 1 AS yes FROM wa_known WHERE why <> 'day' AND key IN (SELECT value FROM json_each(?)) LIMIT 1").bind(JSON.stringify(await scrambled(db, ids))).first());
+/** Removes what the agent kept about one person, and never answers there again. */
+export async function forgetPerson(env, db, now, ids) {
+  await open(db); await leaveAlone(db, now, ids, 'you', { mine: true });
+  const list = JSON.stringify(ids.filter(Boolean)), chats = (await db.prepare('SELECT id, enquiry FROM wa_chats WHERE id IN (SELECT value FROM json_each(?1)) OR user IN (SELECT value FROM json_each(?1))').bind(list).all()).results;
+  for (const { id, enquiry } of chats) {
+    if (enquiry) { await db.prepare('UPDATE enquiries SET trashed = ? WHERE id = ?').bind(now, enquiry).run(); await removeForever(env, db, { ids: [enquiry] }); }
+    await db.batch([db.prepare('DELETE FROM wa_messages WHERE chat = ?').bind(id), db.prepare('DELETE FROM wa_chats WHERE id = ?').bind(id)]);
+  }
+}
 /** His contacts and his older chats, as Kapso passes them on after connecting and whenever he changes a contact. */
 export function known(payload, phone) {
   const add = [], before = [], gone = [];
@@ -84,7 +101,9 @@ async function learn(db, now, mine, begin) {
   await save(db, { ...await settings(db), step, learned: step ? 0 : now });
   return { ok: true, done: !step, known: await countAlone(db) };
 }
-const countAlone = async db => Number((await db.prepare('SELECT COUNT(*) AS n FROM wa_private').first()).n);
+/** Why it cannot start yet: without his contacts nobody can tell a friend from a new client. */
+const unread = async (db, now, mine) => !(now - mine.learned < 10 * MINUTE) ? 'Your contacts were not read yet. Press the switch once more.' : !await countAlone(db) ? 'Kapso has not passed on your contacts yet, so I could not tell your friends from new clients. Please try again in an hour.' : '';
+const countAlone = async db => Number((await db.prepare('SELECT COUNT(DISTINCT key) AS n FROM wa_known').first()).n);
 
 // ── Sending ──
 const hide = (text, mine) => [mine.token, mine.secret].filter(Boolean).reduce((t, key) => t.split(key).join('…'), String(text)).slice(0, 200);
@@ -99,6 +118,7 @@ async function send(env, db, now, mine, chat, text) {
   try {
     const sent = await call(mine, `${mine.phone}/messages`, { messaging_product: 'whatsapp', recipient_type: 'individual', ...to(chat), type: 'text', text: { preview_url: false, body: text } });
     await db.prepare("INSERT OR IGNORE INTO wa_messages (id, chat, ts, who, text) VALUES (?, ?, ?, 'agent', ?)").bind(sent.messages?.[0]?.id || `own-${random(8)}`, chat.id, Date.now(), text).run();
+    if (keeps(mine)) await crmAnswer(db, Date.now(), chat.id, sent.messages?.[0]?.id, text).catch(() => {});
     return true;
   } catch (error) {
     await db.prepare("INSERT INTO wa_messages (id, chat, ts, who, text, failed) VALUES (?, ?, ?, 'agent', ?, 1)").bind(`own-${random(8)}`, chat.id, Date.now(), text).run();
@@ -256,21 +276,26 @@ export async function handleWhatsApp({ request, env, waitUntil }) {
     const now = Date.now();
     if (!await signed(raw, mine.secret, signature(request, mine.door))) { if (await limit(db, `wa:refused:${Math.floor(now / 600000)}`, 1, now + 600000)) await setMeta(db, 'whatsapp:refused', String(now)); return plain('Not signed', 401); }
     if (!(now - Number(await meta(db, 'whatsapp:heard') || 0) < 10 * MINUTE)) await setMeta(db, 'whatsapp:heard', String(now));
-    if (!WHATSAPP_AGENT || !mine.on) return plain('OK');
+    const agent = WHATSAPP_AGENT && mine.on, crm = keeps(mine) && url.hostname === 'www.cerevik.com', shy = careful(mine) || crm;
+    if (!agent && !crm) return plain('OK');
     let payload; try { payload = JSON.parse(new TextDecoder().decode(raw)); } catch { return plain('Not readable', 400); }
     const { messages, echoes } = parse(payload, mine.phone);
-    if (careful(mine)) {
+    if (shy) {
       const { add, before, gone } = known(payload, mine.phone);
       await leaveAlone(db, now, add, 'contact', { mine: true }); await leaveAlone(db, now, before, 'before');
-      if (gone.length) await db.prepare("DELETE FROM wa_private WHERE why = 'contact' AND key IN (SELECT value FROM json_each(?))").bind(JSON.stringify(await scrambled(db, gone))).run();
+      if (gone.length) await db.prepare("DELETE FROM wa_known WHERE why = 'contact' AND key IN (SELECT value FROM json_each(?))").bind(JSON.stringify(await scrambled(db, gone))).run();
     }
+    // One address takes the messages of the number, because Kapso sends them to one place only. The CRM keeps its part first.
+    if (crm) await crmShared(db, now, payload, mine.phone, (...ids) => personal(db, ...ids));
     for (const e of echoes) {
       if (await db.prepare('SELECT 1 AS yes FROM wa_messages WHERE id = ?').bind(e.id).first()) continue; // Our own answer coming back.
-      if (careful(mine)) { await leaveAlone(db, now, [e.chat], 'wrote', { mine: true }); await db.prepare('UPDATE wa_chats SET waiting = 0 WHERE id = ?1 OR user = ?1').bind(e.chat).run(); continue; } // He writes there himself: from now on it is his chat.
+      if (shy) await leaveAlone(db, now, [e.chat], 'wrote', { mine: true });
+      if (careful(mine)) { await db.prepare('UPDATE wa_chats SET waiting = 0 WHERE id = ?1 OR user = ?1').bind(e.chat).run(); continue; } // He writes there himself: from now on it is his chat.
       await db.prepare('INSERT INTO analytics_limits (key, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(key) DO UPDATE SET expires = excluded.expires').bind(`wa:quiet:${e.chat}`, now + 3 * HOUR).run();
       const chat = await db.prepare('UPDATE wa_chats SET waiting = 0 WHERE id = ? RETURNING id').bind(e.chat).first();
       if (chat && e.text) await db.prepare("INSERT OR IGNORE INTO wa_messages (id, chat, ts, who, text) VALUES (?, ?, ?, 'owner', ?)").bind(e.id, chat.id, now, e.text).run();
     }
+    if (!agent) return plain('OK');
     // In these hours the owner answers himself, and nothing is kept. Who writes for the first time then is his, also at night.
     if (!awake(mine, now)) { if (careful(mine)) await leaveAlone(db, now, messages.flatMap(m => [m.chat, m.user]), 'day'); return plain('OK'); }
     const chats = new Set();
@@ -287,7 +312,7 @@ async function body(request) { const raw = await request.text(); if (raw.length 
 async function state(db, origin) {
   let verify = await meta(db, 'whatsapp:verify'); if (!verify) { await db.prepare("INSERT OR IGNORE INTO analytics_meta (key, value) VALUES ('whatsapp:verify', ?)").bind(random(20)).run(); verify = await meta(db, 'whatsapp:verify'); }
   const mine = await settings(db), heard = Number(await meta(db, 'whatsapp:heard') || 0), refused = Number(await meta(db, 'whatsapp:refused') || 0);
-  return { allowed: WHATSAPP_AGENT, address: `${origin}/api/whatsapp`, verify, heard, refused: refused > heard ? refused : 0, account: mine ? { door: mine.door, number: mine.number, name: mine.name, phone: mine.phone, on: Boolean(mine.on), hours: mine.hours, who: mine.door === 'kapso' ? careful(mine) ? 'new' : 'all' : '', known: mine.door === 'kapso' ? await countAlone(db) : 0, broken: mine.broken || '', since: mine.since } : null };
+  return { allowed: WHATSAPP_AGENT, address: `${origin}/api/whatsapp`, verify, heard, refused: refused > heard ? refused : 0, account: mine ? { door: mine.door, number: mine.number, name: mine.name, phone: mine.phone, on: Boolean(mine.on), hours: mine.hours, who: mine.door === 'kapso' ? careful(mine) ? 'new' : 'all' : '', known: mine.door === 'kapso' ? await countAlone(db) : 0, crm: mine.door === 'kapso' ? { allowed: CRM_PHILIPPINES, on: keeps(mine) } : null, broken: mine.broken || '', since: mine.since } : null };
 }
 async function connect(db, now, data) {
   const door = data.door === 'kapso' ? 'kapso' : 'meta', phone = clean(data.phone, 40), waba = clean(data.waba, 40), token = String(data.token || '').trim(), secret = String(data.secret || '').trim();
@@ -307,7 +332,7 @@ async function connect(db, now, data) {
   return { ok: true };
 }
 /** Called only after the sign-in (server/analytics.mjs). */
-export async function handleWhatsAppPanel({ request, env }, db, now) {
+export async function handleWhatsAppPanel({ request, env, member = '' }, db, now) {
   await open(db); const url = new URL(request.url);
   if (request.method === 'GET') {
     const id = url.searchParams.get('chat'); if (!id) return state(db, url.origin);
@@ -318,17 +343,16 @@ export async function handleWhatsAppPanel({ request, env }, db, now) {
   }
   const data = await body(request), mine = await settings(db);
   if (data.action === 'connect') return connect(db, now, data);
-  if (data.action === 'disconnect') { await db.prepare("DELETE FROM analytics_meta WHERE key IN ('whatsapp:account', 'whatsapp:heard', 'whatsapp:refused', 'whatsapp:verify', 'whatsapp:salt')").run(); await db.prepare('DELETE FROM wa_private').run(); return { ok: true }; }
+  if (data.action === 'disconnect') { await db.prepare("DELETE FROM analytics_meta WHERE key IN ('whatsapp:account', 'whatsapp:heard', 'whatsapp:refused', 'whatsapp:verify', 'whatsapp:salt')").run(); await db.prepare('DELETE FROM wa_known').run(); return { ok: true }; }
   if (data.action === 'quiet') {
     const chat = /^[a-f0-9-]{36}$/.test(data.id || '') && await db.prepare('UPDATE wa_chats SET state = ?, since = ?, waiting = 0 WHERE enquiry = ? RETURNING id, user').bind(data.on ? 'owner' : '', now, data.id).first();
-    if (chat && mine && careful(mine)) { if (data.on) await leaveAlone(db, now, [chat.id, chat.user], 'you', { mine: true }); else await db.prepare('DELETE FROM wa_private WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(await scrambled(db, [chat.id, chat.user]))).run(); }
+    if (chat && mine && careful(mine)) { if (data.on) await leaveAlone(db, now, [chat.id, chat.user], 'you', { mine: true }); else await db.prepare('DELETE FROM wa_known WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(await scrambled(db, [chat.id, chat.user]))).run(); }
     return chat ? { ok: true } : { error: 'This chat is not here any more.' };
   }
   if (data.action === 'private') {
     // Somebody he knows got through: never again, and what was kept is deleted.
     const chat = /^[a-f0-9-]{36}$/.test(data.id || '') && await db.prepare('SELECT id, user FROM wa_chats WHERE enquiry = ?').bind(data.id).first(); if (!chat) return { error: 'This chat is not here any more.' };
-    await leaveAlone(db, now, [chat.id, chat.user], 'you', { mine: true });
-    await db.prepare('UPDATE enquiries SET trashed = ? WHERE id = ?').bind(now, data.id).run(); await removeForever(env, db, { ids: [data.id] }); return { ok: true };
+    await crmDrop(db, chat.id, { untouched: true }); await forgetPerson(env, db, now, [chat.id, chat.user]); return { ok: true };
   }
   if (data.action === 'try') {
     // Talks like the real one, and nothing is saved or sent.
@@ -341,11 +365,19 @@ export async function handleWhatsAppPanel({ request, env }, db, now) {
   if (!mine) return { error: 'Connect a number first.' };
   if (data.action === 'switch') {
     if (data.on && !WHATSAPP_AGENT) return { error: 'The privacy page needs one new sentence first. Say yes to it in your chat with Claude, then this switch works.' };
-    if (data.on && careful(mine) && !(now - mine.learned < 10 * MINUTE)) return { error: 'Your contacts were not read yet. Press the switch once more.' };
-    if (data.on && careful(mine) && !await countAlone(db)) return { error: 'Kapso has not passed on your contacts yet, so I could not tell your friends from new clients. Please try again in an hour.' };
+    const no = data.on && careful(mine) && await unread(db, now, mine); if (no) return { error: no };
     await save(db, { ...mine, learned: 0, on: data.on === true, broken: data.on ? '' : mine.broken }); return { ok: true };
   }
-  if (data.action === 'learn') { if (mine.door !== 'kapso') return { ok: true, done: true, known: 0 }; try { return await learn(db, now, mine, data.begin === true); } catch (error) { return { error: `Your contacts could not be read, so the agent stays off. Kapso said: ${error.message}` }; } }
+  if (data.action === 'crm') {
+    if (mine.door !== 'kapso') return { error: 'This is for your current number only.' };
+    if (data.on) {
+      if (member !== CEO) return { error: 'Only the CEO switches this on.' };
+      if (!CRM_PHILIPPINES) return { error: 'The privacy page needs one new paragraph first. Say yes to it in your chat with Claude, then this switch works.' };
+      const no = await unread(db, now, mine); if (no) return { error: no };
+    }
+    await save(db, { ...mine, learned: 0, crm: data.on === true }); return { ok: true };
+  }
+  if (data.action === 'learn') { if (mine.door !== 'kapso') return { ok: true, done: true, known: 0 }; try { return await learn(db, now, mine, data.begin === true); } catch (error) { return { error: `Your contacts could not be read, so it stays off. Kapso said: ${error.message}` }; } }
   if (data.action === 'who') {
     if (mine.door !== 'kapso' || !['new', 'all'].includes(data.who)) return { error: 'Choose only new people or everyone.' };
     await save(db, { ...mine, who: data.who, on: data.who === 'new' && !careful(mine) ? false : mine.on }); return { ok: true }; // Back to 'new': his contacts are read again at the switch.

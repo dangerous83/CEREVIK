@@ -498,7 +498,7 @@ export async function handleAnalytics(context) {
       // Messages shows the chat behind a message, and everybody may answer there. The agent itself stands under Settings.
       const chat = request.method === 'GET' ? Boolean(url.searchParams.get('chat')) : ['quiet', 'private'].includes((await request.clone().json().catch(() => null))?.action);
       if (!chat) { const no = await shut('settings'); if (no) return no; }
-      const done = await handleWhatsAppPanel({ request, env }, db, now);
+      const done = await handleWhatsAppPanel({ request, env, member: await memberOf(request, db, now) }, db, now);
       return json(done, done.error ? 400 : 200);
     }
     if (route === '/api/admin/enquiries' && request.method === 'GET') {

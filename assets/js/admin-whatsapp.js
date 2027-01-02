@@ -28,11 +28,11 @@
   const FIELDS = { meta: [['phone', 'Phone number ID', 'text'], ['waba', 'WhatsApp account ID', 'text'], ['token', 'Access key', 'password'], ['secret', 'App secret', 'password']], kapso: [['phone', 'Phone number ID', 'text'], ['token', 'API key', 'password'], ['secret', 'Webhook secret', 'password']] };
   const copy = (label, value) => el('div', { class: 'wag__copy' }, el('span', { text: label }), el('code', { text: value }), el('button', { type: 'button', class: 'ops-button', text: 'Copy', 'aria-label': `Copy ${label}`, onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(value); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); } }));
   /** On his own number the contacts are read first, so that the agent knows whom to leave alone. */
-  const turn = async on => {
+  const turn = async (on, action = 'switch') => {
     const a = state.account; say('');
     try {
-      if (on && a.who === 'new') { let r = { done: false }; for (let i = 0; !r.done && i < 60; i++) { r = await ask({ action: 'learn', begin: i === 0 }); say(`Reading your contacts first: ${r.known} people will be left alone.`); } }
-      await ask({ action: 'switch', on }); say(on ? 'It is on.' : 'It is off. Nobody gets an answer from it now.', 'good'); await load();
+      if (on && (a.who === 'new' || action === 'crm')) { let r = { done: false }; for (let i = 0; !r.done && i < 60; i++) { r = await ask({ action: 'learn', begin: i === 0 }); say(`Reading your contacts first: ${r.known} people will be left alone.`); } }
+      await ask({ action, on }); say(action === 'crm' ? on ? 'New clients go into your CRM from now on.' : 'Nothing new goes into the CRM now.' : on ? 'It is on.' : 'It is off. Nobody gets an answer from it now.', 'good'); await load();
     } catch (e) { say(e.message, 'bad'); }
   };
   const act = async (data, text) => { say(''); try { await ask(data); say(text, 'good'); await load(); } catch (e) { say(e.message, 'bad'); } };
@@ -62,6 +62,12 @@
         el('p', { class: 'ops-note', text: a.who === 'new' ? `Your contacts, your older chats, everyone you write to yourself and anyone who hides the number never get an answer from it, and their messages are not read or kept. ${a.known ? `That is ${a.known} people now. ` : ''}To take over a chat, just write there in WhatsApp.` : 'Careful: friends and family who write in these hours get an answer from it too. It is quiet for three hours after you write to somebody yourself.' })
       ] : []),
       el('h4', { text: 'When it answers' }), el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'When it answers' }, [['always', 'Day and night'], ['night', '22:00 to 8:00']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(a.hours === k), text: t, onclick: () => act({ action: 'hours', hours: k }, 'Saved.') }))),
+      ...(a.crm ? [
+        el('h4', { text: 'New clients in the CRM' }),
+        el('p', { class: 'ops-note', text: a.crm.on ? 'On, day and night. Only people who are new to you go in, and what you answer on your phone. Your contacts, older chats and people you wrote to first are never stored.' : 'Off. Nothing from this number goes into the CRM.' }),
+        el('button', { type: 'button', class: 'ops-button', text: a.crm.on ? 'Stop saving to the CRM' : 'Save new clients in the CRM', onclick: e => { e.currentTarget.disabled = true; turn(!a.crm.on, 'crm').finally(() => render()); } }),
+        !a.crm.allowed && el('p', { class: 'ops-note', text: 'Before it can go on, the privacy page needs one new paragraph that you approve.' })
+      ] : []),
       el('button', { type: 'button', class: 'ops-link', text: 'Disconnect', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect'; }, 5000); return; } act({ action: 'disconnect' }, 'Disconnected.'); } })
     ].filter(Boolean));
   }

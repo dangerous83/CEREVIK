@@ -2,6 +2,7 @@
    CRM is disabled for incoming/outgoing WhatsApp until the CEO approves both business-only lines,
    the privacy notice, and Meta onboarding. No history imports, automated marketing or payments. */
 import { CEO, memberNames } from './lock.mjs';
+import { forgetPerson, leaveAlone, sharedLine } from './whatsapp.mjs';
 
 export const CRM_STAGES = ['New', 'Contacted', 'Quotation', 'Negotiation', 'Won', 'Lost'];
 const LINES = ['UAE', 'PH'], HOUR = 3600000, DAY = 24 * HOUR, MAX_BODY = 256 * 1024;
@@ -48,7 +49,14 @@ function config(env) {
   if(accounts.UAE&&accounts.PH&&accounts.UAE.phone===accounts.PH.phone) return {enabled:false,accounts:{UAE:null,PH:null}};
   return {enabled,accounts};
 }
-const publicConfig = env => Object.fromEntries(Object.entries(config(env).accounts).map(([k,v])=>[k,Boolean(v)]));
+/** The Philippine number may stay in the WhatsApp Business app. Then it comes through Kapso, a partner of Meta, and its keys are the ones
+    the CEO saved in Settings, WhatsApp agent. Its messages arrive at /api/whatsapp and are checked there. A direct line wins over it. */
+async function accountsOf(env,db) {
+  const accounts={...config(env).accounts};
+  if(!accounts.PH) accounts.PH=await sharedLine(db).catch(()=>null);
+  return accounts;
+}
+const publicConfig = async (env,db) => Object.fromEntries(Object.entries(await accountsOf(env,db)).map(([k,v])=>[k,Boolean(v)]));
 const same = (a,b) => {a=String(a);b=String(b);let n=a.length^b.length;for(let i=0;i<a.length;i++) n|=a.charCodeAt(i)^(b.charCodeAt(i)||0);return n===0;};
 async function signed(secret,raw,signature) {
   if(!/^sha256=[a-f0-9]{64}$/i.test(signature||'')) return false;
@@ -89,6 +97,41 @@ async function statusUpdate(db,line,s) {
   if(!ID.test(s?.id||'')||!sequence[s?.status])return;
   await run(db,"UPDATE crm_messages SET state=? WHERE line=? AND external=? AND direction='out' AND (? <> 'failed' OR state NOT IN ('delivered','read')) AND CASE state WHEN 'read' THEN 3 WHEN 'delivered' THEN 2 WHEN 'sent' THEN 1 WHEN 'failed' THEN 4 ELSE 0 END < ?",s.status,line,s.id,s.status,sequence[s.status]);
 }
+/* The shared Philippine number. Friends write there too, so a chat becomes a lead only when the person is new: not in his contacts, no older
+   chat, nobody he wrote to first, and no hidden number. Everything else is never stored. A lead stays a lead, also when he later saves the contact. */
+const OWN='PH', lead=(db,contact)=>first(db,'SELECT id,owner FROM crm_leads WHERE line=? AND contact=? AND archived=0',OWN,contact);
+export async function crmShared(db,now,payload,phone,personal) {
+  await ensureCRM(db);
+  for(const entry of [payload?.entry].flat().slice(0,100))for(const change of [entry?.changes].flat().slice(0,100)){
+    const v=change?.value;if(!v||String(v.metadata?.phone_number_id||'')!==phone)continue;
+    if(change.field==='messages'){
+      for(const m of (Array.isArray(v.messages)?v.messages:[]).slice(0,100)){
+        if(!/^\d{6,20}$/.test(m?.from||''))continue; // A hidden number could be a friend.
+        if(await lead(db,m.from)||!await personal(m.from,m.from_user_id))await inbound(db,OWN,v,m,now);
+      }
+      for(const s of (Array.isArray(v.statuses)?v.statuses:[]).slice(0,100))await statusUpdate(db,OWN,s);
+    }
+    // What he answers on his phone. Kept only under an existing lead.
+    if(change.field==='smb_message_echoes')for(const m of (Array.isArray(v.message_echoes)?v.message_echoes:[]).slice(0,100)){
+      const ts=asTime(m?.timestamp,now);if(!ID.test(m?.id||'')||!ts||['reaction','system','edit','revoke'].includes(m.type))continue;
+      await outbound(db,now,ts,String(m.to||''),m.id,messageText(m).text,'app','Phone app');
+    }
+  }
+}
+async function outbound(db,now,ts,contact,external,text,kind,actor) {
+  const id=crypto.randomUUID();
+  await db.batch([
+    query(db,"INSERT OR IGNORE INTO crm_messages(id,lead,line,external,ts,received,direction,kind,text,actor,state) SELECT ?,id,line,?,?,?,'out',?,?,?,'sent' FROM crm_leads WHERE line=? AND contact=? AND archived=0",id,external,ts,now,kind,clean(text,2000),actor,OWN,contact),
+    query(db,"UPDATE crm_leads SET updated=MAX(updated,?),last_message=MAX(last_message,?),stage=CASE WHEN stage='New' AND ?='app' THEN 'Contacted' ELSE stage END WHERE line=? AND contact=? AND archived=0 AND EXISTS(SELECT 1 FROM crm_messages WHERE id=?)",now,ts,kind,OWN,contact,id)
+  ]);
+}
+/** The AI agent answered a lead: shown in the same chat, and counted like every answer over the API. */
+export async function crmAnswer(db,now,contact,external,text) { if(ID.test(external||'')){await ensureCRM(db);await outbound(db,now,now,contact,external,text,'text','AI assistant');} }
+/** Deletes a lead of the shared number with everything in it. `untouched`: only while no salesperson has claimed it. */
+export async function crmDrop(db,contact,{untouched=false}={}) {
+  await ensureCRM(db);const l=await lead(db,contact);if(!l||untouched&&l.owner)return false;
+  await db.batch([query(db,'DELETE FROM crm_messages WHERE lead=?',l.id),query(db,'DELETE FROM crm_audit WHERE lead=?',l.id),query(db,'DELETE FROM crm_leads WHERE id=?',l.id)]);return true;
+}
 export async function handleCRMWebhook({request,env}) {
   const {enabled,accounts}=config(env),db=env.ANALYTICS_DB;
   if (!db||!enabled||!Object.values(accounts).some(Boolean)||!hostOk(request)) return new Response('Not found',{status:404});
@@ -123,7 +166,7 @@ export async function handleCRMWebhook({request,env}) {
 function monthBounds(now) {const d=new Date(now);return [Date.UTC(d.getUTCFullYear(),d.getUTCMonth()),Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1)];}
 const cap = env => Math.max(0,Math.min(900,Number.isInteger(Number(env.CRM_REPLY_CAP))&&env.CRM_REPLY_CAP!==undefined?Number(env.CRM_REPLY_CAP):900));
 async function sendReply(db,env,member,l,data,now) {
-  const text=clean(data.text,1500), requestId=clean(data.requestId,70), account=config(env).accounts[l.line];
+  const text=clean(data.text,1500), requestId=clean(data.requestId,70), account=(await accountsOf(env,db))[l.line];
   if(!text||!uuid.test(requestId))return bad('Reply text and request ID are required.');
   if(!account)return bad('This WhatsApp line is not connected.',409);
   if(!l.owner || l.owner!==member&&member!==CEO)return bad('Claim this conversation first.',409);
@@ -141,10 +184,11 @@ async function sendReply(db,env,member,l,data,now) {
   if(!res)return bad('Reply not sent: duplicate, unresolved delivery, monthly safety limit, or conversation changed. Refresh first.',409);
   // Recheck the same authenticated grant immediately before contacting the official API.
   if(!await allowed(db,member)){await run(db,"UPDATE crm_messages SET state='cancelled' WHERE id=?",id);return bad('CRM access was removed.',403);}
+  if(account.shared)await leaveAlone(db,now,[l.phone],'wrote',{mine:true}); // A colleague is in this chat now, so the AI agent stays out.
   const recipient=l.phone?{to:l.phone}:{recipient:l.user_id};
   if(!l.phone&&!l.user_id){await run(db,"UPDATE crm_messages SET state='cancelled' WHERE id=?",id);return bad('No supported WhatsApp recipient.',409);}
   try {
-    const response=await fetch('https://graph.facebook.com/v26.0/'+account.phone+'/messages',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+account.token,'Content-Type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',...recipient,type:'text',text:{body:text,preview_url:false}}),signal:AbortSignal.timeout(12000)});
+    const response=await fetch((account.shared?account.base:'https://graph.facebook.com/v26.0')+'/'+account.phone+'/messages',{method:'POST',redirect:'manual',headers:{...(account.shared?{'X-API-Key':account.token}:{Authorization:'Bearer '+account.token}),'Content-Type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',...recipient,type:'text',text:{body:text,preview_url:false}}),signal:AbortSignal.timeout(12000)});
     const data=await response.json().catch(()=>null), external=data?.messages?.[0]?.id;
     if(!response.ok||!ID.test(external||'')){await run(db,"UPDATE crm_messages SET state=? WHERE id=?",response.status>=500||response.ok?'unknown':'failed',id);return bad(response.status>=500||response.ok?'Delivery uncertain. Check WhatsApp before sending again.':'Meta rejected the reply. Check your connection and message window.',502);}
     await db.batch([query(db,"UPDATE crm_messages SET state='sent',external=? WHERE id=?",external,id),query(db,"UPDATE crm_leads SET updated=?,last_message=?,stage=CASE WHEN stage='New' THEN 'Contacted' ELSE stage END WHERE id=?",now,now,l.id)]);
@@ -173,10 +217,11 @@ export async function handleCRMPanel({request,env,db,member,now,bodyJSON}) {
       const l=await getLead(db,id);if(!l||l.archived)return bad('Lead not found.',404);
       return json({lead:visibleLead(l),messages:await rows(db,"SELECT id,ts,direction,kind,text,actor,state FROM (SELECT id,ts,direction,kind,text,actor,state FROM crm_messages WHERE lead=? ORDER BY ts DESC,id DESC LIMIT 200) ORDER BY ts,id",id)});
     }
+    const shared=Boolean((await accountsOf(env,db)).PH?.shared);
     const leads=(await rows(db,'SELECT * FROM crm_leads WHERE archived=0 ORDER BY updated DESC LIMIT 500')).map(visibleLead);
     const currentMembers=owner?(await memberNames(db)||[]):[];
     const grants=owner?await rows(db,'SELECT member FROM crm_access ORDER BY member'):[];
-    return json({member,owner,lines:publicConfig(env),leads,now,members:currentMembers.filter(n=>n!==CEO),grants:grants.map(g=>g.member),replyCap:owner?cap(env):undefined});
+    return json({member,owner,lines:await publicConfig(env,db),shared,leads,now,members:currentMembers.filter(n=>n!==CEO),grants:grants.map(g=>g.member),replyCap:owner?cap(env):undefined});
   }
   const data=await bodyJSON(request);
   if(data.action==='seen'){
@@ -209,6 +254,12 @@ export async function handleCRMPanel({request,env,db,member,now,bodyJSON}) {
     if(who&&(!await allowed(db,who)||!(await memberNames(db)||[]).includes(who)&&who!==CEO))return bad('Choose an authorized sales member.');
     await run(db,'UPDATE crm_leads SET owner=?,updated=? WHERE id=? AND archived=0',who,now,l.id);
     await audit(db,now,member,l.id,'assigned: '+(who||'unassigned'));return json({ok:true});
+  }
+  if(data.action==='private'){
+    if(!owner)return bad('Only the CEO can remove a private chat.',403);
+    if(l.line!==OWN||!l.phone)return bad('This is for WhatsApp chats of the Philippine number.');
+    await forgetPerson(env,db,now,[l.phone,l.user_id]);await crmDrop(db,l.contact);
+    await audit(db,now,member,'','private chat removed');return json({ok:true});
   }
   if(!owner&&l.owner!==member)return bad('Only the assigned salesperson or CEO can edit this lead.',403);
   if(data.action==='update'){
