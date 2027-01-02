@@ -53,7 +53,8 @@ The CEO explicitly grants CRM access to each sales team member in Sales → CERE
 Prepared on 2 January 2027 for the owner's own number, which also holds private chats. Meta allows this only through an
 official partner; Kapso forwards Meta's own messages. Kapso takes **one** address per number, so everything arrives at
 `/api/whatsapp` (server/whatsapp.mjs, signature checked there) and is handed to the CRM and to the AI agent, each with its own switch.
-- **Connection:** the CEO pastes the phone number ID, API key and webhook secret once in *Settings, WhatsApp agent, Your current number*.
+- **Connection:** the CEO pastes one thing, the Kapso API key, in *Settings, WhatsApp agent, Your current number*. The number, the webhook
+  and its secret are then set through Kapso's API; only a number that stays in the phone app is accepted.
   No Cloudflare values are needed. `CRM_PH_*` for a direct line still works and wins over it.
 - **Three locks:** the saved connection, `SITE.crmPhilippines` in `src/site.mjs` (it also shows the privacy paragraph, so only after the CEO
   approved it) and the CEO's switch *Save new clients in the CRM*. The switch reads his contacts and chats at Kapso first and refuses without them.

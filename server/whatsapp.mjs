@@ -314,19 +314,42 @@ async function state(db, origin) {
   const mine = await settings(db), heard = Number(await meta(db, 'whatsapp:heard') || 0), refused = Number(await meta(db, 'whatsapp:refused') || 0);
   return { allowed: WHATSAPP_AGENT, address: `${origin}/api/whatsapp`, verify, heard, refused: refused > heard ? refused : 0, account: mine ? { door: mine.door, number: mine.number, name: mine.name, phone: mine.phone, on: Boolean(mine.on), hours: mine.hours, who: mine.door === 'kapso' ? careful(mine) ? 'new' : 'all' : '', known: mine.door === 'kapso' ? await countAlone(db) : 0, crm: mine.door === 'kapso' ? { allowed: CRM_PHILIPPINES, on: keeps(mine) } : null, broken: mine.broken || '', since: mine.since } : null };
 }
+/* At Kapso the owner copies one key. The number, the address for its messages and the secret that proves they are real are set from here. */
+const DESK = 'https://api.kapso.ai/platform/v1/whatsapp/phone_numbers';
+async function desk(token, path = '', body, method = body ? 'POST' : 'GET') {
+  const response = await fetch(`${DESK}${path}`, { method, headers: { 'X-API-Key': token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(12000) }), data = await response.json().catch(() => ({}));
+  if (!response.ok) { const error = new Error(clean(hide(typeof data.error === 'string' ? data.error : data.error?.message || `answered ${response.status}.`, { token }), 200)); error.out = response.status === 401; throw error; }
+  return data;
+}
+async function connectKapso(db, now, data, address) {
+  const token = String(data.token || '').trim(); if (!/^[\x21-\x7e]{16,600}$/.test(token)) return { error: 'The key does not look complete. Please copy all of it.' };
+  try {
+    // Only the number that stays in the phone app. A test number of Kapso must never be taken for it.
+    const numbers = [(await desk(token, '?per_page=50')).data].flat().filter(n => n?.is_coexistence === true && /^\d{6,25}$/.test(n.phone_number_id || ''));
+    if (!numbers.length) return { error: 'The key works, but Kapso shows no number from your WhatsApp Business app yet. Connect the number there first.' };
+    if (numbers.length > 1) return { error: 'Kapso shows more than one number from the WhatsApp Business app. Please keep only the one for this website there.' };
+    const [n] = numbers, phone = n.phone_number_id, secret = random(32), old = await settings(db);
+    const there = [(await desk(token, `/${phone}/webhooks?kind=meta&per_page=20`)).data].flat().filter(h => h?.kind === 'meta');
+    if (there.some(h => h.url !== address)) return { error: 'This number already sends its messages to another address at Kapso. Remove that address there first.' };
+    await call({ door: 'kapso', token }, `${phone}/contacts?limit=1`);
+    const whatsapp_webhook = { kind: 'meta', url: address, secret_key: secret, active: true };
+    await (there.length ? desk(token, `/${phone}/webhooks/${encodeURIComponent(there[0].id)}`, { whatsapp_webhook }, 'PATCH') : desk(token, `/${phone}/webhooks`, { whatsapp_webhook }));
+    await save(db, { door: 'kapso', phone, waba: clean(n.business_account_id, 40), token, secret, on: false, hours: old?.door === 'kapso' ? old.hours : 'night', who: 'new', since: now, number: clean(n.display_phone_number, 30), name: clean(n.verified_name, 80) });
+  } catch (error) { return { error: error.out ? 'Kapso does not accept this key.' : `Kapso said: ${error.message}` }; }
+  await db.prepare("DELETE FROM analytics_meta WHERE key IN ('whatsapp:heard', 'whatsapp:refused')").run(); return { ok: true };
+}
 async function connect(db, now, data) {
-  const door = data.door === 'kapso' ? 'kapso' : 'meta', phone = clean(data.phone, 40), waba = clean(data.waba, 40), token = String(data.token || '').trim(), secret = String(data.secret || '').trim();
+  const door = 'meta', phone = clean(data.phone, 40), waba = clean(data.waba, 40), token = String(data.token || '').trim(), secret = String(data.secret || '').trim();
   if (!/^\d{6,25}$/.test(phone)) return { error: 'The phone number ID is a long number without spaces. It is not the phone number itself.' };
-  if (door === 'meta' && !/^\d{6,25}$/.test(waba)) return { error: 'The account ID is a long number without spaces. It stands next to the phone number ID.' };
+  if (!/^\d{6,25}$/.test(waba)) return { error: 'The account ID is a long number without spaces. It stands next to the phone number ID.' };
   if (!/^[\x21-\x7e]{16,600}$/.test(token)) return { error: 'The access key does not look complete. Please copy all of it.' };
   if (!/^[\x21-\x7e]{16,200}$/.test(secret)) return { error: 'The secret does not look complete. Please copy all of it.' };
-  const old = await settings(db), mine = { door, phone, waba, token, secret, on: false, hours: old?.door === door ? old.hours : door === 'kapso' ? 'night' : 'always', who: door === 'kapso' ? 'new' : 'all', since: now };
+  const old = await settings(db), mine = { door, phone, waba, token, secret, on: false, hours: old?.door === door ? old.hours : 'always', who: 'all', since: now };
   try {
-    if (door === 'kapso') await call(mine, `${phone}/contacts?limit=1`); // Is the key right, and may it see this number?
-    const found = await call(mine, `${phone}?fields=display_phone_number,verified_name`).catch(error => { if (door === 'kapso') return {}; throw error; });
+    const found = await call(mine, `${phone}?fields=display_phone_number,verified_name`);
     mine.number = clean(found.display_phone_number, 30); mine.name = clean(found.verified_name, 80);
     // Without this Meta checks the address but never sends a message to it.
-    if (door === 'meta') await call(mine, `${waba}/subscribed_apps`, {});
+    await call(mine, `${waba}/subscribed_apps`, {});
   } catch (error) { return { error: error.out ? `${DOORS[door].name} does not accept this key.` : `${DOORS[door].name} said: ${error.message}` }; }
   await save(db, mine); await db.prepare("DELETE FROM analytics_meta WHERE key IN ('whatsapp:heard', 'whatsapp:refused')").run();
   return { ok: true };
@@ -342,7 +365,7 @@ export async function handleWhatsAppPanel({ request, env, member = '' }, db, now
     return { chat: { phone: chat.phone, his, quiet: chat.state === 'owner' && now - chat.since < DAY, person: chat.state === 'person' }, messages };
   }
   const data = await body(request), mine = await settings(db);
-  if (data.action === 'connect') return connect(db, now, data);
+  if (data.action === 'connect') return data.door === 'kapso' ? connectKapso(db, now, data, 'https://www.cerevik.com/api/whatsapp') : connect(db, now, data);
   if (data.action === 'disconnect') { await db.prepare("DELETE FROM analytics_meta WHERE key IN ('whatsapp:account', 'whatsapp:heard', 'whatsapp:refused', 'whatsapp:verify', 'whatsapp:salt')").run(); await db.prepare('DELETE FROM wa_known').run(); return { ok: true }; }
   if (data.action === 'quiet') {
     const chat = /^[a-f0-9-]{36}$/.test(data.id || '') && await db.prepare('UPDATE wa_chats SET state = ?, since = ?, waiting = 0 WHERE enquiry = ? RETURNING id, user').bind(data.on ? 'owner' : '', now, data.id).first();

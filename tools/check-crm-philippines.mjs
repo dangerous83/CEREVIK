@@ -8,8 +8,11 @@ registerHooks({load(url,context,next){const out=next(url,context);if(!url.endsWi
 const {fixture}=await import('./check-ceo-agent.mjs'),{setMeta}=await import('../server/mail.mjs'),{handleWhatsApp}=await import('../server/whatsapp.mjs');
 const {db,sql,env,call}=await fixture();
 await setMeta(db,'lock:members',JSON.stringify({salt:'s',members:['Alvin','Team'].map(name=>({name,user:name.toLowerCase(),mark:'x'}))}));
-const PHONE='1234567',KEY='invented-kapso-key-000000',SECRET='invented-webhook-secret-00';let calls=[],people=true,n=0;
-globalThis.fetch=async(url,o={})=>{url=String(url);assert(url.startsWith('https://api.kapso.ai/meta/whatsapp/v24.0/'+PHONE),'Only the mocked Kapso: '+url);assert.equal(o.headers['X-API-Key'],KEY);
+const PHONE='1234567',KEY='invented-kapso-key-000000',desk='https://api.kapso.ai/platform/v1/whatsapp/phone_numbers';let SECRET='',hooks=[],numbers=[];let calls=[],people=true,n=0;
+globalThis.fetch=async(url,o={})=>{url=String(url);if(url.startsWith(desk)){if(o.headers['X-API-Key']!==KEY)return Response.json({error:'bad key'},{status:401});const b=o.body?JSON.parse(o.body).whatsapp_webhook:null;
+  if(o.method==='GET')return Response.json({data:url.includes('/webhooks?')?hooks.map(({secret_key,...h})=>h):numbers});
+  if(o.method==='PATCH'){assert(url.endsWith('/'+PHONE+'/webhooks/'+hooks[0].id));Object.assign(hooks[0],b);}else{assert(url.endsWith('/'+PHONE+'/webhooks'));hooks.push({id:'hook-1',...b});}SECRET=b.secret_key;return Response.json({data:hooks[0]});}
+  assert(url.startsWith('https://api.kapso.ai/meta/whatsapp/v24.0/'+PHONE),'Only the mocked Kapso: '+url);assert.equal(o.headers['X-API-Key'],KEY);
   if(/\/contacts\?/.test(url))return Response.json({data:people&&!/limit=1$/.test(url)?[{wa_id:'639170000001'}]:[]});
   if(/\/conversations\?/.test(url))return Response.json({data:people?[{phone_number:'+63 917 000 0002'}]:[]});
   if(o.body){calls.push(JSON.parse(o.body));return Response.json({messages:[{id:'wamid.out.'+ ++n}]});}
@@ -23,7 +26,14 @@ const phone=(to,text,id='wamid.app.'+ ++n)=>hook('smb_message_echoes',{message_e
 const leads=async()=>(await panel('Alvin','crm')).leads,rows=()=>sql.prepare('SELECT COUNT(*) n FROM crm_messages').get().n,leadOf=async p=>(await leads()).find(l=>l.phone===p);
 const on=async(as='Alvin')=>{let r=await panel(as,'whatsapp',{action:'learn',begin:true});while(r.ok&&!r.done)r=await panel(as,'whatsapp',{action:'learn'});return panel(as,'whatsapp',{action:'crm',on:true})};
 
-assert.equal((await panel('Alvin','whatsapp',{action:'connect',door:'kapso',phone:PHONE,token:KEY,secret:SECRET})).ok,true);
+const connect=(token=KEY)=>panel('Alvin','whatsapp',{action:'connect',door:'kapso',token});
+assert.match((await connect('another-invented-key-0000')).error,/does not accept/);assert.match((await connect('short')).error,/not look complete/);
+numbers=[{phone_number_id:'7777777',is_coexistence:false}];assert.match((await connect()).error,/no number from your WhatsApp Business app/,'A test number is never taken');
+numbers.push({phone_number_id:PHONE,is_coexistence:true,business_account_id:'99',display_phone_number:'+63 900 000 0001',verified_name:'CEREVIK'});
+hooks=[{id:'other',kind:'meta',url:'https://other.example/hook'}];assert.match((await connect()).error,/another address/);hooks=[];
+assert.equal((await connect()).ok,true);assert.equal(hooks[0].url,'https://www.cerevik.com/api/whatsapp');assert.equal(hooks[0].kind,'meta');assert(SECRET.length>=32);
+const firstSecret=SECRET;assert.equal((await connect()).ok,true);assert.equal(hooks.length,1,'Connecting again changes the same address');assert.notEqual(SECRET,firstSecret);
+{const a=(await panel('Alvin','whatsapp')).account;assert.deepEqual([a.number,a.on,a.who,a.hours,a.crm.on],['+63 900 000 0001',false,'new','night',false]);assert(!JSON.stringify(await panel('Alvin','whatsapp')).includes(SECRET));}
 assert.deepEqual((await panel('Alvin','crm')).lines,{UAE:false,PH:false},'Connected is not yet switched on');
 await write('15550000001','Before the switch');assert.equal((await leads()).length,0);
 assert.match((await panel('Alvin','whatsapp',{action:'crm',on:true})).error,/not read yet/);
@@ -69,4 +79,4 @@ calls=[];await write('15550000004','Thanks');await write('639170000001','Dinner?
 // Off means off, and the agent goes on without the CRM.
 assert.equal((await panel('Alvin','whatsapp',{action:'crm',on:false})).ok,true);const before=(await leads()).length;await write('15550000005','New person');await settle();assert.equal((await leads()).length,before);assert.equal(calls.filter(c=>c.type==='text').length,1);
 assert.deepEqual((await panel('Alvin','crm')).lines,{UAE:false,PH:false});
-console.log('PASS: shared Philippine number: private chats leave no trace, new clients become leads, phone replies, Kapso replies, cap, removal, AI agent beside it, switches. No live sends.');
+console.log('PASS: shared Philippine number: one key connects it, private chats leave no trace, new clients become leads, phone replies, Kapso replies, cap, removal, AI agent beside it, switches. No live sends.');

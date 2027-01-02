@@ -25,7 +25,7 @@
 
   // ── The number ──
   let state = null, door = 'meta';
-  const FIELDS = { meta: [['phone', 'Phone number ID', 'text'], ['waba', 'WhatsApp account ID', 'text'], ['token', 'Access key', 'password'], ['secret', 'App secret', 'password']], kapso: [['phone', 'Phone number ID', 'text'], ['token', 'API key', 'password'], ['secret', 'Webhook secret', 'password']] };
+  const FIELDS = { meta: [['phone', 'Phone number ID', 'text'], ['waba', 'WhatsApp account ID', 'text'], ['token', 'Access key', 'password'], ['secret', 'App secret', 'password']], kapso: [['token', 'API key from Kapso', 'password']] };
   const copy = (label, value) => el('div', { class: 'wag__copy' }, el('span', { text: label }), el('code', { text: value }), el('button', { type: 'button', class: 'ops-button', text: 'Copy', 'aria-label': `Copy ${label}`, onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(value); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); } }));
   /** On his own number the contacts are read first, so that the agent knows whom to leave alone. */
   const turn = async (on, action = 'switch') => {
@@ -44,9 +44,9 @@
       view.replaceChildren(
         el('div', { class: 'ops-seg', role: 'group', 'aria-label': 'How the number is connected' }, [['meta', 'A separate number'], ['kapso', 'Your current number']].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(door === k), text: t, onclick: () => { door = k; render(); } }))),
         el('p', { text: door === 'meta' ? 'A new number, connected directly to Meta. Your own WhatsApp stays as it is.' : 'Your number stays in the WhatsApp Business app and is connected through Kapso, a partner of Meta. It starts with the safest setting: only at night, and only people who are new to you.' }),
-        copy('Address for messages', state.address), door === 'meta' && copy('Verify word', state.verify),
+        ...(door === 'meta' ? [copy('Address for messages', state.address), copy('Verify word', state.verify)] : []),
         el('form', { class: 'wag__keys', onsubmit: async e => { e.preventDefault(); const f = e.currentTarget, b = f.querySelector('button'); b.disabled = true; await act({ action: 'connect', door, ...Object.fromEntries(new FormData(f)) }, 'Connected. It is still switched off.'); b.disabled = false; } }, fields, el('button', { type: 'submit', class: 'ops-button ops-button--main', text: 'Connect' })),
-        el('p', { class: 'ops-note', text: 'The keys are kept on your server and never shown again.' }));
+        el('p', { class: 'ops-note', text: door === 'meta' ? 'The keys are kept on your server and never shown again.' : 'You find it at Kapso under Integrations, API keys. Everything else is set up by itself. The key is kept on your server and never shown again.' }));
       return;
     }
     view.replaceChildren(...[
