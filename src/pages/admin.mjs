@@ -40,7 +40,7 @@ const BELL = '<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="
    (/admin#social/posts) and stands as a button at its top. assets/js/admin-pages.js opens them and knows the addresses from before. */
 /* The menu: what is opened all day stands alone, the rest folds into three groups. One group is open at a time (admin-pages.js), so the menu
    fits the screen without scrolling. */
-const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'cyber', 'agent', 'settings'];
+const MENU = ['home', 'messages', 'partnerships', { id: 'team', name: 'Team', icon: 'people', pages: ['chat', 'team', 'hours'] }, { id: 'sales', name: 'Sales', icon: 'book', pages: ['crm', 'handbook', 'tasks', 'report'] }, { id: 'marketing', name: 'Marketing', icon: 'megaphone', pages: ['social', 'social2', 'trends', 'ads', 'landing'] }, 'analytics', 'seo', 'cyber', 'agent', 'settings'];
 const SHEETS = {
   // The dashboard of whoever is signed in. Its two slots (data-dash-slot) belong to the work time and the team chat; an empty one is not shown.
   home: { name: 'Home', icon: 'home', lead: '' },
@@ -54,6 +54,7 @@ const SHEETS = {
   // The server decides whose hours are shown (server/hours.mjs).
   hours: { name: 'Working hours', icon: 'clock', lead: 'When you log in and out of this admin, and how long you work. Alvin sees the hours of everybody, a member only their own.' },
   // The texts of the handbook never stand here, because this page is public. They come after the login (server/handbook.mjs).
+  crm: { name: 'CEREVIK CRM', icon: 'mail', lead: 'A shared sales workspace for UAE and Philippines business enquiries.', badge: 'data-crm-badge' },
   handbook: { name: 'Sales handbook', icon: 'book', lead: 'Everything a new colleague needs to know about our services.', deep: true, parts: HANDBOOK_PARTS },
   tasks: { name: 'Sales tasks', icon: 'tasks', lead: 'Who does what, now and next. Tick a task when it is finished, and it moves to Finished.', badge: 'data-tasks-badge', parts: [['open', 'To do'], ['done', 'Finished'], ['trash', 'Trash']] },
   report: { name: 'Sales report', icon: 'report', lead: 'What the team tells the CEO: open work, discounts, unpaid clients, invoices and quotations.', badge: 'data-report-badge', parts: [['all', 'Everything open'], ['work', 'Pending work'], ['discount', 'Discount requests'], ['unpaid', 'Not paid'], ['papers', 'Invoices and quotations'], ['closed', 'Settled']] },
@@ -78,8 +79,10 @@ const entry = (id, sign) => `<a href="#${id}" data-to="${id}"${CLOSED.includes(i
 const fold = ({ id, name, icon: sign, pages }) => `<div class="cr-fold" data-fold><button type="button" class="cr-fold__top${pages.includes('handbook') ? ' cr-shine' : ''}" aria-expanded="false" aria-controls="cr-fold-${id}">${SIGN[sign]}<span>${name}</span><b data-fold-sum hidden></b>${icon('chevronDown')}</button><div class="cr-fold__body" id="cr-fold-${id}"><div>${pages.map(p => entry(p)).join('')}</div></div></div>`;
 // The AI agent leads people to pages. An address that is not in this menu would lead them to the front page.
 for (const address of Object.keys(PAGES)) { const [id, part] = address.split('/'); if (!SHEETS[id] || part && !SHEETS[id].parts?.some(([k]) => k === part)) throw new Error(`server/agent-pages.mjs: the panel has no page ${address}`); }
-for (const id of Object.keys(SHEETS)) if (!PAGES[id]) throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
+// CRM opens through its own authorization and is deliberately excluded from the AI agent's page catalogue.
+for (const id of Object.keys(SHEETS)) if (!PAGES[id] && id !== 'crm') throw new Error(`server/agent-pages.mjs: PAGES lacks ${id}`);
 const sheet = (id, body) => { const { name, lead, parts, deep, faces } = SHEETS[id];
+  if (id === 'crm') return `<div class="cr-sheet" data-sheet="crm" data-name="${name}" hidden><p class="cr-lead">${lead}</p>${body}</div>`;
   if (id === 'cyber') return `<div class="cr-sheet" data-sheet="cyber" data-name="${name}" hidden>${body}</div>`;
   return `<div class="cr-sheet" data-sheet="${id}" data-name="${name}"${parts ? ` data-parts="${parts.map(([k]) => k).join(' ')}"` : ''}${deep ? ' data-deep' : ''} hidden>
       ${lead ? `<p class="cr-lead">${lead}</p>` : ''}${GIVEN.includes(id) ? `
@@ -184,7 +187,7 @@ const postPlanner = second => {
 
 export const admin = {
   path: 'admin.html', title: 'Admin', description: 'Private CEREVIK analytics dashboard.',
-  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-cyber.css', 'admin-library.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js', 'admin-cyber.js'], manifest: 'admin.webmanifest',
+  nav: '', minimal: true, localFonts: true, noindex: true, bodyClass: 'page-admin is-dark', frameOrigin: 'https://www.instagram.com', imageOrigin: 'https://i.ytimg.com', styles: ['admin.css', 'admin-campaigns.css', 'admin-centre.css', 'trends.css', 'admin-pages.css', 'admin-whatsapp.css', 'admin-handbook.css', 'admin-desk.css', 'admin-hours.css', 'admin-partners.css', 'admin-people.css', 'admin-feed.css', 'admin-agent.css', 'admin-chat.css', 'admin-seo.css', 'admin-cyber.css', 'admin-library.css', 'admin-crm.css'], scripts: ['qr-code.js', 'admin-pages.js', 'admin-map.js', 'admin-globe.js', 'admin-signals.js', 'admin.js', 'admin-alerts.js', 'admin-social.js', 'admin-centre.js', 'admin-campaigns.js', 'trends.js', 'admin-whatsapp.js', 'admin-handbook.js', 'admin-desk.js', 'admin-hours.js', 'admin-partners.js', 'team-files.js', 'admin-library.js', 'admin-people.js', 'admin-feed.js', 'admin-rights.js', 'admin-website.js', 'admin-agent.js', 'admin-chat.js', 'admin-seo.js', 'admin-cyber.js', 'admin-crm.js'], manifest: 'admin.webmanifest',
   // Filled by tools/build.mjs with every page of the website, so the panel can name them and notice the ones nobody opens.
   catalogue: [],
   body() {
@@ -322,6 +325,8 @@ export const admin = {
       <p class="sr-only" role="status" aria-live="polite" data-hb-say></p>`)}
 
     ${sheet('hours', '<div class="hr" data-hours><p class="cr-wait"><span></span>Opening the hours</p></div>')}
+
+    ${sheet('crm', '<div class="crm" data-crm><p role="status">Opening the sales workspace…</p></div>')}
 
     ${sheet('tasks', '<div class="dk" data-desk="tasks"><p class="cr-wait"><span></span>Opening the tasks</p></div>')}
 

@@ -9,6 +9,10 @@ import { panelNow } from '../server/agent-knowledge.mjs';
 import { SOURCES } from '../server/ai-feed.mjs';
 import { KINDS, judge, readAnswer, trendsDue } from '../server/trends.mjs';
 
+// Keep all outbound server work in memory, including background notifications.
+// No test may restore the real network fetch, even after a fixture has finished.
+const offlineFetch = async () => { throw new Error('Offline test: outbound HTTP disabled'); };
+globalThis.fetch = offlineFetch;
 const { db, env, call, sql } = await fixture(), now = Date.now(), DAY = 86400000, today = dayOf(now), start = dayStart(today);
 
 // ── What the website sends ──
@@ -55,7 +59,7 @@ sql.exec("CREATE TABLE feed_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, sour
 sql.prepare("INSERT INTO feed_items (id, kind, source, title, link, created, views, seen) VALUES ('beforehand1', 'video', 'kling', 'Kling film from before', 'https://www.youtube.com/watch?v=beforehand1', ?, 100, ?)").run(now - 10 * DAY, now);
 const film = (id, title, days, views, path = 'watch?v=') => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/${path}${id}"/><published>${new Date(now - days * DAY).toISOString()}</published><media:statistics views="${views}"/></entry>`;
 const lists = { higgsfield: [film('slowslow001', 'A quiet AI film', 20, 40000), film('fastfast001', 'Dragon over Dubai', 2, 30000), film('upright0001', 'AI ad for a perfume', 1, 900, 'shorts/'), film('newsnews001', 'AI news of the week', 1, 9e6), film('lawsuit0001', 'What they decided', 1, 8e6), film('oldoldold01', 'An old AI film', 40, 9e6)], kling: [film('klingfilm01', 'Kling AI tutorial', 4, 4000)] };
-let asks = 0, reply = 'Sorry.', down = false; const real = globalThis.fetch;
+let asks = 0, reply = 'Sorry.', down = false;
 globalThis.fetch = async url => { const from = SOURCES.find(s => s.channel ? String(url).endsWith(`=${s.channel}`) : s.url === String(url)); assert(from, `Only the lists are asked: ${url}`); return down || !lists[from.id] ? new Response('', { status: 503 }) : new Response(`<feed>${lists[from.id].join('')}</feed>`); };
 env.AI.run = async (model, { messages }) => { asks++; const text = messages[1].content; assert(text.includes('Dragon over Dubai') && text.includes('What they decided') && !text.includes('news') && !text.includes('tutorial'), text); return { choices: [{ message: { content: reply && text.split('\n').map(l => `${l.match(/^\d+/)[0]} ${/decided/.test(l) ? 'no' : 'effect'}`).join('\n') } }] }; };
 const team = async (signed = true) => { const waiting = [], r = await handleAnalytics({ env, waitUntil(p) { waiting.push(p.catch(() => {})); }, request: new Request('https://www.cerevik.com/api/trends?as=owner', { headers: signed ? { Cookie: `__Host-cerevik_admin=${'1'.repeat(64)}` } : {} }) }); await Promise.all(waiting); return signed ? r.json() : r.status; };
@@ -67,7 +71,7 @@ assert.deepEqual(seen.videos.find(v => v.id === 'klingfilm01').models, ['kling']
 await trendsDue(env, db, now + 2); assert.equal(asks, 1, 'A title is judged only once');
 down = true; await trendsDue(env, db, now + 3 * 3600000); assert.equal((await team()).videos.length, 5, 'When YouTube does not answer, what came before stays');
 const beside = await (await call('Alvin', 'feed')).json(); assert(beside.videos.some(v => v.id === 'fastfast001'));
-globalThis.fetch = real;
+globalThis.fetch = offlineFetch;
 const said = await panelNow(env, db, now, ['agent', 'social', 'ads', 'settings']);
 assert(said.includes('Opened the AI agent of the website today: 0')); assert(said.includes('Dragon over Dubai')); assert(!said.includes('AI news of the week')); assert(!/Bluesky|Mastodon/.test(said));
 

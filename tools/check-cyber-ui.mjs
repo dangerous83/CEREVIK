@@ -5,14 +5,18 @@ import assert from 'node:assert/strict';
 import { mkdir,readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+// Server-side background tasks can otherwise attempt real notification delivery.
+// Never delegate to the native fetch: failures are local and no request is sent.
+globalThis.fetch=async()=>{throw new Error('Offline test: outbound HTTP disabled');};
 const app=await preview(), chrome=await browser(), dir=process.env.CYBER_SCREENSHOTS;
 try{
- const p=await chrome.newPage({viewport:{width:1500,height:1110},reducedMotion:'reduce',timezoneId:'UTC'});
+ const context=await chrome.newContext({viewport:{width:1500,height:1110},reducedMotion:'reduce',timezoneId:'UTC',serviceWorkers:'block'});
+ const p=await context.newPage();
  p.setDefaultTimeout(9000);
  const errors=[],external=[];
- await p.route('**/*',route=>{
+ await context.route('**/*',route=>{
    const url=new URL(route.request().url());
-   if(url.hostname!=='127.0.0.1'&&/^https?:/.test(url.protocol)){external.push(url.hostname);return route.abort();}
+   if(url.origin!==new URL(app.url).origin&&/^https?:/.test(url.protocol)){external.push(url.hostname);return route.abort();}
    return route.continue();
  });
  p.on('pageerror',e=>{errors.push(e.message);console.error('Page error',e.message.slice(0,130));});

@@ -15,6 +15,7 @@ import { SOCIAL_SCHEMA, handleSocial, socialCare, socialDue } from './social.mjs
 import { SOCIAL2_SCHEMA, handleSocial2, social2Care, social2Due } from './social2.mjs';
 import { handleCampaigns } from './campaigns.mjs';
 import { handleWhatsAppPanel, whatsappCare, whatsappDue } from './whatsapp.mjs';
+import { handleCRMPanel, forgetCRM } from './crm.mjs';
 import { AD_SOURCE, CATALOGUE } from './catalogue.mjs';
 import { handbookFile, handbookText } from './handbook.mjs';
 import { handleDesk } from './desk.mjs';
@@ -323,6 +324,7 @@ async function removeMember(request, env, db, now, later) {
   if (refused) return refused;
   const done = await lock.remove(data.user, data.password.trim()); if (!done) return json({ error: 'This member is not in the list any more.' }, 404);
   await forgetTick(db, done.name);
+  await forgetCRM(db, done.name);
   await db.prepare('INSERT INTO admin_access (ts, result, country, device, member) VALUES (?, ?, ?, ?, ?)').bind(now, 'removed', countryOf(request), deviceOf(request), done.name).run();
   return json({ team: done.team });
 }
@@ -359,7 +361,7 @@ export async function handleAnalytics(context) {
       return await handleCyber({request, env, db, owner, session, json});
     } catch { return json({error:'STORAGE'},503); }
   }
-  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/admin/access-view', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/social2', '/api/admin/social2/file', '/api/admin/social2/media', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
+  if (!['/api/collect', '/api/admin/login', '/api/admin/door', '/api/admin/credentials', '/api/admin/phone', '/api/admin/member', '/api/admin/logout', '/api/admin/session', '/api/admin/lock', '/api/admin/alerts', '/api/admin/access-view', '/api/pulse', '/api/admin/partnerships', '/api/admin/summary', '/api/admin/day', '/api/admin/visitors', '/api/admin/live', '/api/admin/enquiries', '/api/admin/enquiry', '/api/admin/backup', '/api/admin/file', '/api/admin/handbook', '/api/admin/handbook/file', '/api/admin/hours', '/api/admin/chat', '/api/admin/files', '/api/admin/people', '/api/admin/feed', '/api/admin/rights', '/api/admin/tasks', '/api/admin/report', '/api/admin/report/file', '/api/admin/social', '/api/admin/social/file', '/api/admin/social2', '/api/admin/social2/file', '/api/admin/social2/media', '/api/admin/campaigns', '/api/admin/whatsapp', '/api/admin/crm', '/api/admin/agent', '/api/admin/agent/ask', '/api/admin/agent/site', '/api/admin/agent/github', '/api/admin/seo', '/api/trends', '/api/trends/login', '/api/trends/logout', '/api/sales', '/api/sales/login', '/api/sales/logout', '/api/sales/handbook', '/api/sales/handbook/file'].includes(route)) return json({ error: 'Not found' }, 404);
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return json({ error: 'Invalid origin' }, 403);
   if (!env.ANALYTICS_DB) return json({ error: 'Analytics storage is not configured.' }, 503);
@@ -486,6 +488,10 @@ export async function handleAnalytics(context) {
       const done = route.endsWith('/files') ? await handleTeamFiles({ request, env, url }, db, now, { member, bodyJSON }) : await handleTeamChat({ request, env, url }, db, now, { member, session: await digest(cookieValue(request)), members: await memberNames(db) });
       if (done instanceof Response) return done;
       const { status = 200, ...said } = done; return json(said, status);
+    }
+    if (route === '/api/admin/crm') {
+      const member = await authenticated(request, db, now) ? await memberOf(request, db, now) : '';
+      return await handleCRMPanel({request,env,db,member,now,bodyJSON});
     }
     if (route === '/api/admin/whatsapp') {
       if (!await authenticated(request, db, now)) return json({ error: 'Please sign in.' }, 401);
