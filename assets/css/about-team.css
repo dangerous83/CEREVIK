@@ -43,7 +43,7 @@
   .lead-card__facts dt { font-size: 17px; }
   .crew { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   /* Pair Francis with Joe so Connie and Mechaela stay together on the second row. */
-  .crew--nine > :nth-child(4) { grid-area: 1 / 2; }
+  :is(.crew--nine, .crew--eight) > :nth-child(4) { grid-area: 1 / 2; }
   /* The ninth portrait stands alone in the last row, so it goes in the middle. */
   .crew--nine > :last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
   .crew__card { gap: 12px; padding: 8px 8px 16px; }

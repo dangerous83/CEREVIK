@@ -16,7 +16,6 @@ const framing = {
   'mechaela-jadena': [52.5, 19.7, 1.96],
   'joe-marie-balais': [49.5, 23.4, 1.67],
   'ronnie-balonon': [52.5, 26.2, 1.48],
-  'darwin-villaflor': [49, 22.7, 1.66],
   'regine-balonon': [48.7, 22.7, 1.60],
   'hearty': [50.5, 22.9, 1.62],
   'ashley-sumalinog': [52.2, 23.5, 1.62],
@@ -54,15 +53,15 @@ const people = r => `<section class="section people" id="team">
         ${btn({ href: '#watch-alvin', text: 'Who is Alvin?', variant: 'primary', cls: 'btn--glow', attrs: ceoFilm(r) })}
       </div>
     </article>
-    <ul class="crew${crew.length === 9 ? ' crew--nine' : ''}" data-stagger>
+    <ul class="crew${crew.length === 9 ? ' crew--nine' : crew.length === 8 ? ' crew--eight' : ''}" data-stagger>
       ${crew.map((p, i) => `<li class="crew__card" data-reveal>${portrait(p, i + 1, r)}<div><h3 class="crew__name" data-no-translate>${esc(p.name)}</h3><p class="crew__role">${esc(p.role)}</p></div></li>`).join('\n      ')}
     </ul>
   </div>
 </section>`;
 
-// The company profile. Its pages are pictures in assets/books/company-profile-2026-2 (made from the PDF), so it opens
+// The company profile. Its pages are pictures in assets/books/company-profile-2026-3 (made from the PDF), so it opens
 // inside the page on every phone. A new edition gets a new folder name, because browsers keep the old pictures.
-const book = r => `${r}assets/books/company-profile-2026-2/`;
+const book = r => `${r}assets/books/company-profile-2026-3/`;
 const opens = r => `data-book="${book(r)}" data-book-pages="30" data-book-title="CEREVIK company profile" data-book-kind="Company profile" data-book-ratio="0.7075" data-book-links="${book(r)}links.json" aria-haspopup="dialog"`;
 const profile = r => `<section class="section is-dark profile" id="company-profile">
   <div class="container profile__grid">

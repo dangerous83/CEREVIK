@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { handbook, manifest } from '../src/handbook.mjs';
 import { LABELS } from '../src/handbook/labels.mjs';
-import { SITE, TEAM, PRICES, LANDING_PRICES, money } from '../src/site.mjs';
+import { SITE, HANDBOOK_TEAM as TEAM, PRICES, LANDING_PRICES, money } from '../src/site.mjs';
 import { plan } from './handbook-pdf.mjs';
 import { ROOT } from './local-site.mjs';
 

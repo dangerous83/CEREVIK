@@ -17,7 +17,6 @@ steps: Who is who
 - Connie Jampazar | Finance manager
 - Joe Marie Balais | Social media analysis
 - Ronnie Balonon | AI Web Developer
-- Darwin Villaflor | Sales and marketing
 - Regine Balonon | Sales and marketing
 - Hearty Balonon | Sales and marketing
 - Ashley Sumalinog | CEREVIK Admin
@@ -60,7 +59,6 @@ steps: Sino ang sino
 - Connie Jampazar | Finance manager
 - Joe Marie Balais | Social media analysis
 - Ronnie Balonon | AI Web Developer
-- Darwin Villaflor | Sales at marketing
 - Regine Balonon | Sales at marketing
 - Hearty Balonon | Sales at marketing
 - Ashley Sumalinog | CEREVIK Admin

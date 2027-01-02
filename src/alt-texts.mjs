@@ -18,9 +18,9 @@ const TEMPLATE = (en, ar) => [`${en} website design with a sample name on it`, `
 
 export const ALT = {
   // Company profile and brand books
-  'books/company-profile-2026-2/01': ['Cover of the CEREVIK company profile: a ribbon of green glass on black', 'غلاف الملف التعريفي لشركة CEREVIK: شريط من الزجاج الأخضر على خلفية سوداء'],
-  'books/company-profile-2026-2/10': ['Company profile page about AI video, with a cinema camera on a tripod', 'صفحة من الملف التعريفي عن الفيديو بالذكاء الاصطناعي، وفيها كاميرا سينمائية على حامل'],
-  'books/company-profile-2026-2/21': ['Company profile page with stills from seven CEREVIK films', 'صفحة من الملف التعريفي بلقطات من سبعة أفلام من CEREVIK'],
+  'books/company-profile-2026-3/01': ['Cover of the CEREVIK company profile: a ribbon of green glass on black', 'غلاف الملف التعريفي لشركة CEREVIK: شريط من الزجاج الأخضر على خلفية سوداء'],
+  'books/company-profile-2026-3/10': ['Company profile page about AI video, with a cinema camera on a tripod', 'صفحة من الملف التعريفي عن الفيديو بالذكاء الاصطناعي، وفيها كاميرا سينمائية على حامل'],
+  'books/company-profile-2026-3/21': ['Company profile page with stills from seven CEREVIK films', 'صفحة من الملف التعريفي بلقطات من سبعة أفلام من CEREVIK'],
   'books/fph/04': FPH('a collage of navy, gold and stone materials', 'تكوين من خامات كحلية وذهبية وحجرية'),
   'books/idevant/04': IDEVANT('how the name joins “idea” and “advance”', 'كيف يجمع الاسم بين كلمتي idea وadvance'),
   'books/nexo-tv/04': ['Nexo TV brand guidelines: a page on turning an idea into a world on screen', 'دليل هوية Nexo TV: صفحة عن تحويل الفكرة إلى عالم على الشاشة'],

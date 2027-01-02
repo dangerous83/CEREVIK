@@ -47,20 +47,24 @@ export const SITE = {
 
 // ── The team. The chatbot answers "who is the CEO?" and "who is on the team?" from this list, in the order written here. ──
 // words: what a visitor may ask for ("who does your finance?").
-export const PUBLIC_TEAM = [
+const EVERYONE = [
   { name: 'Alvin Jampazar', photo: 'alvin-jampazar', role: 'CEO', roleAr: 'الرئيس التنفيذي', words: 'ceo chief executive boss owner founder رئيس مدير مؤسس صاحب مالك' },
   { name: 'Francis Jampazar', photo: 'francis-jampazar', role: 'Graphic design and UI/UX', roleAr: 'التصميم الجرافيكي وواجهات الاستخدام', words: 'design designer graphic ui ux مصمم تصميم واجهات' },
   { name: 'Connie Jampazar', photo: 'connie-jampazar', role: 'Finance manager', roleAr: 'الإدارة المالية', words: 'finance financial accounting accounts invoice billing payment مالية محاسبة فواتير' },
   { name: 'Rona Mae Jadena', photo: 'mechaela-jadena', publicOnly: true, role: 'Sales Manager', roleAr: 'مديرة المبيعات', words: 'sales manager sales management sales enquiries مديرة المبيعات إدارة المبيعات' },
   { name: 'Joe Marie Balais', photo: 'joe-marie-balais', role: 'Social media analysis', roleAr: 'تحليل وسائل التواصل الاجتماعي', words: 'social media analysis analyst analytics insights تحليل تواصل اجتماعي سوشيال' },
   { name: 'Ronnie Balonon', photo: 'ronnie-balonon', role: 'AI Web Developer', roleAr: 'تطوير المواقع بالذكاء الاصطناعي', words: 'web developer development website websites programmer coding code مطور مبرمج برمجة تطوير مواقع' },
-  { name: 'Darwin Villaflor', photo: 'darwin-villaflor', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
+  { name: 'Darwin Villaflor', photo: 'darwin-villaflor', staffOnly: true, role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Regine Balonon', photo: 'regine-balonon', role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Hearty Balonon', photo: 'hearty', photoWidth: 664, role: 'Sales and marketing', roleAr: 'المبيعات والتسويق', words: 'sales marketing مبيعات تسويق' },
   { name: 'Ashley Sumalinog', photo: 'ashley-sumalinog', role: 'CEREVIK Admin', roleAr: 'الشؤون الإدارية في CEREVIK', words: 'admin administration administrator administrative إداري إدارية شؤون' }
 ];
-// A public profile can be added independently of the staff tools and sales handbook.
-export const TEAM = PUBLIC_TEAM.filter(person => !person.publicOnly);
+// The people the website shows: About, chat assistant, search, structured data. `staffOnly` keeps somebody out of all of them.
+export const PUBLIC_TEAM = EVERYONE.filter(person => !person.staffOnly);
+// The people of the staff tools behind a sign-in (admin, Trends). `publicOnly` keeps somebody out of them.
+export const TEAM = EVERYONE.filter(person => !person.publicOnly);
+// The team as the sales handbook introduces it to clients.
+export const HANDBOOK_TEAM = TEAM.filter(person => !person.staffOnly);
 
 // ── Markets we serve remotely. Used by the home page, where-we-work.html and structured data. ──
 export const MARKETS = [

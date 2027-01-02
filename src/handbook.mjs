@@ -3,7 +3,7 @@
 // server/handbook/en.json and tl.json. They are never part of a public page: server/handbook.mjs hands them out after the login only.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { SITE, PRICES, LANDING_PRICES, CLIENT_SITES, TEAM, money } from './site.mjs';
+import { SITE, PRICES, LANDING_PRICES, CLIENT_SITES, HANDBOOK_TEAM as TEAM, money } from './site.mjs';
 import { WHITE_LABEL_DESIGNS } from './white-label.mjs';
 import { LABELS, PLAN_WORDS } from './handbook/labels.mjs';
 
