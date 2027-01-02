@@ -280,6 +280,7 @@
         // A question that was left open gets no empty row in the email.
         const brief = Object.fromEntries(Object.entries({ ...d, files: d.files && `${d.files}. Open them in your inbox: https://www.cerevik.com/admin#inbox` }).filter(([, v]) => v));
         const saved = await window.CEREVIK.deliver(endpoint, { ...brief, ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: form.elements.namedItem('consent').checked });
+        if (saved.leadAccepted === true) document.dispatchEvent(new CustomEvent('cerevik:tiktok-lead'));
         // From here on the brief is safe, whatever happens to a file.
         if (files.length) lost = await sendFiles(d.requestId, saved.files).catch(() => files);
       } else {

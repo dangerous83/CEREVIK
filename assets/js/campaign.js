@@ -157,7 +157,8 @@
     const data = { name: of('name', 80), email: of('email', 120), phone: of('phone', 24), company: of('company', 100), services: [form.dataset.what, plan()?.dataset.en || choices[at]?.value].filter(Boolean).join(': '), message: of('message', 1800), source: form.dataset.source, brief: brief() };
     data.requestId = form.dataset.requestId ||= C.uuid(); data.page = location.pathname; data.submitted_at = stamp.toISOString(); data.ref = form.dataset.number ||= reference(stamp);
     try {
-      await C.deliver(form.dataset.endpoint, { ...Object.fromEntries(Object.entries(data).filter(([, v]) => v)), ...(trap ? { website: trap } : {}), type: 'project-enquiry', consent: true });
+      const saved = await C.deliver(form.dataset.endpoint, { ...Object.fromEntries(Object.entries(data).filter(([, v]) => v)), ...(trap ? { website: trap } : {}), type: 'project-enquiry', consent: true });
+      if (saved.leadAccepted === true) d.dispatchEvent(new CustomEvent('cerevik:tiktok-lead'));
     } catch (ex) {
       tell('form_error', `lead:${ex.reason || 'error'}`); refuse(ex.shown ? ex.message : 'Your request could not be sent. Please try again or write to us on WhatsApp.'); busy(false); return;
     }

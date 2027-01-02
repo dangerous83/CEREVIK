@@ -200,7 +200,8 @@
     const data = { name: of('name', 80), email: of('email', 120), phone: of('phone', 24), company: of('company', 100), services: `${form.dataset.what}: ${p.en}${liked ? ` · ${liked}` : ''}`, budget: p.aed ? `AED ${money(p.aed)}` : '', ...(kind === 'platform' ? { message: of('message', 180) } : {}), source: form.dataset.source };
     data.requestId = form.dataset.requestId ||= C.uuid(); data.page = location.pathname; data.submitted_at = stamp.toISOString(); data.ref = reference(stamp);
     try {
-      await C.deliver(endpoint, { ...Object.fromEntries(Object.entries(data).filter(([, v]) => v)), ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: true });
+      const saved = await C.deliver(endpoint, { ...Object.fromEntries(Object.entries(data).filter(([, v]) => v)), ...(trap ? { website: trap.slice(0, 80) } : {}), type: 'project-enquiry', consent: true });
+      if (saved.leadAccepted === true) d.dispatchEvent(new CustomEvent('cerevik:tiktok-lead'));
     } catch (ex) {
       d.dispatchEvent(new CustomEvent('cerevik:analytics', { detail: { event: 'form_error', target: `lead:${ex.reason || 'error'}` } }));
       refuse(ex.shown ? ex.message : 'Your request could not be sent. Please try again or write to us on WhatsApp.'); busy(false); return;

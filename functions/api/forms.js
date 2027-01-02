@@ -58,7 +58,7 @@ export async function onRequestPost({request,env,waitUntil}) {
     const files=type==='project-enquiry'&&stored.files?await fileTicket(env,id).catch(()=>''):'';
     if(held)waitUntil(heldAlert(env,now,flood).catch(()=>{}));
     else if(row)waitUntil(Promise.allSettled([enquiryAlert(env,now,id,type,stored),ticket?null:deliverEnquiry(env,id)]));
-    return reply({success:true,reference:id,delivery:'queued',...(ticket?{ticket}:{}),...(files?{files}:{})});
+    return reply({success:true,reference:id,delivery:'queued',leadAccepted:type==='project-enquiry'&&Boolean(row)&&!held&&row.created===now,...(ticket?{ticket}:{}),...(files?{files}:{})});
   } catch {
     // The inbox cannot be reached. The private bucket holds the message until it can (server/care.mjs brings it back).
     const slot=Math.floor(now/TEN);if(spare.slot!==slot)spare={slot,used:0};

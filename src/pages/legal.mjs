@@ -10,7 +10,7 @@ export const privacy = {
   nav: '',
   bodyClass: 'page-legal',
   body: r => `
-${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: 'Last updated 29 December 2026. Plain language, no surprises.' })}
+${pageHero({ r, artwork: 'technology', crumbs: [['', 'Privacy']], label: 'Legal', title: 'Privacy notice.', lead: 'Last updated 2 January 2027. Plain language, no surprises.' })}
 <section class="section section--flush-top">
   <div class="container prose" data-reveal>
     <h2>What we collect</h2>
@@ -52,6 +52,8 @@ ${SITE.adSource ? `    <h2>Our own ads</h2>
     <p>You can ask to access, correct or delete your information at any time by writing to <a href="mailto:${SITE.email}">${esc(SITE.email)}</a>.</p>
     <h2>Questions</h2>
     <p>If anything here is unclear, just ask. We are happy to explain. Technical contacts can also find our <a href="${r}.well-known/security.txt">security.txt</a>.</p>
+    <h2>TikTok ad measurement</h2>
+    <p>On our home, contact and campaign pages, we use the TikTok Pixel only when you deliberately tick the optional TikTok box and press Accept. An earlier acceptance of analytics alone does not enable TikTok. The Pixel helps TikTok measure and optimize our advertising. It may store first-party advertising cookies and processes browser and device information, IP address, page information, ad click identifiers and events such as a successfully submitted enquiry. We do not pass the contents of enquiry forms or enable enhanced customer matching. TikTok processes the measurement data under its own <a href="https://www.tiktok.com/legal/page/row/privacy-policy/en" target="_blank" rel="noopener noreferrer">privacy policy</a>. You can decline or withdraw this choice at any time using Cookie settings. Your ability to contact us is the same either way.</p>
   </div>
 </section>
 `

@@ -2239,3 +2239,14 @@ export const campaignWords = on => {
   if (!on) { for (const english of added) delete AR[english]; added.clear(); return; }
   for (const [english, arabic] of Object.entries(campaigns)) if (!Object.hasOwn(AR, english)) { AR[english] = arabic; added.add(english); }
 };
+
+// Optional, separately granted TikTok advertising measurement.
+Object.assign(AR, {
+ 'May we count your visit with Google Analytics and a small cookie of our own?':'هل تسمح لنا باحتساب زيارتك عبر تحليلات Google وملف تعريف ارتباط صغير خاص بنا؟',
+ 'Also allow TikTok ad measurement (optional).':'السماح أيضاً بقياس إعلانات TikTok (اختياري).',
+ 'Last updated 2 January 2027. Plain language, no surprises.':'آخر تحديث في 2 يناير 2027. بلغة واضحة ودون مفاجآت.',
+ 'TikTok ad measurement':'قياس إعلانات TikTok',
+ 'On our home, contact and campaign pages, we use the TikTok Pixel only when you deliberately tick the optional TikTok box and press Accept. An earlier acceptance of analytics alone does not enable TikTok. The Pixel helps TikTok measure and optimize our advertising. It may store first-party advertising cookies and processes browser and device information, IP address, page information, ad click identifiers and events such as a successfully submitted enquiry. We do not pass the contents of enquiry forms or enable enhanced customer matching. TikTok processes the measurement data under its own':'نستخدم TikTok Pixel في صفحاتنا الرئيسية وصفحات التواصل والحملات فقط عندما تحدد خانة TikTok الاختيارية وتضغط «أوافق». لا تؤدي موافقتك السابقة على التحليلات وحدها إلى تفعيل TikTok. تساعد الأداة TikTok على قياس إعلاناتنا وتحسينها. وقد تحفظ ملفات تعريف ارتباط إعلانية خاصة بالموقع وتعالج معلومات المتصفح والجهاز وعنوان IP ومعلومات الصفحة ومعرّفات النقرات على الإعلانات والأحداث مثل إرسال استفسار بنجاح. لا ننقل محتوى نماذج الاستفسارات ولا نفعّل المطابقة المتقدمة للعملاء. ويعالج TikTok بيانات القياس وفقاً',
+ 'privacy policy':'لسياسة الخصوصية الخاصة به',
+ '. You can decline or withdraw this choice at any time using Cookie settings. Your ability to contact us is the same either way.':'. يمكنك الرفض أو سحب هذا الاختيار في أي وقت من خلال إعدادات ملفات تعريف الارتباط. ولن يتأثر تواصلك معنا بأي من الخيارين.'
+});

@@ -9,23 +9,33 @@
 (() => {
   'use strict';
   const d = document, root = d.documentElement, box = d.querySelector('[data-cookies]');
-  const KEY = 'cerevik-cookies', OLD = 'cerevik-analytics-off', YEAR = 31536e6;
+  const KEY = 'cerevik-cookies', ADS = 'cerevik-tiktok-consent-v1', OLD = 'cerevik-analytics-off', YEAR = 31536e6;
   const say = text => window.CEREVIK_AR?.[text] || text;
   const signal = () => navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   const today = () => new Date().toISOString().slice(0, 10);
   let memory = '';
   const read = () => { try { const [answer, day] = (localStorage.getItem(KEY) || '').split(' '); return Date.now() - Date.parse(day) < YEAR ? answer : ''; } catch { return ''; } };
   const state = () => signal() ? 'no' : memory || read();
+  const adsAllowed = () => { try { const [answer, day] = (localStorage.getItem(ADS) || '').split(' '); const age = Date.now() - Date.parse(day); return state() === 'yes' && answer === 'yes' && age >= 0 && age < YEAR; } catch { return false; } };
+  // Only TikTok's documented first-party cookies. No Google or site cookies are changed here.
+  function wipeAds() {
+    if (adsAllowed()) return;
+    try {
+      for (const name of d.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^(?:_ttp|ttclid|ttcsid_[A-Za-z0-9_-]*)$/.test(n)))
+        for (const domain of ['', '; Domain=.cerevik.com', '; Domain=www.cerevik.com']) d.cookie = name + '=; Path=/; Max-Age=0' + domain;
+    } catch { /* Cookie access can be blocked; the Pixel stays denied. */ }
+  }
   // Whoever turned analytics off before this question existed has already answered it.
   try { if (localStorage.getItem(OLD) === '1') { if (!read()) localStorage.setItem(KEY, `no ${today()}`); localStorage.removeItem(OLD); } } catch { /* blocked */ }
 
+  wipeAds();
   const lines = d.querySelectorAll('[data-cookies-state]');
   const status = () => say(signal() ? 'Your browser asks websites not to track you, so analytics cookies stay off.' : state() === 'yes' ? 'You accepted analytics cookies.' : state() === 'no' ? 'You declined analytics cookies.' : 'You have not answered yet, so analytics cookies are off.');
   const tell = () => lines.forEach(line => { line.textContent = status(); });
   tell();
   if (!box) return;
 
-  const $ = s => box.querySelector(s), yes = $('[data-cookies-yes]'), no = $('[data-cookies-no]'), close = $('[data-cookies-close]'), note = $('[data-cookies-note]'), live = $('[data-cookies-live]'), aloud = d.querySelector('[data-cookies-say]');
+  const $ = s => box.querySelector(s), yes = $('[data-cookies-yes]'), no = $('[data-cookies-no]'), close = $('[data-cookies-close]'), note = $('[data-cookies-note]'), live = $('[data-cookies-live]'), aloud = d.querySelector('[data-cookies-say]'), ads = $('[data-tiktok-consent]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hero = d.querySelector('[data-hero]');
   let asking = false, back = null, styled = null, timer = 0, leaving = 0;
   const style = () => styled ||= new Promise(done => { const link = d.createElement('link'); link.rel = 'stylesheet'; link.href = box.dataset.style; link.onload = done; link.onerror = () => { styled = null; }; d.head.append(link); });
@@ -65,15 +75,20 @@
   function open(from) {
     clearInterval(timer); clearTimeout(leaving); asking = false; back = from; flag('is-yes', false); flag('is-no', false);
     const settled = !!from; close.hidden = !settled; note.hidden = !settled; if (settled) note.textContent = status();
-    flag('is-shut', signal());
+    flag('is-shut', signal()); if (ads) ads.checked = adsAllowed();
     style().then(() => { show(); if (settled) box.focus({ preventScroll: true }); });
   }
   function shut() { hide(true); if (back?.isConnected) back.focus({ preventScroll: true }); back = null; }
   function answer(value) {
     if (box.classList.contains('is-yes') || box.classList.contains('is-no')) return;
     asking = false; clearInterval(timer); memory = value;
-    try { localStorage.setItem(KEY, `${value} ${today()}`); } catch { /* The answer then holds for this page only. */ }
+    try {
+      localStorage.setItem(KEY, `${value} ${today()}`);
+      localStorage.setItem(ADS, `${value === 'yes' && ads?.checked && !signal() ? 'yes' : 'no'} ${today()}`);
+    } catch { /* The analytics answer then holds for this page only. TikTok remains opt-in only. */ }
     d.dispatchEvent(new CustomEvent('cerevik:cookies', { detail: value }));
+    d.dispatchEvent(new CustomEvent('cerevik:tiktok-consent', { detail: value === 'yes' && ads?.checked && adsAllowed() ? 'yes' : 'no' }));
+    wipeAds();
     flag('is-yes', value === 'yes'); flag('is-no', value === 'no'); tell(); note.textContent = status();
     live.textContent = `${say(value === 'yes' ? 'Thank you, noted.' : 'No problem, analytics is off.')} ${say('You can change this under Cookie settings, at the bottom of every page.')}`;
     setTimeout(() => { if (box.contains(d.activeElement) || d.activeElement === d.body) shut(); else hide(true); }, calm ? 3200 : 3600);
@@ -87,6 +102,7 @@
   // An answer in another tab holds here too.
   addEventListener('storage', e => { if (e.key !== KEY || !read()) return; memory = read(); asking = false; clearInterval(timer); hide(true); tell(); d.dispatchEvent(new CustomEvent('cerevik:cookies', { detail: memory })); });
 
+  addEventListener('storage', e => { if (e.key === ADS || e.key === KEY || e.key === null) setTimeout(wipeAds, 0); });
   if (state()) return;
   /* The right moment. On the home page: the petals need 7.3 seconds to open once the light is touched; a visitor who only
      looks at the light is asked after 12 seconds; whoever scrolls is asked when the scene is over. */
