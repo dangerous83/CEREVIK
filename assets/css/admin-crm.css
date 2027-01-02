@@ -10,6 +10,11 @@
 .crm__card,.crm__metrics>div,.crm__board>section{border:1px solid var(--crm-line);background:var(--crm-card);border-radius:.75rem;min-width:0}
 .crm__card{overflow:hidden}
 .crm__block{padding:1rem}
+.crm__meta-inbox{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:.75rem;border-color:#4d825c}
+.crm__meta-inbox>div{min-width:0;flex:1 1 16rem}
+.crm__meta-inbox p{margin:.3rem 0 0}
+.crm__meta-inbox .ops-button{color:var(--crm-strong)!important;white-space:normal}
+.crm__meta-inbox .ops-button:focus-visible{outline:2px solid var(--crm-strong);outline-offset:3px}
 .crm__line{border:1px solid #3d5a47;background:#22382b;border-radius:2rem;padding:.25rem .55rem;color:#d4efdb;font-size:.72rem;white-space:nowrap}
 .crm__line[data-line="UAE"]{background:#393322;color:#e6d4a3}
 .crm__line[data-line="PH"]{background:#213943;color:#b8dbea}

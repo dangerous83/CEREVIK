@@ -25,6 +25,16 @@ for(const [i,company] of [[1,'Example Realty A'],[2,'Example Retail B']]){
 let member='Alvin';
 const setup=async page=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  // New-tab navigation is intercepted at the context level before any external request.
+  await page.context().route('**/*',async route=>{
+    const u=new URL(route.request().url());
+    if(u.href==='https://business.facebook.com/latest/inbox?business_id=1184654724068719'){
+      assert.equal(route.request().headers().referer,undefined,'Do not send the CRM referrer');
+      return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Offline Meta inbox stub</title><h1>Offline Meta inbox stub</h1>'});
+    }
+    if(u.origin!==site.url)return route.abort();
+    return route.continue();
+  });
   await page.route('**/*',async route=>{
     const u=new URL(route.request().url());
     if(u.origin!==site.url)return route.abort();
@@ -52,13 +62,25 @@ const crm=p=>p.locator('[data-crm]');
 const tab=(p,t)=>crm(p).locator('.crm__tabs').getByRole('button',{name:t,exact:true}).click();
 const fit=async p=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'CRM fits viewport');
 try{
- const p=await browser.newPage({viewport:{width:1440,height:1000}});p.setDefaultTimeout(10000);let errors=await setup(p);
+ const p=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});p.setDefaultTimeout(10000);let errors=await setup(p);
  await crm(p).getByText('Sales workspace',{exact:true}).waitFor();
+ const shortcut=crm(p).getByRole('link',{name:'Open WhatsApp Inbox (opens in a new tab)',exact:true});
+ assert.equal(await shortcut.getAttribute('href'),'https://business.facebook.com/latest/inbox?business_id=1184654724068719');
+ assert.equal(await shortcut.getAttribute('target'),'_blank');assert.equal(await shortcut.getAttribute('rel'),'noopener noreferrer');
+ const popupPromise=p.waitForEvent('popup');await shortcut.click();const popup=await popupPromise;
+ await popup.getByRole('heading',{name:'Offline Meta inbox stub'}).waitFor();assert.equal(await popup.evaluate(()=>window.opener),null);await popup.close();
+ // The live API is disabled. The shortcut is usable independently of API configuration.
+ env.CRM_WHATSAPP_ENABLE='false';await crm(p).getByRole('button',{name:'Refresh',exact:true}).click();
+ await crm(p).getByText('Philippines CRM API: Not connected',{exact:true}).waitFor();
+ await crm(p).getByText('Read and reply in Meta Business Suite. Add leads manually here; messages do not sync into the CRM.',{exact:true}).waitFor();
+ assert.equal(await shortcut.count(),1);
+ const dir=process.env.CRM_SCREENSHOTS;if(dir){await mkdir(dir,{recursive:true});await p.screenshot({path:join(dir,'CEREVIK-CRM-shortcut-disabled.png'),fullPage:true})}
+ env.CRM_WHATSAPP_ENABLE='true';await crm(p).getByRole('button',{name:'Refresh',exact:true}).click();await crm(p).getByText('Philippines CRM API: Configured',{exact:true}).waitFor();
  await crm(p).getByRole('button',{name:'UAE',exact:true}).click();
  await crm(p).getByText('Example Realty A',{exact:true}).waitFor();
  await crm(p).getByText('Lead details',{exact:true}).waitFor();
  await fit(p);
- const dir=process.env.CRM_SCREENSHOTS;if(dir){await mkdir(dir,{recursive:true});await p.screenshot({path:join(dir,'CEREVIK-CRM-development-inbox.png'),fullPage:true})}
+ if(dir){await p.screenshot({path:join(dir,'CEREVIK-CRM-development-inbox.png'),fullPage:true})}
  await crm(p).getByRole('button',{name:'Claim lead',exact:true}).click();
  await crm(p).getByRole('button',{name:'Lead assigned',exact:true}).waitFor();
  await crm(p).getByRole('textbox',{name:'WhatsApp reply'}).fill('Local-only reply, never sent to real WhatsApp.');
@@ -72,13 +94,14 @@ try{
  if(dir)await p.screenshot({path:join(dir,'CEREVIK-CRM-development-pipeline.png'),fullPage:true});
  await tab(p,'Access');await crm(p).getByRole('checkbox',{name:'Team'}).check();await crm(p).getByRole('status').filter({hasText:'Saved.'}).waitFor();
  member='Team';
- const m=await browser.newPage({viewport:{width:390,height:844}});m.setDefaultTimeout(10000);const me=await setup(m);await crm(m).getByText('Sales workspace',{exact:true}).waitFor();
+ const m=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});m.setDefaultTimeout(10000);const me=await setup(m);await crm(m).getByText('Sales workspace',{exact:true}).waitFor();
  assert.equal(await crm(m).getByRole('button',{name:'Access',exact:true}).count(),0);
+ assert.equal(await crm(m).getByRole('link',{name:'Open WhatsApp Inbox (opens in a new tab)',exact:true}).count(),1);
  await fit(m);await crm(m).getByRole('button',{name:'Philippines',exact:true}).click();await crm(m).getByText('Example Retail B',{exact:true}).waitFor();
  await crm(m).getByRole('button',{name:'Claim lead',exact:true}).click();await crm(m).getByRole('button',{name:'Lead assigned',exact:true}).waitFor();await fit(m);
  if(dir)await m.screenshot({path:join(dir,'CEREVIK-CRM-development-mobile.png'),fullPage:true});
  const revoked=await call('Alvin','crm',{action:'grant',member:'Team',on:false});assert.equal(revoked.status,200);
- await crm(m).getByRole('button',{name:'Refresh',exact:true}).click();await crm(m).getByText('Ask the CEO to enable sales CRM access for your account.').waitFor();assert.equal(await crm(m).getByText('Example Retail B',{exact:true}).count(),0);
+ await crm(m).getByRole('button',{name:'Refresh',exact:true}).click();await crm(m).getByText('Ask the CEO to enable sales CRM access for your account.').waitFor();assert.equal(await crm(m).getByText('Example Retail B',{exact:true}).count(),0);assert.equal(await crm(m).getByRole('link',{name:'Open WhatsApp Inbox (opens in a new tab)',exact:true}).count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(me,[]);
- console.log('PASS: actual generated admin page, local inbox filters, claim, mocked reply, deal stage, CEO grant, mobile fit, revoked access clears records.');
+ console.log('PASS: actual generated admin page, offline Meta shortcut popup, disabled API status, local inbox filters, claim, mocked reply, deal stage, CEO grant, mobile fit, revoked access clears records and shortcut.');
 } finally {await browser.close();site.close()}

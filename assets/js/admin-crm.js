@@ -16,6 +16,7 @@
   const field=(name,node)=>el('label',{},name,node);
   const heading=(title,...kids)=>el('div',{class:'crm__panehead'},el('h3',{},title),...kids);
   const note=(text)=>el('p',{class:'crm__notice'},text);
+  const metaInbox=()=>el('div',{class:'crm__card crm__block crm__meta-inbox'},el('div',{},el('h3',{},'Philippines WhatsApp inbox'),el('p',{class:'crm__muted'},'Read and reply in Meta Business Suite. '+(state.lines.PH?'CRM API configuration is shown separately.':'Add leads manually here; messages do not sync into the CRM.'))),el('a',{class:'ops-button',href:'https://business.facebook.com/latest/inbox?business_id=1184654724068719',target:'_blank',rel:'noopener noreferrer',referrerpolicy:'no-referrer','aria-label':'Open WhatsApp Inbox (opens in a new tab)'},'Open WhatsApp Inbox ↗'));
   let state=null, detail=null, selected='', tab='inbox', filter='All', search='', running=false, locked=false, lastNew=null, lastRead=0, requestGeneration=0, activePoll=0, errorText='', creating=false;
   const isOpen=()=>ops.dataset.state==='open';
   const onPage=()=>window.CEREVIK?.pages?.at()==='crm'&&isOpen();
@@ -78,7 +79,7 @@
   function render(){
     if(!state||!onPage())return;
     const content=creating?createForm():tab==='inbox'?renderInbox():tab==='deals'?board():['overview','reports'].includes(tab)?report():tab==='access'?access():table(tab);
-    root.replaceChildren(el('div',{class:'crm__head'},el('div',{},el('span',{class:'crm__eyebrow'},'CEREVIK CRM / Sales'),el('h2',{},'Sales workspace'),el('p',{class:'crm__muted'},'Two business lines. One team.')),el('div',{class:'crm__toolbar'},button('Refresh',()=>load(true)),button('+ New lead',()=>{creating=true;render()},true))),el('div',{class:'crm__filters'},...['UAE','PH'].map(k=>el('span',{class:'crm__line','data-line':k},label(k)+': '+(state.lines[k]?'Configured':'Not connected')))),metrics(),el('div',{class:'crm__tabs',role:'group','aria-label':'CRM views'},TABS.filter(([k])=>k!=='access'||state.owner).map(([k,t])=>el('button',{type:'button','aria-pressed':String(tab===k),onclick:()=>{tab=k;creating=false;render();if(k==='inbox'&&selected)loadDetail(selected)}},t))),el('p',{'data-crm-status':'',role:'status',class:'crm__small'},errorText),content);
+    root.replaceChildren(el('div',{class:'crm__head'},el('div',{},el('span',{class:'crm__eyebrow'},'CEREVIK CRM / Sales'),el('h2',{},'Sales workspace'),el('p',{class:'crm__muted'},'Two business lines. One team.')),el('div',{class:'crm__toolbar'},button('Refresh',()=>load(true)),button('+ New lead',()=>{creating=true;render()},true))),metaInbox(),el('div',{class:'crm__filters'},...['UAE','PH'].map(k=>el('span',{class:'crm__line','data-line':k},label(k)+' CRM API: '+(state.lines[k]?'Configured':'Not connected')))),metrics(),el('div',{class:'crm__tabs',role:'group','aria-label':'CRM views'},TABS.filter(([k])=>k!=='access'||state.owner).map(([k,t])=>el('button',{type:'button','aria-pressed':String(tab===k),onclick:()=>{tab=k;creating=false;render();if(k==='inbox'&&selected)loadDetail(selected)}},t))),el('p',{'data-crm-status':'',role:'status',class:'crm__small'},errorText),content);
     const messages=$('.crm__messages');if(messages)messages.scrollTop=messages.scrollHeight;
   }
   async function load(refresh=false){
