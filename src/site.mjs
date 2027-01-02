@@ -32,7 +32,7 @@ export const SITE = {
   whatsappAgent: false,
   // New clients on the Philippine WhatsApp number in the CRM (server/crm.mjs, through Kapso). true adds its paragraph to the privacy notice
   // and lets its switch in the panel work, so change it only after the owner has read and approved those words.
-  crmPhilippines: false,
+  crmPhilippines: true,
   // Showreel: our own web version (assets/film-pieces/showreel-2026). The original is 1Fb0tHziXNzlC_yZQ6P2f3whvB39LKdCF in the owner's Drive. Cover image: assets/img/showreel-cover.webp.
   showreel: '/media/showreel-2026.mp4',
   clientLogin: '',                       // Your client portal URL. While it is empty, no "Client login" is shown anywhere
